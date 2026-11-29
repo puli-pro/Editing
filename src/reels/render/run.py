@@ -25,6 +25,22 @@ from reels.render.captions_ass import build_ass
 from reels.render.graph import OUT_H, audio_only_graph, crop_for, encoder_args, filtergraph, segment_inputs
 
 
+def fonts_dir_for(work: Path, fonts: Path) -> str:
+    """fontsdir for the ass filter, run with cwd=work.
+
+    A relative, forward-slash path keeps Windows drive colons (which FFmpeg's filter parser
+    treats as separators) out of the filter string. Across drives no relative path exists, so
+    the fonts are copied next to the work files instead.
+    """
+    try:
+        return os.path.relpath(fonts, work).replace("\\", "/")
+    except ValueError:
+        local = work / "fonts"
+        if not local.exists():
+            shutil.copytree(fonts, local)
+        return "fonts"
+
+
 def _nvenc_available(repo: Path) -> bool:
     platform_file = repo / ".platform.json"
     if not platform_file.exists():
@@ -91,7 +107,7 @@ def run_render(slug: str, final: bool, log=print) -> Path:
         ass_name = "captions.ass"
         (work / ass_name).write_text(ass, encoding="utf-8")
     # Relative, forward-slash paths keep Windows drive colons out of the filter string.
-    fonts_rel = os.path.relpath(repo / "fonts", work).replace("\\", "/")
+    fonts_rel = fonts_dir_for(work, repo / "fonts")
 
     t0 = time.perf_counter()
     inputs = segment_inputs(segments, sources)
