@@ -32,6 +32,12 @@ reels doctor
 free disk space and text encoding, and writes the results to `.platform.json`.
 Fix whatever it marks `FAIL` using [docs/windows-setup.md](docs/windows-setup.md).
 
+Run the tests (standard library only, no installs):
+
+```powershell
+python -m unittest discover -s tests
+```
+
 ## Folder map
 
 ```
