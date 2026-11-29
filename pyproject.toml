@@ -9,8 +9,10 @@ description = "Claude-directed editor for 9:16 talking-head Reels and Shorts"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
-# Phase 0 core uses the standard library only. Each phase adds what it needs.
-dependencies = []
+# Core: config files. Heavy tools live in extras: `uv sync --all-extras` installs everything.
+dependencies = [
+    "pyyaml>=6.0.4",
+]
 
 [project.optional-dependencies]
 # Phase 0 measurement: GPU speech-to-text. CTranslate2 needs CUDA 12 + cuDNN 9;
@@ -19,6 +21,10 @@ asr = [
     "faster-whisper",
     "nvidia-cublas-cu12",
     "nvidia-cudnn-cu12==9.*",
+]
+# Phase 1: face boxes for reframing and punch-in centres (CPU on Windows).
+vision = [
+    "mediapipe",
 ]
 
 [tool.uv]

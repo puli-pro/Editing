@@ -22,6 +22,7 @@ class Word:
     end: float
     conf: float | None
     segment: str       # "s_007"
+    source: str | None = None   # raw file name when a project has several takes
 
 
 @dataclass
@@ -30,6 +31,7 @@ class Segment:
     start: float
     end: float
     text: str
+    source: str | None = None
 
 
 @dataclass

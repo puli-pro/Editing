@@ -7,6 +7,7 @@ tone: ""                   # e.g. warm, direct, playful
 preset: clean-punch        # see presets/
 speech_language: te        # te | te-en (Tenglish) | en | hi-en
 caption_mode: te-script    # te-script | english | tenglish
+glossary: []               # names and brand words to spell right, e.g. [Claude, Vyapar]
 must_keep: []              # lines or moments that must stay
 call_to_action: ""
 rights:

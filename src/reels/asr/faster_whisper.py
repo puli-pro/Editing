@@ -12,9 +12,12 @@ class FasterWhisperEngine:
     name = "faster-whisper"
 
     def __init__(self, model: str = "large-v3-turbo", device: str = "cuda",
-                 compute_type: str | None = None, beam_size: int = 5):
+                 compute_type: str | None = None, beam_size: int = 5, hotwords: str | None = None):
         self.model = model
         self.device = device
+        # Prepended to every 30 s window (unlike initial_prompt, which only primes the first):
+        # carries spelling of names and nudges consistent casing and punctuation.
+        self.hotwords = hotwords
         # int8_float16 on GPU fits 6 GB comfortably; int8 is the fast CPU path.
         self.compute_type = compute_type or ("int8_float16" if device == "cuda" else "int8")
         self.beam_size = beam_size
@@ -44,6 +47,7 @@ class FasterWhisperEngine:
             # hallucinated segments inside long pauses.
             condition_on_previous_text=False,
             hallucination_silence_threshold=2.0,
+            hotwords=self.hotwords,
         )
         words: list[Word] = []
         segments: list[Segment] = []
@@ -64,7 +68,7 @@ class FasterWhisperEngine:
             words=words,
             segments=segments,
             word_timestamps="native",
-            meta={"device": self.device, "compute_type": self.compute_type,
+            meta={"device": self.device, "compute_type": self.compute_type, "hotwords": self.hotwords,
                   "language_probability": round(info.language_probability, 3)},
         )
 
