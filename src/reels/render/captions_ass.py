@@ -85,6 +85,31 @@ def timeline_words(segments: list[Resolved], words: list[Word], overrides: dict[
     return out
 
 
+# A card should read as a phrase. Found on real footage: "UP HERE ON", "TO CARVE THE".
+# English only; Telugu postpositions attach to the word, so no list is needed there.
+WEAK_ENDINGS = {
+    "a", "an", "the", "and", "or", "but", "of", "to", "in", "on", "at", "for", "with", "from", "by",
+    "is", "are", "was", "my", "your", "our", "their", "his", "her", "its", "i", "we", "you", "it's",
+    "i'm", "i'll", "we're", "that", "this", "so", "as", "if", "how", "what", "who",
+}
+
+
+def _weak(word: TimedWord) -> bool:
+    return word.text.lower().strip(".,!?\"'") in WEAK_ENDINGS and not word.text.endswith(SENTENCE_END)
+
+
+def _words_until_break(timed: list[TimedWord], j: int) -> int:
+    """How many words from index j up to and including the next hard break."""
+    n = 0
+    for k in range(j, len(timed)):
+        n += 1
+        w, nxt = timed[k], timed[k + 1] if k + 1 < len(timed) else None
+        if (w.last_in_segment or nxt is None or w.text.endswith(SENTENCE_END)
+                or nxt.start - w.end >= BREAK_PAUSE_S):
+            return n
+    return n
+
+
 def cards(timed: list[TimedWord], per_card: int) -> list[list[TimedWord]]:
     groups: list[list[TimedWord]] = []
     current: list[TimedWord] = []
@@ -92,10 +117,20 @@ def cards(timed: list[TimedWord], per_card: int) -> list[list[TimedWord]]:
         current.append(w)
         nxt = timed[i + 1] if i + 1 < len(timed) else None
         pause = nxt is not None and nxt.start - w.end >= BREAK_PAUSE_S
-        if (len(current) >= per_card or w.last_in_segment or pause or nxt is None
-                or w.text.endswith(SENTENCE_END)):
+        hard_break = w.last_in_segment or pause or nxt is None or w.text.endswith(SENTENCE_END)
+        if hard_break:
             groups.append(current)
             current = []
+        elif len(current) >= per_card:
+            if len(current) > 1 and (_weak(current[-1]) or _words_until_break(timed, i + 1) == 1):
+                # Weak ending, or a lone orphan would follow ("HI AND HAPPY" / "THANKSGIVING"):
+                # carry the last word so the next card reads "HAPPY THANKSGIVING".
+                carry = current.pop()          # move "the" / "on" to start the next card
+                groups.append(current)
+                current = [carry]
+            else:
+                groups.append(current)
+                current = []
     return groups
 
 

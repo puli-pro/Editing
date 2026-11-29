@@ -87,6 +87,19 @@ class CaptionTests(unittest.TestCase):
         groups = cards(timeline_words(self.resolved(), WORDS, {}), 3)
         self.assertEqual([[x.text for x in g] for g in groups], [["Most", "people", "think."], ["Hello", "there"]])
 
+    def test_cards_never_end_on_a_weak_word_or_leave_an_orphan(self):
+        from reels.render.captions_ass import TimedWord
+
+        def tw(texts):
+            out = [TimedWord(t, i * 0.3, i * 0.3 + 0.25, False) for i, t in enumerate(texts)]
+            out[-1].last_in_segment = True
+            return out
+
+        g = cards(tw(["up", "here", "on", "the", "station."]), 3)
+        self.assertEqual([[x.text for x in c] for c in g], [["up", "here"], ["on", "the", "station."]])
+        g = cards(tw(["Hi", "and", "happy", "Thanksgiving."]), 3)
+        self.assertEqual([[x.text for x in c] for c in g], [["Hi", "and"], ["happy", "Thanksgiving."]])
+
     def test_display_text_and_overrides(self):
         self.assertEqual(display_text("think."), "THINK")
         self.assertEqual(display_text("really?"), "REALLY?")
