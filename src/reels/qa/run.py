@@ -1,0 +1,94 @@
+"""`reels qa <slug> [--fix] [--render PATH] [--no-drift]`.
+
+Runs every deterministic check on a render and writes qa/qa_report.json and qa/sheet.jpg.
+With --fix: applies whitelisted fixes to qa_patch.json, re-renders the draft and checks again,
+at most MAX_FIX_LOOPS times. Problems that need a creative change (caption over a face, drift)
+are reported for the plan, never patched.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import asdict
+from datetime import datetime
+from pathlib import Path
+
+from reels.paths import find_repo_root
+from reels.plan.load import load_and_validate
+from reels.plan.qa_patch import load_patch, save_patch
+from reels.project import Project
+from reels.qa.checks import Finding, check_captions, check_loudness, check_spec
+from reels.qa.drift import check_drift, latest_render
+from reels.qa.sheet import build_sheet
+from reels.render.run import fonts_dir_for
+
+MAX_FIX_LOOPS = 2
+
+
+def run_checks(slug: str, render: Path | None = None, drift: bool = True) -> dict:
+    project = Project.open(slug)
+    plan, result, platform, _ = load_and_validate(project)
+    render = render or latest_render(project)
+    info_path = render.with_name(render.stem + ".render.json")
+    info = json.loads(info_path.read_text(encoding="utf-8")) if info_path.exists() else None
+
+    findings: list[Finding] = []
+    findings += check_spec(render, platform)
+    findings += check_loudness(render, platform)
+    if info:
+        probes = project.read_json(project.analysis / "probe.json")
+        faces_path = project.analysis / "faces.json"
+        faces = project.read_json(faces_path) if faces_path.exists() else {}
+        work = Path(info["work_dir"]) if info.get("work_dir") else project.renders
+        findings += check_captions(info, platform, faces, probes, fonts_dir_for(work, find_repo_root() / "fonts"))
+    else:
+        findings.append(Finding("captions", "warn", "render has no .render.json; caption checks skipped"))
+    if drift:
+        d = check_drift(slug, render)
+        level = "pass" if d.get("pass") else "fail"
+        msg = (f"caption sync offset {d['mean_signed_ms']:+d} ms, median {d['median_abs_ms']} ms"
+               if "median_abs_ms" in d else d.get("reason", "drift not measured"))
+        findings.append(Finding("caption sync", level, msg, {k: d[k] for k in d if k != "worst"}))
+        if d.get("jitter_warning"):
+            findings.append(Finding("caption sync", "warn", "some words differ >100 ms between transcriptions; "
+                                    "listen to: " + ", ".join(f"{w['word']} @{w['at']}s" for w in d.get("worst", [])[:3])))
+
+    sheet = build_sheet(project, render, info, platform)
+    fails = [f for f in findings if f.level == "fail"]
+    report = {
+        "render": str(render),
+        "checked_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "pass": not fails,
+        "qa_patch": load_patch(project.root, plan) or None,
+        "sheet": str(sheet) if sheet else None,
+        "findings": [asdict(f) for f in findings],
+    }
+    project.write_json(project.root / "qa" / "qa_report.json", report)
+    return report
+
+
+def run_fix_loop(slug: str, drift: bool = True, log=print) -> dict:
+    """Check, patch what is mechanically fixable, re-render the draft; at most MAX_FIX_LOOPS times."""
+    from reels.render.run import run_render
+
+    project = Project.open(slug)
+    plan, _, _, _ = load_and_validate(project, with_patch=False)
+    report = run_checks(slug, drift=drift)
+    for loop in range(1, MAX_FIX_LOOPS + 1):
+        fixes = [f for f in report["findings"] if f["level"] == "fail" and f.get("fix")]
+        if report["pass"] or not fixes:
+            break
+        patch = load_patch(project.root, plan)
+        reasons = list(patch.get("reasons", []))
+        for f in fixes:
+            for key, value in f["fix"].items():
+                if key == "gain_db":
+                    value = round(max(-3.0, min(3.0, patch.get("gain_db", 0.0) + value)), 1)
+                patch[key] = value
+            reasons.append(f"loop {loop}: {f['message']} -> {f['fix']}")
+        patch["reasons"] = reasons
+        save_patch(project.root, patch, plan)
+        log(f"fix loop {loop}: " + "; ".join(f"{f['check']} -> {f['fix']}" for f in fixes))
+        run_render(slug, final=False, log=log)
+        report = run_checks(slug, drift=drift)
+    return report

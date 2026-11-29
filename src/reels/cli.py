@@ -13,7 +13,7 @@ import sys
 from reels import __version__
 
 EXIT_NOT_BUILT = 2
-BUILT = {"ingest", "plan validate", "approve", "render", "qa"}
+BUILT = {"ingest", "plan validate", "approve", "render", "qa"}  # sheet: part of qa
 
 # command name -> (phase that builds it, one-line help)
 PLANNED: dict[str, tuple[int, str]] = {
@@ -21,8 +21,8 @@ PLANNED: dict[str, tuple[int, str]] = {
     "plan validate": (1, "Check edit_plan.json against the schema"),
     "approve": (1, "Hash edit_plan.json into approved.json (you run this, never Claude)"),
     "render": (1, "One-pass FFmpeg render: --draft is always allowed, --final needs approval"),
-    "qa": (3, "Checks on the latest render: caption drift now; spec, loudness, safe zone in Phase 3"),
-    "sheet": (3, "Build the single contact sheet Claude reviews"),
+    "qa": (3, "Check the latest render: spec, loudness, safe zone, captions over faces, caption sync"),
+    "sheet": (3, "Contact sheet only (reels qa also writes it)"),
     "refs analyze": (5, "Measure a reference reel: cuts, pacing, beats, palette, caption regions"),
     "refs sheet": (5, "Cut-triplet contact sheet for one reference reel"),
     "refs aggregate": (5, "Combine technique cards into library/patterns.md"),
@@ -65,6 +65,8 @@ def _build_parser() -> argparse.ArgumentParser:
     mode.add_argument("--final", action="store_true")
     qa = slug_cmd("qa", PLANNED["qa"][1])
     qa.add_argument("--render", default=None, help="Render to check (default: final, else latest draft)")
+    qa.add_argument("--fix", action="store_true", help="Patch mechanical problems and re-render the draft (max 2 loops)")
+    qa.add_argument("--no-drift", action="store_true", help="Skip the re-transcription sync check (faster)")
     slug_cmd("sheet", PLANNED["sheet"][1])
     slug_cmd("insert", PLANNED["insert"][1])
     slug_cmd("cutout", PLANNED["cutout"][1])
@@ -136,6 +138,7 @@ def _asr(args: argparse.Namespace) -> int:
 def _phase1(args: argparse.Namespace) -> int:
     from reels.ff import FFmpegError
     from reels.plan.approval import ApprovalError
+    from reels.plan.qa_patch import PatchError
     from reels.project import ProjectError
 
     try:
@@ -155,35 +158,35 @@ def _phase1(args: argparse.Namespace) -> int:
 
             run_render(args.slug, final=args.final)
             return 0
-    except (ProjectError, ApprovalError, FFmpegError) as exc:
+    except (ProjectError, ApprovalError, FFmpegError, PatchError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     return 1
 
 
 def _qa(args: argparse.Namespace) -> int:
-    import json
     from pathlib import Path
 
-    from reels.project import Project, ProjectError
-    from reels.qa.drift import check_drift
+    from reels.plan.qa_patch import PatchError
+    from reels.project import ProjectError
+    from reels.qa.run import run_checks, run_fix_loop
 
     try:
-        report = check_drift(args.slug, Path(args.render) if args.render else None)
-    except (ProjectError, FileNotFoundError) as exc:
+        if args.fix:
+            report = run_fix_loop(args.slug, drift=not args.no_drift)
+        else:
+            report = run_checks(args.slug, Path(args.render) if args.render else None, drift=not args.no_drift)
+    except (ProjectError, FileNotFoundError, PatchError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
-    project = Project.open(args.slug)
-    out = project.root / "qa" / "drift.json"
-    project.write_json(out, report)
-    if "median_abs_ms" in report:
-        print(f"caption drift: offset {report['mean_signed_ms']:+d} ms, median {report['median_abs_ms']} ms, "
-              f"p95 {report['p95_abs_ms']} ms; {report['within_limit']:.0%} within {report['limit_ms']} ms "
-              f"({report['matched']}/{report['expected_words']} words matched)")
-        if report.get("jitter_warning"):
-            print("note: some words disagree by more than 100 ms between transcriptions (ASR jitter); "
-                  "listen to the worst ones in qa/drift.json")
-    print(("PASS" if report["pass"] else "FAIL") + f"  details: {out}")
+    marks = {"pass": "ok  ", "warn": "WARN", "fail": "FAIL"}
+    for f in report["findings"]:
+        if f["level"] != "pass" or f["check"] in ("loudness", "caption sync", "safe zone", "face overlap"):
+            print(f"  {marks[f['level']]}  {f['check']:<13} {f['message']}")
+    if report.get("qa_patch"):
+        print(f"  patch in effect: { {k: v for k, v in report['qa_patch'].items() if k != 'reasons'} }")
+    print(f"{'PASS' if report['pass'] else 'FAIL'}  report: {Path(report['render']).parent.parent.parent / 'qa' / 'qa_report.json'}"
+          f"  sheet: {report.get('sheet')}")
     return 0 if report["pass"] else 1
 
 
