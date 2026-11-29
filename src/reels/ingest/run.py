@@ -17,7 +17,7 @@ from reels.ingest.pack import pack
 from reels.ingest.transcribe import asr_settings, transcribe_sources
 from reels.project import Project, sha256_file
 
-INGEST_VERSION = 1
+INGEST_VERSION = 2   # 2: word edges snapped to the audio at pauses
 OUTPUTS = ("probe.json", "words.json", "silence.json", "faces.json", "takes_packed.md")
 
 

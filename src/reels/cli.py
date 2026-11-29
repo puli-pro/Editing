@@ -86,6 +86,7 @@ def _build_parser() -> argparse.ArgumentParser:
         ap.add_argument("--language", default=None, help="te, en, or omit to auto-detect")
         ap.add_argument("--batched", action="store_true", help="faster-whisper: VAD chunks decoded separately")
         ap.add_argument("--chunk-length", type=int, default=None, help="faster-whisper batched: max chunk seconds")
+        ap.add_argument("--snap", action="store_true", help="Snap word edges to the audio at pauses (as ingest does)")
         if name == "transcribe":
             ap.add_argument("--out", required=True, help="Path of the words.json to write")
 
@@ -120,6 +121,12 @@ def _asr(args: argparse.Namespace) -> int:
     engine = registry.create(args.engine, **kwargs)
     transcript = engine.transcribe(audio, args.language)
     engine.unload()
+    if args.snap:
+        from reels.asr.refine import silent_spans, snap_words
+
+        transcript.words, moved = snap_words(transcript.words, silent_spans(audio))
+        transcript.word_timestamps = "native+snapped"
+        print(f"Snapped {moved} word edges to the audio")
     path = transcript.write(Path(args.out))
     print(f"Wrote {len(transcript.words)} words to {path}")
     return 0

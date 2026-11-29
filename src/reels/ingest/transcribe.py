@@ -11,6 +11,7 @@ from pathlib import Path
 
 from reels.asr import registry
 from reels.asr.base import Segment, Transcript, Word, segment_id, word_id
+from reels.asr.refine import silent_spans, snap_words
 
 from reels.paths import find_repo_root
 
@@ -65,6 +66,9 @@ def transcribe_sources(items: list[tuple[str, Path, float]], settings: dict) -> 
     try:
         for name, wav, offset in items:
             t = engine.transcribe(wav, settings.get("language"))
+            # Words after a pause start ~360 ms early in raw Whisper output; snapping to the
+            # waveform brings them to ~20 ms (docs/measurements.md). Done in wav time.
+            t.words, _ = snap_words(t.words, silent_spans(wav))
             total += t.duration
             seg_map: dict[str, str] = {}
             for seg in t.segments:
@@ -79,4 +83,4 @@ def transcribe_sources(items: list[tuple[str, Path, float]], settings: dict) -> 
         engine.unload()
     return Transcript(engine=settings["engine"], model=str(settings.get("model")), language=settings.get("language"),
                       audio="(project)", duration=round(total, 3), words=words, segments=segments,
-                      word_timestamps="native", meta={"sources": [i[0] for i in items]})
+                      word_timestamps="native+snapped", meta={"sources": [i[0] for i in items]})
