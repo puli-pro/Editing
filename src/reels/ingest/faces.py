@@ -6,8 +6,10 @@ Boxes are normalised 0-1 in display orientation. A take with no face falls back 
 
 from __future__ import annotations
 
+import contextlib
 import os
 import statistics
+import sys
 import subprocess
 import urllib.request
 from pathlib import Path
@@ -32,7 +34,28 @@ def model_path() -> Path:
     return path
 
 
+@contextlib.contextmanager
+def _quiet_native_stderr():
+    """MediaPipe's LiteRT runtime writes INFO lines straight to file descriptor 2, ignoring
+    GLOG/TF settings. Point fd 2 at the null device while it runs; Python errors still raise."""
+    sys.stderr.flush()
+    saved = os.dup(2)
+    devnull = os.open(os.devnull, os.O_WRONLY)
+    try:
+        os.dup2(devnull, 2)
+        yield
+    finally:
+        os.dup2(saved, 2)
+        os.close(devnull)
+        os.close(saved)
+
+
 def detect_faces(src: Path, width: int, height: int, video_offset: float = 0.0) -> dict:
+    with _quiet_native_stderr():
+        return _detect_faces(src, width, height, video_offset)
+
+
+def _detect_faces(src: Path, width: int, height: int, video_offset: float = 0.0) -> dict:
     # MediaPipe's C++ runtime logs INFO lines to stderr; keep only errors.
     os.environ.setdefault("GLOG_minloglevel", "2")
     os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "3")

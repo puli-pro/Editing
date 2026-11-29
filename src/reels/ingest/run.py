@@ -24,7 +24,7 @@ OUTPUTS = ("probe.json", "words.json", "silence.json", "faces.json", "takes_pack
 def _manifest(project: Project, sources: list[Path], settings: dict) -> dict:
     return {
         "ingest_version": INGEST_VERSION,
-        "asr": {k: settings.get(k) for k in ("engine", "model", "language", "speech_language", "glossary")},
+        "asr": {k: settings.get(k) for k in ("engine", "model", "language", "speech_language", "glossary", "batched", "chunk_length")},
         "sources": {p.name: {"size": p.stat().st_size, "sha256": sha256_file(p)} for p in sources},
     }
 

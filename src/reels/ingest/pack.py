@@ -30,8 +30,9 @@ def pack(slug: str, transcript: Transcript, probes: dict, faces: dict, settings:
         f"‖x = pause of x s (>= {PAUSE_S}). word? = low confidence.",
         "Plan with word IDs (from_word / to_word), then run `uv run reels plan validate <slug>`.",
     ]
-    if settings.get("speech_language", "").startswith("te") and "telugu" not in str(settings.get("model", "")).lower():
-        lines.append("Note: Telugu via stock Whisper (provisional). Expect wrong words; judge takes by timing too.")
+    if settings.get("speech_language", "").startswith("te"):
+        lines.append("Note: Telugu transcription is provisional (fine-tune CER ~10% on read speech; stock "
+                     "Whisper far worse). Expect some wrong words; judge takes by timing and pauses too.")
 
     by_source: dict[str, list[Word]] = {}
     for w in transcript.words:

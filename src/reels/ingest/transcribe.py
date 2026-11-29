@@ -12,7 +12,8 @@ from pathlib import Path
 from reels.asr import registry
 from reels.asr.base import Segment, Transcript, Word, segment_id, word_id
 
-# Until the Phase 0 bake-off names a Telugu engine, Telugu uses stock Whisper with a warning.
+from reels.paths import find_repo_root
+
 DEFAULT_ASR = {
     "en": {"engine": "faster-whisper", "model": "large-v3-turbo", "language": "en"},
     "te": {"engine": "faster-whisper", "model": "large-v3-turbo", "language": "te"},
@@ -20,28 +21,43 @@ DEFAULT_ASR = {
     "hi-en": {"engine": "faster-whisper", "model": "large-v3-turbo", "language": "hi"},
 }
 
+# Provisional Telugu default from the FLEURS preliminary run (docs/asr-bakeoff.md): a Whisper
+# Telugu fine-tune decoded in 10 s VAD chunks (CER 9.9% vs 32.6% for stock turbo). Used when
+# the converted model is on disk; the final choice waits for the user's own recordings.
+TELUGU_FINETUNE = {"model": "models/ct2/vasista22-te-large-v2", "batched": True, "chunk_length": 10}
+
 
 def asr_settings(brief: dict) -> dict:
     lang = str(brief.get("speech_language") or "en")
     settings = dict(DEFAULT_ASR.get(lang, DEFAULT_ASR["en"]))
-    settings.update({k: v for k, v in (brief.get("asr") or {}).items() if v})
+    if lang.startswith("te") and (find_repo_root() / TELUGU_FINETUNE["model"]).is_dir():
+        settings.update(TELUGU_FINETUNE)
+    settings.update({k: v for k, v in (brief.get("asr") or {}).items() if v is not None})
     settings["speech_language"] = lang
     settings["glossary"] = [str(g) for g in (brief.get("glossary") or []) if str(g).strip()]
+    model = str(settings.get("model", ""))
+    if model.startswith("models/"):  # local converted model: absolute path for faster-whisper
+        settings["model_path"] = str(find_repo_root() / model)
     return settings
+
+
+def is_stock_whisper_for_telugu(settings: dict) -> bool:
+    return settings["speech_language"].startswith("te") and not str(settings.get("model", "")).startswith("models/")
 
 
 def transcribe_sources(items: list[tuple[str, Path, float]], settings: dict) -> Transcript:
     """items: (source file name, speech wav, audio offset)."""
-    if settings["speech_language"].startswith("te") and settings.get("engine") == "faster-whisper" \
-            and "telugu" not in str(settings.get("model", "")).lower():
-        print("warning: Telugu is transcribed with stock Whisper until the Phase 0 bake-off picks an "
-              "engine; expect caption fixes.", file=sys.stderr)
+    if is_stock_whisper_for_telugu(settings):
+        print("warning: Telugu with stock Whisper is unreliable (CER ~33% on FLEURS). Run "
+              "scripts/fetch_bakeoff_assets.py and scripts/convert_to_ct2.py to get the Telugu "
+              "fine-tune.", file=sys.stderr)
 
     # Glossary names only. A punctuated style hint was tested and inserted a word that was
     # never spoken, so casing is handled in the caption layer instead.
     glossary = settings.get("glossary") or []
-    engine = registry.create(settings["engine"], model=settings.get("model"),
-                             hotwords=", ".join(glossary) if glossary else None)
+    engine = registry.create(settings["engine"], model=settings.get("model_path") or settings.get("model"),
+                             hotwords=", ".join(glossary) if glossary else None,
+                             batched=settings.get("batched"), chunk_length=settings.get("chunk_length"))
     engine.load()
     words: list[Word] = []
     segments: list[Segment] = []
