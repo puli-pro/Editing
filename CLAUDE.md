@@ -5,7 +5,8 @@ This repo turns raw 9:16 talking-head takes into finished Reels/Shorts.
 
 ## Hard rules
 1. Never render final output without approval. `reels render --final` needs `approved.json`
-   to match `edit_plan.json`. Never create, edit or delete `approved.json`; only the user runs `reels approve`.
+   to match `edit_plan.json`. Never create, edit or delete `approved.json`; only the user runs `reels approve`,
+   in their own terminal. Never run it, pipe input to it, or type it through a terminal tool.
 2. Never put timings in seconds into `edit_plan.json`. Reference word IDs (`w_042`).
 3. Never edit `analysis/words.json`. Caption text fixes go in `edit_plan.json` → `word_overrides`.
 4. QA fixes go in `qa_patch.json`, whitelisted fields only. Anything else needs a new plan and re-approval.
@@ -21,7 +22,8 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 |---|---|---|
 | `reels doctor` | Checks the machine, writes `.platform.json` | 0 |
 | `reels asr bench <audio>` / `reels asr transcribe` | Time a speech-to-text engine / write words.json | 0 |
-| `reels ingest <slug>` | Proxy, words.json, silence, faces, takes_packed.md | 1 |
+| `reels new <slug>` | Project folder from the template | 1 |
+| `reels ingest <slug>` | Probe, speech audio, words.json, silences, faces, takes_packed.md | 1 |
 | `reels plan validate <slug>` | Checks edit_plan.json against the schema | 1 |
 | `reels approve <slug>` | User only. Hashes the plan into approved.json | 1 |
 | `reels render <slug> --draft / --final` | One-pass FFmpeg render | 1 |

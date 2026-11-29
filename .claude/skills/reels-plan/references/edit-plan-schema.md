@@ -1,0 +1,33 @@
+# edit_plan.json (schema v1)
+
+```json
+{
+  "schema_version": 1,
+  "platform": "reels",
+  "preset": "clean-punch",
+  "segments": [
+    {"id": "hook", "from_word": "w_0011", "to_word": "w_0018", "zoom": 1.0,
+     "reason": "Second take of the hook; the first breaks off at 'um, sorry'"},
+    {"id": "turn", "from_word": "w_0019", "to_word": "w_0023", "zoom": 1.15,
+     "reason": "The promise lands as its own beat; punch-in marks the turn"}
+  ],
+  "captions": {"enabled": true, "words_per_card": 3},
+  "word_overrides": {"w_0042": "Claude"}
+}
+```
+
+| Field | Rule |
+|---|---|
+| `platform` | `reels` or `shorts` (sets safe zones and length limits) |
+| `preset` | a file in `presets/` without `.yaml` |
+| `segments[].id` | unique, short, readable (`hook`, `step-2`) |
+| `from_word`, `to_word` | word IDs in the **same take**, in order. Segments play in list order and may come from different takes |
+| `zoom` | 1.0 to the preset's `max_zoom_from_4k` (2.0). 1.10-1.20 is a normal punch-in |
+| `center` | optional `{"x": 0-1, "y": 0-1}` face position; default is the take's median face |
+| `pad_ms` | optional `[before, after]`, 0-300 ms each; default `[60, 120]`. Padding never reaches into a neighbouring word |
+| `reason` | required, plain words |
+| `captions.words_per_card` | 1-4 |
+| `word_overrides` | `{word_id: text}`: caption spelling fixes. Never edit words.json |
+
+Validation errors: unknown word ID, words from two takes in one segment, reversed range, zoom out of range,
+missing reason, total longer than the platform maximum. Warnings: outside the 15-60 s target, overlapping segments.
