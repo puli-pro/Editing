@@ -69,6 +69,23 @@ class HookTests(unittest.TestCase):
                 self.assertIsNone(hook.check(cmd, self.repo))
 
 
+class FaceCoverTests(unittest.TestCase):
+    def test_caption_across_the_eyes_of_a_big_face_is_caught(self):
+        from reels.qa.checks import _overlap_share, covers_face
+
+        face = (300, 800, 780, 1400)          # 480x600 face
+        cap = (250, 980, 830, 1032)           # 52 px band at eye level
+        self.assertLess(_overlap_share(face, cap), 0.12)      # an area rule would miss it
+        self.assertTrue(covers_face(face, cap))
+
+    def test_caption_on_the_hair_or_beside_the_face_is_fine(self):
+        from reels.qa.checks import covers_face
+
+        face = (300, 800, 780, 1400)
+        self.assertFalse(covers_face(face, (250, 790, 830, 842)))     # top of the head only
+        self.assertFalse(covers_face(face, (800, 1000, 1000, 1052)))  # beside the face
+
+
 class PatchTests(unittest.TestCase):
     PLAN = {"segments": [{"id": "hook", "pad_ms": [60, 120]}], "captions": {"words_per_card": 3}}
 

@@ -97,9 +97,10 @@ def check_loudness(render: Path, platform: dict) -> list[Finding]:
     if lufs is None:
         return [Finding("loudness", "fail", "could not measure loudness (silent audio?)", m)]
     if abs(lufs - goal) > tol:
-        gain = round(max(-3.0, min(3.0, goal - lufs)), 1)
+        # The fix is a change relative to whatever patch is already in effect; the fix loop adds
+        # it to the patch and refuses totals beyond the +/-3 dB whitelist.
         found.append(Finding("loudness", "fail", f"loudness {lufs:.1f} LUFS, target {goal} +/- {tol}", m,
-                             fix={"gain_db": gain} if abs(goal - lufs) <= 3.0 else None))
+                             fix={"gain_db_delta": round(goal - lufs, 1)}))
     else:
         found.append(Finding("loudness", "pass", f"loudness {lufs:.1f} LUFS", m))
     if tp is not None and tp > peak_max + 0.5:
@@ -188,6 +189,17 @@ def _overlap_share(face: tuple, cap: tuple) -> float:
     return ix * iy / area
 
 
+def covers_face(face: tuple, cap: tuple) -> bool:
+    """A caption covers a face when it crosses the face's core (eyes to chin) over at least 30%
+    of the face's width. Area share is the wrong measure: a 52 px caption band straight across
+    the eyes of a large face covers under 10% of its area."""
+    fx0, fy0, fx1, fy1 = face
+    core_top = fy0 + 0.2 * (fy1 - fy0)            # skip the top of the head
+    ix = max(0, min(fx1, cap[2]) - max(fx0, cap[0]))
+    crosses_core = cap[1] < fy1 and cap[3] > core_top
+    return crosses_core and ix >= 0.3 * max(1, fx1 - fx0)
+
+
 def check_captions(render_info: dict, platform: dict, faces: dict, probes: dict, fonts_dir: str) -> list[Finding]:
     ass = render_info.get("captions_ass")
     if not ass or not Path(ass).exists():
@@ -212,13 +224,13 @@ def check_captions(render_info: dict, platform: dict, faces: dict, probes: dict,
     hits = []
     for t, cap in boxes:
         near = [fb for ft, fb in face_boxes if abs(ft - t) <= 0.35]
-        worst = max((_overlap_share(fb, cap) for fb in near), default=0.0)
-        if worst > 0.12:
-            hits.append((t, round(worst, 2)))
+        covered = [fb for fb in near if covers_face(fb, cap)]
+        if covered:
+            hits.append((t, round(max(_overlap_share(fb, cap) for fb in covered), 2)))
     if hits:
         found.append(Finding("face overlap", "fail",
-                             f"captions cover a face in {len(hits)} card(s) (first at {hits[0][0]:.1f} s, "
-                             f"{hits[0][1]:.0%} of the face). Change the plan: less zoom or a higher center",
+                             f"captions cross a face in {len(hits)} card(s) (first at {hits[0][0]:.1f} s). "
+                             f"Change the plan: less zoom, or a center that puts the face higher",
                              {"cards": hits[:10]}))
     else:
         found.append(Finding("face overlap", "pass", f"no caption covers a face ({len(face_boxes)} face samples checked)"))

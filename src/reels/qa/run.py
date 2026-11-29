@@ -15,7 +15,7 @@ from pathlib import Path
 
 from reels.paths import find_repo_root
 from reels.plan.load import load_and_validate
-from reels.plan.qa_patch import load_patch, save_patch
+from reels.plan.qa_patch import LIMITS, load_patch, save_patch
 from reels.project import Project
 from reels.qa.checks import Finding, check_captions, check_loudness, check_spec
 from reels.qa.drift import check_drift, latest_render
@@ -80,12 +80,21 @@ def run_fix_loop(slug: str, drift: bool = True, log=print) -> dict:
             break
         patch = load_patch(project.root, plan)
         reasons = list(patch.get("reasons", []))
+        applied = []
         for f in fixes:
-            for key, value in f["fix"].items():
-                if key == "gain_db":
-                    value = round(max(-3.0, min(3.0, patch.get("gain_db", 0.0) + value)), 1)
-                patch[key] = value
-            reasons.append(f"loop {loop}: {f['message']} -> {f['fix']}")
+            change = dict(f["fix"])
+            if "gain_db_delta" in change:
+                total = round(patch.get("gain_db", 0.0) + change.pop("gain_db_delta"), 1)
+                if abs(total) > LIMITS["gain_db"]:
+                    log(f"fix loop {loop}: loudness needs {total:+.1f} dB in total, beyond the "
+                        f"+/-{LIMITS['gain_db']} dB patch limit; re-render or fix the source audio")
+                    continue
+                change["gain_db"] = total
+            patch.update(change)
+            applied.append(f)
+            reasons.append(f"loop {loop}: {f['message']} -> {change}")
+        if not applied:
+            break
         patch["reasons"] = reasons
         save_patch(project.root, patch, plan)
         log(f"fix loop {loop}: " + "; ".join(f"{f['check']} -> {f['fix']}" for f in fixes))
