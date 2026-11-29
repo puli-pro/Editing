@@ -11,7 +11,7 @@ pacing:
 punch_in:
   pattern: alternate              # 100% then 110-120%, on idea changes
   zoom: [1.10, 1.20]
-  max_zoom_from_4k: 1.78          # beyond this a 4K source starts upscaling at 1080x1920
+  max_zoom_from_4k: 2.0           # vertical 4K (2160x3840) -> 1080x1920; past 2.0x it upscales
 captions:
   words_per_card: [1, 3]
   animation: pop                  # per-word fill + scale pop (ASS \kf + \t)
