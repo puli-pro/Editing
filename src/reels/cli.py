@@ -69,6 +69,20 @@ def _build_parser() -> argparse.ArgumentParser:
     pv = plan_sub.add_parser("validate", help=f"[Phase 1] {PLANNED['plan validate'][1]}")
     pv.add_argument("slug")
 
+    asr = sub.add_parser("asr", help="Speech-to-text: transcribe and benchmark engines (Phase 0)")
+    asr_sub = asr.add_subparsers(dest="asr_command", metavar="<asr command>", required=True)
+    for name, text in (("bench", "Time an engine and record peak GPU memory"),
+                       ("transcribe", "Write an engine-neutral words.json")):
+        ap = asr_sub.add_parser(name, help=text)
+        ap.add_argument("audio", help="Audio or video file")
+        ap.add_argument("--engine", default="faster-whisper")
+        ap.add_argument("--model", default=None, help="Engine model name (default: engine's own)")
+        ap.add_argument("--device", default=None, choices=["cuda", "cpu"])
+        ap.add_argument("--compute-type", default=None, help="faster-whisper: int8_float16, float16, int8")
+        ap.add_argument("--language", default=None, help="te, en, or omit to auto-detect")
+        if name == "transcribe":
+            ap.add_argument("--out", required=True, help="Path of the words.json to write")
+
     refs = sub.add_parser("refs", help="Reference Intelligence tools")
     refs_sub = refs.add_subparsers(dest="refs_command", metavar="<refs command>", required=True)
     for name in ("analyze", "sheet"):
@@ -77,6 +91,31 @@ def _build_parser() -> argparse.ArgumentParser:
     refs_sub.add_parser("aggregate", help=f"[Phase 5] {PLANNED['refs aggregate'][1]}")
 
     return parser
+
+
+def _asr(args: argparse.Namespace) -> int:
+    import json
+    from pathlib import Path
+
+    audio = Path(args.audio)
+    if not audio.is_file():
+        print(f"No such file: {audio}", file=sys.stderr)
+        return 1
+    kwargs = {"model": args.model, "device": args.device, "compute_type": args.compute_type}
+    if args.asr_command == "bench":
+        from reels.asr.bench import run_bench
+
+        print(json.dumps(run_bench(audio, args.engine, args.language, **kwargs), indent=2, ensure_ascii=False))
+        return 0
+
+    from reels.asr import registry
+
+    engine = registry.create(args.engine, **kwargs)
+    transcript = engine.transcribe(audio, args.language)
+    engine.unload()
+    path = transcript.write(Path(args.out))
+    print(f"Wrote {len(transcript.words)} words to {path}")
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -90,6 +129,8 @@ def main(argv: list[str] | None = None) -> int:
         from reels.doctor import run_doctor
 
         return run_doctor(as_json=args.json, write=not args.no_write)
+    if args.command == "asr":
+        return _asr(args)
     if args.command == "plan":
         return _not_built(f"plan {args.plan_command}")
     if args.command == "refs":
