@@ -1,0 +1,64 @@
+# --- Media: never committed (footage, references, renders, music) ---
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.m4v
+*.avi
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.flac
+!sfx/*.wav
+!tests/fixtures/**
+
+projects/*/
+!projects/_template/
+refs/*/
+music/*
+!music/LICENSES.csv
+!music/README.md
+tests/golden/*
+!tests/golden/README.md
+
+# --- Models and caches (downloaded at setup; some are GPL / non-commercial) ---
+models/
+.cache/
+*.onnx
+*.pt
+*.bin
+*.safetensors
+
+# --- Machine-specific, written by `reels doctor` ---
+.platform.json
+
+# --- Secrets ---
+.env
+.env.*
+!.env.example
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Node (HyperFrames inserts) ---
+node_modules/
+
+# --- Claude Code local settings ---
+.claude/settings.local.json
+
+# --- OS / editors ---
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
