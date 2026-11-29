@@ -13,7 +13,7 @@ import sys
 from reels import __version__
 
 EXIT_NOT_BUILT = 2
-BUILT = {"ingest", "plan validate", "approve", "render"}
+BUILT = {"ingest", "plan validate", "approve", "render", "qa"}
 
 # command name -> (phase that builds it, one-line help)
 PLANNED: dict[str, tuple[int, str]] = {
@@ -21,7 +21,7 @@ PLANNED: dict[str, tuple[int, str]] = {
     "plan validate": (1, "Check edit_plan.json against the schema"),
     "approve": (1, "Hash edit_plan.json into approved.json (you run this, never Claude)"),
     "render": (1, "One-pass FFmpeg render: --draft is always allowed, --final needs approval"),
-    "qa": (3, "Deterministic checks: spec, loudness, safe zone, face/caption overlap, drift"),
+    "qa": (3, "Checks on the latest render: caption drift now; spec, loudness, safe zone in Phase 3"),
     "sheet": (3, "Build the single contact sheet Claude reviews"),
     "refs analyze": (5, "Measure a reference reel: cuts, pacing, beats, palette, caption regions"),
     "refs sheet": (5, "Cut-triplet contact sheet for one reference reel"),
@@ -63,7 +63,8 @@ def _build_parser() -> argparse.ArgumentParser:
     mode = render.add_mutually_exclusive_group(required=True)
     mode.add_argument("--draft", action="store_true")
     mode.add_argument("--final", action="store_true")
-    slug_cmd("qa", PLANNED["qa"][1])
+    qa = slug_cmd("qa", PLANNED["qa"][1])
+    qa.add_argument("--render", default=None, help="Render to check (default: final, else latest draft)")
     slug_cmd("sheet", PLANNED["sheet"][1])
     slug_cmd("insert", PLANNED["insert"][1])
     slug_cmd("cutout", PLANNED["cutout"][1])
@@ -160,6 +161,32 @@ def _phase1(args: argparse.Namespace) -> int:
     return 1
 
 
+def _qa(args: argparse.Namespace) -> int:
+    import json
+    from pathlib import Path
+
+    from reels.project import Project, ProjectError
+    from reels.qa.drift import check_drift
+
+    try:
+        report = check_drift(args.slug, Path(args.render) if args.render else None)
+    except (ProjectError, FileNotFoundError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    project = Project.open(args.slug)
+    out = project.root / "qa" / "drift.json"
+    project.write_json(out, report)
+    if "median_abs_ms" in report:
+        print(f"caption drift: offset {report['mean_signed_ms']:+d} ms, median {report['median_abs_ms']} ms, "
+              f"p95 {report['p95_abs_ms']} ms; {report['within_limit']:.0%} within {report['limit_ms']} ms "
+              f"({report['matched']}/{report['expected_words']} words matched)")
+        if report.get("jitter_warning"):
+            print("note: some words disagree by more than 100 ms between transcriptions (ASR jitter); "
+                  "listen to the worst ones in qa/drift.json")
+    print(("PASS" if report["pass"] else "FAIL") + f"  details: {out}")
+    return 0 if report["pass"] else 1
+
+
 def _new(slug: str) -> int:
     import re
     import shutil
@@ -241,6 +268,8 @@ def main(argv: list[str] | None = None) -> int:
         return run_doctor(as_json=args.json, write=not args.no_write)
     if args.command == "asr":
         return _asr(args)
+    if args.command == "qa":
+        return _qa(args)
     if args.command in ("new", "ingest", "plan", "approve", "render"):
         return _phase1(args)
     if args.command == "refs":

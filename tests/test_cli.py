@@ -19,7 +19,7 @@ def run_cli(*argv):
 class CliTests(unittest.TestCase):
     def test_unbuilt_commands_name_their_phase_and_exit_2(self):
         cases = {
-            ("qa", "demo"): "Phase 3",
+            ("sheet", "demo"): "Phase 3",
             ("refs", "analyze", "ref1"): "Phase 5",
             ("cutout", "demo"): "Phase 7",
         }
