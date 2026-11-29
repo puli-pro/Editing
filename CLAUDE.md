@@ -1,0 +1,38 @@
+# reels: Claude Code project guide
+
+This repo turns raw 9:16 talking-head takes into finished Reels/Shorts.
+**Code measures and executes. Claude judges and plans. The user approves.**
+
+## Hard rules
+1. Never render final output without approval. `reels render --final` needs `approved.json`
+   to match `edit_plan.json`. Never create, edit or delete `approved.json`; only the user runs `reels approve`.
+2. Never put timings in seconds into `edit_plan.json`. Reference word IDs (`w_042`).
+3. Never edit `analysis/words.json`. Caption text fixes go in `edit_plan.json` → `word_overrides`.
+4. QA fixes go in `qa_patch.json`, whitelisted fields only. Anything else needs a new plan and re-approval.
+5. Run GPU steps one at a time (6 GB VRAM). Never commit footage, renders, models or `.platform.json`.
+6. Every font, sound and music file needs a row in its folder's `LICENSES.csv`.
+7. Open files with `encoding="utf-8"`. Call FFmpeg with argument lists, never shell strings.
+
+## Commands
+| Command | Does | Phase |
+|---|---|---|
+| `reels doctor` | Checks the machine, writes `.platform.json` | 0 |
+| `reels ingest <slug>` | Proxy, words.json, silence, faces, takes_packed.md | 1 |
+| `reels plan validate <slug>` | Checks edit_plan.json against the schema | 1 |
+| `reels approve <slug>` | User only. Hashes the plan into approved.json | 1 |
+| `reels render <slug> --draft / --final` | One-pass FFmpeg render | 1 |
+| `reels qa <slug>` | Deterministic checks + contact sheet | 3 |
+| `reels refs analyze <ref-id>` | Measures a reference reel | 5 |
+| `reels insert` / `reels cutout` | HyperFrames insert / windowed matte | 5 / 7 |
+
+A command from a later phase prints which phase builds it and exits with code 2.
+
+## Where things are
+- Plan of record: `docs/plan.md` ("Revision 1" wins on conflicts). Phase status: `docs/phases.md`.
+- Per video: `projects/<slug>/` (brief.yaml, analysis/, plan.md, edit_plan.json, approved.json, qa_patch.json, renders/, qa/).
+- Looks: `presets/`. Platform specs and safe zones: `platforms/`. Lessons: `learnings/LESSONS.md`.
+
+## Working style
+- Use `/clear` between reels. All state is on disk.
+- Read `takes_packed.md` before any frame. Look at images only through one contact sheet.
+- State a reason for every cut, take choice and effect in `plan.md`.
