@@ -20,6 +20,7 @@ from reels.ingest.faces import speaker_center
 from reels.paths import find_repo_root
 from reels.plan.approval import check_approved
 from reels.plan.load import load_and_validate, load_words
+from reels.plan.qa_patch import apply_to_plan, load_patch
 from reels.project import Project, ProjectError
 from reels.plan.schema import caption_mode, overrides_map
 from reels.render.captions_ass import build_ass
@@ -106,13 +107,16 @@ def run_render(slug: str, final: bool, log=print) -> Path:
     work = project.renders / "work" / stamp
     work.mkdir(parents=True, exist_ok=True)
 
+    patch = load_patch(project.root, plan)
+    plan = apply_to_plan(plan, patch)
     caps = plan.get("captions") or {}
     ass_name = None
     if caps.get("enabled", True):
         if caps.get("words_per_card"):
             preset = {**preset, "captions": {**(preset.get("captions") or {}), "words_per_card": caps["words_per_card"]}}
         mode = caption_mode(plan, project.brief().get("speech_language"))
-        ass = build_ass(segments, load_words(project), overrides_map(plan), preset, platform, mode=mode)
+        ass = build_ass(segments, load_words(project), overrides_map(plan), preset, platform, mode=mode,
+                        y_offset=int(patch.get("caption_y_px", 0)))
         ass_name = "captions.ass"
         (work / ass_name).write_text(ass, encoding="utf-8")
     # Relative, forward-slash paths keep Windows drive colons out of the filter string.
@@ -121,6 +125,8 @@ def run_render(slug: str, final: bool, log=print) -> Path:
     t0 = time.perf_counter()
     inputs = segment_inputs(segments, sources)
     loudnorm = _measure_loudness(inputs, segments, work, platform.get("loudness") or {})
+    if patch.get("gain_db"):
+        loudnorm += f",volume={float(patch['gain_db']):+.2f}dB"
     graph = work / "graph.txt"
     graph.write_text(filtergraph(segments, crops, ass_name, fonts_rel, loudnorm), encoding="utf-8")
 
@@ -134,7 +140,9 @@ def run_render(slug: str, final: bool, log=print) -> Path:
     report = {
         "slug": slug, "mode": "final" if final else "draft", "output": str(out_path),
         "encoder": "h264_nvenc" if nvenc else "libx264", "seconds": round(time.perf_counter() - t0, 1),
-        "duration": round(result.duration, 3), "loudnorm": loudnorm,
+        "duration": round(result.duration, 3), "loudnorm": loudnorm, "platform": plan.get("platform"),
+        "work_dir": str(work), "captions_ass": str(work / ass_name) if ass_name else None,
+        "qa_patch": patch or None,
         "segments": [{"id": s.id, "source": s.source, "start": s.start, "end": s.end, "zoom": s.zoom,
                       "crop": c.__dict__, "framing": how} for s, c, how in zip(segments, crops, framing)],
     }

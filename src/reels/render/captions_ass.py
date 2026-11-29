@@ -143,7 +143,8 @@ def caption_text(raw: str, mode: str) -> str:
 
 
 def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, str], preset: dict,
-              platform: dict, width: int = 1080, height: int = 1920, mode: str = "english") -> str:
+              platform: dict, width: int = 1080, height: int = 1920, mode: str = "english",
+              y_offset: int = 0) -> str:
     cap = preset.get("captions") or {}
     per_card = int(cap.get("words_per_card", [1, 3])[-1] if isinstance(cap.get("words_per_card"), list)
                    else cap.get("words_per_card", 3))
@@ -153,7 +154,7 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
     white_tag = _ass_tag_colour(cap.get("colour", "#FFFFFF"))
     zone = platform.get("safe_zone") or {"x": [65, 1015], "y": [270, 1250]}
     margin_l, margin_r = zone["x"][0], width - zone["x"][1]
-    margin_v = height - zone["y"][1]          # caption bottom sits on the safe zone's lower edge
+    margin_v = height - zone["y"][1] - y_offset   # bottom on the safe zone's lower edge; qa_patch may nudge
 
     head = [
         "[Script Info]", "ScriptType: v4.00+", f"PlayResX: {width}", f"PlayResY: {height}",

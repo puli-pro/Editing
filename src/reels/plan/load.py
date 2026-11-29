@@ -6,6 +6,7 @@ import json
 
 from reels.asr.base import Word
 from reels.paths import find_repo_root
+from reels.plan.qa_patch import apply_to_plan, load_patch
 from reels.plan.schema import Validation, validate
 from reels.project import Project, ProjectError, load_yaml
 
@@ -17,8 +18,12 @@ def load_words(project: Project) -> list[Word]:
     return [Word(**w) for w in data["words"]]
 
 
-def load_and_validate(project: Project) -> tuple[dict, Validation, dict, dict]:
-    """Returns (plan, validation, platform spec, preset)."""
+def load_and_validate(project: Project, with_patch: bool = True) -> tuple[dict, Validation, dict, dict]:
+    """Returns (plan, validation, platform spec, preset).
+
+    With `with_patch`, qa_patch.json's whitelisted changes (cut padding, words per card) are
+    applied to an in-memory copy before resolving; the file on disk, and its hash, never change.
+    """
     if not project.plan_path.exists():
         raise ProjectError(f"No edit_plan.json in {project.root}. The reels-plan skill writes it.")
     try:
@@ -36,5 +41,7 @@ def load_and_validate(project: Project) -> tuple[dict, Validation, dict, dict]:
     max_zoom = float((preset.get("punch_in") or {}).get("max_zoom_from_4k", 2.0))
 
     speech_language = project.brief().get("speech_language")
-    result = validate(plan, load_words(project), durations, platform, max_zoom, set(presets), speech_language)
+    rendered_plan = apply_to_plan(plan, load_patch(project.root, plan)) if with_patch else plan
+    result = validate(rendered_plan, load_words(project), durations, platform, max_zoom, set(presets),
+                      speech_language)
     return plan, result, platform, preset
