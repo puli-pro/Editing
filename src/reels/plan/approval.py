@@ -1,0 +1,77 @@
+"""Approval gate. `reels approve` hashes edit_plan.json into approved.json; `render --final`
+refuses unless the current plan has exactly that hash.
+
+`reels approve` also refuses to run without an interactive terminal. Claude Code's shell has
+none, so Claude cannot approve its own plan; you run it yourself in PowerShell. Phase 3 adds a
+hook and a permissions.deny rule on top of this.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+from datetime import datetime
+from pathlib import Path
+
+
+class ApprovalError(RuntimeError):
+    pass
+
+
+def plan_hash(plan_path: Path) -> str:
+    return hashlib.sha256(plan_path.read_bytes()).hexdigest()
+
+
+def check_approved(plan_path: Path, approved_path: Path) -> dict:
+    if not approved_path.exists():
+        raise ApprovalError("No approved.json. Review plan.md and the draft, then run "
+                            "`uv run reels approve <slug>` yourself in a terminal.")
+    approved = json.loads(approved_path.read_text(encoding="utf-8"))
+    current = plan_hash(plan_path)
+    if approved.get("plan_sha256") != current:
+        raise ApprovalError("edit_plan.json changed after it was approved. Review the change and run "
+                            "`uv run reels approve <slug>` again.")
+    return approved
+
+
+def is_interactive_console() -> bool:
+    """True only when a person can type into this process.
+
+    On Windows, isatty() is also True for the NUL device (what agent shells use for stdin), so
+    we additionally require GetConsoleMode to succeed on the stdin handle, which NUL fails.
+    """
+    if not sys.stdin or not sys.stdin.isatty():
+        return False
+    if sys.platform != "win32":
+        return True
+    import ctypes
+    import msvcrt
+
+    mode = ctypes.c_uint32()
+    handle = msvcrt.get_osfhandle(sys.stdin.fileno())
+    return bool(ctypes.windll.kernel32.GetConsoleMode(handle, ctypes.byref(mode)))
+
+
+def approve(plan_path: Path, approved_path: Path, summary: dict, interactive: bool | None = None,
+            ask=input) -> dict:
+    interactive = is_interactive_console() if interactive is None else interactive
+    if not interactive:
+        raise ApprovalError("`reels approve` must be run by you in an interactive terminal. "
+                            "It cannot be run by Claude or a script.")
+    print(f"Plan: {summary['segments']} segments, {summary['duration']:.1f} s, platform {summary['platform']}")
+    for line in summary["lines"]:
+        print(f"  {line}")
+    try:
+        answer = ask("Approve this plan for the final render? Type yes: ").strip().lower()
+    except EOFError:
+        raise ApprovalError("No answer received; not approved.") from None
+    if answer != "yes":
+        raise ApprovalError("Not approved.")
+    record = {
+        "plan_sha256": plan_hash(plan_path),
+        "approved_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "summary": summary,
+    }
+    approved_path.write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return record

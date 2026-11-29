@@ -1,0 +1,39 @@
+"""Load a project's plan with everything validation needs."""
+
+from __future__ import annotations
+
+import json
+
+from reels.asr.base import Word
+from reels.paths import find_repo_root
+from reels.plan.schema import Validation, validate
+from reels.project import Project, ProjectError, load_yaml
+
+
+def load_words(project: Project) -> list[Word]:
+    if not project.words_path.exists():
+        raise ProjectError(f"No {project.words_path.relative_to(project.root)}. Run `uv run reels ingest {project.slug}`.")
+    data = project.read_json(project.words_path)
+    return [Word(**w) for w in data["words"]]
+
+
+def load_and_validate(project: Project) -> tuple[dict, Validation, dict, dict]:
+    """Returns (plan, validation, platform spec, preset)."""
+    if not project.plan_path.exists():
+        raise ProjectError(f"No edit_plan.json in {project.root}. The reels-plan skill writes it.")
+    try:
+        plan = json.loads(project.plan_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ProjectError(f"edit_plan.json is not valid JSON: {exc}") from None
+
+    repo = find_repo_root()
+    presets = {p.stem: p for p in (repo / "presets").glob("*.yaml")}
+    preset = load_yaml(presets[plan["preset"]]) if plan.get("preset") in presets else {}
+    platform_file = repo / "platforms" / f"{plan.get('platform')}.yaml"
+    platform = load_yaml(platform_file) if platform_file.exists() else {}
+    probes = project.read_json(project.analysis / "probe.json")
+    durations = {name: p["duration"] for name, p in probes.items()}
+    max_zoom = float((preset.get("punch_in") or {}).get("max_zoom_from_4k", 2.0))
+
+    result = validate(plan, load_words(project), durations, platform, max_zoom, set(presets))
+    return plan, result, platform, preset

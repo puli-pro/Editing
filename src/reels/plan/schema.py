@@ -1,0 +1,171 @@
+"""edit_plan.json v1: the contract between Claude (who writes it) and the renderer.
+
+Times never appear as seconds: segments are word ranges. `resolve()` turns them into exact
+source times right before rendering, so a re-transcription or a nudge never leaves a cut
+inside a word.
+
+    {
+      "schema_version": 1,
+      "platform": "reels",                 # reels | shorts
+      "preset": "clean-punch",             # presets/<name>.yaml
+      "segments": [
+        {"id": "hook", "from_word": "w_0031", "to_word": "w_0040",
+         "zoom": 1.0, "center": null, "pad_ms": [60, 120],
+         "reason": "Last clean take of the hook; first word lands at 0.06 s"}
+      ],
+      "captions": {"enabled": true, "words_per_card": 3},
+      "word_overrides": {"w_0042": "Claude"}
+    }
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from reels.asr.base import Word
+
+SCHEMA_VERSION = 1
+PLATFORMS = ("reels", "shorts")
+PAD_MS_DEFAULT = (60, 120)       # before the first word, after the last word
+PAD_MS_MAX = 300
+MIN_GAP_S = 0.02                 # never let padding reach into the neighbouring word
+FPS = 30
+
+
+@dataclass
+class Resolved:
+    id: str
+    source: str
+    start: float
+    end: float
+    zoom: float
+    center: dict | None
+    word_ids: list[str]
+    text: str
+    reason: str
+    frames: int = 0
+
+    @property
+    def duration(self) -> float:
+        """Exactly `frames` frames long, so audio and video segments match to the sample."""
+        return self.frames / FPS if self.frames else self.end - self.start
+
+
+@dataclass
+class Validation:
+    errors: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+    segments: list[Resolved] = field(default_factory=list)
+
+    @property
+    def ok(self) -> bool:
+        return not self.errors
+
+    @property
+    def duration(self) -> float:
+        return sum(s.duration for s in self.segments)
+
+
+def _num(word_id: str) -> int | None:
+    try:
+        prefix, n = word_id.split("_")
+        return int(n) if prefix == "w" else None
+    except (ValueError, AttributeError):
+        return None
+
+
+def validate(plan: dict, words: list[Word], durations: dict[str, float], platform: dict,
+             max_zoom: float, presets: set[str]) -> Validation:
+    v = Validation()
+    by_id = {w.id: w for w in words}
+    order = {w.id: i for i, w in enumerate(words)}
+
+    if plan.get("schema_version") != SCHEMA_VERSION:
+        v.errors.append(f"schema_version must be {SCHEMA_VERSION}")
+    if plan.get("platform") not in PLATFORMS:
+        v.errors.append(f"platform must be one of {PLATFORMS}")
+    if plan.get("preset") not in presets:
+        v.errors.append(f"preset {plan.get('preset')!r} not found in presets/ (have: {', '.join(sorted(presets))})")
+
+    segments = plan.get("segments")
+    if not isinstance(segments, list) or not segments:
+        v.errors.append("segments must be a non-empty list")
+        return v
+
+    seen_ids: set[str] = set()
+    for i, seg in enumerate(segments, 1):
+        label = f"segment {i} ({seg.get('id', '?')})"
+        sid = seg.get("id")
+        if not sid or sid in seen_ids:
+            v.errors.append(f"{label}: needs a unique id")
+        seen_ids.add(sid)
+        a, b = seg.get("from_word"), seg.get("to_word")
+        if a not in by_id or b not in by_id:
+            v.errors.append(f"{label}: from_word/to_word must be existing word IDs (got {a!r}, {b!r})")
+            continue
+        wa, wb = by_id[a], by_id[b]
+        if wa.source != wb.source:
+            v.errors.append(f"{label}: from_word and to_word are in different takes ({wa.source}, {wb.source})")
+            continue
+        if order[a] > order[b]:
+            v.errors.append(f"{label}: from_word {a} comes after to_word {b}")
+            continue
+        if not str(seg.get("reason", "")).strip():
+            v.errors.append(f"{label}: give a reason for this segment")
+
+        zoom = float(seg.get("zoom", 1.0))
+        if not 1.0 <= zoom <= max_zoom:
+            v.errors.append(f"{label}: zoom {zoom} outside 1.0-{max_zoom}")
+        center = seg.get("center")
+        if center is not None and not (0 <= center.get("x", -1) <= 1 and 0 <= center.get("y", -1) <= 1):
+            v.errors.append(f"{label}: center needs x and y between 0 and 1")
+        pad = seg.get("pad_ms", PAD_MS_DEFAULT)
+        if not (isinstance(pad, (list, tuple)) and len(pad) == 2 and all(0 <= p <= PAD_MS_MAX for p in pad)):
+            v.errors.append(f"{label}: pad_ms must be [before, after], each 0-{PAD_MS_MAX}")
+            pad = PAD_MS_DEFAULT
+
+        span = words[order[a]:order[b] + 1]
+        prev_w = words[order[a] - 1] if order[a] > 0 and words[order[a] - 1].source == wa.source else None
+        next_w = words[order[b] + 1] if order[b] + 1 < len(words) and words[order[b] + 1].source == wb.source else None
+        start = wa.start - pad[0] / 1000
+        if prev_w:
+            start = max(start, prev_w.end + MIN_GAP_S)
+        end = wb.end + pad[1] / 1000
+        if next_w:
+            end = min(end, next_w.start - MIN_GAP_S)
+        end = min(end, durations.get(wa.source, end))
+        start = round(max(start, 0.0), 4)
+        # Whole frames, so audio and video segments have identical length.
+        frames = max(1, round((end - start) * FPS))
+        v.segments.append(Resolved(sid, wa.source, start, round(start + frames / FPS, 4), zoom, center,
+                                   [w.id for w in span], " ".join(w.text for w in span), seg.get("reason", ""),
+                                   frames))
+
+    for wid, text in (plan.get("word_overrides") or {}).items():
+        if wid not in by_id:
+            v.errors.append(f"word_overrides: {wid} is not a word ID")
+        elif not str(text).strip():
+            v.errors.append(f"word_overrides: {wid} has empty text")
+
+    caps = plan.get("captions") or {}
+    wpc = caps.get("words_per_card")
+    if wpc is not None and not (isinstance(wpc, int) and 1 <= wpc <= 4):
+        v.errors.append("captions.words_per_card must be 1-4")
+
+    total = v.duration
+    lo, hi = (platform.get("length_seconds") or {}).get("target", [15, 60])
+    hard_max = (platform.get("length_seconds") or {}).get("max", 180)
+    if total > hard_max:
+        v.errors.append(f"total {total:.1f} s is over the platform maximum of {hard_max} s")
+    elif not lo <= total <= hi:
+        v.warnings.append(f"total {total:.1f} s is outside the {lo}-{hi} s target")
+
+    per_source: dict[str, list[Resolved]] = {}
+    for s in v.segments:
+        per_source.setdefault(s.source, []).append(s)
+    for src, segs in per_source.items():
+        segs = sorted(segs, key=lambda s: s.start)
+        for x, y in zip(segs, segs[1:]):
+            if y.start < x.end:
+                v.warnings.append(f"segments {x.id} and {y.id} overlap in {src}; the same words will play twice")
+    return v
