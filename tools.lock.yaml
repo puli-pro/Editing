@@ -1,0 +1,29 @@
+# Exact versions this repo is tested with. Phase 0 fills in `pinned` after measuring.
+# Never upgrade a pinned tool without re-running the golden clips.
+recorded: 2026-11-29
+machine: Windows 11, RTX 3050 6GB Laptop (driver 581.95), i5-13450HX, 16 GB RAM
+
+installed:
+  python: 3.11.9
+  node: 22.14.0
+  git: 2.48.1.windows.1
+
+to_install:            # version seen in research; pin after the Phase 0 measurement
+  ffmpeg: { source: "winget Gyan.FFmpeg (full build)", pinned: null }
+  faster-whisper: { pinned: null }
+  ctranslate2: { needs: "CUDA 12 + cuDNN 9 (pin 4.4.0 only if stuck on cuDNN 8)", pinned: null }
+  nvidia-cudnn-cu12: { range: "9.*", pinned: null }
+
+later_phases:
+  pyscenedetect: { researched: 0.7.3, phase: 1 }
+  mediapipe: { researched: 0.10.35, phase: 1, note: "CPU-only wheel on Windows" }
+  hyperframes: { researched: null, phase: 5, note: "pin exact version and commit SHA" }
+  earshot: { researched: null, phase: 6, note: "install from Git, not PyPI (name taken)" }
+  onnxruntime-gpu: { researched: null, phase: 7, note: "never alongside onnxruntime / onnxruntime-directml" }
+  rvm-mobilenetv3: { licence: GPL-3.0, phase: 7, note: "download to models/, never commit" }
+
+asr_candidates:        # Phase 0 bake-off
+  faster-whisper-large-v3-turbo: { licence: MIT }
+  indicwhisper-telugu: { licence: MIT, source: "AI4Bharat Vistaar" }
+  indicconformer-te: { licence: MIT }
+  sarvam-saaras-v4: { licence: commercial API }

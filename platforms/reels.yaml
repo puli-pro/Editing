@@ -1,0 +1,26 @@
+# Instagram Reels: what `reels qa` enforces (Phase 3). Sources: docs/plan.md, "open decisions".
+# Meta publishes safe zones only as ad-placement percentages; no official organic pixel zones exist.
+# Treat zone numbers as tunable and confirm against a real upload.
+platform: reels
+output:
+  width: 1080
+  height: 1920
+  fps: 30                 # constant frame rate, at least 30
+  video_codec: h264       # High profile, yuv420p
+  pix_fmt: yuv420p
+  audio_codec: aac
+  audio_rate: 48000
+  bitrate_mbps: [8, 16]   # judgement, not a platform figure
+length_seconds:
+  target: [15, 60]
+  max: 180                # Reels allow up to 3 minutes since January 2025
+loudness:
+  integrated_lufs: -14    # +/- 1; secondary-source target, no platform publishes one
+  tolerance: 1
+  true_peak_dbtp: -1
+safe_zone:                # captions and the face must stay inside this box (pixels, 1080x1920)
+  x: [65, 1015]
+  y: [270, 1250]          # about 270 px top UI, about 670 px bottom UI (Meta ad-zone percentages)
+music:
+  in_app_library_commercial: false   # Instagram's general library is personal / non-commercial
+  require_licence_record: true

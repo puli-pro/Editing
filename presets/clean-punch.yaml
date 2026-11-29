@@ -1,0 +1,27 @@
+# Clean Punch: the default look for talking-head reels. DRAFT: the numbers are a synthesis of
+# vendor data and editor guidance (docs/plan.md), not measured optima. Tune after the golden clips.
+name: clean-punch
+status: draft
+intent: Fast, clear, face-first. Something changes every few seconds, but only when the idea changes.
+pacing:
+  cut_pauses_longer_than_ms: [250, 400]
+  first_word_by_s: 0.3            # face on screen from frame 1
+  visual_change_every_s: [2.5, 4.0]
+  allow_hold_up_to_s: 8           # when a shot is developing
+punch_in:
+  pattern: alternate              # 100% then 110-120%, on idea changes
+  zoom: [1.10, 1.20]
+  max_zoom_from_4k: 1.78          # beyond this a 4K source starts upscaling at 1080x1920
+captions:
+  words_per_card: [1, 3]
+  animation: pop                  # per-word fill + scale pop (ASS \kf + \t)
+  colour: "#FFFFFF"
+  stroke: "#000000"
+  accent: "#FFD400"               # 1-2 key words per line only
+  font_latin: Montserrat
+  font_telugu: Noto Sans Telugu
+  position: lower-third           # always inside the platform safe zone
+audio:
+  music: none                     # add music in-app
+  sfx: subtle whoosh on punch-ins only
+ending: loop                      # last line flows back into the first frame

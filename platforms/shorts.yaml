@@ -1,0 +1,26 @@
+# YouTube Shorts: what `reels qa` enforces (Phase 3). Sources: docs/plan.md, "open decisions".
+platform: shorts
+output:
+  width: 1080
+  height: 1920
+  fps: 30
+  video_codec: h264
+  pix_fmt: yuv420p
+  audio_codec: aac
+  audio_rate: 48000
+  bitrate_mbps: [8, 16]
+length_seconds:
+  target: [15, 60]
+  max: 180
+  # A Short over 60 s with ANY copyright claim is blocked globally (YouTube Help 15424877).
+  warn_music_over: 60
+loudness:
+  integrated_lufs: -14
+  tolerance: 1
+  true_peak_dbtp: -1
+safe_zone:
+  x: [65, 940]            # keeps clear of the right-hand like/comment/share column
+  y: [270, 1250]
+music:
+  youtube_audio_library: allowed     # monetisable on YouTube, no Content ID claims
+  require_licence_record: true
