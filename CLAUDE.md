@@ -27,7 +27,7 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 | `reels plan validate <slug>` | Checks edit_plan.json against the schema | 1 |
 | `reels approve <slug>` | User only. Hashes the plan into approved.json | 1 |
 | `reels render <slug> --draft / --final` | One-pass FFmpeg render | 1 |
-| `reels qa <slug>` | Deterministic checks + contact sheet | 3 |
+| `reels qa <slug> [--fix]` | Spec, loudness, safe zone, face cover, sync; sheet.jpg; --fix patches and re-drafts | 3 |
 | `reels refs analyze <ref-id>` | Measures a reference reel | 5 |
 | `reels insert` / `reels cutout` | HyperFrames insert / windowed matte | 5 / 7 |
 

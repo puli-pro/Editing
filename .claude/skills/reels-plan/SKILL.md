@@ -26,8 +26,11 @@ description: Plans a 9:16 talking-head reel (Instagram Reels, YouTube Shorts) fr
    - `edit_plan.json`, exactly as in [references/edit-plan-schema.md](references/edit-plan-schema.md).
    - `plan.md`: one line per segment with the spoken text and its reason, then the total length and anything you were unsure about.
 8. **Validate.** `uv run reels plan validate <slug>`. It prints the exact text each segment resolves to. Read it: wrong text means a wrong word ID. Fix and re-run until it says `plan is valid`.
-9. **Draft.** `uv run reels render <slug> --draft` (always allowed), then `uv run reels qa <slug>`
-   (caption drift). Tell the user the draft path and the qa result. If qa fails, report it; do not hide it.
+9. **Draft and check.** `uv run reels render <slug> --draft` (always allowed), then `uv run reels qa <slug> --fix`.
+   It fixes mechanical problems itself (loudness, caption width) through qa_patch.json. If it still fails
+   (caption over a face, sync), change the plan: less zoom or a `center` that puts the face higher.
+   Then ask the `frame-qa` subagent to review `qa/sheet.jpg`; never open the sheet in the main conversation.
+   Tell the user the draft path, the QA result and frame-qa's verdict. Never hide a failure.
 10. **Stop.** Ask the user to watch the draft and either give notes or run, in their own terminal:
     `uv run reels approve <slug>` then `uv run reels render <slug> --final`.
     If they give notes, change `edit_plan.json`, re-validate, re-draft. Any change after approval needs a new approval; that is expected.

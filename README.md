@@ -7,8 +7,8 @@ Claude reads those measurements, picks the best takes and writes an edit plan.
 **You approve the plan.** Then FFmpeg renders it, the program checks its own work, and
 Claude reviews a single contact sheet before you see the result.
 
-> **Status: Phase 1 built.** Ingest, plan, approval gate and one-pass render work end to end.
-> Waiting on a real clip for the exit test. See [docs/phases.md](docs/phases.md).
+> **Status: Phases 0-3 done.** Ingest, Telugu/English captions, plan, approval gate, render and QA
+> work end to end, tested on real footage. See [docs/phases.md](docs/phases.md).
 
 ## Make a reel
 

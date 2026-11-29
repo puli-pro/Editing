@@ -8,7 +8,7 @@ Durations are estimates. Full detail: [plan.md](plan.md), "Phased build plan".
 | 0 | Setup, `reels doctor`, measured speeds, Telugu speech-to-text bake-off | **Done, except the Telugu decision** (needs your recordings) |
 | 1 | One working reel: ingest, minimal `reels-plan`, CLI approval gate, one-pass FFmpeg render | **Done** (tested on real footage) |
 | 2 | Telugu transcription and synced captions | **Done** (Telugu on your own voice still to confirm) |
-| 3 | Editing checks, QA loop, approval hooks | Not started |
+| 3 | Editing checks, QA loop, approval hooks | **Done** |
 | 4 | Three core skills complete, with trigger tests | Not started |
 | 5 | Styles, motion graphics, Reference Intelligence v1 | Not started |
 | 6 | Sound effects and advanced effects | Not started |
@@ -89,3 +89,29 @@ Found and fixed:
 4. Seven identical upscaling warnings -> one
 
 Still open: Telugu on your own recordings, and a real 4K phone clip of you (sharpness of punch-ins).
+
+## Phase 3
+
+### Built
+- [x] `reels qa <slug>`: spec (ffprobe), loudness (ebur128), caption safe zone (measured from the
+  rendered caption layer), captions over faces (faces mapped through each crop), caption sync
+- [x] `qa/sheet.jpg`: 12 frames with the safe zone outlined, for the `frame-qa` subagent
+- [x] `qa_patch.json`: caption nudge, gain, words per card, cut padding, within fixed limits;
+  drafts and finals apply it and the approval hash never changes
+- [x] `reels qa --fix`: patch, re-render the draft, re-check, at most 2 loops
+- [x] `.claude/settings.json`: deny edits to approved.json and reads of .env; PreToolUse hook refuses
+  `reels approve`, writes to approved.json and unapproved `render --final`; SessionStart hook restores state
+- [x] `frame-qa` subagent (haiku, read-only)
+
+### Exit test (`scripts/qa_selftest.py real-nasa real-portrait`)
+| Planted defect | Result |
+|---|---|
+| Audio at -20 LUFS | Caught (-20.4 LUFS) |
+| 25 fps file | Caught |
+| Speech 300 ms late against captions | Caught (offset +302 ms) |
+| Caption across a face | Caught (25 cards); confirmed by eye on the sheet |
+| QA fix keeps approval | Pass: fix loop took -17.3 to -14.0 LUFS, edit_plan.json hash unchanged |
+| Claude cannot approve or render final | Pass: hook denies (tested end to end), CLI refuses without a console |
+
+Found while testing: the hook failed open on a byte-order mark in its input; a caption across the eyes
+of a large face passed an area rule; the gain fix ignored the patch already in effect. All fixed.
