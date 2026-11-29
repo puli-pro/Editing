@@ -108,6 +108,8 @@ def run_bench(audio: Path, engine_name: str, language: str | None, **engine_kwar
 
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     device = transcript.meta.get("device", "na")
+    if transcript.meta.get("mode", "").startswith("batched"):
+        device += "-batched"
     out_dir = find_repo_root() / ".cache" / "bench" / f"{stamp}-{engine_name}-{transcript.model.replace('/', '_')}-{device}"
     out_dir.mkdir(parents=True, exist_ok=True)
     transcript.write(out_dir / "words.json")

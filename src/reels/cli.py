@@ -84,6 +84,8 @@ def _build_parser() -> argparse.ArgumentParser:
         ap.add_argument("--device", default=None, choices=["cuda", "cpu"])
         ap.add_argument("--compute-type", default=None, help="faster-whisper: int8_float16, float16, int8")
         ap.add_argument("--language", default=None, help="te, en, or omit to auto-detect")
+        ap.add_argument("--batched", action="store_true", help="faster-whisper: VAD chunks decoded separately")
+        ap.add_argument("--chunk-length", type=int, default=None, help="faster-whisper batched: max chunk seconds")
         if name == "transcribe":
             ap.add_argument("--out", required=True, help="Path of the words.json to write")
 
@@ -105,7 +107,8 @@ def _asr(args: argparse.Namespace) -> int:
     if not audio.is_file():
         print(f"No such file: {audio}", file=sys.stderr)
         return 1
-    kwargs = {"model": args.model, "device": args.device, "compute_type": args.compute_type}
+    kwargs = {"model": args.model, "device": args.device, "compute_type": args.compute_type,
+              "batched": args.batched or None, "chunk_length": args.chunk_length}
     if args.asr_command == "bench":
         from reels.asr.bench import run_bench
 

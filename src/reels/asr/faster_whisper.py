@@ -12,9 +12,16 @@ class FasterWhisperEngine:
     name = "faster-whisper"
 
     def __init__(self, model: str = "large-v3-turbo", device: str = "cuda",
-                 compute_type: str | None = None, beam_size: int = 5, hotwords: str | None = None):
+                 compute_type: str | None = None, beam_size: int = 5, hotwords: str | None = None,
+                 batched: bool = False, chunk_length: int | None = None, batch_size: int = 4):
         self.model = model
         self.device = device
+        # Batched mode cuts the audio at speech pauses (VAD) into chunks of up to `chunk_length`
+        # seconds and decodes each on its own. Fine-tunes trained on short utterances
+        # (IndicWhisper) skip whole sentences in long-form mode; this mode fixes that.
+        self.batched = batched
+        self.chunk_length = chunk_length
+        self.batch_size = batch_size
         # Prepended to every 30 s window (unlike initial_prompt, which only primes the first):
         # carries spelling of names and nudges consistent casing and punctuation.
         self.hotwords = hotwords
@@ -34,6 +41,20 @@ class FasterWhisperEngine:
     def transcribe(self, audio: Path, language: str | None) -> Transcript:
         if self._model is None:
             self.load()
+        if self.batched:
+            from faster_whisper import BatchedInferencePipeline
+
+            segments_iter, info = BatchedInferencePipeline(self._model).transcribe(
+                str(audio),
+                language=language,
+                beam_size=self.beam_size,
+                batch_size=self.batch_size,
+                word_timestamps=True,
+                vad_filter=True,
+                chunk_length=self.chunk_length,
+                hotwords=self.hotwords,
+            )
+            return self._collect(audio, segments_iter, info)
         segments_iter, info = self._model.transcribe(
             str(audio),
             language=language,
@@ -49,6 +70,9 @@ class FasterWhisperEngine:
             hallucination_silence_threshold=2.0,
             hotwords=self.hotwords,
         )
+        return self._collect(audio, segments_iter, info)
+
+    def _collect(self, audio: Path, segments_iter, info) -> Transcript:
         words: list[Word] = []
         segments: list[Segment] = []
         for seg in segments_iter:  # generator: decoding happens while iterating
@@ -69,6 +93,7 @@ class FasterWhisperEngine:
             segments=segments,
             word_timestamps="native",
             meta={"device": self.device, "compute_type": self.compute_type, "hotwords": self.hotwords,
+                  "mode": f"batched(chunk={self.chunk_length or 30})" if self.batched else "sequential",
                   "language_probability": round(info.language_probability, 3)},
         )
 
