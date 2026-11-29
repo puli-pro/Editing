@@ -16,6 +16,7 @@ from datetime import datetime
 from pathlib import Path
 
 from reels.ff import FFmpegError, run, tool
+from reels.ingest.faces import speaker_center
 from reels.paths import find_repo_root
 from reels.plan.approval import check_approved
 from reels.plan.load import load_and_validate, load_words
@@ -82,13 +83,21 @@ def run_render(slug: str, final: bool, log=print) -> Path:
     sources = {name: str(project.raw / name) for name in probes}
     segments = result.segments
 
-    crops = []
+    crops, soft, framing = [], [], []
     for s in segments:
         p = probes[s.source]
-        center = s.center or (faces.get(s.source) or {}).get("center")
+        if s.center:
+            center, how = s.center, "plan"
+        else:
+            center, how = speaker_center(faces.get(s.source) or {}, s.start, s.end)
+        framing.append(how)
         crops.append(crop_for(p["width"], p["height"], s.zoom, center))
         if p["height"] / s.zoom < OUT_H * 0.98:
-            log(f"warning: segment {s.id} zoom {s.zoom} upscales a {p['height']}p source; image will soften")
+            soft.append(s.id)
+    if soft:
+        heights = sorted({probes[s.source]["height"] for s in segments if s.id in soft})
+        log(f"warning: {len(soft)} of {len(segments)} segments upscale a {'/'.join(map(str, heights))}p source "
+            f"to 1920 high; the image will be soft. Film in 4K for sharp punch-ins.")
 
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     out_dir = project.renders / ("final" if final else "draft")
@@ -127,7 +136,7 @@ def run_render(slug: str, final: bool, log=print) -> Path:
         "encoder": "h264_nvenc" if nvenc else "libx264", "seconds": round(time.perf_counter() - t0, 1),
         "duration": round(result.duration, 3), "loudnorm": loudnorm,
         "segments": [{"id": s.id, "source": s.source, "start": s.start, "end": s.end, "zoom": s.zoom,
-                      "crop": c.__dict__} for s, c in zip(segments, crops)],
+                      "crop": c.__dict__, "framing": how} for s, c, how in zip(segments, crops, framing)],
     }
     (out_dir / (out_path.stem + ".render.json")).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     log(f"rendered {out_path} ({result.duration:.1f} s, {report['encoder']}, {report['seconds']} s)")
