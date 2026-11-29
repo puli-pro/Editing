@@ -13,10 +13,11 @@ import sys
 from reels import __version__
 
 EXIT_NOT_BUILT = 2
+BUILT = {"ingest", "plan validate", "approve", "render"}
 
 # command name -> (phase that builds it, one-line help)
 PLANNED: dict[str, tuple[int, str]] = {
-    "ingest": (1, "Proxy, words.json, silence map, face boxes, takes_packed.md"),
+    "ingest": (1, "Probe, speech audio, words.json, silences, face boxes, takes_packed.md"),
     "plan validate": (1, "Check edit_plan.json against the schema"),
     "approve": (1, "Hash edit_plan.json into approved.json (you run this, never Claude)"),
     "render": (1, "One-pass FFmpeg render: --draft is always allowed, --final needs approval"),
@@ -49,11 +50,14 @@ def _build_parser() -> argparse.ArgumentParser:
     doctor.add_argument("--no-write", action="store_true", help="Do not write .platform.json")
 
     def slug_cmd(name: str, phase_help: str) -> argparse.ArgumentParser:
-        p = sub.add_parser(name, help=f"[Phase {PLANNED[name][0]}] {phase_help}")
+        p = sub.add_parser(name, help=phase_help if name in BUILT else f"[Phase {PLANNED[name][0]}] {phase_help}")
         p.add_argument("slug", help="Project folder name under projects/")
         return p
 
-    slug_cmd("ingest", PLANNED["ingest"][1])
+    new = sub.add_parser("new", help="Create projects/<slug>/ from the template")
+    new.add_argument("slug")
+    ingest = slug_cmd("ingest", PLANNED["ingest"][1])
+    ingest.add_argument("--force", action="store_true", help="Redo even if the takes are unchanged")
     slug_cmd("approve", PLANNED["approve"][1])
     render = slug_cmd("render", PLANNED["render"][1])
     mode = render.add_mutually_exclusive_group(required=True)
@@ -66,7 +70,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
     plan = sub.add_parser("plan", help="Edit plan tools")
     plan_sub = plan.add_subparsers(dest="plan_command", metavar="<plan command>", required=True)
-    pv = plan_sub.add_parser("validate", help=f"[Phase 1] {PLANNED['plan validate'][1]}")
+    pv = plan_sub.add_parser("validate", help=PLANNED["plan validate"][1])
     pv.add_argument("slug")
 
     asr = sub.add_parser("asr", help="Speech-to-text: transcribe and benchmark engines (Phase 0)")
@@ -118,6 +122,98 @@ def _asr(args: argparse.Namespace) -> int:
     return 0
 
 
+def _phase1(args: argparse.Namespace) -> int:
+    from reels.ff import FFmpegError
+    from reels.plan.approval import ApprovalError
+    from reels.project import ProjectError
+
+    try:
+        if args.command == "new":
+            return _new(args.slug)
+        if args.command == "ingest":
+            from reels.ingest.run import run_ingest
+
+            run_ingest(args.slug, force=args.force)
+            return 0
+        if args.command == "plan":
+            return _plan_validate(args.slug)
+        if args.command == "approve":
+            return _approve(args.slug)
+        if args.command == "render":
+            from reels.render.run import run_render
+
+            run_render(args.slug, final=args.final)
+            return 0
+    except (ProjectError, ApprovalError, FFmpegError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    return 1
+
+
+def _new(slug: str) -> int:
+    import re
+    import shutil
+
+    from reels.paths import find_repo_root
+
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,60}", slug):
+        print("error: use a short lowercase slug like `morning-routine` (letters, digits, hyphens)", file=sys.stderr)
+        return 1
+    repo = find_repo_root()
+    dest = repo / "projects" / slug
+    if dest.exists():
+        print(f"error: {dest} already exists", file=sys.stderr)
+        return 1
+    shutil.copytree(repo / "projects" / "_template", dest)
+    (dest / "raw").mkdir(exist_ok=True)
+    print(f"Created {dest}")
+    print("  1. Put your takes in raw/")
+    print("  2. Fill in brief.yaml")
+    print(f"  3. uv run reels ingest {slug}")
+    return 0
+
+
+def _summary(result, plan: dict) -> dict:
+    return {
+        "segments": len(result.segments),
+        "duration": round(result.duration, 2),
+        "platform": plan.get("platform"),
+        "lines": [f"{s.id:>10}  {s.source}  {s.start:7.2f}-{s.end:7.2f}  zoom {s.zoom:<4}  {s.text}"
+                  for s in result.segments],
+    }
+
+
+def _plan_validate(slug: str) -> int:
+    from reels.plan.load import load_and_validate
+    from reels.project import Project
+
+    plan, result, _, _ = load_and_validate(Project.open(slug))
+    for line in _summary(result, plan)["lines"]:
+        print(line)
+    print(f"total {result.duration:.2f} s in {len(result.segments)} segments")
+    for w in result.warnings:
+        print(f"warning: {w}")
+    for e in result.errors:
+        print(f"error: {e}")
+    print("plan is valid" if result.ok else f"plan has {len(result.errors)} error(s)")
+    return 0 if result.ok else 1
+
+
+def _approve(slug: str) -> int:
+    from reels.plan.approval import approve
+    from reels.plan.load import load_and_validate
+    from reels.project import Project
+
+    project = Project.open(slug)
+    plan, result, _, _ = load_and_validate(project)
+    if not result.ok:
+        print("error: the plan has errors; run `uv run reels plan validate` first", file=sys.stderr)
+        return 1
+    approve(project.plan_path, project.approved_path, _summary(result, plan))
+    print(f"Approved. Final render: uv run reels render {slug} --final")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     from reels.env import load_env
     from reels.paths import find_repo_root
@@ -135,8 +231,8 @@ def main(argv: list[str] | None = None) -> int:
         return run_doctor(as_json=args.json, write=not args.no_write)
     if args.command == "asr":
         return _asr(args)
-    if args.command == "plan":
-        return _not_built(f"plan {args.plan_command}")
+    if args.command in ("new", "ingest", "plan", "approve", "render"):
+        return _phase1(args)
     if args.command == "refs":
         return _not_built(f"refs {args.refs_command}")
     return _not_built(args.command)
