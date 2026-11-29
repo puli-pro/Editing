@@ -119,6 +119,10 @@ def _asr(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    from reels.env import load_env
+    from reels.paths import find_repo_root
+
+    load_env(find_repo_root() / ".env")
     parser = _build_parser()
     args = parser.parse_args(argv)
 

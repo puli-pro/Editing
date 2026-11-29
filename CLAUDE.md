@@ -12,6 +12,7 @@ This repo turns raw 9:16 talking-head takes into finished Reels/Shorts.
 5. Run GPU steps one at a time (6 GB VRAM). Never commit footage, renders, models or `.platform.json`.
 6. Every font, sound and music file needs a row in its folder's `LICENSES.csv`.
 7. Open files with `encoding="utf-8"`. Call FFmpeg with argument lists, never shell strings.
+8. Never read, print, copy or commit `.env`. Tokens reach code only through environment variables (`reels` loads `.env` itself). If a token is needed, ask the user to add it to `.env`.
 
 ## Commands
 Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m unittest discover -s tests`.
