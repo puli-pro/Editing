@@ -1,0 +1,13 @@
+# Copy this folder to projects/<slug>/ and fill in. Claude asks only about what is blank.
+platform: reels            # reels | shorts | both
+target_seconds: 45         # 15-60
+goal: ""                   # views | followers | sales | brand
+audience: ""
+tone: ""                   # e.g. warm, direct, playful
+preset: clean-punch        # see presets/
+speech_language: te        # te | te-en (Tenglish) | en | hi-en
+caption_mode: te-script    # te-script | english | tenglish
+must_keep: []              # lines or moments that must stay
+call_to_action: ""
+rights:
+  music: none              # none | licensed (needs a row in music/LICENSES.csv)

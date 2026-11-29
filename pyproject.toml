@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reels"
+version = "0.0.1"
+description = "Claude-directed editor for 9:16 talking-head Reels and Shorts"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+# Phase 0 core uses the standard library only. Each phase adds what it needs.
+dependencies = []
+
+[project.optional-dependencies]
+# Phase 0 measurement: GPU speech-to-text. CTranslate2 needs CUDA 12 + cuDNN 9;
+# the NVIDIA libraries come as pip packages, so no CUDA Toolkit install is needed.
+asr = [
+    "faster-whisper",
+    "nvidia-cublas-cu12",
+    "nvidia-cudnn-cu12==9.*",
+]
+
+[project.scripts]
+reels = "reels.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
