@@ -8,7 +8,8 @@ description: Plans a 9:16 talking-head reel (Instagram Reels, YouTube Shorts) fr
 ## Hard rules (read first)
 1. **Never run `reels approve`, and never create, edit or delete `approved.json`.** The user runs `uv run reels approve <slug>` in their own terminal. Do not use any terminal tool to type it for them.
 2. Segments are word ranges (`from_word`, `to_word`). Never write seconds into `edit_plan.json`.
-3. Never edit `analysis/words.json`. Fix caption text with `word_overrides`.
+3. Never edit `analysis/words.json`. Fix caption text with `word_overrides`, recording what it replaced:
+   `"w_0042": {"text": "Claude", "was": "cloud"}`.
 4. Every segment needs a `reason` the user can read in one breath.
 5. Read `takes_packed.md`. Do not open `words.json` whole; look up single IDs only when the markers are not enough.
 
@@ -25,10 +26,17 @@ description: Plans a 9:16 talking-head reel (Instagram Reels, YouTube Shorts) fr
    - `edit_plan.json`, exactly as in [references/edit-plan-schema.md](references/edit-plan-schema.md).
    - `plan.md`: one line per segment with the spoken text and its reason, then the total length and anything you were unsure about.
 8. **Validate.** `uv run reels plan validate <slug>`. It prints the exact text each segment resolves to. Read it: wrong text means a wrong word ID. Fix and re-run until it says `plan is valid`.
-9. **Draft.** `uv run reels render <slug> --draft` (always allowed). Tell the user the draft path.
+9. **Draft.** `uv run reels render <slug> --draft` (always allowed), then `uv run reels qa <slug>`
+   (caption drift). Tell the user the draft path and the qa result. If qa fails, report it; do not hide it.
 10. **Stop.** Ask the user to watch the draft and either give notes or run, in their own terminal:
     `uv run reels approve <slug>` then `uv run reels render <slug> --final`.
     If they give notes, change `edit_plan.json`, re-validate, re-draft. Any change after approval needs a new approval; that is expected.
 
-## Telugu
-Until the speech-to-text bake-off finishes, Telugu is transcribed by stock Whisper: expect wrong words. Judge takes by timing and pauses as much as text, and list suspected caption fixes for the user instead of guessing.
+## Captions and Telugu
+- `captions.mode`: `te-script` (Telugu as spoken), `tenglish` (Telugu in Latin letters, e.g. namaskaaram), or
+  `english` (English speech only; there is no translation). Default follows the brief's `speech_language`.
+- Telugu is transcribed by a Telugu Whisper fine-tune (provisional). Expect some wrong words: judge takes by
+  timing and pauses too, and list suspected caption fixes for the user instead of guessing.
+- English words inside Telugu speech come out in Telugu script; in `tenglish` mode they come out phonetic
+  (అప్లై -> aplai). Fix the ones that matter with `word_overrides`.
+- Framing follows the person talking in each segment automatically; set `center` only to override it.

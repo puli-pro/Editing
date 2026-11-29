@@ -50,6 +50,32 @@ not yet checked by ear.
 Noto Sans Telugu Bold through libass with `shaping=complex` renders conjuncts and vowel signs
 correctly (checked on frames: అప్లై, చేయాల్సిన, షెంగిన్).
 
+## Word timing (Phase 2)
+
+Ground truth: the Windows synthesizer reports each word's audio position (`scripts/make_tts_truth.ps1`,
+16 kHz so its clock matches the file). English, faster-whisper large-v3-turbo:
+
+| | All words median | All within 100 ms | After a pause median | After a pause within 100 ms |
+|---|---|---|---|---|
+| Raw | 50 ms | 79% | 420 ms (early) | 6% |
+| Snapped to audio | 35 ms | 94% | 28 ms | 100% |
+
+Telugu (FLEURS, vasista22, onset check at -55 dB): median 195 ms -> 30 ms, within 100 ms 32% -> 75%.
+The snap threshold is the recording's noise floor + 15 dB (a fixed -40 dB moved soft onsets ~190 ms late).
+
+## Caption drift on the finished render (`reels qa`)
+
+| Project | Offset | Median | Within 100 ms |
+|---|---|---|---|
+| Synthetic English (TTS) | -9 ms | 8 ms | 97% |
+| Real footage (NASA, English) | +0 ms | 7 ms | 99% |
+| Synthetic Telugu (FLEURS) | -1 ms | 8 ms | 91% (jitter both ways) |
+
+## Face analysis
+
+Tiled Face Detector + per-face Landmarker (jawOpen), 3 fps, CPU: about 20 s for 2.5 min of 720p.
+Faces found in 96% of frames on a wide two-person interview, 100% on a portrait clip.
+
 ## Render
 
 46.4 s draft, 7 segments from two 2160x3840 30 fps takes: 8.9-9.2 s with CPU libx264 `veryfast`
@@ -59,4 +85,4 @@ correctly (checked on frames: అప్లై, చేయాల్సిన, ష�
 
 - Telugu accuracy on your own talking-head speech (needs your recordings)
 - NVENC encode time (needs driver 610+)
-- Face detection time on real footage
+- Face analysis on 4K phone footage

@@ -6,8 +6,8 @@ Durations are estimates. Full detail: [plan.md](plan.md), "Phased build plan".
 | Phase | Deliverable | Status |
 |---|---|---|
 | 0 | Setup, `reels doctor`, measured speeds, Telugu speech-to-text bake-off | **Done, except the Telugu decision** (needs your recordings) |
-| 1 | One working reel: ingest, minimal `reels-plan`, CLI approval gate, one-pass FFmpeg render | **Built; waiting for a real clip** |
-| 2 | Telugu transcription and synced captions | Not started |
+| 1 | One working reel: ingest, minimal `reels-plan`, CLI approval gate, one-pass FFmpeg render | **Done** (tested on real footage) |
+| 2 | Telugu transcription and synced captions | **Done** (Telugu on your own voice still to confirm) |
 | 3 | Editing checks, QA loop, approval hooks | Not started |
 | 4 | Three core skills complete, with trigger tests | Not started |
 | 5 | Styles, motion graphics, Reference Intelligence v1 | Not started |
@@ -55,3 +55,37 @@ renders correctly shaped Telugu captions.
 
 Not yet checked: face-based crops on a real face (synthetic footage has none), and caption timing
 by ear on real speech.
+
+## Phase 2
+
+### Built
+- [x] Word timing measured against ground truth and fixed: edges snapped to the audio at pauses
+  (after-pause words: 420 ms median error -> 28 ms; Telugu 195 ms -> 30 ms)
+- [x] Telugu fine-tune in 10 s chunks as the provisional Telugu engine
+- [x] Caption modes: `te-script`, `tenglish` (casual Latin spelling), `english`; English captions
+  for Telugu speech are refused (no translation)
+- [x] Cards pop in as a whole (no word jitter) and break at phrases, never on "the", "on", "to"
+- [x] `word_overrides` with `{"text", "was"}` and a warning if a re-ingest moved the word
+- [x] `reels qa <slug>`: caption drift check on the finished render
+- [x] Golden-image test for Telugu conjuncts (క్ష, స్త్రీ, ర్థ) with the complex shaper
+
+### Exit tests
+| Test | Result |
+|---|---|
+| Telugu conjuncts render correctly, COMPLEX shaper in the log | Pass (golden image, checked by eye) |
+| No caption drift | Pass: English -9 ms, real footage +0 ms, Telugu -1 ms offset |
+| Captions within 100 ms of their word | English 97-99%; Telugu 91% with outliers both ways (ASR jitter, flagged in the report) |
+| `word_overrides` survive re-ingest | Pass: IDs are stable for unchanged takes; the `was` guard warns if they shift |
+
+## Real-footage test (Phase 1 + 2)
+
+NASA ISS Thanksgiving message (public domain, 1280x720, 59.94 fps, 2.5 min, several speakers).
+Ingest 39 s, render 4.9 s for a 22 s reel, caption drift +0 ms (99% within 100 ms).
+
+Found and fixed:
+1. One median face per take cropped between two people -> per-segment framing on the person talking (jaw movement)
+2. Faces found in only 30% of frames in a wide shot -> tiled detection, 96% (100% on a portrait cut)
+3. Cards ending on weak words ("UP HERE ON") and orphans ("THANKSGIVING") -> phrase-aware breaks
+4. Seven identical upscaling warnings -> one
+
+Still open: Telugu on your own recordings, and a real 4K phone clip of you (sharpness of punch-ins).
