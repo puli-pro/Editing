@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(**/approved.json)",
+      "Write(**/approved.json)",
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          { "type": "command", "command": "python .claude/hooks/require_approval.py", "timeout": 10 }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "compact|resume",
+        "hooks": [
+          { "type": "command", "command": "python .claude/hooks/reinject_state.py", "timeout": 10 }
+        ]
+      }
+    ]
+  }
+}
