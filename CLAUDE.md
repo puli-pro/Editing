@@ -14,9 +14,12 @@ This repo turns raw 9:16 talking-head takes into finished Reels/Shorts.
 7. Open files with `encoding="utf-8"`. Call FFmpeg with argument lists, never shell strings.
 
 ## Commands
+Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m unittest discover -s tests`.
+
 | Command | Does | Phase |
 |---|---|---|
 | `reels doctor` | Checks the machine, writes `.platform.json` | 0 |
+| `reels asr bench <audio>` / `reels asr transcribe` | Time a speech-to-text engine / write words.json | 0 |
 | `reels ingest <slug>` | Proxy, words.json, silence, faces, takes_packed.md | 1 |
 | `reels plan validate <slug>` | Checks edit_plan.json against the schema | 1 |
 | `reels approve <slug>` | User only. Hashes the plan into approved.json | 1 |

@@ -24,8 +24,11 @@ HyperFrames renders animated overlays only. Details in [docs/architecture.md](do
 ## Quick start (Windows 11)
 
 ```powershell
-python -m pip install -e .
-reels doctor
+uv sync --extra asr
+```
+
+```powershell
+uv run reels doctor
 ```
 
 `reels doctor` checks FFmpeg, the NVIDIA encoder, caption support, Node, the GPU,
@@ -35,7 +38,7 @@ Fix whatever it marks `FAIL` using [docs/windows-setup.md](docs/windows-setup.md
 Run the tests (standard library only, no installs):
 
 ```powershell
-python -m unittest discover -s tests
+uv run python -m unittest discover -s tests
 ```
 
 ## Folder map

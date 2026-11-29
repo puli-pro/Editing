@@ -21,6 +21,11 @@ asr = [
     "nvidia-cudnn-cu12==9.*",
 ]
 
+[tool.uv]
+# The target machine is Windows. Some NVIDIA wheels (newest nvidia-cublas-cu12) are
+# Linux-only, so make the resolver pick versions that also ship win_amd64 wheels.
+required-environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'"]
+
 [project.scripts]
 reels = "reels.cli:main"
 

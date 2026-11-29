@@ -28,33 +28,37 @@ Windows defaults Python to cp1252, which breaks Telugu text and some file reads.
 [Environment]::SetEnvironmentVariable("PYTHONUTF8", "1", "User")
 ```
 
-## 3. Virtual environment and the CLI
+## 3. uv, the environment and the CLI
+
+The project uses [uv](https://docs.astral.sh/uv/). `uv.lock` pins every package version,
+so every machine gets the same environment.
 
 ```powershell
-python -m venv .venv
+winget install --id astral-sh.uv -e --source winget
 ```
 
 ```powershell
-.\.venv\Scripts\Activate.ps1
+uv sync --extra asr
 ```
 
 ```powershell
-python -m pip install -e .
+uv run reels doctor
 ```
 
-```powershell
-reels doctor
-```
+`uv sync --extra asr` creates `.venv` and installs faster-whisper plus the NVIDIA cuBLAS and
+cuDNN 9 libraries as pip packages (about 15 minutes the first time, mostly downloads).
+`reels` adds their DLL folders at startup, so no CUDA Toolkit install is needed. If you see
+`cublas64_12.dll not found`, run `uv run reels doctor`: it reports which DLL folder is missing.
 
-## 4. Speech-to-text on the GPU (Phase 0 measurement)
+`pyproject.toml` sets `tool.uv.required-environments` to Windows, because the newest
+`nvidia-cublas-cu12` ships Linux wheels only. Keep that line.
 
-```powershell
-python -m pip install -e ".[asr]"
-```
+## 4. NVIDIA driver for NVENC
 
-This installs faster-whisper plus the NVIDIA cuBLAS and cuDNN 9 libraries as pip
-packages. `reels` adds their DLL folders at startup, so no CUDA Toolkit install is needed.
-If you see `cublas64_12.dll not found`, run `reels doctor`: it reports which DLL folder is missing.
+FFmpeg 9.1 needs NVIDIA driver **610 or newer** for GPU encoding (NVENC API 13.1).
+Driver 581.95 gives "Driver does not support the required nvenc API version", and renders
+fall back to the CPU. Update through the NVIDIA app or nvidia.com/drivers, then run
+`uv run reels doctor` again.
 
 ## 5. Node packages (Phase 5, HyperFrames)
 
