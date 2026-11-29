@@ -24,7 +24,9 @@ Durations are estimates. Full detail: [plan.md](plan.md), "Phased build plan".
 - [x] Bake-off tooling and protocol ([asr-bakeoff.md](asr-bakeoff.md))
 - [ ] **You:** record `bakeoff_te`, `bakeoff_mix`, `bakeoff_en` and the three golden clips ([tests/golden/README.md](../tests/golden/README.md))
 - [ ] **You (optional):** update the NVIDIA driver to 610 or newer to turn on GPU encoding
-- [ ] Run the bake-off, write `docs/decisions/0001-asr-engine.md` (moves into Phase 2 if recordings arrive later)
+- [x] Preliminary Telugu bake-off on FLEURS: vasista22 CER 9.9%, IndicWhisper 14.7%, stock Whisper 32.6%
+- [x] Decision record drafted as proposed ([0001](decisions/0001-asr-engine.md))
+- [ ] Confirm on your own recordings (moves into Phase 2 if they arrive later)
 
 ## Phase 1
 
@@ -48,5 +50,8 @@ sit on the safe zone's lower edge, the spoken word is highlighted, and punch-ins
 2. Ask Claude to plan it (the `reels-plan` skill), then watch the draft.
 3. If you would post it: `uv run reels approve <slug>`, then `uv run reels render <slug> --final`.
 
-Not yet checked: face-based crops on a real face (synthetic footage has none), Telugu captions
-on real Telugu speech, and caption timing by ear on real speech.
+Also verified: a Telugu synthetic project (FLEURS audio) ingests with the Telugu fine-tune and
+renders correctly shaped Telugu captions.
+
+Not yet checked: face-based crops on a real face (synthetic footage has none), and caption timing
+by ear on real speech.

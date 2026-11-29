@@ -22,6 +22,34 @@ With them, 3 of 3 runs were exact. This is why the adapter sets them.
 **Hint finding.** Passing a punctuated sentence as `hotwords` fixed casing but inserted a word
 that was never spoken. Hotwords now carry only glossary names; captions are upper case.
 
+## Speech-to-text: Telugu, preliminary (FLEURS)
+
+30 FLEURS Telugu test sentences joined with 1 s gaps (5.9 min, 531 words, CC BY 4.0;
+`scripts/build_fleurs_set.py`). Read Wikipedia sentences: cleaner and more formal than talking-head
+speech, so these numbers rank engines; they do not predict your captions. GPU, `int8_float16`.
+
+| Model | Decoding | WER | CER | RTF | Peak GPU memory |
+|---|---|---|---|---|---|
+| Stock `large-v3-turbo` | 10 s chunks | 80.4% | 32.6% | 0.08 | 1.8 GB |
+| IndicWhisper Telugu (Whisper medium, MIT) | 10 s chunks | 29.2% | 14.7% | 0.20 | 2.5 GB |
+| vasista22 Telugu (Whisper large-v2, Apache-2.0) | 10 s chunks | **21.8%** | **9.9%** | 0.29 | 4.1 GB |
+| vasista22 | sequential 30 s windows | 60.1% | 52.7% | 0.39 | 2.6 GB |
+| vasista22 | 15 s chunks | 42.2% | 31.5% | 0.20 | 4.4 GB |
+
+**Chunking finding.** In 30 s windows, all three models dropped whole sentences (about 200 of
+531 words came out). 10 s VAD chunks decoded one by one fixed it. Fine-tunes trained on short
+utterances need this; the adapter's `batched` + `chunk_length=10` mode does it.
+
+**Caveats.** vasista22 likely saw FLEURS training data (its card reports FLEURS test WER 9.65), so
+this test favours it. IndicWhisper's 29.2% matches its published FLEURS 25.4%. Telugu WER is
+inflated by joined words; CER is the fairer number. Word-timestamp accuracy of the fine-tunes is
+not yet checked by ear.
+
+## Telugu captions
+
+Noto Sans Telugu Bold through libass with `shaping=complex` renders conjuncts and vowel signs
+correctly (checked on frames: అప్లై, చేయాల్సిన, షెంగిన్).
+
 ## Render
 
 46.4 s draft, 7 segments from two 2160x3840 30 fps takes: 8.9-9.2 s with CPU libx264 `veryfast`
@@ -29,6 +57,6 @@ that was never spoken. Hotwords now carry only glossary names; captions are uppe
 
 ## Not yet measured
 
-- Telugu accuracy of any engine (needs your recordings; FLEURS preliminary run pending)
+- Telugu accuracy on your own talking-head speech (needs your recordings)
 - NVENC encode time (needs driver 610+)
 - Face detection time on real footage

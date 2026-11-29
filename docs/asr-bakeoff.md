@@ -45,6 +45,23 @@ Also write what you actually said into `tests/golden/bakeoff_*.txt`. Accuracy is
 - Word timestamp quality: on 10 random words, is the start within 100 ms of where the word begins? Checked by ear with `ffplay -ss`
 - Names and numbers: how many come out right
 
+## Preliminary result (FLEURS, 2026-11-30)
+
+Details in [measurements.md](measurements.md). With 10 s chunks: vasista22 CER 9.9%, IndicWhisper
+14.7%, stock turbo 32.6%. Stock Whisper is out for Telugu. `reels ingest` now uses vasista22 with
+10 s chunks for Telugu when the converted model exists (provisional). Sarvam and IndicConformer
+were not run (Sarvam needs a paid key in `.env`; both need an aligner for word times).
+
+To recreate the models on another machine:
+
+```powershell
+uv run python scripts/fetch_bakeoff_assets.py
+```
+
+```powershell
+uv run --with transformers --with "torch>=2.6" python scripts/convert_to_ct2.py models/hf/vasista22-whisper-telugu-large-v2 models/ct2/vasista22-te-large-v2
+```
+
 ## Decision rule
 
 1. Drop any engine whose transcript needs more than about 3 fixes per minute of speech.
