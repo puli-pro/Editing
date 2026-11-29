@@ -87,8 +87,10 @@ class TeluguShapingTests(unittest.TestCase):
 if __name__ == "__main__":
     if "--update" in sys.argv:
         GOLDEN.parent.mkdir(parents=True, exist_ok=True)
-        render("complex", GOLDEN)
-        print(f"wrote {GOLDEN}")
-        render("simple", GOLDEN.with_name("telugu_shaping_simple_for_review.png"))
+        tmp = Path(tempfile.mkdtemp())
+        render("complex", tmp / "complex.png")
+        render("simple", tmp / "simple.png")
+        shutil.copy(tmp / "complex.png", GOLDEN)
+        print(f"wrote {GOLDEN}; compare by eye with the broken version at {tmp / 'simple.png'}")
     else:
         unittest.main()
