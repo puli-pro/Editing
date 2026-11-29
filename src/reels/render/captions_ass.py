@@ -1,0 +1,151 @@
+"""words + plan -> .ass captions on the output timeline.
+
+Clean Punch captions: 1-3 words per card, white with a black outline, the word being spoken in
+the accent colour. A card breaks at a pause, at the end of a sentence and at every cut.
+Telugu cards use Noto Sans Telugu; libass shapes them with HarfBuzz (`shaping=complex`).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from reels.asr.base import Word
+from reels.plan.schema import Resolved
+
+# Family names exactly as stored in the font files (see fonts/README.md).
+LATIN_FONT = "Montserrat Thin ExtraBold"
+TELUGU_FONT = "Noto Sans Telugu"
+BREAK_PAUSE_S = 0.35
+HOLD_AFTER_S = 0.15
+SENTENCE_END = (".", "?", "!", "।", "…")
+
+
+@dataclass
+class TimedWord:
+    text: str
+    start: float
+    end: float
+    last_in_segment: bool
+
+
+def _ass_colour(hex_rgb: str) -> str:
+    """Style colour: &HAABBGGRR (alpha 00 = opaque)."""
+    h = hex_rgb.lstrip("#")
+    r, g, b = h[0:2], h[2:4], h[4:6]
+    return f"&H00{b}{g}{r}".upper()
+
+
+def _ass_tag_colour(hex_rgb: str) -> str:
+    """Inline override colour: &HBBGGRR& (no alpha)."""
+    h = hex_rgb.lstrip("#")
+    return f"&H{h[4:6]}{h[2:4]}{h[0:2]}&".upper()
+
+
+def _ass_time(t: float) -> str:
+    t = max(t, 0.0)
+    cs = int(round(t * 100))
+    h, cs = divmod(cs, 360000)
+    m, cs = divmod(cs, 6000)
+    s, cs = divmod(cs, 100)
+    return f"{h}:{m:02d}:{s:02d}.{cs:02d}"
+
+
+def _escape(text: str) -> str:
+    return text.replace("\\", "\\\\").replace("{", "(").replace("}", ")")
+
+
+def is_telugu(text: str) -> bool:
+    return any("ఀ" <= ch <= "౿" for ch in text)
+
+
+EDGE_PUNCT = ".,;:\"'“”‘’()[]…-–—"
+
+
+def display_text(text: str, case: str = "upper", punctuation: str = "question-exclaim") -> str:
+    """How one word appears on screen. Breaking rules still read the raw text."""
+    shown = text.strip()
+    if punctuation == "question-exclaim":
+        end = "".join(ch for ch in shown[-2:] if ch in "?!")
+        shown = shown.strip(EDGE_PUNCT + "?!") + end
+    if case == "upper":
+        shown = shown.upper()
+    return shown or text
+
+
+def timeline_words(segments: list[Resolved], words: list[Word], overrides: dict[str, str]) -> list[TimedWord]:
+    """Map every kept word onto the output timeline."""
+    by_id = {w.id: w for w in words}
+    out: list[TimedWord] = []
+    offset = 0.0
+    for seg in segments:
+        for i, wid in enumerate(seg.word_ids):
+            w = by_id[wid]
+            start = offset + max(w.start - seg.start, 0.0)
+            end = offset + min(w.end - seg.start, seg.duration)
+            out.append(TimedWord(overrides.get(wid, w.text), start, max(end, start + 0.05),
+                                 i == len(seg.word_ids) - 1))
+        offset += seg.duration
+    return out
+
+
+def cards(timed: list[TimedWord], per_card: int) -> list[list[TimedWord]]:
+    groups: list[list[TimedWord]] = []
+    current: list[TimedWord] = []
+    for i, w in enumerate(timed):
+        current.append(w)
+        nxt = timed[i + 1] if i + 1 < len(timed) else None
+        pause = nxt is not None and nxt.start - w.end >= BREAK_PAUSE_S
+        if (len(current) >= per_card or w.last_in_segment or pause or nxt is None
+                or w.text.endswith(SENTENCE_END)):
+            groups.append(current)
+            current = []
+    return groups
+
+
+def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, str], preset: dict,
+              platform: dict, width: int = 1080, height: int = 1920) -> str:
+    cap = preset.get("captions") or {}
+    per_card = int(cap.get("words_per_card", [1, 3])[-1] if isinstance(cap.get("words_per_card"), list)
+                   else cap.get("words_per_card", 3))
+    white, outline = _ass_colour(cap.get("colour", "#FFFFFF")), _ass_colour(cap.get("stroke", "#000000"))
+    case, punct = cap.get("case", "upper"), cap.get("punctuation", "question-exclaim")
+    accent_tag = _ass_tag_colour(cap.get("accent", "#FFD400"))
+    white_tag = _ass_tag_colour(cap.get("colour", "#FFFFFF"))
+    zone = platform.get("safe_zone") or {"x": [65, 1015], "y": [270, 1250]}
+    margin_l, margin_r = zone["x"][0], width - zone["x"][1]
+    margin_v = height - zone["y"][1]          # caption bottom sits on the safe zone's lower edge
+
+    head = [
+        "[Script Info]", "ScriptType: v4.00+", f"PlayResX: {width}", f"PlayResY: {height}",
+        "WrapStyle: 0", "ScaledBorderAndShadow: yes", "",
+        "[V4+ Styles]",
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
+        "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
+        "Alignment, MarginL, MarginR, MarginV, Encoding",
+        f"Style: Latin,{LATIN_FONT},86,{white},{white},{outline},&H00000000,0,0,0,0,100,100,0,0,1,7,0,2,"
+        f"{margin_l},{margin_r},{margin_v},1",
+        f"Style: Telugu,{TELUGU_FONT},82,{white},{white},{outline},&H00000000,-1,0,0,0,100,100,0,0,1,7,0,2,"
+        f"{margin_l},{margin_r},{margin_v},1",
+        "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
+    ]
+    events = []
+    groups = cards(timeline_words(segments, words, overrides), per_card)
+    for gi, card in enumerate(groups):
+        nxt_start = groups[gi + 1][0].start if gi + 1 < len(groups) else None
+        card_end = card[-1].end + HOLD_AFTER_S
+        if nxt_start is not None:
+            card_end = min(card_end, nxt_start) if nxt_start - card[-1].end < 0.3 else card_end
+        style = "Telugu" if any(is_telugu(w.text) for w in card) else "Latin"
+        for wi, active in enumerate(card):
+            t0 = active.start
+            t1 = card[wi + 1].start if wi + 1 < len(card) else card_end
+            if t1 <= t0:
+                continue
+            parts = []
+            for w in card:
+                text = _escape(display_text(w.text, case, punct))
+                if style == "Telugu" and not is_telugu(w.text):
+                    text = f"{{\\fn{LATIN_FONT}}}{text}{{\\fn{TELUGU_FONT}}}"
+                parts.append(f"{{\\c{accent_tag}}}{text}{{\\c{white_tag}}}" if w is active else text)
+            events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{' '.join(parts)}")
+    return "\n".join(head + events) + "\n"

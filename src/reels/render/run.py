@@ -1,0 +1,119 @@
+"""`reels render <slug> --draft | --final`.
+
+--draft  always allowed; fast settings; renders/draft/<slug>-<time>.mp4
+--final  only when approved.json matches edit_plan.json; renders/final/<slug>.mp4
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+from reels.ff import FFmpegError, run, tool
+from reels.paths import find_repo_root
+from reels.plan.approval import check_approved
+from reels.plan.load import load_and_validate, load_words
+from reels.project import Project, ProjectError
+from reels.render.captions_ass import build_ass
+from reels.render.graph import OUT_H, audio_only_graph, crop_for, encoder_args, filtergraph, segment_inputs
+
+
+def _nvenc_available(repo: Path) -> bool:
+    platform_file = repo / ".platform.json"
+    if not platform_file.exists():
+        return False
+    return bool(json.loads(platform_file.read_text(encoding="utf-8")).get("nvenc"))
+
+
+def _measure_loudness(inputs: list[str], segments, work: Path, target: dict) -> str:
+    """Two-pass loudnorm: measure the cut's audio, then normalise linearly to the target."""
+    i, tp = target.get("integrated_lufs", -14), target.get("true_peak_dbtp", -1)
+    graph = work / "loudness_pass1.txt"
+    graph.write_text(audio_only_graph(segments).rstrip("\n") +
+                     f";\n[acat]loudnorm=I={i}:TP={tp}:LRA=11:print_format=json[aout]\n", encoding="utf-8")
+    log = run([tool("ffmpeg"), "-hide_banner", "-nostats", *inputs, "-/filter_complex", graph.name,
+               "-map", "[aout]", "-f", "null", "-"], cwd=work)
+    m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", log, re.DOTALL)
+    if not m:
+        raise FFmpegError("loudnorm measurement missing from FFmpeg output")
+    data = json.loads(m.group(0))
+    return (f"loudnorm=I={i}:TP={tp}:LRA=11:measured_I={data['input_i']}:measured_TP={data['input_tp']}:"
+            f"measured_LRA={data['input_lra']}:measured_thresh={data['input_thresh']}:"
+            f"offset={data['target_offset']}:linear=true")
+
+
+def run_render(slug: str, final: bool, log=print) -> Path:
+    project = Project.open(slug)
+    repo = find_repo_root()
+    plan, result, platform, preset = load_and_validate(project)
+    for w in result.warnings:
+        log(f"warning: {w}")
+    if not result.ok:
+        raise ProjectError("edit_plan.json has errors; run `uv run reels plan validate "
+                           f"{slug}`:\n  " + "\n  ".join(result.errors))
+    if final:
+        check_approved(project.plan_path, project.approved_path)
+
+    probes = project.read_json(project.analysis / "probe.json")
+    faces = project.read_json(project.analysis / "faces.json") if (project.analysis / "faces.json").exists() else {}
+    sources = {name: str(project.raw / name) for name in probes}
+    segments = result.segments
+
+    crops = []
+    for s in segments:
+        p = probes[s.source]
+        center = s.center or (faces.get(s.source) or {}).get("center")
+        crops.append(crop_for(p["width"], p["height"], s.zoom, center))
+        if p["height"] / s.zoom < OUT_H * 0.98:
+            log(f"warning: segment {s.id} zoom {s.zoom} upscales a {p['height']}p source; image will soften")
+
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    out_dir = project.renders / ("final" if final else "draft")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_path = out_dir / (f"{slug}.mp4" if final else f"{slug}-{stamp}.mp4")
+    work = project.renders / "work" / stamp
+    work.mkdir(parents=True, exist_ok=True)
+
+    caps = plan.get("captions") or {}
+    ass_name = None
+    if caps.get("enabled", True):
+        if caps.get("words_per_card"):
+            preset = {**preset, "captions": {**(preset.get("captions") or {}), "words_per_card": caps["words_per_card"]}}
+        ass = build_ass(segments, load_words(project), plan.get("word_overrides") or {}, preset, platform)
+        ass_name = "captions.ass"
+        (work / ass_name).write_text(ass, encoding="utf-8")
+    # Relative, forward-slash paths keep Windows drive colons out of the filter string.
+    fonts_rel = os.path.relpath(repo / "fonts", work).replace("\\", "/")
+
+    t0 = time.perf_counter()
+    inputs = segment_inputs(segments, sources)
+    loudnorm = _measure_loudness(inputs, segments, work, platform.get("loudness") or {})
+    graph = work / "graph.txt"
+    graph.write_text(filtergraph(segments, crops, ass_name, fonts_rel, loudnorm), encoding="utf-8")
+
+    nvenc = _nvenc_available(repo)
+    max_mbps = int(((platform.get("output") or {}).get("bitrate_mbps") or [8, 16])[-1])
+    tmp_out = work / "out.mp4"
+    run([tool("ffmpeg"), "-y", "-hide_banner", "-nostats", "-v", "error", *inputs, "-/filter_complex", graph.name,
+         "-map", "[vout]", "-map", "[aout]", *encoder_args(final, nvenc, max_mbps), tmp_out.name], cwd=work)
+    shutil.move(str(tmp_out), out_path)
+
+    report = {
+        "slug": slug, "mode": "final" if final else "draft", "output": str(out_path),
+        "encoder": "h264_nvenc" if nvenc else "libx264", "seconds": round(time.perf_counter() - t0, 1),
+        "duration": round(result.duration, 3), "loudnorm": loudnorm,
+        "segments": [{"id": s.id, "source": s.source, "start": s.start, "end": s.end, "zoom": s.zoom,
+                      "crop": c.__dict__} for s, c in zip(segments, crops)],
+    }
+    (out_dir / (out_path.stem + ".render.json")).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    log(f"rendered {out_path} ({result.duration:.1f} s, {report['encoder']}, {report['seconds']} s)")
+    if not final:
+        print("Draft only. Approve with `uv run reels approve "
+              f"{slug}` in your own terminal, then `uv run reels render {slug} --final`.", file=sys.stderr)
+    return out_path

@@ -17,7 +17,9 @@ captions:
   animation: pop                  # per-word fill + scale pop (ASS \kf + \t)
   colour: "#FFFFFF"
   stroke: "#000000"
-  accent: "#FFD400"               # 1-2 key words per line only
+  accent: "#FFD400"               # the word being spoken (Phase 1); key words later
+  case: upper                     # upper | as-spoken. Upper hides Whisper's uneven casing
+  punctuation: question-exclaim   # keep only ? and ! on screen
   font_latin: Montserrat
   font_telugu: Noto Sans Telugu
   position: lower-third           # always inside the platform safe zone
