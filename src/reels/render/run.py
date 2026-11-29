@@ -20,6 +20,7 @@ from reels.paths import find_repo_root
 from reels.plan.approval import check_approved
 from reels.plan.load import load_and_validate, load_words
 from reels.project import Project, ProjectError
+from reels.plan.schema import caption_mode, overrides_map
 from reels.render.captions_ass import build_ass
 from reels.render.graph import OUT_H, audio_only_graph, crop_for, encoder_args, filtergraph, segment_inputs
 
@@ -85,7 +86,8 @@ def run_render(slug: str, final: bool, log=print) -> Path:
     if caps.get("enabled", True):
         if caps.get("words_per_card"):
             preset = {**preset, "captions": {**(preset.get("captions") or {}), "words_per_card": caps["words_per_card"]}}
-        ass = build_ass(segments, load_words(project), plan.get("word_overrides") or {}, preset, platform)
+        mode = caption_mode(plan, project.brief().get("speech_language"))
+        ass = build_ass(segments, load_words(project), overrides_map(plan), preset, platform, mode=mode)
         ass_name = "captions.ass"
         (work / ass_name).write_text(ass, encoding="utf-8")
     # Relative, forward-slash paths keep Windows drive colons out of the filter string.

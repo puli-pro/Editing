@@ -35,5 +35,6 @@ def load_and_validate(project: Project) -> tuple[dict, Validation, dict, dict]:
     durations = {name: p["duration"] for name, p in probes.items()}
     max_zoom = float((preset.get("punch_in") or {}).get("max_zoom_from_4k", 2.0))
 
-    result = validate(plan, load_words(project), durations, platform, max_zoom, set(presets))
+    speech_language = project.brief().get("speech_language")
+    result = validate(plan, load_words(project), durations, platform, max_zoom, set(presets), speech_language)
     return plan, result, platform, preset

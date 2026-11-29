@@ -26,6 +26,7 @@ from reels.asr.base import Word
 
 SCHEMA_VERSION = 1
 PLATFORMS = ("reels", "shorts")
+CAPTION_MODES = ("te-script", "tenglish", "english")
 PAD_MS_DEFAULT = (60, 120)       # before the first word, after the last word
 PAD_MS_MAX = 300
 MIN_GAP_S = 0.02                 # never let padding reach into the neighbouring word
@@ -74,8 +75,24 @@ def _num(word_id: str) -> int | None:
         return None
 
 
+def override_text(value) -> str:
+    """word_overrides values are "text" or {"text": ..., "was": ...}."""
+    return str(value.get("text", "")) if isinstance(value, dict) else str(value)
+
+
+def overrides_map(plan: dict) -> dict[str, str]:
+    return {k: override_text(v) for k, v in (plan.get("word_overrides") or {}).items()}
+
+
+def caption_mode(plan: dict, speech_language: str | None) -> str:
+    mode = (plan.get("captions") or {}).get("mode")
+    if mode:
+        return mode
+    return "te-script" if str(speech_language or "").startswith("te") else "english"
+
+
 def validate(plan: dict, words: list[Word], durations: dict[str, float], platform: dict,
-             max_zoom: float, presets: set[str]) -> Validation:
+             max_zoom: float, presets: set[str], speech_language: str | None = None) -> Validation:
     v = Validation()
     by_id = {w.id: w for w in words}
     order = {w.id: i for i, w in enumerate(words)}
@@ -141,13 +158,23 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
                                    [w.id for w in span], " ".join(w.text for w in span), seg.get("reason", ""),
                                    frames))
 
-    for wid, text in (plan.get("word_overrides") or {}).items():
+    for wid, value in (plan.get("word_overrides") or {}).items():
         if wid not in by_id:
             v.errors.append(f"word_overrides: {wid} is not a word ID")
-        elif not str(text).strip():
+        elif not override_text(value).strip():
             v.errors.append(f"word_overrides: {wid} has empty text")
+        elif isinstance(value, dict) and value.get("was") and value["was"] != by_id[wid].text:
+            # IDs can shift if the takes were re-transcribed with other settings.
+            v.warnings.append(f"word_overrides: {wid} was {value['was']!r} when fixed but is now "
+                              f"{by_id[wid].text!r}; check this fix still targets the right word")
 
     caps = plan.get("captions") or {}
+    mode = caption_mode(plan, speech_language)
+    if mode not in CAPTION_MODES:
+        v.errors.append(f"captions.mode must be one of {CAPTION_MODES}")
+    elif mode == "english" and str(speech_language or "").startswith("te"):
+        v.errors.append("captions.mode english needs English speech; translation is not supported. "
+                        "Use te-script or tenglish")
     wpc = caps.get("words_per_card")
     if wpc is not None and not (isinstance(wpc, int) and 1 <= wpc <= 4):
         v.errors.append("captions.words_per_card must be 1-4")

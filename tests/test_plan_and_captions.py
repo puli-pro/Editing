@@ -97,6 +97,43 @@ class CaptionTests(unittest.TestCase):
         self.assertIn(",670,1", ass)                                  # bottom margin = 1920 - 1250
 
 
+class CaptionModeTests(unittest.TestCase):
+    TE = [w(1, "నమస్కారం", 0.2, 0.8), w(2, "Claude", 0.9, 1.3)]
+
+    def segs(self, p=None):
+        p = p or plan(seg("a", "w_0001", "w_0002"))
+        return validate(p, self.TE, {"a.mp4": 3.0}, PLATFORM, 2.0, {"clean-punch"}, "te").segments
+
+    def test_tenglish_writes_telugu_in_latin_letters(self):
+        ass = build_ass(self.segs(), self.TE, {}, PRESET, PLATFORM, mode="tenglish")
+        self.assertIn("NAMASKAARAM", ass)
+        self.assertNotIn("Style: Telugu", ass.split("[Events]")[1])   # all-Latin cards use the Latin style
+
+    def test_te_script_keeps_telugu_and_mixes_fonts(self):
+        ass = build_ass(self.segs(), self.TE, {}, PRESET, PLATFORM, mode="te-script")
+        self.assertIn("నమస్కారం", ass)
+        self.assertIn(",Telugu,", ass)
+        self.assertIn("\\fnMontserrat", ass)                          # English word inside a Telugu card
+
+    def test_cards_pop_in_once(self):
+        ass = build_ass(self.segs(), self.TE, {}, PRESET, PLATFORM, mode="te-script")
+        events = [l for l in ass.splitlines() if l.startswith("Dialogue")]
+        self.assertIn(r"{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}", events[0])
+        self.assertNotIn("\x0c", ass)                                  # no stray form feeds from escapes
+        self.assertNotIn("\\t(0,90", events[1])                       # second word of the same card
+
+    def test_english_captions_for_telugu_speech_are_refused(self):
+        p = plan(seg("a", "w_0001", "w_0002"), captions={"mode": "english"})
+        v = validate(p, self.TE, {"a.mp4": 3.0}, PLATFORM, 2.0, {"clean-punch"}, "te")
+        self.assertTrue(any("translation is not supported" in e for e in v.errors))
+
+    def test_override_guard_warns_when_the_word_moved(self):
+        p = plan(seg("a", "w_0001", "w_0002"), word_overrides={"w_0002": {"text": "Claude AI", "was": "cloud"}})
+        v = validate(p, self.TE, {"a.mp4": 3.0}, PLATFORM, 2.0, {"clean-punch"}, "te")
+        self.assertTrue(v.ok)
+        self.assertTrue(any("was 'cloud'" in x for x in v.warnings))
+
+
 class CropTests(unittest.TestCase):
     def test_vertical_4k_full_frame_and_punch_in(self):
         full = crop_for(2160, 3840, 1.0, None)

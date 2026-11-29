@@ -11,6 +11,7 @@ from dataclasses import dataclass
 
 from reels.asr.base import Word
 from reels.plan.schema import Resolved
+from reels.render.translit import is_telugu, to_tenglish
 
 # Family names exactly as stored in the font files (see fonts/README.md).
 LATIN_FONT = "Montserrat Thin ExtraBold"
@@ -52,10 +53,6 @@ def _ass_time(t: float) -> str:
 
 def _escape(text: str) -> str:
     return text.replace("\\", "\\\\").replace("{", "(").replace("}", ")")
-
-
-def is_telugu(text: str) -> bool:
-    return any("ఀ" <= ch <= "౿" for ch in text)
 
 
 EDGE_PUNCT = ".,;:\"'“”‘’()[]…-–—"
@@ -102,8 +99,16 @@ def cards(timed: list[TimedWord], per_card: int) -> list[list[TimedWord]]:
     return groups
 
 
+POP = r"{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}"   # whole card pops in from 92%; no word jitter
+
+
+def caption_text(raw: str, mode: str) -> str:
+    """te-script and english show what was said; tenglish writes Telugu in Latin letters."""
+    return to_tenglish(raw) if mode == "tenglish" else raw
+
+
 def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, str], preset: dict,
-              platform: dict, width: int = 1080, height: int = 1920) -> str:
+              platform: dict, width: int = 1080, height: int = 1920, mode: str = "english") -> str:
     cap = preset.get("captions") or {}
     per_card = int(cap.get("words_per_card", [1, 3])[-1] if isinstance(cap.get("words_per_card"), list)
                    else cap.get("words_per_card", 3))
@@ -129,7 +134,11 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
         "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
     ]
     events = []
-    groups = cards(timeline_words(segments, words, overrides), per_card)
+    timed = timeline_words(segments, words, overrides)
+    for t in timed:
+        t.text = caption_text(t.text, mode)
+    groups = cards(timed, per_card)
+    pop = POP if cap.get("animation", "pop") == "pop" else ""
     for gi, card in enumerate(groups):
         nxt_start = groups[gi + 1][0].start if gi + 1 < len(groups) else None
         card_end = card[-1].end + HOLD_AFTER_S
@@ -147,5 +156,6 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
                 if style == "Telugu" and not is_telugu(w.text):
                     text = f"{{\\fn{LATIN_FONT}}}{text}{{\\fn{TELUGU_FONT}}}"
                 parts.append(f"{{\\c{accent_tag}}}{text}{{\\c{white_tag}}}" if w is active else text)
-            events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{' '.join(parts)}")
+            lead = pop if wi == 0 else ""
+            events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{lead}{' '.join(parts)}")
     return "\n".join(head + events) + "\n"

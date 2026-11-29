@@ -11,6 +11,7 @@ license = { text = "MIT" }
 requires-python = ">=3.10"
 # Core: config files. Heavy tools live in extras: `uv sync --all-extras` installs everything.
 dependencies = [
+    "indic-transliteration>=2.3.83",
     "pyyaml>=6.0.4",
 ]
 

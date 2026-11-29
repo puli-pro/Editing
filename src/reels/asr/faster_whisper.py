@@ -77,12 +77,13 @@ class FasterWhisperEngine:
         segments: list[Segment] = []
         for seg in segments_iter:  # generator: decoding happens while iterating
             sid = segment_id(len(segments) + 1)
-            segments.append(Segment(sid, round(seg.start, 3), round(seg.end, 3), seg.text.strip()))
+            # float(): batched mode returns NumPy scalars, which json cannot write.
+            segments.append(Segment(sid, round(float(seg.start), 3), round(float(seg.end), 3), seg.text.strip()))
             for w in seg.words or []:
                 text = w.word.strip()
                 if text:
-                    words.append(Word(word_id(len(words) + 1), text, round(w.start, 3),
-                                      round(w.end, 3), round(w.probability, 3), sid))
+                    words.append(Word(word_id(len(words) + 1), text, round(float(w.start), 3),
+                                      round(float(w.end), 3), round(float(w.probability), 3), sid))
         return Transcript(
             engine=self.name,
             model=self.model,
