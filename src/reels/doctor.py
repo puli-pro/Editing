@@ -74,6 +74,28 @@ def parse_version(text: str) -> tuple[int, ...] | None:
     return tuple(int(g) for g in m.groups() if g is not None)
 
 
+def explain_nvenc_failure(log: str, code: int) -> tuple[str, str]:
+    """Turn FFmpeg's NVENC error log into one reason and one fix.
+
+    The useful line is usually the first one, e.g.
+    'Driver does not support the required nvenc API version. Required: 13.1 Found: 13.0'
+    followed by 'The minimum required Nvidia driver for nvenc is 610.00 or newer'.
+    """
+    m = re.search(r"minimum required Nvidia driver for nvenc is ([\d.]+)", log, re.IGNORECASE)
+    if m:
+        api = re.search(r"Required: ([\d.]+) Found: ([\d.]+)", log)
+        api_note = f" (NVENC API {api.group(2)} found, {api.group(1)} needed)" if api else ""
+        return (f"NVIDIA driver too old for this FFmpeg{api_note}",
+                f"Update the NVIDIA driver to {m.group(1)} or newer (NVIDIA app or nvidia.com/drivers), "
+                "or install an older FFmpeg build that matches the driver.")
+    for line in log.splitlines():
+        if re.search(r"nvcuda|cannot load|no capable devices|driver", line, re.IGNORECASE):
+            return line.split("]", 1)[-1].strip(), "Update the NVIDIA driver."
+    lines = [ln for ln in log.strip().splitlines() if ln.strip()]
+    return (lines[0].split("]", 1)[-1].strip() if lines else f"exit {code}",
+            "Update the NVIDIA driver, and use the gyan.dev full build.")
+
+
 # --- individual checks -------------------------------------------------------------
 
 
@@ -132,10 +154,10 @@ def check_ffmpeg(run: Runner, which: Which) -> tuple[list[Check], dict]:
     if code == 0:
         checks.append(Check("nvenc encoder", OK, "h264_nvenc test encode passed"))
     else:
-        reason = out.strip().splitlines()[-1] if out.strip() else f"exit {code}"
+        reason, fix = explain_nvenc_failure(out, code)
+        facts["nvenc_error"] = reason
         checks.append(
-            Check("nvenc encoder", WARN, f"test encode failed ({reason}); renders fall back to CPU libx264",
-                  "Update the NVIDIA driver, and use the gyan.dev full build.")
+            Check("nvenc encoder", WARN, f"{reason}; renders fall back to CPU libx264", fix)
         )
 
     _, out = run([ffmpeg, "-hide_banner", "-filters"])

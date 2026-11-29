@@ -101,6 +101,14 @@ class DoctorTests(unittest.TestCase):
         self.assertEqual(data["gpu"]["name"], "NVIDIA GeForce RTX 3050 6GB Laptop GPU")
         self.assertIn("checks", data)
 
+    def test_old_driver_nvenc_error_names_the_driver_version(self):
+        log = ("[h264_nvenc @ 0x1] Driver does not support the required nvenc API version. Required: 13.1 Found: 13.0\n"
+               "[h264_nvenc @ 0x1] The minimum required Nvidia driver for nvenc is 610.00 or newer\n"
+               "[out#0/null @ 0x2] Nothing was written into output file\n")
+        reason, fix = doctor.explain_nvenc_failure(log, 1)
+        self.assertIn("13.0 found, 13.1 needed", reason)
+        self.assertIn("610.00 or newer", fix)
+
     def test_parse_version(self):
         self.assertEqual(doctor.parse_version("v22.14.0"), (22, 14, 0))
         self.assertEqual(doctor.parse_version("git version 2.48.1.windows.1"), (2, 48, 1))
