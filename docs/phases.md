@@ -5,8 +5,8 @@ Durations are estimates. Full detail: [plan.md](plan.md), "Phased build plan".
 
 | Phase | Deliverable | Status |
 |---|---|---|
-| 0 | Setup, `reels doctor`, measured speeds, Telugu speech-to-text bake-off | **In progress** |
-| 1 | One working reel: ingest, minimal `reels-plan`, CLI approval gate, one-pass FFmpeg render | Not started |
+| 0 | Setup, `reels doctor`, measured speeds, Telugu speech-to-text bake-off | **Done, except the Telugu decision** (needs your recordings) |
+| 1 | One working reel: ingest, minimal `reels-plan`, CLI approval gate, one-pass FFmpeg render | **Built; waiting for a real clip** |
 | 2 | Telugu transcription and synced captions | Not started |
 | 3 | Editing checks, QA loop, approval hooks | Not started |
 | 4 | Three core skills complete, with trigger tests | Not started |
@@ -15,31 +15,38 @@ Durations are estimates. Full detail: [plan.md](plan.md), "Phased build plan".
 | 7 | Background removal (GPU matting) | Not started |
 | 8 | `/reels-learn` and hardening | Not started |
 
-## Phase 0 checklist
+## Phase 0
 
-### Done in the scaffold
-- [x] Repository, licence, ignore rules
-- [x] Plan of record, architecture, phases, Windows setup docs
-- [x] Package layout and `reels` CLI with every planned command (later ones say which phase builds them)
-- [x] `reels doctor` writes `.platform.json`
-- [x] Platform specs and safe zones, Clean Punch preset (draft), licence ledgers
-- [x] Unit tests for the doctor
+- [x] Repository, docs, licence ledgers, `reels` CLI skeleton
+- [x] FFmpeg 9.1 full build (libass), `PYTHONUTF8=1`, uv environment with `uv.lock`
+- [x] `reels doctor`: ready (1 warning: NVENC needs NVIDIA driver 610+, see below)
+- [x] faster-whisper measured on this laptop ([measurements.md](measurements.md))
+- [x] Bake-off tooling and protocol ([asr-bakeoff.md](asr-bakeoff.md))
+- [ ] **You:** record `bakeoff_te`, `bakeoff_mix`, `bakeoff_en` and the three golden clips ([tests/golden/README.md](../tests/golden/README.md))
+- [ ] **You (optional):** update the NVIDIA driver to 610 or newer to turn on GPU encoding
+- [ ] Run the bake-off, write `docs/decisions/0001-asr-engine.md` (moves into Phase 2 if recordings arrive later)
 
-### Needs you (installs download software, so each one waits for your go-ahead)
-- [ ] Install FFmpeg (`winget install --id Gyan.FFmpeg -e`)
-- [ ] Set `PYTHONUTF8=1` for your user account
-- [ ] Create the virtual environment and install `reels`
-- [ ] Record the three golden clips (see [tests/golden/README.md](../tests/golden/README.md))
-- [ ] `reels doctor` shows no `FAIL`
+## Phase 1
 
-### Still to build in Phase 0, after the installs
-- [ ] Install faster-whisper with the CUDA 12 / cuDNN 9 libraries, then measure GPU and CPU time and VRAM on a 60 s clip
-- [ ] Speech-to-text bake-off on 2 minutes of your own Telugu/Tenglish speech: faster-whisper vs IndicWhisper vs Sarvam `saaras:v4`
-  - Score accuracy by reading the transcripts
-  - Record whether each engine gives **word-level timestamps**; if not, pick a forced aligner and check its licence (MMS-based aligners may be non-commercial)
-- [ ] Write the decision into `docs/decisions/0001-asr-engine.md`
-- [ ] Pin the chosen versions in `tools.lock.yaml`
+### Built
+- [x] `reels new <slug>`: project folder from the template
+- [x] `reels ingest <slug>`: probe, 16 kHz speech audio, one project-wide `words.json` (IDs across all takes), silences, face boxes (MediaPipe, CPU), `takes_packed.md`; cache hit when nothing changed
+- [x] `edit_plan.json` v1 with `reels plan validate` (prints each segment's exact text)
+- [x] `reels approve`: refuses without a real console (Claude's shell cannot approve); `render --final` needs the exact approved hash
+- [x] `reels render --draft | --final`: one FFmpeg pass, per-segment seek, punch-in crops from 4K, 30 ms fades, frame-exact segments, upper-case word-by-word captions (Montserrat / Noto Sans Telugu), two-pass loudnorm to -14 LUFS
+- [x] Minimal `reels-plan` skill (`.claude/skills/reels-plan/`)
+- [x] `.env` for tokens (gitignored), `.env.example` committed
 
-### Exit test
-`reels doctor` green. NVENC and libass present. faster-whisper speed and VRAM measured
-on this laptop. One speech-to-text engine chosen in writing, with its word-timestamp source.
+### Verified on a synthetic 4K two-take project
+46.4 s draft from 7 segments: 1080x1920, constant 30 fps, H.264 High, AAC 48 kHz, 1391 frames
+(exactly the planned length), -14.7 LUFS, -1.0 dB peak. Render time 9 s (CPU x264). Captions
+sit on the safe zone's lower edge, the spoken word is highlighted, and punch-ins are visible.
+`render --final` refused without approval. Second ingest was a cache hit.
+
+### Exit test (needs you)
+1. `uv run reels new <slug>`, put a real 4K 9:16 talking-head clip (with retakes) in `raw/`.
+2. Ask Claude to plan it (the `reels-plan` skill), then watch the draft.
+3. If you would post it: `uv run reels approve <slug>`, then `uv run reels render <slug> --final`.
+
+Not yet checked: face-based crops on a real face (synthetic footage has none), Telugu captions
+on real Telugu speech, and caption timing by ear on real speech.

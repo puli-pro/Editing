@@ -7,8 +7,25 @@ Claude reads those measurements, picks the best takes and writes an edit plan.
 **You approve the plan.** Then FFmpeg renders it, the program checks its own work, and
 Claude reviews a single contact sheet before you see the result.
 
-> **Status: Phase 0, setup.** The folder structure and `reels doctor` work.
-> Nothing edits video yet. See [docs/phases.md](docs/phases.md).
+> **Status: Phase 1 built.** Ingest, plan, approval gate and one-pass render work end to end.
+> Waiting on a real clip for the exit test. See [docs/phases.md](docs/phases.md).
+
+## Make a reel
+
+```powershell
+uv run reels new morning-routine
+```
+
+Put your takes in `projects/morning-routine/raw/`, fill in `brief.yaml`, then ask Claude Code to
+plan the reel. Claude ingests, writes the plan and renders a draft. When you like the draft:
+
+```powershell
+uv run reels approve morning-routine
+```
+
+```powershell
+uv run reels render morning-routine --final
+```
 
 ## How it is built
 
