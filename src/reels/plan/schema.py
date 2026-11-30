@@ -31,6 +31,7 @@ PAD_MS_DEFAULT = (60, 120)       # before the first word, after the last word
 PAD_MS_MAX = 300
 MIN_GAP_S = 0.02                 # never let padding reach into the neighbouring word
 FPS = 30
+PUSH_MAX = 1.15                # slow push-in end zoom; more reads as a punch-in done slowly
 
 
 @dataclass
@@ -45,6 +46,7 @@ class Resolved:
     text: str
     reason: str
     frames: int = 0
+    push: float | None = None    # slow push-in: zoom multiplier reached by the segment's last frame
 
     @property
     def duration(self) -> float:
@@ -195,6 +197,10 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
         zoom = float(seg.get("zoom", 1.0))
         if not 1.0 <= zoom <= max_zoom:
             v.errors.append(f"{label}: zoom {zoom} outside 1.0-{max_zoom}")
+        push = seg.get("push")
+        if push is not None and not (isinstance(push, (int, float)) and 1.0 <= push <= PUSH_MAX):
+            v.errors.append(f"{label}: push {push} outside 1.0-{PUSH_MAX} (a slow push-in, not a punch-in)")
+            push = None
         center = seg.get("center")
         if center is not None and not (0 <= center.get("x", -1) <= 1 and 0 <= center.get("y", -1) <= 1):
             v.errors.append(f"{label}: center needs x and y between 0 and 1")
@@ -218,7 +224,7 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
         frames = max(1, round((end - start) * FPS))
         v.segments.append(Resolved(sid, wa.source, start, round(start + frames / FPS, 4), zoom, center,
                                    [w.id for w in span], " ".join(w.text for w in span), seg.get("reason", ""),
-                                   frames))
+                                   frames, float(push) if push else None))
 
     join_contiguous(v.segments, order)
     if max_hold and v.segments:

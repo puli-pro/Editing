@@ -1,6 +1,6 @@
 ---
 name: reels-style
-description: Defines and applies the look of a 9:16 reel for any language or footage: presets (Clean Punch, High-Energy, Calm Story), caption mode (Telugu script, mixed English words, Tenglish, English), fonts, colours, accent word, backing box, punch-in rhythm, and later animated inserts and reference-reel analysis. Use when the user asks for a style, preset, font, caption colour or size, "make it more energetic or calmer", a title or motion graphic, or to match another reel's look, even when the user only says 'make it pop' or 'more like X'. Not for cutting, take selection, or fixing a draft's timing or wording (reels-plan, reels-edit).
+description: Defines and applies the look of a 9:16 reel for any language or footage: presets (Clean Punch, High-Energy, Calm Story), caption mode (Telugu script, mixed English words, Tenglish, English), fonts, colours, accent word, backing box, punch-in rhythm, animated inserts, slow push-in, and reference-reel analysis. Use when the user asks for a style, preset, font, caption colour or size, "make it more energetic or calmer", a title or motion graphic, or to match another reel's look, even when the user only says 'make it pop' or 'more like X'. Not for cutting, take selection, or fixing a draft's timing or wording (reels-plan, reels-edit).
 ---
 
 # reels-style

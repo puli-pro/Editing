@@ -178,7 +178,10 @@ def run_render(slug: str, final: bool, log=print) -> Path:
     if patch.get("gain_db"):
         loudnorm += f",volume={float(patch['gain_db']):+.2f}dB"
     graph = work / "graph.txt"
-    graph.write_text(filtergraph(segments, crops, ass_name, fonts_rel, loudnorm, result.inserts), encoding="utf-8")
+    default_push = float((preset.get("punch_in") or {}).get("push_in") or 1.0)
+    pushes = [s.push or default_push for s in segments]
+    graph.write_text(filtergraph(segments, crops, ass_name, fonts_rel, loudnorm, result.inserts, pushes),
+                     encoding="utf-8")
     insert_inputs = [arg for ins in result.inserts for arg in ("-i", short(str(project.root / ins.file)))]
 
     nvenc = _nvenc_available(repo)

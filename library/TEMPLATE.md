@@ -1,0 +1,25 @@
+---
+ref_id: <ref-id>
+judged:
+  # value: what you saw. confidence: 0-1 (0.5 = a guess you would bet on, 0.9 = obvious on the sheet).
+  # evidence: frame labels from refs/<ref-id>/sheet.jpg (e.g. "0.50s", "12.34s CUT"). No evidence, no claim.
+  hook: {value: "", confidence: 0.0, evidence: []}
+  structure: {value: "", confidence: 0.0, evidence: []}
+  pacing_feel: {value: "", confidence: 0.0, evidence: []}        # read measured.json pacing first
+  transitions: {value: "hard cuts", confidence: 0.0, evidence: []} # frames show cuts, not motion: be modest
+  typography:
+    value: {class: "condensed bold sans", case: upper, words_per_card: 2, position: "lower third", animation: pop}
+    confidence: 0.0
+    evidence: []
+  colour_grade: {value: "", confidence: 0.0, evidence: []}
+  sfx_music: {value: "", confidence: 0.0, evidence: []}           # measured.json tempo: confidence < 3 = no clear beat
+  replicability: {value: "high | medium | low, and why", confidence: 0.0, evidence: []}
+---
+
+# <ref-id>
+
+Why the creator picked it (from note.md):
+
+What to borrow (one line each, each tied to a field above):
+
+What not to borrow:

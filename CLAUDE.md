@@ -33,8 +33,9 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 | `reels captions <slug>` | Every caption word with ID, confidence and flags, for proposing fixes | 3+ |
 | `reels clean <slug>` / `reels reference init\|score <slug>` | Remove old drafts / score the transcript against a corrected one | 3+ |
 | `reels qa <slug> [--fix]` | Spec, loudness, safe zone, face cover, sync; sheet.jpg; --fix patches and re-drafts | 3 |
-| `reels refs analyze <ref-id>` | Measures a reference reel | 5 |
-| `reels insert` / `reels cutout` | HyperFrames insert / windowed matte | 5 / 7 |
+| `reels refs analyze\|sheet\|aggregate\|promote` | Reference Intelligence: measure, one sheet, patterns, draft preset | 5 |
+| `reels insert <slug> <id>` | HyperFrames insert (transparent .mov), placed by word IDs, never on a face | 5 |
+| `reels cutout` | Windowed matte | 7 |
 
 A command from a later phase prints which phase builds it and exits with code 2.
 

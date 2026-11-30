@@ -12,7 +12,7 @@ punch_in:
   pattern: rare                           # only on the turn of the story
   zoom: [1.00, 1.08]
   max_zoom_from_4k: 2.0
-  slow_push_in: "Phase 5 motion (not built yet): crops are static today"
+  push_in: 1.05                           # every shot drifts in 5% over its length (a segment's "push" overrides)
 captions:
   words_per_card: [3, 4]                  # phrases, not single words (4 is the plan schema's maximum)
   animation: none                         # cards appear without the pop

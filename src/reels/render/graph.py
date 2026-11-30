@@ -68,14 +68,28 @@ def insert_chains(inserts: list, first_input: int, base: str = "vcat") -> tuple[
     return chains, label
 
 
+def push_chain(push: float, frames: int) -> str:
+    """Slow push-in from 1.0 to `push` over the segment, anchored where faces sit (40% down).
+
+    zoompan positions in whole pixels, which makes a slow zoom shimmer; working on a 2x canvas halves
+    each step before scaling back down to 1080x1920.
+    """
+    n = max(frames - 1, 1)
+    return (f",scale={OUT_W * 2}:{OUT_H * 2}:flags=bicubic,"
+            f"zoompan=z='1+{push - 1:.4f}*on/{n}':d=1:x='iw/2-(iw/zoom/2)':"
+            f"y='ih*{FACE_TARGET_Y}-(ih/zoom*{FACE_TARGET_Y})':s={OUT_W}x{OUT_H}:fps={FPS}")
+
+
 def filtergraph(segments: list[Resolved], crops: list[Crop], ass_name: str | None, fonts_dir: str | None,
-                loudnorm: str, inserts: list | None = None) -> str:
+                loudnorm: str, inserts: list | None = None, pushes: list[float] | None = None) -> str:
     chains = []
     for k, (s, c) in enumerate(zip(segments, crops)):
         d = s.duration
+        push = (pushes or [1.0] * len(segments))[k]
+        motion = push_chain(push, s.frames or round(d * FPS)) if push and push > 1.0 else ""
         chains.append(
             f"[{k}:v]fps={FPS},tpad=stop_mode=clone:stop_duration=0.5,trim=duration={d:.4f},setpts=PTS-STARTPTS,"
-            f"crop={c.w}:{c.h}:{c.x}:{c.y},scale={OUT_W}:{OUT_H}:flags=lanczos,setsar=1,format=yuv420p[v{k}]"
+            f"crop={c.w}:{c.h}:{c.x}:{c.y},scale={OUT_W}:{OUT_H}:flags=lanczos{motion},setsar=1,format=yuv420p[v{k}]"
         )
         chains.append(
             f"[{k}:a]aformat=sample_rates=48000:channel_layouts=stereo,apad,atrim=duration={d:.4f},"

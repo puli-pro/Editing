@@ -13,7 +13,8 @@ import sys
 from reels import __version__
 
 EXIT_NOT_BUILT = 2
-BUILT = {"ingest", "plan validate", "approve", "render", "qa", "sheet", "insert"}
+BUILT = {"ingest", "plan validate", "approve", "render", "qa", "sheet", "insert",
+         "refs analyze", "refs sheet", "refs aggregate", "refs promote"}
 
 # command name -> (phase that builds it, one-line help)
 PLANNED: dict[str, tuple[int, str]] = {
@@ -26,6 +27,7 @@ PLANNED: dict[str, tuple[int, str]] = {
     "refs analyze": (5, "Measure a reference reel: cuts, pacing, beats, palette, caption regions"),
     "refs sheet": (5, "Cut-triplet contact sheet for one reference reel"),
     "refs aggregate": (5, "Combine technique cards into library/patterns.md"),
+    "refs promote": (5, "Draft preset from one reference's measurements and card (you approve it)"),
     "insert": (5, "Render one HyperFrames insert as an alpha overlay"),
     "cutout": (7, "Windowed background matte (RVM on GPU, MediaPipe fallback)"),
 }
@@ -111,9 +113,12 @@ def _build_parser() -> argparse.ArgumentParser:
     refs = sub.add_parser("refs", help="Reference Intelligence tools")
     refs_sub = refs.add_subparsers(dest="refs_command", metavar="<refs command>", required=True)
     for name in ("analyze", "sheet"):
-        rp = refs_sub.add_parser(name, help=f"[Phase 5] {PLANNED['refs ' + name][1]}")
+        rp = refs_sub.add_parser(name, help=PLANNED["refs " + name][1])
         rp.add_argument("ref_id", help="Folder name under refs/")
-    refs_sub.add_parser("aggregate", help=f"[Phase 5] {PLANNED['refs aggregate'][1]}")
+    refs_sub.add_parser("aggregate", help=PLANNED["refs aggregate"][1])
+    pr = refs_sub.add_parser("promote", help=PLANNED["refs promote"][1])
+    pr.add_argument("ref_id")
+    pr.add_argument("--name", required=True, help="New preset name (never overwrites)")
 
     return parser
 
@@ -342,6 +347,45 @@ def _insert(args: argparse.Namespace) -> int:
     return 0
 
 
+def _refs(args: argparse.Namespace) -> int:
+    from reels.ff import FFmpegError
+    from reels.refs.measure import RefError
+
+    try:
+        if args.refs_command == "analyze":
+            import json
+
+            from reels.refs.measure import analyze
+
+            out = analyze(args.ref_id)
+            m = json.loads(out.read_text(encoding="utf-8"))
+            p, t = m["pacing"], m["tempo"]
+            print(f"{args.ref_id}: {m['duration_s']} s, {p['cuts']} cuts, median shot {p['shot_median_s']} s, "
+                  f"{p['cuts_first_3s']} cut(s) in the first 3 s, {m['loudness_lufs']} LUFS, "
+                  + (f"{t['bpm']} BPM (confidence {t['confidence']})" if (t['confidence'] or 0) >= 3 else "no clear beat")
+                  + f"; captions band {m['captions']['band']}")
+            print(f"Wrote {out}. Next: uv run reels refs sheet {args.ref_id}")
+        elif args.refs_command == "sheet":
+            from reels.refs.cut_sheet import build_sheet
+
+            print(f"Wrote {build_sheet(args.ref_id)}. Hand it and measured.json to the ref-analyst subagent.")
+        elif args.refs_command == "aggregate":
+            from reels.refs.aggregate import write_patterns
+
+            out, skipped = write_patterns()
+            for s in skipped:
+                print(f"skipped {s}", file=sys.stderr)
+            print(f"Wrote {out}")
+        else:
+            from reels.refs.aggregate import promote
+
+            print(f"Wrote {promote(args.ref_id, args.name)} (status: draft). Render a draft with it before approving.")
+    except (RefError, FFmpegError, FileNotFoundError, FileExistsError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     from reels.env import load_env
     from reels.paths import find_repo_root
@@ -370,7 +414,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command in ("new", "ingest", "plan", "approve", "render"):
         return _phase1(args)
     if args.command == "refs":
-        return _not_built(f"refs {args.refs_command}")
+        return _refs(args)
     return _not_built(args.command)
 
 
