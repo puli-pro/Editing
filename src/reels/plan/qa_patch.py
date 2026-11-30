@@ -9,6 +9,7 @@ anything bigger is a creative change and needs a new plan and a new approval.
       "gain_db": 1.5,                 # after loudness normalisation, at most +/- 3 dB
       "words_per_card": 2,            # 1-4
       "segment_pad_ms": {"hook": [40, 160]},   # each value 0-300 and within 150 ms of the plan's
+      "caption_backing": true,        # translucent dark box behind captions (low-contrast backgrounds)
       "reasons": ["loudness -15.6 LUFS -> +1.5 dB"]
     }
 """
@@ -22,7 +23,7 @@ from pathlib import Path
 from reels.plan.schema import PAD_MS_DEFAULT, PAD_MS_MAX
 
 LIMITS = {"caption_y_px": 40, "gain_db": 3.0, "pad_change_ms": 150}
-FIELDS = {"caption_y_px", "gain_db", "words_per_card", "segment_pad_ms", "reasons"}
+FIELDS = {"caption_y_px", "gain_db", "words_per_card", "segment_pad_ms", "caption_backing", "reasons"}
 
 
 class PatchError(ValueError):
@@ -40,6 +41,8 @@ def validate_patch(patch: dict, plan: dict) -> list[str]:
     g = patch.get("gain_db", 0.0)
     if not isinstance(g, (int, float)) or abs(g) > LIMITS["gain_db"]:
         errors.append(f"qa_patch: gain_db must be within +/-{LIMITS['gain_db']}")
+    if not isinstance(patch.get("caption_backing", False), bool):
+        errors.append("qa_patch: caption_backing must be true or false")
     w = patch.get("words_per_card")
     if w is not None and not (isinstance(w, int) and 1 <= w <= 4):
         errors.append("qa_patch: words_per_card must be 1-4")

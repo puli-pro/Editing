@@ -17,7 +17,8 @@ from reels.paths import find_repo_root
 from reels.plan.load import load_and_validate
 from reels.plan.qa_patch import LIMITS, load_patch, save_patch
 from reels.project import Project
-from reels.qa.checks import Finding, check_captions, check_loudness, check_spec
+from reels.qa.checks import (Finding, check_captions, check_contrast, check_loudness, check_spec,
+                             check_uncaptioned)
 from reels.qa.drift import check_drift, latest_render
 from reels.qa.sheet import build_sheet
 from reels.render.run import fonts_dir_for
@@ -41,6 +42,17 @@ def run_checks(slug: str, render: Path | None = None, drift: bool = True) -> dic
         faces = project.read_json(faces_path) if faces_path.exists() else {}
         work = Path(info["work_dir"]) if info.get("work_dir") else project.renders
         findings += check_captions(info, platform, faces, probes, fonts_dir_for(work, find_repo_root() / "fonts"))
+        from reels.plan.load import load_words
+        from reels.plan.schema import overrides_map
+        from reels.render.captions_ass import timeline_words
+
+        timed = timeline_words(result.segments, load_words(project), overrides_map(plan))
+        findings += check_uncaptioned(render, timed, work)
+        if info.get("captions_ass") and Path(info["captions_ass"]).exists():
+            accent = ((load_and_validate(project)[3].get("captions") or {}).get("accent")) or "#FFD400"
+            findings += check_contrast(render, Path(info["captions_ass"]),
+                                       fonts_dir_for(work, find_repo_root() / "fonts"), accent,
+                                       bool((info.get("qa_patch") or {}).get("caption_backing")))
     else:
         findings.append(Finding("captions", "warn", "render has no .render.json; caption checks skipped"))
     if drift:

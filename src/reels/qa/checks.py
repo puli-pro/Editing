@@ -108,6 +108,100 @@ def check_loudness(render: Path, platform: dict) -> list[Finding]:
     return found
 
 
+# --- caption contrast -----------------------------------------------------------------------
+
+CONTRAST_SAMPLE = 40        # cards measured per reel
+MIN_CONTRAST = 2.0          # accent vs background, WCAG ratio; the black outline adds to this
+LOW_SHARE_FAIL = 0.25       # this share of low-contrast cards -> add a backing box
+
+
+def _rel_lum(rgb) -> "np.ndarray | float":
+    import numpy as np
+
+    c = np.asarray(rgb, dtype=np.float64) / 255.0
+    lin = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    return lin[..., 0] * 0.2126 + lin[..., 1] * 0.7152 + lin[..., 2] * 0.0722
+
+
+def check_contrast(render: Path, ass: Path, fonts_dir: str, accent_hex: str, backing: bool) -> list[Finding]:
+    """Contrast of the accent colour against what is behind each caption in the finished reel.
+
+    Found on the creator's first clip: the yellow spoken-word highlight read soft over a beige
+    shirt (frame review). Background = rendered pixels around the caption with the ink (text plus
+    outline, measured from the caption layer alone) masked out.
+    """
+    import numpy as np
+
+    if backing:
+        return [Finding("contrast", "pass", "captions have a backing box")]
+    events = parse_ass_events(ass)
+    mids = sorted({round((s + e) / 2, 2) for s, e in events if e - s > 0.05})
+    if not mids:
+        return []
+    step = max(1, len(mids) // CONTRAST_SAMPLE)
+    times = mids[::step][:CONTRAST_SAMPLE]
+    boxes = dict(caption_boxes(ass, fonts_dir, times))
+    frames = _frames_rgb(render, times)
+    h_lum = np.array([int(accent_hex.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)])
+    accent = float(_rel_lum(h_lum))
+    low = []
+    for t, img in zip(times, frames):
+        b = boxes.get(t)
+        if b is None or img is None:
+            continue
+        x0, y0, x1, y1 = b
+        pad = 12
+        region = img[max(0, y0 - pad):y1 + pad, max(0, x0 - pad):x1 + pad]
+        lum = _rel_lum(region)
+        # Ink is the brightest (text) and darkest (outline) pixels; keep the middle band.
+        bg = lum[(lum > np.percentile(lum, 15)) & (lum < np.percentile(lum, 70))]
+        if not bg.size:
+            continue
+        ratio = (accent + 0.05) / (float(np.median(bg)) + 0.05)
+        if ratio < MIN_CONTRAST:
+            low.append((t, round(ratio, 2)))
+    if not low:
+        return [Finding("contrast", "pass", f"accent readable on all {len(times)} sampled cards")]
+    share = len(low) / len(times)
+    level = "fail" if share >= LOW_SHARE_FAIL else "warn"
+    return [Finding("contrast", level, f"accent colour has low contrast on {len(low)} of {len(times)} sampled cards "
+                    f"(first at {low[0][0]:.1f} s, ratio {low[0][1]}); light background behind the captions",
+                    {"cards": low[:10]}, fix={"caption_backing": True})]
+
+
+def _frames_rgb(render: Path, times: list[float], width: int = 1080, height: int = 1920) -> list:
+    import numpy as np
+
+    frames = [int(round(t * 30)) for t in times]
+    unique = sorted(set(frames))
+    sel = "+".join(f"eq(n\\,{f})" for f in unique)
+    proc = subprocess.run([tool("ffmpeg"), "-v", "error", "-i", str(render), "-vf", f"select='{sel}'",
+                           "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True)
+    size = width * height * 3
+    got = {f: np.frombuffer(proc.stdout[k * size:(k + 1) * size], dtype=np.uint8).reshape(height, width, 3)
+           for k, f in enumerate(unique) if (k + 1) * size <= len(proc.stdout)}
+    return [got.get(f) for f in frames]
+
+
+# --- speech with no caption -----------------------------------------------------------------
+
+
+def check_uncaptioned(render: Path, timed_words: list, work: Path) -> list[Finding]:
+    """Speech an independent detector (Silero VAD) hears in the reel, but no caption covers.
+    The drift check cannot see this: it only times the words that exist."""
+    from reels.ingest.diagnose import speech_regions, swallowed, uncovered
+
+    wav = work / "qa_speech.wav"
+    run([tool("ffmpeg"), "-y", "-v", "error", "-i", str(render), "-vn", "-ac", "1", "-ar", "16000", str(wav)])
+    gaps = sorted(uncovered(speech_regions(wav), [(w.start, w.end) for w in timed_words]) + swallowed(timed_words))
+    if not gaps:
+        return [Finding("captions", "pass", "every stretch of speech has captions")]
+    total = sum(b - a for a, b in gaps)
+    where = ", ".join(f"{a:.1f}-{b:.1f} s" for a, b in gaps[:5])
+    return [Finding("captions", "warn", f"{total:.1f} s of speech has no caption ({where}). The transcript missed "
+                    f"these words; ask the user for them or accept the gap", {"gaps": gaps})]
+
+
 # --- caption geometry and faces ------------------------------------------------------------
 
 
