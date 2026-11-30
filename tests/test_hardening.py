@@ -25,9 +25,10 @@ class LoanwordTests(unittest.TestCase):
                 self.assertEqual(to_english(te), en)
 
     def test_native_telugu_words_are_never_converted(self):
-        for te in ["మీకు", "మన", "చాలా", "ఉంటుంది", "చేయండి", "తర్వాత", "ఎక్కువ", "కానీ", "మీరు", "సరే"]:
+        for te in ["మీకు", "మన", "చాలా", "ఉంటుంది", "చేయండి", "తర్వాత", "ఎక్కువ", "కానీ", "మీరు", "సరే",
+                   "అది", "అంతర్", "క్లిగ్"]:
             with self.subTest(te=te):
-                self.assertIsNone(to_english(te))     # మీకు once became "mic"
+                self.assertIsNone(to_english(te))     # మీకు->mic, అది->audio, అంతర్->enter, క్లిగ్->college
 
     def test_glossary_words_are_recognised(self):
         self.assertEqual(to_english("క్లాడ్", ("Claude",)), "Claude")

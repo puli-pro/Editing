@@ -42,7 +42,15 @@ wallpaper watch wifi window work youtube zoom
 
 SHORT_SKELETON = 2       # skeletons this short need a close spelling match
 MIN_RATIO_SHORT = 0.75
-MIN_RATIO = 0.5
+MIN_RATIO = 0.6          # 0.5 let "klig" (a misheard click) become "college"
+
+# Long final vowel signs: ీ ూ ే ై ో ౌ. English words spoken in Telugu that end in a vowel end in a
+# long one (ఆడియో, డిస్ప్లే, బ్యాటరీ, వైఫై); short endings (ి ు ె ొ) are typical of native words.
+LONG_FINAL = "ీూేైోౌ"
+VIRAMA = "్"
+# Very common native words, never converted whatever they sound like. అది ("that") had become "audio".
+NATIVE = {"అది", "ఇది", "ఏది", "అంతే", "అన్ని", "అలా", "ఇలా", "ఎలా", "ఆ", "ఈ", "అవి", "ఇవి", "అదే", "ఇదే",
+          "మీకు", "మాకు", "మనకు", "నాకు", "అయితే", "కాబట్టి", "కానీ", "అని", "ఉంది", "ఉంటుంది"}
 
 
 def _norm_latin(s: str) -> str:
@@ -80,19 +88,23 @@ def _index(extra: tuple[str, ...]) -> dict[str, list[str]]:
 SUFFIXES = ("ల్లో", "లో", "ని", "ను", "కి", "కు", "తో", "గా")
 
 
+def _even(s: str) -> str:
+    """Even out long vowels and a leading y-glide (aadiyo ~ audio, yoosphul ~ useful)."""
+    s = _norm_latin(s)
+    for x, y in (("aa", "a"), ("ee", "i"), ("oo", "u"), ("iy", "i"), ("uv", "u")):
+        s = s.replace(x, y)
+    # Telugu writes the English "a" after a consonant as ్యా (బ్యాటరీ battery, బ్యాక్ back).
+    s = re.sub(r"(?<=[bcdfgjklmnpstvz])ya", "a", s)
+    return re.sub(r"^yu", "u", s)
+
+
 def _similar(a: str, b: str) -> float:
-    """Spelling similarity after evening out long vowels (aadiyo ~ audio, veediyo ~ video)."""
-    def even(s: str) -> str:
-        s = _norm_latin(s)
-        for x, y in (("aa", "a"), ("ee", "i"), ("oo", "u"), ("iy", "i"), ("uv", "u")):
-            s = s.replace(x, y)
-        return s
-    return difflib.SequenceMatcher(None, even(a), even(b)).ratio()
+    return difflib.SequenceMatcher(None, _even(a), _even(b)).ratio()
 
 
 def to_english(word: str, glossary: tuple[str, ...] = ()) -> str | None:
     """English spelling for a Telugu-script loanword (keeping any Telugu ending), else None."""
-    if not is_telugu(word):
+    if not is_telugu(word) or word in NATIVE:
         return None
     hit = _match(word, glossary)
     if hit:
@@ -114,8 +126,16 @@ def _match(word: str, glossary: tuple[str, ...]) -> str | None:
     # Native Telugu words end in a vowel (మీకు); an English word ending in a consonant is written
     # with a virama (మైక్ = mic). So a vowel-ending Telugu word never maps to a consonant-ending
     # English word. Without this, మీకు ("to you") became "mic".
-    if not word.endswith("్"):
+    if not word.endswith(VIRAMA):
+        if word[-1] not in LONG_FINAL:
+            return None
         candidates = [c for c in candidates if _norm_latin(c)[-1:] in tuple("aeiouy")]  # "follow" ends in a vowel sound
+        if not candidates:
+            return None
+    # A word that starts with a vowel needs the same vowel: అంతర్ (a-) is not "enter" (e-).
+    head = _even(latin)[:1]
+    if head in "aeiou":
+        candidates = [c for c in candidates if _even(c)[:1] == head or (head == "a" and _even(c)[:1] == "o")]
         if not candidates:
             return None
     best = max(candidates, key=lambda c: _similar(latin, c))
