@@ -32,7 +32,12 @@ TELUGU_FINETUNE = {"model": "models/ct2/indicwhisper-te-medium", "windowed": Tru
 
 
 def asr_settings(brief: dict) -> dict:
-    lang = str(brief.get("speech_language") or "en")
+    """Engine settings for the brief. A blank or "auto" speech_language returns "auto"; ingest
+    then probes the audio and calls this again with the detected language."""
+    lang = str(brief.get("speech_language") or "auto").strip() or "auto"
+    if lang == "auto":
+        return {"engine": "faster-whisper", "model": "large-v3-turbo", "language": None,
+                "speech_language": "auto", "glossary": [str(g) for g in (brief.get("glossary") or [])]}
     settings = dict(DEFAULT_ASR.get(lang, DEFAULT_ASR["en"]))
     if lang.startswith("te") and (find_repo_root() / TELUGU_FINETUNE["model"]).is_dir():
         settings.update(TELUGU_FINETUNE)

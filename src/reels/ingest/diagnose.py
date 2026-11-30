@@ -1,0 +1,119 @@
+"""What kind of audio is this? Facts the planner and QA need, measured, never assumed.
+
+Found on the first real clip: an already-edited video with music under the voice. Silence-based
+steps (edge snapping, dead-air cuts) found nothing, a phrase the model missed went uncaptioned,
+and stock Whisper called Telugu "English" at 45% confidence. None of it was reported.
+
+- `audio_profile`: noise floor, share of silence, speech share, and a music-bed flag
+- `untranscribed_speech`: stretches where an independent speech detector (Silero VAD) hears
+  speech but the transcript has no words, i.e. captions that will be missing
+- `probe_language`: picks the speech language when the brief leaves it blank
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from reels.asr.base import Word
+from reels.asr.refine import noise_floor_db, silent_spans
+
+MUSIC_FLOOR_DB = -50        # a quiet room sits well below this; a music bed sits above it
+MUSIC_MAX_SILENCE = 0.05    # and leaves almost no silence
+MIN_GAP_S = 0.8             # untranscribed stretches shorter than this are not reported
+WORD_REACH_S = 0.25         # a word "covers" this much audio either side of itself
+TELUGU_PROB = 0.15          # any real Telugu signal means Telugu-English, not English
+
+
+def speech_regions(wav: Path) -> list[tuple[float, float]]:
+    """Speech per Silero VAD (bundled with faster-whisper), independent of any transcript."""
+    from faster_whisper import decode_audio
+    from faster_whisper.vad import VadOptions, get_speech_timestamps
+
+    rate = 16000
+    audio = decode_audio(str(wav), sampling_rate=rate)
+    ts = get_speech_timestamps(audio, VadOptions(min_silence_duration_ms=300, speech_pad_ms=100))
+    return [(t["start"] / rate, t["end"] / rate) for t in ts]
+
+
+def uncovered(regions: list[tuple[float, float]], words: list[tuple[float, float]],
+              min_gap: float = MIN_GAP_S) -> list[tuple[float, float]]:
+    """Parts of `regions` that no word (widened by WORD_REACH_S) touches, at least `min_gap` long."""
+    covered = sorted((max(0.0, s - WORD_REACH_S), e + WORD_REACH_S) for s, e in words)
+    out = []
+    for r0, r1 in regions:
+        cursor = r0
+        for c0, c1 in covered:
+            if c1 <= cursor or c0 >= r1:
+                continue
+            if c0 > cursor and c0 - cursor >= min_gap:
+                out.append((round(cursor, 2), round(c0, 2)))
+            cursor = max(cursor, c1)
+        if r1 - cursor >= min_gap:
+            out.append((round(cursor, 2), round(r1, 2)))
+    return out
+
+
+def audio_profile(wav: Path, duration: float) -> dict:
+    floor = noise_floor_db(wav)
+    silence = sum(min(e, duration) - s for s, e in silent_spans(wav)) if duration else 0.0
+    regions = speech_regions(wav)
+    speech = sum(e - s for s, e in regions)
+    share = silence / duration if duration else 0.0
+    music = floor is not None and floor > MUSIC_FLOOR_DB and share < MUSIC_MAX_SILENCE
+    return {
+        "noise_floor_db": round(floor, 1) if floor is not None else None,
+        "silence_share": round(share, 3),
+        "speech_share": round(speech / duration, 3) if duration else 0.0,
+        "music_bed": bool(music),
+        "speech_regions": [(round(a, 2), round(b, 2)) for a, b in regions],
+    }
+
+
+STRETCH_MIN_S = 1.0         # a single word longer than this ...
+STRETCH_FACTOR = 3.0        # ... and this many times the median word is swallowing missed words
+NORMAL_WORD_S = 0.45        # how much of a stretched word is the word itself
+
+
+def swallowed(words: list) -> list[tuple[float, float]]:
+    """Words stretched far past normal length: the model folded missed speech into them.
+
+    Found on the creator's clip: "వినిపి" spanned 1.44 s (typical words 0.2-0.5 s) at 99.8%
+    confidence, hiding the phrase "సెకండ్ సెటింగ్ వచ్చేసి". With a music bed the speech
+    detector hears speech everywhere, so gaps alone cannot reveal it; word length can.
+    """
+    import statistics
+
+    if len(words) < 5:
+        return []
+    median = statistics.median(w.end - w.start for w in words)
+    limit = max(STRETCH_MIN_S, STRETCH_FACTOR * median)
+    return [(round(w.start + NORMAL_WORD_S, 2), round(w.end, 2)) for w in words if w.end - w.start > limit]
+
+
+def untranscribed_speech(profile: dict, words: list[Word], offset: float = 0.0) -> list[tuple[float, float]]:
+    """In source time (wav time + offset): uncovered speech plus speech hidden in stretched words."""
+    regions = [(a + offset, b + offset) for a, b in profile["speech_regions"]]
+    return sorted(uncovered(regions, [(w.start, w.end) for w in words]) + swallowed(words))
+
+
+def probe_language(wav: Path, seconds: float = 30.0) -> dict:
+    """Language of the first `seconds`, with Telugu favoured whenever it is a real candidate."""
+    from faster_whisper import WhisperModel, decode_audio
+
+    from reels.winenv import add_nvidia_dll_dirs
+
+    add_nvidia_dll_dirs()
+    audio = decode_audio(str(wav), sampling_rate=16000)[: int(seconds * 16000)]
+    model = WhisperModel("large-v3-turbo", device="cuda", compute_type="int8_float16")
+    top, prob, ranked = model.detect_language(audio)
+    del model
+    probs = dict(ranked)
+    te = probs.get("te", 0.0)
+    if top == "te" or te >= TELUGU_PROB:
+        chosen = "te-en"
+    elif top in ("en", "hi"):
+        chosen = "en" if top == "en" else "hi-en"
+    else:
+        chosen = "en"
+    return {"chosen": chosen, "top": top, "top_prob": round(prob, 3), "te_prob": round(te, 3),
+            "ranked": [(k, round(v, 3)) for k, v in ranked[:5]]}

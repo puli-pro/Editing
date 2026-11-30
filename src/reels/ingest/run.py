@@ -12,13 +12,14 @@ from pathlib import Path
 
 from reels.ff import probe_media
 from reels.ingest.audio import detect_silences, extract_speech_wav
+from reels.ingest.diagnose import audio_profile, probe_language, untranscribed_speech
 from reels.ingest.faces import detect_faces
 from reels.ingest.pack import pack
 from reels.ingest.transcribe import asr_settings, transcribe_sources
 from reels.project import Project, sha256_file
 
-INGEST_VERSION = 3   # 2: word edges snapped at pauses; 3: all faces + jawOpen (speaker framing)
-OUTPUTS = ("probe.json", "words.json", "silence.json", "faces.json", "takes_packed.md")
+INGEST_VERSION = 4   # 3: all faces + jawOpen; 4: audio diagnostics + language probe
+OUTPUTS = ("probe.json", "words.json", "silence.json", "faces.json", "diagnostics.json", "takes_packed.md")
 
 
 def _manifest(project: Project, sources: list[Path], settings: dict) -> dict:
@@ -56,6 +57,14 @@ def run_ingest(slug: str, force: bool = False, log=print) -> Path:
         wavs.append((src.name, wav, probes[src.name]["audio_offset"]))
     log(f"audio  {len(wavs)} speech track(s) extracted")
 
+    diagnostics: dict = {"sources": {}}
+    if settings["speech_language"] == "auto":
+        probe = probe_language(wavs[0][1])
+        diagnostics["language_probe"] = probe
+        settings = asr_settings({**project.brief(), "speech_language": probe["chosen"]})
+        log(f"lang   detected {probe['chosen']} (top guess {probe['top']} {probe['top_prob']:.0%}, "
+            f"Telugu {probe['te_prob']:.0%}); set speech_language in brief.yaml to override")
+
     log(f"asr    {settings['engine']} {settings['model']} ({settings['language']})")
     transcript = transcribe_sources(wavs, settings)
     transcript.write(project.words_path)
@@ -63,6 +72,19 @@ def run_ingest(slug: str, force: bool = False, log=print) -> Path:
 
     silences = {name: detect_silences(wav, offset) for name, wav, offset in wavs}
     project.write_json(project.analysis / "silence.json", silences)
+
+    for name, wav, offset in wavs:
+        prof = audio_profile(wav, probes[name]["duration"])
+        prof["untranscribed"] = untranscribed_speech(prof, [w for w in transcript.words if w.source == name], offset)
+        diagnostics["sources"][name] = prof
+        notes = []
+        if prof["music_bed"]:
+            notes.append(f"music bed under the voice (floor {prof['noise_floor_db']} dB, "
+                         f"{prof['silence_share']:.0%} silence)")
+        if prof["untranscribed"]:
+            notes.append(f"{len(prof['untranscribed'])} stretch(es) of speech with no transcript")
+        log(f"audio  {name}: " + ("; ".join(notes) if notes else "clean speech with pauses"))
+    project.write_json(project.analysis / "diagnostics.json", diagnostics)
 
     faces = {}
     for src in sources:
@@ -73,7 +95,7 @@ def run_ingest(slug: str, force: bool = False, log=print) -> Path:
                                        else f.get("reason", "skipped")))
     project.write_json(project.analysis / "faces.json", faces)
 
-    packed = pack(slug, transcript, probes, faces, settings)
+    packed = pack(slug, transcript, probes, faces, settings, diagnostics)
     out = project.analysis / "takes_packed.md"
     out.write_text(packed, encoding="utf-8")
     project.write_json(manifest_path, manifest)

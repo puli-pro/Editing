@@ -20,7 +20,8 @@ def _num(word_id: str) -> int:
     return int(word_id.split("_")[1])
 
 
-def pack(slug: str, transcript: Transcript, probes: dict, faces: dict, settings: dict) -> str:
+def pack(slug: str, transcript: Transcript, probes: dict, faces: dict, settings: dict,
+         diagnostics: dict | None = None) -> str:
     lines = [
         f"# Takes: {slug}",
         "",
@@ -46,6 +47,14 @@ def pack(slug: str, transcript: Transcript, probes: dict, faces: dict, settings:
                     if c else "no face found (centre crop)")
         lines += ["", f"## {name} · {probe['duration']:.1f} s · {probe['width']}x{probe['height']} "
                       f"{probe['fps']:g} fps{' VFR' if probe['vfr'] else ''} · {face_txt}"]
+        prof = ((diagnostics or {}).get("sources") or {}).get(name) or {}
+        if prof.get("music_bed"):
+            lines.append(f"Audio: music bed under the voice (floor {prof['noise_floor_db']} dB, "
+                         f"{prof['silence_share']:.0%} silence). No pauses to trim; any cut also cuts the music, "
+                         f"so prefer cuts at sentence ends and keep segments contiguous.")
+        for a, b in prof.get("untranscribed") or []:
+            lines.append(f"Untranscribed speech {a:.1f}-{b:.1f} s: spoken but not in the transcript; its caption "
+                         f"will be missing. Keep it inside a segment (audio is kept) or ask the user for the words.")
         words = by_source.get(name, [])
         if not words:
             lines.append("(no speech found)")
