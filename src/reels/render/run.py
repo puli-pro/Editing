@@ -96,9 +96,11 @@ def run_render(slug: str, final: bool, log=print) -> Path:
         if p["height"] / s.zoom < OUT_H * 0.98:
             soft.append(s.id)
     if soft:
+        zooms = sorted({s.zoom for s in segments if s.id in soft})
         heights = sorted({probes[s.source]["height"] for s in segments if s.id in soft})
-        log(f"warning: {len(soft)} of {len(segments)} segments upscale a {'/'.join(map(str, heights))}p source "
-            f"to 1920 high; the image will be soft. Film in 4K for sharp punch-ins.")
+        log(f"warning: {len(soft)} of {len(segments)} segments enlarge the image "
+            f"({'/'.join(f'{z:g}x' for z in zooms)} on a {'/'.join(map(str, heights))} px tall source), so they "
+            f"look slightly soft. Film in 4K for sharp punch-ins.")
 
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     out_dir = project.renders / ("final" if final else "draft")

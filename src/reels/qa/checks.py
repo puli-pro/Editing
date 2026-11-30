@@ -135,7 +135,21 @@ def caption_boxes(ass_path: Path, fonts_dir: str, times: list[float], width: int
 
     if not times:
         return []
-    work = ass_path.parent
+    out = []
+    # Batches: one select() term per card made FFmpeg's expression parser run out of memory on a
+    # 64 s reel with ~250 cards (found on the creator's first clip).
+    for i in range(0, len(times), CAPTION_BATCH):
+        out += _caption_boxes_batch(ass_path, fonts_dir, times[i:i + CAPTION_BATCH], width, height)
+    return out
+
+
+CAPTION_BATCH = 60
+
+
+def _caption_boxes_batch(ass_path: Path, fonts_dir: str, times: list[float], width: int,
+                         height: int) -> list[tuple[float, tuple[int, int, int, int] | None]]:
+    import numpy as np
+
     fps = 30
     frames = [int(round(t * fps)) for t in times]
     duration = max(times) + 0.5
@@ -144,17 +158,19 @@ def caption_boxes(ass_path: Path, fonts_dir: str, times: list[float], width: int
         [tool("ffmpeg"), "-v", "error", "-f", "lavfi", "-i", f"color=c=0x808080:s={width}x{height}:r={fps}:d={duration:.2f}",
          "-vf", f"ass=filename={ass_path.name}:fontsdir={fonts_dir}:shaping=complex,select='{sel}'",
          "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "gray", "-"],
-        cwd=work, capture_output=True)
+        cwd=ass_path.parent, capture_output=True)
     if proc.returncode != 0:
         raise RuntimeError(proc.stderr.decode("utf-8", "replace")[-500:])
     buf = np.frombuffer(proc.stdout, dtype=np.uint8)
     n = len(buf) // (width * height)
-    out = []
-    for k in range(min(n, len(times))):
+    # Two cards can share a frame number; select() emits it once, so map frames back to times.
+    unique = sorted(set(frames))
+    boxes: dict[int, tuple[int, int, int, int] | None] = {}
+    for k in range(min(n, len(unique))):
         img = buf[k * width * height:(k + 1) * width * height].reshape(height, width)
         ys, xs = np.nonzero(np.abs(img.astype(np.int16) - 128) > 24)
-        out.append((times[k], (int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())) if len(xs) else None))
-    return out
+        boxes[unique[k]] = (int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())) if len(xs) else None
+    return [(t, boxes.get(f)) for t, f in zip(times, frames)]
 
 
 def faces_in_output(render_info: dict, faces: dict, probes: dict, width: int = 1080,
