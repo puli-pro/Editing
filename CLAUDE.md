@@ -1,6 +1,7 @@
 # reels: Claude Code project guide
 
 Start Claude Code in this folder: the approval hook, permission rules, skills and subagents load only from here.
+New session? Read `HANDOFF.md` first: state, settled decisions, pending tasks and how to build the next phases.
 
 This repo turns raw 9:16 talking-head takes into finished Reels/Shorts.
 **Code measures and executes. Claude judges and plans. The user approves.**
