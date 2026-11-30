@@ -90,6 +90,7 @@ class CardTests(unittest.TestCase):
         (self.repo / "library" / "refs").mkdir(parents=True)
         (self.repo / "presets").mkdir()
         shutil.copy2(REPO / "presets" / "clean-punch.yaml", self.repo / "presets" / "clean-punch.yaml")
+        shutil.copy2(REPO / "presets" / "editorial.yaml", self.repo / "presets" / "editorial.yaml")
 
     def add(self, rid, cuts, **kw):
         (self.repo / "refs" / rid).mkdir(parents=True)
@@ -145,9 +146,10 @@ class CardTests(unittest.TestCase):
             agg.promote("a", "talky", self.repo)
 
     def test_low_confidence_typography_is_not_promoted(self):
-        self.add("a", [2.0, 4.0], case="as-spoken", conf=0.3)
+        self.add("a", [2.0, 4.0], case="upper", conf=0.3)
         preset = yaml.safe_load(agg.promote("a", "guess", self.repo).read_text(encoding="utf-8"))
-        self.assertEqual(preset["captions"]["case"], "upper")      # Clean Punch kept
+        self.assertEqual(preset["captions"]["case"], "as-spoken")  # base (editorial) kept, not the guess
+        self.assertEqual(preset["captions"]["font_latin"]["file"], "Inter-SemiBold.ttf")
 
 
 if __name__ == "__main__":

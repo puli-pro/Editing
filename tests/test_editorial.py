@@ -51,6 +51,11 @@ class EditorialTests(unittest.TestCase):
         self.assertEqual(c["style"], "shadow")
         self.assertNotIn("SF Pro", c["font_latin"]["family"])         # Apple-licensed: never burned in
         self.assertEqual(p["status"], "draft")
+        self.assertFalse(c["bold"])                                    # SemiBold files: no fake bold
+        licences = (REPO / "fonts" / "LICENSES.csv").read_text(encoding="utf-8")
+        for spec in (c["font_latin"], c["font_telugu"], p["brand"]["serif_moments"]):
+            self.assertTrue((REPO / "fonts" / spec["file"]).is_file(), spec["file"])
+            self.assertIn(spec["file"], licences)
 
 
 if __name__ == "__main__":

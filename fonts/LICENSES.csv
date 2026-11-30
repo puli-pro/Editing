@@ -1,3 +1,6 @@
 file,source_url,licence,commercial_use,attribution_required,added
 Montserrat-ExtraBold.ttf,https://cdn.jsdelivr.net/fontsource/fonts/montserrat@latest/latin-800-normal.ttf,SIL OFL 1.1,yes,no (keep the OFL text alongside),2026-11-30
 NotoSansTelugu-Bold.ttf,https://cdn.jsdelivr.net/fontsource/fonts/noto-sans-telugu@latest/telugu-700-normal.ttf,SIL OFL 1.1,yes,no (keep the OFL text alongside),2026-11-30
+Inter-SemiBold.ttf,https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-600-normal.ttf,SIL OFL 1.1,yes,no (keep the OFL text alongside: Inter-OFL.txt),2026-11-30
+NotoSansTelugu-SemiBold.ttf,https://cdn.jsdelivr.net/fontsource/fonts/noto-sans-telugu@latest/telugu-600-normal.ttf,SIL OFL 1.1,yes,no (keep the OFL text alongside: NotoSansTelugu-OFL.txt),2026-11-30
+InstrumentSerif-Italic.ttf,https://cdn.jsdelivr.net/fontsource/fonts/instrument-serif@latest/latin-400-italic.ttf,SIL OFL 1.1,yes,no (keep the OFL text alongside: InstrumentSerif-OFL.txt),2026-11-30

@@ -228,7 +228,19 @@ Refined after review:
 
 Rejected review notes: moving captions or the chip below the safe zone (app UI covers it); a much larger chip (no room off the face on this framing; the honest answer is to frame wider when an insert is planned).
 
-Not done: the plan's exit test asks for 3 reference reels -> 3 cards and a promoted preset you approve; only one reference exists (your own clip). Needs 2-3 reels you like in `refs/`.
+### 3-reel exit test (done, 2026-11-30)
+References: three edits from the creative reference site (`refs/santosh-after` 33.4 s, `santosh-chips` 7 s, `santosh-claude` 3 s; local, gitignored, studied only).
+
+| Step | Result |
+|---|---|
+| analyze | after: 12 hard cuts, median shot 2.5 s, -14.2 LUFS; chips: 3 cuts in 7 s, no audio track; claude: 0 cuts in 3 s |
+| sheet | 3 sheets (hook row + cut triplets where cuts exist) |
+| ref-analyst | 3 cards, every judged field with confidence and frame evidence; sound "can't tell" where there is none |
+| aggregate | shared: card pop animation (3 of 3); seen once: as-spoken captions, 1-2 words, lower third, paper cards, one purple accent |
+| promote | `presets/santosh-inspired.yaml` (draft): rhythm 1.9-3.2 s, hold 6.3 s, from measured cuts; captions from the editorial base |
+
+Found and fixed: `promote` built on Clean Punch, so the draft inherited the dated yellow upper-case look; it now builds on `editorial`. The creator's unedited take was dropped as a reference (not a reel they like; it skewed the numbers).
+Still yours: approve or reject `santosh-inspired` after watching a draft with it.
 
 ### Follow-ups (tracked, not blockers)
 - **Insert templates** toward the reference's multi-beat edits, in `hyperframes/templates/`: hook title card (paper + Instrument Serif moment), numbered section chip (`01 · MONO AUDIO`), UI breadcrumb / spec chip (`30fps`)

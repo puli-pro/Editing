@@ -17,7 +17,7 @@ captions:
   animation: pop
   style: shadow                           # no sticker outline: soft shadow, type sits on the picture
   size_scale: 0.92
-  bold: true
+  bold: false                             # the SemiBold files carry their weight; bold here would add fake bolding
   tracking_px: -1                         # tight, like the reference's display type (-0.045em at 72 px)
   colour: "#F4F4F5"                       # the reference's off-white, softer than pure white on skin and shirts
   stroke: "#0B0B0C"                       # the reference's near-black

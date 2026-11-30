@@ -22,6 +22,12 @@ Read this before choosing a look, writing a preset, building an insert template 
 | Workflow | send 3-4 loved reels, it learns the taste; nothing exports without your OK | Reference Intelligence (Phase 5) + approval gate (Phase 1-3): same idea, already ours |
 | Page system | background `#0B0B0C`, text `#F4F4F5` / 66% / 42%, SF Pro 600 with tight tracking, SF Mono labels, ease `cubic-bezier(.22,1,.36,1)` | use these tokens in insert templates and any review page |
 
+## What the 3 reference cards added (library/refs/santosh-*.md)
+
+- Hook: one uncut opening shot carried by one-word caps cards beside the face (LOOK / THE / SAME), last word larger.
+- Body: each claim backed by a full-screen paper-grey card with one purple accent, then a hard cut back to the face, about 2.5 s shots.
+- Captions: two layers: big caps hook words vs small sentence-case running captions with one tinted key word.
+
 ## Rules for our output
 
 1. **Our hard rules win over the reference.** Its signature look puts big type "over my face"; ours never puts an

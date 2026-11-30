@@ -130,9 +130,12 @@ def _fmt(v: dict) -> str:
     return f"{v['value']} ({v['count']} of {v['of']} refs)"
 
 
-def promote(ref_id: str, name: str, repo: Path | None = None) -> Path:
+BASE_PRESET = "editorial"   # the creative default (docs/creative-direction.md); Clean Punch carried a dated look into drafts
+
+
+def promote(ref_id: str, name: str, repo: Path | None = None, base_preset: str = BASE_PRESET) -> Path:
     """Draft preset from one reference. Measured pacing sets the rhythm; the card's typography sets the
-    captions where its confidence is at least 0.5; everything else keeps Clean Punch's values."""
+    captions where its confidence is at least 0.5; everything else keeps the base preset's values."""
     repo = repo or find_repo_root()
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,40}", name):
         raise ValueError("preset name: short lowercase words with hyphens")
@@ -144,7 +147,10 @@ def promote(ref_id: str, name: str, repo: Path | None = None) -> Path:
     if r is None:
         why = next((s for s in skipped if s.startswith(f"{ref_id}.md")), "no technique card in library/refs/")
         raise FileNotFoundError(f"{ref_id}: {why}")
-    base = yaml.safe_load((repo / "presets" / "clean-punch.yaml").read_text(encoding="utf-8"))
+    base_file = repo / "presets" / f"{base_preset}.yaml"
+    if not base_file.exists():
+        base_file = repo / "presets" / "clean-punch.yaml"
+    base = yaml.safe_load(base_file.read_text(encoding="utf-8"))
     pace = r["measured"]["pacing"]
     shots = [b - a for a, b in zip([0.0, *r["measured"]["cut_times"]],
                                     [*r["measured"]["cut_times"], r["measured"]["duration_s"]]) if b > a]
@@ -168,6 +174,6 @@ def promote(ref_id: str, name: str, repo: Path | None = None) -> Path:
                  "intent": f"Draft from reference {ref_id}; tune on a real draft before approving."})
     header = (f"# Draft preset promoted from reference `{ref_id}` by `reels refs promote`.\n"
               "# Pacing comes from measured cuts; captions from the technique card where confidence >= 0.5;\n"
-              "# everything else is Clean Punch. Not approved until the user watches a draft with it.\n")
+              f"# everything else is `{base_file.stem}`. Not approved until the user watches a draft with it.\n")
     out.write_text(header + yaml.safe_dump(base, sort_keys=False, allow_unicode=True), encoding="utf-8")
     return out

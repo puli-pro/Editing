@@ -1,0 +1,55 @@
+# Draft preset promoted from reference `santosh-after` by `reels refs promote`.
+# Pacing comes from measured cuts; captions from the technique card where confidence >= 0.5;
+# everything else is `editorial`. Not approved until the user watches a draft with it.
+name: santosh-inspired
+status: draft
+intent: Draft from reference santosh-after; tune on a real draft before approving.
+pacing:
+  cut_pauses_longer_than_ms:
+  - 120
+  - 200
+  first_word_by_s: 0.2
+  visual_change_every_s:
+  - 1.9
+  - 3.2
+  allow_hold_up_to_s: 6.3
+punch_in:
+  pattern: alternate
+  zoom:
+  - 1.04
+  - 1.08
+  max_zoom_from_4k: 2.0
+captions:
+  words_per_card:
+  - 1
+  - 2
+  animation: pop
+  style: shadow
+  size_scale: 0.92
+  bold: false
+  tracking_px: -1
+  colour: '#F4F4F5'
+  stroke: '#0B0B0C'
+  accent: '#9F87FF'
+  case: as-spoken
+  punctuation: question-exclaim
+  font_latin:
+    file: Inter-SemiBold.ttf
+    family: Inter SemiBold
+  font_telugu:
+    file: NotoSansTelugu-SemiBold.ttf
+    family: Noto Sans Telugu SemiBold
+  position: lower-third
+brand:
+  purple: '#491AB1'
+  purple_light: '#7B5CFF'
+  paper: '#E6E6E3'
+  ink: '#0B0B0C'
+  serif_moments:
+    file: InstrumentSerif-Italic.ttf
+    family: Instrument Serif
+audio:
+  music: -18 dB under the voice (Phase 6 mix)
+  sfx: a sound on every move (Phase 6)
+ending: loop
+source: 'refs/santosh-after (measured: 12 cuts, median shot 2.5 s)'

@@ -1,12 +1,16 @@
 # fonts
 
-Caption fonts, each with its licence text next to it. Only SIL OFL 1.1 or similar licences that allow commercial use.
+Caption and insert fonts, each with its licence text next to it. Only SIL OFL 1.1 or similar licences that allow
+commercial use; every file has a row in `LICENSES.csv`. Presets name a font as `{file, family}`, where `family`
+is the name stored in the file (libass matches on it).
 
-| Font | Script | Use |
-|---|---|---|
-| Noto Sans Telugu | Telugu | Default Telugu captions |
-| Ramabhadra | Telugu | Display / emphasis |
-| Montserrat | Latin | Default English captions |
-| Anton | Latin | High-Energy preset |
+| File | Family (as stored) | Script | Use |
+|---|---|---|---|
+| `Inter-SemiBold.ttf` | Inter SemiBold | Latin | `editorial` captions (open stand-in for SF Pro, which is Apple-licensed) |
+| `NotoSansTelugu-SemiBold.ttf` | Noto Sans Telugu SemiBold | Telugu | `editorial` captions, matching Inter's weight |
+| `InstrumentSerif-Italic.ttf` | Instrument Serif (Italic) | Latin | editorial serif moments in insert cards |
+| `Montserrat-ExtraBold.ttf` | Montserrat Thin ExtraBold | Latin | `clean-punch`, `high-energy`, `calm-story` captions |
+| `NotoSansTelugu-Bold.ttf` | Noto Sans Telugu (Bold) | Telugu | `clean-punch`, `high-energy`, `calm-story` captions |
 
-Fonts are added when captions are built (Phase 1-2), with a row in `LICENSES.csv`.
+The SemiBold files store their weight as style "Regular": presets using them set `captions.bold: false`, or libass
+adds fake bolding.
