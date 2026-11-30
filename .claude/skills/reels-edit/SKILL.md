@@ -1,0 +1,32 @@
+---
+name: reels-edit
+description: Revises and renders a reel that already has an edit_plan.json and a draft, using the `reels` CLI. Turns the user's notes ("tighten the hook", "caption says cloud, should be Claude", "cut the follow ask", "too long") into minimal edit_plan diffs, re-validates, re-drafts, runs QA and the frame-qa review, and hands the final render to the user for approval. Use when the user gives feedback on a draft, asks to trim, recaption, fix, re-render, run QA, review the draft, or export the final. Not for ingesting new footage or picking takes (reels-plan) and not for looks, presets or fonts (reels-style).
+---
+
+# reels-edit
+
+## Hard rules (read first)
+1. **Never run `reels approve`, never create, edit or delete `approved.json`.** The user runs `uv run reels approve <slug>` in their own terminal. Never type it through a terminal tool.
+2. **`render --final` only after the user says they approved.** The CLI and hook refuse otherwise; do not try to get around them.
+3. Segments are word ranges. Never write seconds into `edit_plan.json`. Never edit `analysis/words.json`.
+4. Caption text fixes go in `word_overrides` with `was` copied from words.json (never retyped). Write only fixes the user confirmed or wrote themselves.
+5. Mechanical QA fixes go only through `reels qa --fix` (qa_patch.json). Anything creative is a plan change.
+6. Any change to `edit_plan.json` voids the approval and the QA patch. Say so every time, plainly.
+7. Never open `qa/sheet.jpg` or frames in the main conversation. Use the `frame-qa` subagent.
+8. Say what failed and what was not checked. Never hide a QA failure.
+
+## Steps
+1. **Read state.** `projects/<slug>/plan.md` (the user annotates it with marks and notes), `edit_plan.json`, `qa/qa_report.json`.
+2. **Turn each note into the smallest plan diff** using [references/revision-notes.md](references/revision-notes.md). One note, one change. If a note is ambiguous (which line? which take?), ask one short question instead of guessing.
+3. **Validate.** `uv run reels plan validate <slug>`. Read the printed text of every changed segment; wrong text means a wrong word ID. Repeat until `plan is valid` with no new warnings.
+4. **Draft.** `uv run reels render <slug> --draft` (always allowed).
+5. **QA.** `uv run reels qa <slug> --fix`; while iterating add `--no-drift` (skips the 2-3 min re-transcription) and run the full check once before handing over. What each failure means: [references/qa-checklist.md](references/qa-checklist.md).
+6. **Frame review.** Start `frame-qa` (if unavailable: a general-purpose subagent with `model: haiku` told to follow `.claude/agents/frame-qa.md`) on `qa/sheet.jpg`. Apply its smallest fixes to the plan, then repeat from step 3. At most 2 loops, then report what is left.
+7. **Report in four lines:** what changed (segment ids and why), new length, QA result (the one number that matters), draft path.
+8. **Hand over.** Ask the user to watch the draft and either send notes or run in their own terminal `uv run reels approve <slug>` then `uv run reels render <slug> --final`. After the final: `uv run reels qa <slug>`, then `uv run reels clean <slug>`.
+
+## Speed
+A one-line note should reach a new draft in under 2 minutes: validate plus draft render is about 15 s; keep `--no-drift` while iterating. Re-ingest only if the takes or the brief's language or glossary changed (otherwise it is a cache hit).
+
+## Not mine
+New footage, take choice, hook and story shape: **reels-plan**. Presets, caption fonts and colours, inserts: **reels-style**.

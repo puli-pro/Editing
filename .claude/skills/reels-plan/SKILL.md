@@ -1,6 +1,6 @@
 ---
 name: reels-plan
-description: Plans a 9:16 talking-head reel (Instagram Reels, YouTube Shorts) from raw takes. Runs `reels ingest`, reads the packed transcript, picks the best take of each line, shapes the hook and beats, reviews caption spelling, and writes plan.md plus an edit_plan.json anchored to word IDs, then renders a draft for review. Use when the user drops new footage or takes, asks to plan, cut, pick takes, find the hook, or turn clips into a reel. Stops before the final render; the user approves. Not for styling presets or effects.
+description: Plans a 9:16 talking-head reel (Instagram Reels, YouTube Shorts) from raw takes. Runs `reels ingest`, reads the packed transcript, picks the best take of each line, shapes the hook and beats, reviews caption spelling, and writes plan.md plus an edit_plan.json anchored to word IDs, then renders a draft for review. Use when the user drops new footage or takes, asks to plan, cut, pick takes, find the hook, or turn clips into a reel. Stops at the first draft; revisions after the user's feedback belong to reels-edit. Not for looks, presets or effects (reels-style).
 ---
 
 # reels-plan
@@ -38,16 +38,11 @@ description: Plans a 9:16 talking-head reel (Instagram Reels, YouTube Shorts) fr
    Put a table of proposed fixes (`w_id: was -> text`) in plan.md and ask the user to confirm before writing any override.
    Copy `was` from words.json, never retype it. Use English spelling for English words in te-mixed/tenglish.
    Any plan change sets the old qa_patch aside, so run step 10 again after writing overrides.
-10. **Draft and check.** `uv run reels render <slug> --draft` (always allowed), then `uv run reels qa <slug> --fix`.
-    It fixes mechanical problems itself (loudness, caption width, a backing box for low contrast) through qa_patch.json.
-    If it still fails (caption over a face, sync), change the plan: less zoom or a `center` that puts the face higher.
-    Then ask the `frame-qa` subagent to review `qa/sheet.jpg`. If it is not available in this session, start a
-    general-purpose subagent with `model: haiku` and tell it to follow `.claude/agents/frame-qa.md`. Never open the
-    sheet in the main conversation. Tell the user the draft path, the QA result and the verdict. Never hide a failure.
-11. **Stop.** Ask the user to watch the draft and either give notes or run, in their own terminal:
-    `uv run reels approve <slug>` then `uv run reels render <slug> --final`.
-    If they give notes, change `edit_plan.json`, re-validate, re-draft. Any change after approval needs a new approval; that is expected.
-    Afterwards, `uv run reels clean <slug>` removes old drafts.
+10. **First draft.** `uv run reels render <slug> --draft`, then `uv run reels qa <slug> --fix` and `frame-qa` on
+    `qa/sheet.jpg`. Reading QA results and fixing them is the **reels-edit** skill's job. Tell the user the draft path,
+    the QA result and the verdict. Never hide a failure.
+11. **Stop.** Ask the user to watch the draft. From here **reels-edit** owns notes, re-renders and the final. Only the
+    user approves, in their own terminal: `uv run reels approve <slug>`. Never run it for them.
 
 ## Captions and Telugu
 - `captions.mode`: `te-mixed` (default for `te-en`: Telugu script, English loanwords in English),

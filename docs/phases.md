@@ -9,7 +9,7 @@ Durations are estimates. Full detail: [plan.md](plan.md), "Phased build plan".
 | 1 | One working reel: ingest, minimal `reels-plan`, CLI approval gate, one-pass FFmpeg render | **Done** (tested on real footage) |
 | 2 | Telugu transcription and synced captions | **Done** (real accuracy awaits a corrected reference transcript) |
 | 3 | Editing checks, QA loop, approval hooks | **Done** |
-| 4 | Three core skills complete, with trigger tests | Not started |
+| 4 | Three core skills complete, with trigger tests | **Built; trigger rate not yet measured** (see Phase 4) |
 | 5 | Styles, motion graphics, Reference Intelligence v1 | Not started |
 | 6 | Sound effects and advanced effects | Not started |
 | 7 | Background removal (GPU matting) | Not started |
@@ -149,3 +149,19 @@ Telugu decoding speed (about real time, because windows are decoded one at a tim
   limit. The filtergraph was already passed by file (`-/filter_complex`, the FFmpeg 7+ replacement for the
   removed `-filter_complex_script`) with `setpts`/`asetpts` after every trim.
 - The creator's 41 confirmed caption fixes are applied to my-first-reel.
+
+## Phase 4
+
+### Built
+- [x] `reels-edit` skill: notes to minimal plan diffs, validate, draft, QA, frame-qa, hand-over for approval (`references/revision-notes.md`, `qa-checklist.md`)
+- [x] `reels-style` skill: presets, caption modes and parameters, honest list of what is not built yet (`references/captions.md`)
+- [x] `reels-plan` trimmed to planning: render, QA and revisions moved to `reels-edit`; descriptions are disjoint and point at each other
+- [x] `tests/test_skills.py`: hard rules first, size limits, references exist; `tests/skills/trigger_prompts.json`: 35 should/should-not prompts
+
+### Exit test
+| Test | Result |
+|---|---|
+| A re-render after a note takes under 2 minutes | Pass (measured on my-first-reel, plan unchanged): validate 0.6 s + draft 12 s + `qa --no-drift` 10.5 s = about 23 s. Full QA with drift adds 2-3 min |
+| Each skill triggers on at least 90% of its prompts | **Not measured.** Needs the skill-creator trigger eval run on `tests/skills/trigger_prompts.json` |
+
+Known gap: presets are separate files, so a preset change after approval alters the final render without changing the plan hash. `reels-style` tells the user to re-approve; enforcing it in code (hash the preset into approved.json) is a Phase 5 candidate.
