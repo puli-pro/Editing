@@ -63,6 +63,57 @@ class InsertGraphTests(unittest.TestCase):
         self.assertLess(g.index("overlay="), g.index("ass=filename"))  # captions stay on top
 
 
+class InsertFaceTests(unittest.TestCase):
+    """Inserts must never sit on a face, on any video."""
+
+    def make(self, y):
+        i = ins.Insert("follow", "inserts/f.mov", 1.0, 3.0, 0.5, y, 0.6, "r", 800, 220)
+        return i
+
+    FACE = [(2.0, (420, 820, 660, 1060))]         # a face in the lower middle of the frame at 2 s
+
+    def test_insert_over_the_face_is_caught(self):
+        self.assertEqual(ins.face_hits([self.make(0.45)], self.FACE), [("follow", 2.0)])
+
+    def test_insert_on_the_hair_counts_as_on_the_face(self):
+        # Box bottom at ~790 px: above the detector's box (820) but inside the hair zone (820 - 192 - 60).
+        self.assertTrue(ins.face_hits([self.make(0.365)], self.FACE))
+
+    def test_face_outside_the_window_is_ignored(self):
+        self.assertEqual(ins.face_hits([self.make(0.35)], [(5.0, self.FACE[0][1])]), [])
+
+    def test_free_spot_avoids_face_hair_and_captions(self):
+        zone = {"x": [65, 1015], "y": [270, 1250]}
+        y = ins.free_y(self.make(0.45), self.FACE, zone)
+        self.assertIsNotNone(y)
+        moved = self.make(y)
+        self.assertEqual(ins.face_hits([moved], self.FACE), [])
+        x0, y0, w, h = ins.box(moved)
+        self.assertGreaterEqual(y0, 270)
+        self.assertLessEqual(y0 + h, 1250 - ins.CAPTION_BAND_PX)
+
+    def test_free_spot_moves_sideways_when_above_and_below_are_full(self):
+        zone = {"x": [65, 1015], "y": [270, 1250]}
+        big_face = [(2.0, (380, 700, 700, 1000))]           # head zone 256-824 wide, from ~400 down
+        small = ins.Insert("chip", "inserts/c.mov", 1.0, 3.0, 0.5, 0.2, 0.15, "r", 800, 220)
+        spot = ins.free_spot(small, big_face, zone)
+        self.assertIsNotNone(spot)
+        from dataclasses import replace
+        self.assertEqual(ins.face_hits([replace(small, x=spot[0], y=spot[1])], big_face), [])
+
+    def test_painted_area_not_canvas_decides(self):
+        a = ins.Insert("p", "inserts/p.mov", 1.0, 3.0, 0.5, 0.5, 0.5, "r", 1200, 300)
+        a.content = (0.25, 0.25, 0.75, 0.75)                # paint is the middle half of the canvas
+        x0, y0, x1, y1 = ins.painted_rect(a)
+        bx, by, bw, bh = ins.box(a)
+        self.assertEqual((x1 - x0), bw // 2)
+        self.assertGreater(y0, by)
+
+    def test_no_spot_when_the_face_fills_the_frame(self):
+        zone = {"x": [65, 1015], "y": [270, 1250]}
+        self.assertIsNone(ins.free_y(self.make(0.35), [(2.0, (0, 300, 1080, 1300))], zone))
+
+
 @unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
 class InsertFileTests(unittest.TestCase):
     def setUp(self):

@@ -13,7 +13,7 @@ import sys
 from reels import __version__
 
 EXIT_NOT_BUILT = 2
-BUILT = {"ingest", "plan validate", "approve", "render", "qa", "sheet"}
+BUILT = {"ingest", "plan validate", "approve", "render", "qa", "sheet", "insert"}
 
 # command name -> (phase that builds it, one-line help)
 PLANNED: dict[str, tuple[int, str]] = {
@@ -77,7 +77,12 @@ def _build_parser() -> argparse.ArgumentParser:
     qa.add_argument("--fix", action="store_true", help="Patch mechanical problems and re-render the draft (max 2 loops)")
     qa.add_argument("--no-drift", action="store_true", help="Skip the re-transcription sync check (faster)")
     slug_cmd("sheet", PLANNED["sheet"][1])
-    slug_cmd("insert", PLANNED["insert"][1])
+    ins = slug_cmd("insert", PLANNED["insert"][1])
+    ins.add_argument("id", help="Insert id (the plan's inserts[].id); output inserts/<id>.mov")
+    ins.add_argument("--template", default="follow-cta", help="hyperframes/templates/<name>")
+    ins.add_argument("--text", default="FOLLOW", help="Text on the insert")
+    ins.add_argument("--accent", default=None, help="Hex colour (default: the plan preset's accent)")
+    ins.add_argument("--duration", type=float, default=None, help="Seconds (default: the plan's word window)")
     slug_cmd("cutout", PLANNED["cutout"][1])
 
     plan = sub.add_parser("plan", help="Edit plan tools")
@@ -205,7 +210,7 @@ def _qa(args: argparse.Namespace) -> int:
         return 1
     marks = {"pass": "ok  ", "warn": "WARN", "fail": "FAIL"}
     for f in report["findings"]:
-        if f["level"] != "pass" or f["check"] in ("loudness", "caption sync", "safe zone", "face overlap"):
+        if f["level"] != "pass" or f["check"] in ("loudness", "caption sync", "safe zone", "face overlap", "insert on face"):
             print(f"  {marks[f['level']]}  {f['check']:<13} {f['message']}")
     if report.get("qa_patch"):
         print(f"  patch in effect: { {k: v for k, v in report['qa_patch'].items() if k not in ('reasons', 'plan_sha256')} }")
@@ -314,6 +319,29 @@ def _approve(slug: str) -> int:
     return 0
 
 
+def _insert(args: argparse.Namespace) -> int:
+    from reels.project import Project, ProjectError
+    from reels.render.insert import build_insert
+
+    try:
+        accent = args.accent
+        if accent is None:
+            import json
+
+            from reels.paths import find_repo_root
+            from reels.project import load_yaml
+
+            project = Project.open(args.slug)
+            plan = json.loads(project.plan_path.read_text(encoding="utf-8")) if project.plan_path.exists() else {}
+            preset = find_repo_root() / "presets" / f"{plan.get('preset', 'clean-punch')}.yaml"
+            accent = ((load_yaml(preset).get("captions") or {}).get("accent") if preset.exists() else None) or "#FFD400"
+        build_insert(args.slug, args.id, args.template, args.text, accent, args.duration)
+    except ProjectError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     from reels.env import load_env
     from reels.paths import find_repo_root
@@ -335,6 +363,8 @@ def main(argv: list[str] | None = None) -> int:
         return _qa(args)
     if args.command == "sheet":
         return _sheet(args.slug)
+    if args.command == "insert":
+        return _insert(args)
     if args.command in ("captions", "clean", "reference"):
         return _maintain(args)
     if args.command in ("new", "ingest", "plan", "approve", "render"):

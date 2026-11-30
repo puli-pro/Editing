@@ -23,6 +23,7 @@ from reels.plan.load import load_and_validate, load_words
 from reels.plan.qa_patch import apply_to_plan, load_patch, patch_sha256
 from reels.project import Project, ProjectError
 from reels.plan.schema import caption_mode, overrides_map
+from reels.plan.inserts import box, painted_rect
 from reels.render.captions_ass import build_ass
 from reels.render.graph import OUT_H, audio_only_graph, crop_for, encoder_args, filtergraph, segment_inputs
 
@@ -67,6 +68,38 @@ def _measure_loudness(inputs: list[str], segments, work: Path, target: dict) -> 
             f"offset={data['target_offset']}:linear=true")
 
 
+def _refuse_inserts_on_faces(inserts, segments, crops, faces, probes, platform) -> None:
+    """Stop before encoding if an insert would sit on a face, and say where it fits instead."""
+    from reels.plan.inserts import face_hits, free_spot
+    from reels.qa.checks import faces_in_output
+
+    info = {"segments": [{"source": s.source, "start": s.start, "end": s.end, "crop": c.__dict__}
+                         for s, c in zip(segments, crops)]}
+    faces_out = faces_in_output(info, faces, probes)
+    hits = face_hits(inserts, faces_out)
+    if not hits:
+        return
+    zone = platform.get("safe_zone") or {"x": [65, 1015], "y": [270, 1250]}
+    lines = []
+    for iid, t in hits:
+        ins = next(i for i in inserts if i.id == iid)
+        spot = free_spot(ins, faces_out, zone)
+        hint = f'set "x": {spot[0]}, "y": {spot[1]} (clear of the face, hair and captions)' if spot else None
+        if hint is None:
+            from dataclasses import replace
+
+            for scale in [round(ins.scale - 0.05 * k, 2) for k in range(1, 12)]:
+                if scale < 0.3:
+                    break
+                spot = free_spot(replace(ins, scale=scale), faces_out, zone)
+                if spot:
+                    hint = f'no free spot at scale {ins.scale}; it fits at "scale": {scale}, "x": {spot[0]}, "y": {spot[1]}'
+                    break
+        hint = hint or "no free spot even at scale 0.3: put it on other words (a wider shot) or drop it"
+        lines.append(f"insert {iid} covers a face at {t:.1f} s; {hint}")
+    raise ProjectError("an insert would sit on a face:\n  " + "\n  ".join(lines))
+
+
 def run_render(slug: str, final: bool, log=print) -> Path:
     project = Project.open(slug)
     repo = find_repo_root()
@@ -105,6 +138,9 @@ def run_render(slug: str, final: bool, log=print) -> Path:
         log(f"warning: {len(soft)} of {len(segments)} segments enlarge the image "
             f"({'/'.join(f'{z:g}x' for z in zooms)} on a {'/'.join(map(str, heights))} px tall source), so they "
             f"look slightly soft. Film in 4K for sharp punch-ins.")
+
+    if result.inserts:
+        _refuse_inserts_on_faces(result.inserts, segments, crops, faces, probes, platform)
 
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     out_dir = project.renders / ("final" if final else "draft")
@@ -159,7 +195,9 @@ def run_render(slug: str, final: bool, log=print) -> Path:
         "duration": round(result.duration, 3), "loudnorm": loudnorm, "platform": plan.get("platform"),
         "work_dir": str(work), "captions_ass": str(work / ass_name) if ass_name else None,
         "qa_patch": patch or None,
-        "inserts": [{"id": i.id, "file": i.file, "start": i.start, "end": i.end} for i in result.inserts],
+        "inserts": [{"id": i.id, "file": i.file, "start": i.start, "end": i.end, "box": list(box(i)),
+                     "painted": list(painted_rect(i))}
+                    for i in result.inserts],
         "segments": [{"id": s.id, "source": s.source, "start": s.start, "end": s.end, "zoom": s.zoom,
                       "crop": c.__dict__, "framing": how} for s, c, how in zip(segments, crops, framing)],
     }

@@ -313,7 +313,8 @@ def covers_face(face: tuple, cap: tuple) -> bool:
 def check_captions(render_info: dict, platform: dict, faces: dict, probes: dict, fonts_dir: str) -> list[Finding]:
     ass = render_info.get("captions_ass")
     if not ass or not Path(ass).exists():
-        return [Finding("captions", "warn", "no caption file recorded for this render; geometry not checked")]
+        return ([Finding("captions", "warn", "no caption file recorded for this render; geometry not checked")]
+                + check_insert_faces(render_info, faces_in_output(render_info, faces, probes)))
     events = parse_ass_events(Path(ass))
     mids = sorted({round((s + e) / 2, 2) for s, e in events if e - s > 0.05})
     boxes = [(t, b) for t, b in caption_boxes(Path(ass), fonts_dir, mids) if b]
@@ -344,4 +345,25 @@ def check_captions(render_info: dict, platform: dict, faces: dict, probes: dict,
                              {"cards": hits[:10]}))
     else:
         found.append(Finding("face overlap", "pass", f"no caption covers a face ({len(face_boxes)} face samples checked)"))
+    found += check_insert_faces(render_info, face_boxes)
+    return found
+
+
+def check_insert_faces(render_info: dict, face_boxes: list) -> list[Finding]:
+    """Inserts (titles, follow buttons) must never touch a face, on any video. The render refuses
+    this up front; QA re-checks the finished render in case faces or crops changed since."""
+    from reels.plan.inserts import touches_face
+
+    found = []
+    for ins in render_info.get("inserts") or []:
+        x, y, w, h = ins["box"]
+        rect = tuple(ins.get("painted") or (x, y, x + w, y + h))
+        near = [(t, f) for t, f in face_boxes if ins["start"] <= t <= ins["end"]]
+        hit = next((t for t, f in near if touches_face(rect, f)), None)
+        if hit is not None:
+            found.append(Finding("insert on face", "fail", f"insert {ins['id']} touches a face at {hit:.1f} s; "
+                                 "move it (y) or shrink it (scale) in the plan"))
+        else:
+            found.append(Finding("insert on face", "pass",
+                                 f"insert {ins['id']} clear of faces ({len(near)} face samples in its window)"))
     return found

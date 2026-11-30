@@ -40,6 +40,9 @@ class Insert:
     reason: str
     width: int = 0    # source size, filled by probe
     height: int = 0
+    # Painted part of the insert as fractions of its canvas (x0, y0, x1, y1), measured from alpha.
+    # A 1200x300 canvas may hold a 1050x150 pill; face and caption checks use the paint, not the canvas.
+    content: tuple = (0.0, 0.0, 1.0, 1.0)
 
 
 def output_times(segments: list[Resolved], words: list[Word]) -> dict[str, tuple[float, float]]:
@@ -126,19 +129,130 @@ def check_files(project_root: Path, inserts: list[Insert], safe_zone: dict | Non
             errors.append(f"insert {ins.id}: {ins.file} has no alpha channel (pix_fmt {v.get('pix_fmt')}); it "
                           "would cover the video with a solid box. Render it as ProRes 4444 .mov")
             continue
+        ins.content = painted_box(path) or ins.content
         coverage = visible_share(path)
         if coverage is not None and coverage < 0.02:
             # Found while testing: FFmpeg's drawbox leaves alpha untouched, so a "button" rendered
             # fully transparent and the insert silently showed nothing.
             warnings.append(f"insert {ins.id}: {ins.file} is almost fully transparent at its midpoint "
                             f"({coverage:.0%} visible); check that its background and shapes are painted")
-        w, h = box(ins)[2:]
-        x0, y0 = box(ins)[:2]
-        if x0 < 0 or y0 < 0 or x0 + w > OUT_W or y0 + h > OUT_H:
+        # The painted part decides: transparent canvas margins may hang off the frame harmlessly.
+        x0, y0, x1, y1 = painted_rect(ins)
+        if x0 < 0 or y0 < 0 or x1 > OUT_W or y1 > OUT_H:
             errors.append(f"insert {ins.id}: at x {ins.x}, y {ins.y}, scale {ins.scale} it runs off the frame")
-        elif x0 < zone["x"][0] or x0 + w > zone["x"][1] or y0 < zone["y"][0] or y0 + h > zone["y"][1]:
+        elif x0 < zone["x"][0] or x1 > zone["x"][1] or y0 < zone["y"][0] or y1 > zone["y"][1]:
             warnings.append(f"insert {ins.id}: partly outside the platform safe zone; app buttons may cover it")
     return errors, warnings
+
+
+FACE_MARGIN_PX = 60          # clear air around the head; at 5-10 px a button still read as "touching the head" (frame review)
+CAPTION_BAND_PX = 300        # captions sit in the bottom of the safe zone; inserts stay above this band
+
+
+def _hits(a: tuple, b: tuple) -> bool:
+    return a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]
+
+
+def face_zone(f: tuple, m: int = FACE_MARGIN_PX) -> tuple:
+    """The face box plus air, extended up for the hair. Detectors box brows to chin; on the creator's clip
+    an allowance of half a face height left a follow button resting on the hair crown (frame review),
+    so the head is taken as 0.8 face heights above the box and 0.2 face widths either side, plus the margin."""
+    w, h = f[2] - f[0], f[3] - f[1]
+    side = int(0.2 * w)        # hair and ears reach past the detector's box on both sides
+    return (f[0] - side - m, f[1] - int(0.8 * h) - m, f[2] + side + m, f[3] + m)
+
+
+def touches_face(rect: tuple, f: tuple) -> bool:
+    return _hits(rect, face_zone(f))
+
+
+def painted_rect(ins: Insert) -> tuple[int, int, int, int]:
+    """(x0, y0, x1, y1) of the insert's painted pixels on the 1080x1920 frame."""
+    x, y, w, h = box(ins)
+    c = ins.content
+    return (int(x + c[0] * w), int(y + c[1] * h), int(x + c[2] * w), int(y + c[3] * h))
+
+
+def face_hits(inserts: list[Insert], faces_out: list[tuple[float, tuple]]) -> list[tuple[str, float]]:
+    """(insert id, first time) for every insert whose box touches a face (plus margin) while it is on screen.
+
+    Unlike captions (which may cross a forehead), an insert must never sit on any part of a face:
+    a "FOLLOW" button over someone's face reads as a mistake on every kind of video.
+    `faces_out` is qa.checks.faces_in_output(): faces mapped through each segment's crop.
+    """
+    out = []
+    for ins in inserts:
+        rect = painted_rect(ins)
+        for t, f in faces_out:
+            if ins.start <= t <= ins.end and touches_face(rect, f):
+                out.append((ins.id, round(t, 2)))
+                break
+    return out
+
+
+def free_spot(ins: Insert, faces_out: list[tuple[float, tuple]], zone: dict) -> tuple[float, float] | None:
+    """A centre (x, y), as 0-1 shares of the frame, where the insert's paint stays inside the safe zone,
+    off every face (and hair) during its window and above the caption band. Tries the spots nearest the
+    requested position first, so it moves as little as possible. None if nothing fits at this size."""
+    from dataclasses import replace
+
+    faces = [face_zone(f) for t, f in faces_out if ins.start <= t <= ins.end]
+    top, bottom = zone["y"][0], zone["y"][1] - CAPTION_BAND_PX
+    left, right = zone["x"][0], zone["x"][1]
+    cands = [(cx / 100, cy / 1000) for cx in range(5, 96) for cy in range(50, 951, 5)]
+    cands.sort(key=lambda c: (c[0] - ins.x) ** 2 + (c[1] - ins.y) ** 2)
+    for cx, cy in cands:
+        r = painted_rect(replace(ins, x=cx, y=cy))
+        if r[0] < left or r[2] > right or r[1] < top or r[3] > bottom:
+            continue
+        if not any(_hits(r, f) for f in faces):
+            return round(cx, 3), round(cy, 3)
+    return None
+
+
+def free_y(ins: Insert, faces_out: list[tuple[float, tuple]], zone: dict) -> float | None:
+    """Like free_spot, keeping the requested x."""
+    from dataclasses import replace
+
+    faces = [face_zone(f) for t, f in faces_out if ins.start <= t <= ins.end]
+    top, bottom = zone["y"][0], zone["y"][1] - CAPTION_BAND_PX
+    for cy in sorted(range(50, 951, 5), key=lambda v: abs(v / 1000 - ins.y)):
+        r = painted_rect(replace(ins, y=cy / 1000))
+        if r[1] >= top and r[3] <= bottom and not any(_hits(r, f) for f in faces):
+            return round(cy / 1000, 3)
+    return None
+
+
+def painted_box(path: Path, samples: int = 5) -> tuple | None:
+    """Union of the painted (alpha > 10%) area over a few frames, as fractions of the canvas."""
+    import subprocess
+
+    import numpy as np
+
+    from reels.ff import ffprobe_json, tool
+
+    try:
+        data = ffprobe_json(path)
+        v = next(s for s in data["streams"] if s.get("codec_type") == "video")
+        w, h = int(v["width"]), int(v["height"])
+        duration = float(data["format"].get("duration") or 0)
+        found = None
+        for k in range(samples):
+            t = duration * (k + 0.5) / samples
+            out = subprocess.run([tool("ffmpeg"), "-v", "error", "-ss", f"{t:.3f}", "-i", str(path), "-frames:v", "1",
+                                  "-vf", "alphaextract", "-f", "rawvideo", "-pix_fmt", "gray", "-"],
+                                 capture_output=True, timeout=60)
+            if out.returncode or len(out.stdout) < w * h:
+                continue
+            ys, xs = np.nonzero(np.frombuffer(out.stdout[:w * h], dtype=np.uint8).reshape(h, w) > 25)
+            if not len(xs):
+                continue
+            b = (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1)
+            found = b if found is None else (min(found[0], b[0]), min(found[1], b[1]),
+                                             max(found[2], b[2]), max(found[3], b[3]))
+    except Exception:
+        return None
+    return (found[0] / w, found[1] / h, found[2] / w, found[3] / h) if found else None
 
 
 def visible_share(path: Path) -> float | None:

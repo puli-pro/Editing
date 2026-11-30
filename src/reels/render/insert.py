@@ -1,0 +1,102 @@
+"""`reels insert <slug> <id>`: render one animated insert with HyperFrames as a transparent ProRes 4444 .mov.
+
+Templates live in hyperframes/templates/<name>/index.html with {{PLACEHOLDERS}}. The command copies
+the template into projects/<slug>/inserts/<id>/, fills it, renders inserts/<id>.mov and checks the
+result has alpha. When the plan already lists an insert with this id, its word window sets the
+length, so the animation ends with the words.
+
+HyperFrames (Apache-2.0) is pinned in hyperframes/package.json and needs Node 22.19+ and its own
+headless Chrome (`npx hyperframes browser ensure`). Templates use CSS animation only, so rendering
+needs no network.
+"""
+
+from __future__ import annotations
+
+import html
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from reels.paths import find_repo_root
+from reels.project import Project, ProjectError
+
+FONTS = ("Montserrat-ExtraBold.ttf", "NotoSansTelugu-Bold.ttf")
+SIZE = (1200, 300)            # rendered size; the plan's `scale` sets its size in the reel
+TAIL_S = 0.25                 # the leave animation finishes just after the last word
+
+
+def hyperframes_bin(repo: Path) -> Path:
+    name = "hyperframes.cmd" if sys.platform == "win32" else "hyperframes"
+    path = repo / "hyperframes" / "node_modules" / ".bin" / name
+    if not path.exists():
+        raise ProjectError("HyperFrames is not installed. In hyperframes/: `npm ci`, then "
+                           "`npx hyperframes browser ensure` (needs Node 22.19+).")
+    return path
+
+
+def window_seconds(project: Project, insert_id: str) -> float | None:
+    """Length of the plan's word window for this insert, if the plan has it and it validates."""
+    from reels.plan.load import load_and_validate
+
+    try:
+        _, result, _, _ = load_and_validate(project)
+    except Exception:
+        return None
+    found = next((i for i in result.inserts if i.id == insert_id), None)
+    return round(found.end - found.start, 3) if found else None
+
+
+def fill(template: str, values: dict[str, str]) -> str:
+    out = template
+    for k, v in values.items():
+        out = out.replace("{{" + k + "}}", v)
+    left = sorted(set(re.findall(r"\{\{([A-Z_]+)\}\}", out)))
+    if left:
+        raise ProjectError(f"template placeholders not filled: {', '.join(left)}")
+    return out
+
+
+def build_insert(slug: str, insert_id: str, template: str = "follow-cta", text: str = "FOLLOW",
+                 accent: str = "#FFD400", duration: float | None = None, log=print) -> Path:
+    from reels.ff import ffprobe_json, run
+    from reels.plan.inserts import has_alpha
+
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,40}", insert_id):
+        raise ProjectError("insert id: lowercase letters, digits and hyphens")
+    if not re.fullmatch(r"#[0-9A-Fa-f]{6}", accent):
+        raise ProjectError("accent must be a hex colour like #FFD400")
+    repo = find_repo_root()
+    project = Project.open(slug)
+    src = repo / "hyperframes" / "templates" / template / "index.html"
+    if not src.exists():
+        have = sorted(p.name for p in (repo / "hyperframes" / "templates").iterdir() if p.is_dir())
+        raise ProjectError(f"no template {template!r} (have: {', '.join(have)})")
+    bin_path = hyperframes_bin(repo)
+
+    length = duration or window_seconds(project, insert_id)
+    if not length:
+        raise ProjectError(f"no insert {insert_id!r} in the plan to time it by; pass --duration")
+    total = round(length + TAIL_S, 2)
+    work = project.root / "inserts" / insert_id
+    work.mkdir(parents=True, exist_ok=True)
+    for font in FONTS:
+        shutil.copy2(repo / "fonts" / font, work / font)
+    values = {"TEXT": html.escape(text), "ACCENT": accent, "WIDTH": str(SIZE[0]), "HEIGHT": str(SIZE[1]),
+              "DURATION": f"{total:g}", "TAP_AT": f"{min(0.9, total * 0.45):.2f}",
+              "LEAVE_AT": f"{max(total - TAIL_S, 0.5):.2f}"}
+    (work / "index.html").write_text(fill(src.read_text(encoding="utf-8"), values), encoding="utf-8")
+
+    out = project.root / "inserts" / f"{insert_id}.mov"
+    log(f"insert {insert_id}: {template}, {total:g} s, rendering with HyperFrames")
+    proc = subprocess.run([str(bin_path), "render", "--format", "mov", "--fps", "30", "--output", str(out)],
+                          cwd=work, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if proc.returncode != 0 or not out.exists():
+        tail = "\n".join((proc.stdout + proc.stderr).strip().splitlines()[-12:])
+        raise ProjectError(f"HyperFrames render failed:\n{tail}")
+    v = next(s for s in ffprobe_json(out)["streams"] if s.get("codec_type") == "video")
+    if not has_alpha(v.get("pix_fmt")):
+        raise ProjectError(f"{out.name} has no alpha (pix_fmt {v.get('pix_fmt')}); the page background must stay unpainted")
+    log(f"insert {insert_id}: {out} ({v['width']}x{v['height']}, {v.get('pix_fmt')})")
+    return out
