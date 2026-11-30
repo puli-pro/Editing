@@ -10,7 +10,7 @@ Durations are estimates. Full detail: [plan.md](plan.md), "Phased build plan".
 | 2 | Telugu transcription and synced captions | **Done** (real accuracy awaits a corrected reference transcript) |
 | 3 | Editing checks, QA loop, approval hooks | **Done** |
 | 4 | Three core skills complete, with trigger tests | **Built; trigger rate not yet measured** (see Phase 4) |
-| 5 | Styles, motion graphics, Reference Intelligence v1 | **In progress:** step 1 (presets) done |
+| 5 | Styles, motion graphics, Reference Intelligence v1 | **In progress:** steps 1 (presets) and 2 (insert compositing) done |
 | 6 | Sound effects and advanced effects | Not started |
 | 7 | Background removal (GPU matting) | Not started |
 | 8 | `/reels-learn` and hardening | Not started |
@@ -190,8 +190,15 @@ Exit check "the same clip renders in all 3 presets" (copy of my-first-reel in `p
 Found: the clip's plan was cut for Clean Punch, so High-Energy reports 5 holds over its 5 s limit. A preset switch needs a
 re-plan; the skill says so. All three needed the backing box (beige shirt). Not done: watching the drafts by eye.
 
+### Step 2: inserts composited on word IDs (done)
+- [x] `edit_plan.json` `inserts`: transparent video files placed from one word to another (`src/reels/plan/inserts.py`)
+- [x] Validation: words kept in the reel, file inside `inserts/`, alpha channel, not invisible, fits the frame, safe-zone warning
+- [x] Render: one extra input per insert, `overlay` with its own clock, under the captions
+- [x] Test on preset-test with a ProRes 4444 "FOLLOW FOR MORE" pill: red pixels in the insert box at 59.8 s and 60.5 s, none at 58.6 s or 61.2 s (insert window 58.80-60.66 s); QA PASS
+- Found: FFmpeg's `drawbox` leaves alpha untouched, so the first test pill was invisible; validation now warns on a nearly transparent insert
+
 ### Still to build in Phase 5
+- Making inserts: HyperFrames + `insert-builder` subagent (needs Node 22.19+, the `hyperframes` npm package and a headless Chrome: waiting for your OK to install)
 - Slow push-in motion (calm-story) in the filtergraph
-- HyperFrames inserts via `insert-builder` (alpha overlay on Windows)
 - `reels refs analyze | sheet | aggregate`, `ref-analyst`, technique cards, `library/patterns.md`, promote to preset
 - Devanagari caption font (Hindi), found in the Phase 4 review

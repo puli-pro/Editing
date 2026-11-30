@@ -142,12 +142,14 @@ def run_render(slug: str, final: bool, log=print) -> Path:
     if patch.get("gain_db"):
         loudnorm += f",volume={float(patch['gain_db']):+.2f}dB"
     graph = work / "graph.txt"
-    graph.write_text(filtergraph(segments, crops, ass_name, fonts_rel, loudnorm), encoding="utf-8")
+    graph.write_text(filtergraph(segments, crops, ass_name, fonts_rel, loudnorm, result.inserts), encoding="utf-8")
+    insert_inputs = [arg for ins in result.inserts for arg in ("-i", short(str(project.root / ins.file)))]
 
     nvenc = _nvenc_available(repo)
     max_mbps = int(((platform.get("output") or {}).get("bitrate_mbps") or [8, 16])[-1])
     tmp_out = work / "out.mp4"
-    run([tool("ffmpeg"), "-y", "-hide_banner", "-nostats", "-v", "error", *inputs, "-/filter_complex", graph.name,
+    run([tool("ffmpeg"), "-y", "-hide_banner", "-nostats", "-v", "error", *inputs, *insert_inputs,
+         "-/filter_complex", graph.name,
          "-map", "[vout]", "-map", "[aout]", *encoder_args(final, nvenc, max_mbps), tmp_out.name], cwd=work)
     shutil.move(str(tmp_out), out_path)
 
@@ -157,6 +159,7 @@ def run_render(slug: str, final: bool, log=print) -> Path:
         "duration": round(result.duration, 3), "loudnorm": loudnorm, "platform": plan.get("platform"),
         "work_dir": str(work), "captions_ass": str(work / ass_name) if ass_name else None,
         "qa_patch": patch or None,
+        "inserts": [{"id": i.id, "file": i.file, "start": i.start, "end": i.end} for i in result.inserts],
         "segments": [{"id": s.id, "source": s.source, "start": s.start, "end": s.end, "zoom": s.zoom,
                       "crop": c.__dict__, "framing": how} for s, c, how in zip(segments, crops, framing)],
     }

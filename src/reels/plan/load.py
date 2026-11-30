@@ -44,6 +44,15 @@ def load_and_validate(project: Project, with_patch: bool = True) -> tuple[dict, 
     speech_language = brief.get("speech_language")
     rendered_plan = apply_to_plan(plan, load_patch(project.root, plan)) if with_patch else plan
     max_hold = float((preset.get("pacing") or {}).get("allow_hold_up_to_s", 8))
-    result = validate(rendered_plan, load_words(project), durations, platform, max_zoom, set(presets),
+    words = load_words(project)
+    result = validate(rendered_plan, words, durations, platform, max_zoom, set(presets),
                       speech_language, max_hold, brief.get("caption_mode"), brief.get("target_seconds"))
+    if result.segments and rendered_plan.get("inserts"):
+        from reels.plan import inserts as ins
+
+        resolved, errors, warnings = ins.resolve(rendered_plan, result.segments, words, result.duration)
+        file_errors, file_warnings = ins.check_files(project.root, resolved, platform.get("safe_zone"))
+        result.inserts = resolved
+        result.errors += errors + file_errors
+        result.warnings += warnings + file_warnings
     return plan, result, platform, preset

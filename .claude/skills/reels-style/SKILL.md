@@ -18,6 +18,7 @@ description: Defines and applies the look of a 9:16 reel for any language or foo
 - **Switching preset** = set the plan's `preset`. The look changes at once; the cut rhythm does not. Run `plan validate`: pacing warnings against the new hold limit mean the plan needs re-cutting (reels-edit) before the new preset really fits.
 - **Caption modes** (plan `captions.mode`): `te-mixed`, `tenglish`, `te-script`, `english`. Parameters: [references/captions.md](references/captions.md).
 - **Backing box** for low contrast comes from `reels qa --fix`, never by hand.
+- **Inserts** (titles, follow buttons, app screens): any transparent video in the project's `inserts/` folder, placed with the plan's `inserts` list on word IDs (schema: reels-plan's `references/edit-plan-schema.md`). Validation checks the file exists, has alpha, is not invisible, and fits the frame; it warns outside the safe zone. Keep inserts out of the caption area (lower third) and off the face; check the sheet or one frame at the insert's time.
 
 ## Script and language limits (check before promising a look)
 | Captions in | Status |
@@ -27,7 +28,7 @@ description: Defines and applies the look of a 9:16 reel for any language or foo
 | Devanagari (Hindi) and any other script | **No bundled font, so not supported.** Adding one needs an OFL font file, its licence text, a `LICENSES.csv` row, a style in `captions_ass.py` and a golden shaping test: a Phase 5 task, not a quick tweak |
 
 ## Not built yet (say so, do not fake it)
-Slow push-in motion, HyperFrames inserts (Phase 5, later steps), SFX (Phase 6); `reels refs` reference analysis (Phase 5); background cutout (Phase 7). Those commands exit with code 2 and name their phase.
+Making inserts with HyperFrames (needs Node 22.19+ and a headless Chrome; not installed), slow push-in motion (Phase 5, later steps), SFX (Phase 6); `reels refs` reference analysis (Phase 5); background cutout (Phase 7). Those commands exit with code 2 and name their phase.
 
 ## Steps
 1. Read the brief (`tone`, `goal`) and `presets/`. Ask only what changes the look.

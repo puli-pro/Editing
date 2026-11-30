@@ -51,8 +51,25 @@ def segment_inputs(segments: list[Resolved], sources: dict[str, str]) -> list[st
     return args
 
 
+def insert_chains(inserts: list, first_input: int, base: str = "vcat") -> tuple[list[str], str]:
+    """Overlay each alpha insert (one input each, starting at `first_input`) on `base`, on its word-timed
+    window. The insert's own clock starts at its window, so its animation plays from frame 1."""
+    from reels.plan.inserts import box
+
+    chains, label = [], base
+    for k, ins in enumerate(inserts):
+        x, y, w, h = box(ins)
+        out = f"vins{k}"
+        chains.append(f"[{first_input + k}:v]format=yuva420p,scale={w}:{h}:flags=lanczos,"
+                      f"setpts=PTS-STARTPTS+{ins.start:.4f}/TB[ins{k}]")
+        chains.append(f"[{label}][ins{k}]overlay=x={x}:y={y}:eof_action=pass:"
+                      f"enable='between(t,{ins.start:.4f},{ins.end:.4f})'[{out}]")
+        label = out
+    return chains, label
+
+
 def filtergraph(segments: list[Resolved], crops: list[Crop], ass_name: str | None, fonts_dir: str | None,
-                loudnorm: str) -> str:
+                loudnorm: str, inserts: list | None = None) -> str:
     chains = []
     for k, (s, c) in enumerate(zip(segments, crops)):
         d = s.duration
@@ -66,11 +83,13 @@ def filtergraph(segments: list[Resolved], crops: list[Crop], ass_name: str | Non
         )
     pairs = "".join(f"[v{k}][a{k}]" for k in range(len(segments)))
     chains.append(f"{pairs}concat=n={len(segments)}:v=1:a=1[vcat][acat]")
+    ins_chains, video = insert_chains(inserts or [], len(segments))   # inserts under the captions
+    chains += ins_chains
     if ass_name:
         fonts = f":fontsdir={fonts_dir}" if fonts_dir else ""
-        chains.append(f"[vcat]ass=filename={ass_name}{fonts}:shaping=complex[vout]")
+        chains.append(f"[{video}]ass=filename={ass_name}{fonts}:shaping=complex[vout]")
     else:
-        chains.append("[vcat]null[vout]")
+        chains.append(f"[{video}]null[vout]")
     chains.append(f"[acat]{loudnorm},aresample=48000[aout]")
     return ";\n".join(chains) + "\n"
 

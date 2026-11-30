@@ -57,6 +57,7 @@ class Validation:
     errors: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     segments: list[Resolved] = field(default_factory=list)
+    inserts: list = field(default_factory=list)      # plan.inserts.Insert, resolved by plan/load.py
 
     @property
     def ok(self) -> bool:
