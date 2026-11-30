@@ -1,6 +1,6 @@
 ---
 name: reels-style
-description: Defines and applies the look of a 9:16 reel: presets (Clean Punch, later High-Energy and Calm Story), caption mode (Telugu script, mixed English words, Tenglish, English), fonts, colours, accent word, backing box, punch-in rhythm, and later animated inserts and reference-reel analysis. Use when the user asks for a style, preset, font, caption colour or size, "make it more energetic or calmer", a title or motion graphic, or to match another reel's look. Not for cutting, take selection, or fixing a draft's timing or wording (reels-plan, reels-edit).
+description: Defines and applies the look of a 9:16 reel for any language or footage: presets (Clean Punch, later High-Energy and Calm Story), caption mode (Telugu script, mixed English words, Tenglish, English), fonts, colours, accent word, backing box, punch-in rhythm, and later animated inserts and reference-reel analysis. Use when the user asks for a style, preset, font, caption colour or size, "make it more energetic or calmer", a title or motion graphic, or to match another reel's look, even when the user only says 'make it pop' or 'more like X'. Not for cutting, take selection, or fixing a draft's timing or wording (reels-plan, reels-edit).
 ---
 
 # reels-style
@@ -17,6 +17,13 @@ description: Defines and applies the look of a 9:16 reel: presets (Clean Punch, 
 - **Preset `clean-punch`**: hook by 0.3 s, punch-in 1.10-1.20 alternating on idea changes, 1-3 upper-case word cards, spoken word in `#FFD400`, white text with black stroke, lower third. Montserrat ExtraBold (Latin), Noto Sans Telugu Bold.
 - **Caption modes** (plan `captions.mode`): `te-mixed`, `tenglish`, `te-script`, `english`. Parameters: [references/captions.md](references/captions.md).
 - **Backing box** for low contrast comes from `reels qa --fix`, never by hand.
+
+## Script and language limits (check before promising a look)
+| Captions in | Status |
+|---|---|
+| Latin (English, Tenglish) | Montserrat ExtraBold: works |
+| Telugu script | Noto Sans Telugu Bold with the complex shaper: works |
+| Devanagari (Hindi) and any other script | **No bundled font, so not supported.** Adding one needs an OFL font file, its licence text, a `LICENSES.csv` row, a style in `captions_ass.py` and a golden shaping test: a Phase 5 task, not a quick tweak |
 
 ## Not built yet (say so, do not fake it)
 High-Energy and Calm Story presets, HyperFrames inserts, SFX (Phases 5-6); `reels refs` reference analysis (Phase 5); background cutout (Phase 7). Those commands exit with code 2 and name their phase.

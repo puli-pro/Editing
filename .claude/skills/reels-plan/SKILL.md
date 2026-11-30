@@ -1,6 +1,6 @@
 ---
 name: reels-plan
-description: Plans a 9:16 talking-head reel (Instagram Reels, YouTube Shorts) from raw takes. Runs `reels ingest`, reads the packed transcript, picks the best take of each line, shapes the hook and beats, reviews caption spelling, and writes plan.md plus an edit_plan.json anchored to word IDs, then renders a draft for review. Use when the user drops new footage or takes, asks to plan, cut, pick takes, find the hook, or turn clips into a reel. Stops at the first draft; revisions after the user's feedback belong to reels-edit. Not for looks, presets or effects (reels-style).
+description: Plans a 9:16 reel (Instagram Reels, YouTube Shorts) from ANY speech footage: phone talking head, retakes, one long take, interview or podcast clip, screen recording with voice-over, landscape or 1080p source, English, Telugu, Tenglish or Hindi. Runs `reels ingest`, reads the packed transcript, picks the best take of each line, shapes the hook and beats, reviews caption spelling, and writes plan.md plus an edit_plan.json anchored to word IDs, then renders the first draft. Use whenever the user drops new footage, takes or a clip, or asks to plan, cut, trim, pick takes, find the hook, or turn a video into a reel or short, even if they never say 'plan'. Stops at the first draft; feedback and revisions belong to reels-edit; looks, presets and effects belong to reels-style.
 ---
 
 # reels-plan
@@ -12,13 +12,14 @@ description: Plans a 9:16 talking-head reel (Instagram Reels, YouTube Shorts) fr
    `"w_0042": {"text": "Claude", "was": "cloud"}`. Only write overrides the user confirmed.
 4. Every segment needs a `reason` the user can read in one breath.
 5. Read `takes_packed.md`. Do not open `words.json` whole; use `reels captions` for word-level detail.
+6. Never assume the footage matches the last project. Classify it first ([references/footage-situations.md](references/footage-situations.md)) and tell the user about anything the tool cannot do (for example Hindi captions) before spending time on it.
 
 ## Steps
 0. **Guard.** Claude Code must be started in the repo folder, or the approval hook, rules and `frame-qa` do not load.
    If unsure, run `uv run reels doctor` and check the `claude guard` line.
 1. **Project.** If `projects/<slug>/` does not exist, run `uv run reels new <slug>` and ask the user to copy the takes into `raw/`. Read `brief.yaml`. Ask only about blanks that change the cut: goal, target length, must-keep lines. Leave `speech_language` blank to let ingest detect it.
 2. **Ingest.** `uv run reels ingest <slug>`. Re-running with unchanged takes is a cache hit. Use `--force` only if the brief's language or glossary changed.
-3. **Read** `analysis/takes_packed.md`. ‹n› marks word `w_{n:04d}` (every 3rd word). ‖x is a pause. `word?` means low confidence. Read the `Audio:` and `Untranscribed speech` lines first:
+3. **Classify and read.** Compare `analysis/probe.json`, `diagnostics.json` and the take headers in `analysis/takes_packed.md` with [references/footage-situations.md](references/footage-situations.md): language, aspect ratio and resolution, face or no face, one take or many, music bed, several speakers, length. Write the findings in plan.md's first lines. Then read `analysis/takes_packed.md`. ‹n› marks word `w_{n:04d}` (every 3rd word). ‖x is a pause. `word?` means low confidence. Read the `Audio:` and `Untranscribed speech` lines first:
    - **Music bed**: there are no pauses to trim and any cut also cuts the music. Prefer contiguous segments and cuts at sentence ends.
    - **Untranscribed speech**: real words the model missed. Keep that stretch inside a segment (the audio is kept), list it in plan.md and ask the user for the words.
 4. **Pick takes** (see [references/take-selection.md](references/take-selection.md)):
@@ -34,7 +35,7 @@ description: Plans a 9:16 talking-head reel (Instagram Reels, YouTube Shorts) fr
 8. **Validate.** `uv run reels plan validate <slug>`. It prints the exact text each segment resolves to and warns about pacing and a slow hook. Wrong text means a wrong word ID. Fix and re-run until it says `plan is valid` with no pacing warnings.
 9. **Review captions.** `uv run reels captions <slug>` lists every caption word with its ID and flags (LOW confidence,
    LONG = stretched over missed speech, EN = shown in English). From context, find words that are misheard
-   (especially English tech words written phonetically in Telugu script, e.g. ఫసరింగ్ for "first setting").
+   (for example English words written phonetically in Telugu script, such as ఫసరింగ్ for "first setting", or any name or brand).
    Put a table of proposed fixes (`w_id: was -> text`) in plan.md and ask the user to confirm before writing any override.
    Copy `was` from words.json, never retype it. Use English spelling for English words in te-mixed/tenglish.
    Any plan change sets the old qa_patch aside, so run step 10 again after writing overrides.

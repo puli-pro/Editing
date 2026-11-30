@@ -162,6 +162,11 @@ Telugu decoding speed (about real time, because windows are decoded one at a tim
 | Test | Result |
 |---|---|
 | A re-render after a note takes under 2 minutes | Pass (measured on my-first-reel, plan unchanged): validate 0.6 s + draft 12 s + `qa --no-drift` 10.5 s = about 23 s. Full QA with drift adds 2-3 min |
-| Each skill triggers on at least 90% of its prompts | **Not measured.** Needs the skill-creator trigger eval run on `tests/skills/trigger_prompts.json` |
+| Each skill triggers on at least 90% of its prompts | **Proxy only:** a blind subagent routed 52 realistic prompts (14 plan, 14 edit, 14 style, 10 near-miss negatives) from the three descriptions: 52/52. The prompts were written by the same author as the descriptions, so this is optimistic. The real skill-creator `run_loop` needs the `claude` CLI, which is not installed here |
+| Skills cope with footage unlike the first clip | Tabletop (nothing executed) on 5 scenarios: Hindi 16:9 two-speaker interview, music-only recording, no-face retakes, post-approval look and SFX requests, Thai audio. All five warned about the right limits and refused to approve. Real runs on such footage have not been done |
 
 Known gap: presets are separate files, so a preset change after approval alters the final render without changing the plan hash. `reels-style` tells the user to re-approve; enforcing it in code (hash the preset into approved.json) is a Phase 5 candidate.
+
+### Any-footage review
+- `reels-plan/references/footage-situations.md`: language, aspect ratio, resolution, face or none, retakes, music bed, several speakers, length, and what the tool cannot do.
+- Known product gaps the skills now state instead of hiding: **Hindi/Devanagari and other scripts have no caption font**; unknown languages silently fall back to English transcription unless the brief sets `asr.language`; `face overlap` QA passes with 0 samples when no face is found; no speech means no plan.

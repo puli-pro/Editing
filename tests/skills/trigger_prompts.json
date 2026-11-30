@@ -1,43 +1,213 @@
 {
-  "_about": "Should/should-not prompts for each skill. Run them through skill-creator's trigger eval; target >= 90% correct. Each prompt lists the one skill that should fire (or null for none).",
-  "prompts": [
-    {"text": "I just dropped 4 takes of my new tips video in raw/, can you plan the reel?", "expect": "reels-plan"},
-    {"text": "Find the best hook from these clips and pick the cleanest take of each line", "expect": "reels-plan"},
-    {"text": "Here is my brief and footage for a 45 second Short, cut it down for me", "expect": "reels-plan"},
-    {"text": "Turn these clips into a reel, I flubbed the second line twice", "expect": "reels-plan"},
-    {"text": "Ingest the new project and show me what I said in each take", "expect": "reels-plan"},
-    {"text": "Which of my retakes of the intro is the best one?", "expect": "reels-plan"},
-    {"text": "Start a new project called morning-routine and plan it", "expect": "reels-plan"},
-    {"text": "Write plan.md and edit_plan.json for this footage", "expect": "reels-plan"},
-    {"text": "Propose caption spelling fixes for the Telugu transcript of my new clip", "expect": "reels-plan"},
-    {"text": "What is the story structure of what I recorded?", "expect": "reels-plan"},
-
-    {"text": "The draft looks good but tighten the hook", "expect": "reels-edit"},
-    {"text": "Caption says cloud, it should be Claude", "expect": "reels-edit"},
-    {"text": "Cut the follow ask and re-render", "expect": "reels-edit"},
-    {"text": "It's 64 seconds, get it under 60", "expect": "reels-edit"},
-    {"text": "Run QA on the latest draft and tell me what fails", "expect": "reels-edit"},
-    {"text": "I approved it, render the final", "expect": "reels-edit"},
-    {"text": "The caption covers my face at 12 seconds, fix it", "expect": "reels-edit"},
-    {"text": "Too much zoom on the third line", "expect": "reels-edit"},
-    {"text": "Review the draft contact sheet and give me a verdict", "expect": "reels-edit"},
-    {"text": "Delete old drafts and check the audio loudness again", "expect": "reels-edit"},
-
-    {"text": "Make the captions more energetic and bold", "expect": "reels-style"},
-    {"text": "Change the highlighted word colour to green", "expect": "reels-style"},
-    {"text": "Switch the captions to Tenglish in Latin letters", "expect": "reels-style"},
-    {"text": "Use a different font for the Telugu captions", "expect": "reels-style"},
-    {"text": "Can we get a calmer, slower look like a story reel?", "expect": "reels-style"},
-    {"text": "Add an animated follow button insert at the end", "expect": "reels-style"},
-    {"text": "I like this reel's style, make mine match it", "expect": "reels-style"},
-    {"text": "Show me the available presets", "expect": "reels-style"},
-    {"text": "Put a title card at the start with a motion graphic", "expect": "reels-style"},
-    {"text": "Make the captions smaller and put them in a box", "expect": "reels-style"},
-
-    {"text": "Explain how word timestamps work in faster-whisper", "expect": null},
-    {"text": "Why is my NVIDIA driver too old for NVENC?", "expect": null},
-    {"text": "Write a Python function that parses a SRT file", "expect": null},
-    {"text": "What is a good camera for shooting vertical video?", "expect": null},
-    {"text": "Run the unit tests and tell me what failed", "expect": null}
-  ]
+ "_about": "Realistic should/should-not prompts (near misses included). A blind router run and, where the claude CLI exists, skill-creator's run_loop use them. Target >= 90% correct. expect = the one skill that should fire, or null.",
+ "prompts": [
+  {
+   "text": "ok I just copied 5 takes of my cooking intro into projects/dosa-tips/raw, I messed up the second line like 3 times. can you pick the good ones and make a reel out of it",
+   "expect": "reels-plan"
+  },
+  {
+   "text": "I have a 2 minute vertical clip of me talking in Telugu about phone battery tips, make it into a 45 second reel",
+   "expect": "reels-plan"
+  },
+  {
+   "text": "new footage: a 16:9 zoom interview recording, 6 minutes, I need a 50 second Short from the best answer",
+   "expect": "reels-plan"
+  },
+  {
+   "text": "made a screen recording with my voiceover explaining the new excel feature in english. can you find the hook and cut it down to a reel",
+   "expect": "reels-plan"
+  },
+  {
+   "text": "here's my hindi podcast clip, find the most interesting 40 seconds and plan the cut",
+   "expect": "reels-plan"
+  },
+  {
+   "text": "plan the video in raw/ for me, brief is filled in, goal is followers",
+   "expect": "reels-plan"
+  },
+  {
+   "text": "which take of the intro is cleanest? I did it four times and I can't tell",
+   "expect": "reels-plan"
+  },
+  {
+   "text": "start a project called gym-day and ingest the clips I dropped in",
+   "expect": "reels-plan"
+  },
+  {
+   "text": "my video has background music already, trim the dead parts and give me a reel plan",
+   "expect": "reels-plan"
+  },
+  {
+   "text": "two people talking in this clip, make a reel from the funniest minute",
+   "expect": "reels-plan"
+  },
+  {
+   "text": "write plan.md and edit_plan.json for the takes, anchor the segments to word ids",
+   "expect": "reels-plan"
+  },
+  {
+   "text": "turn this long talking head video into a youtube short, I don't know where the good bit is",
+   "expect": "reels-plan"
+  },
+  {
+   "text": "the footage is tenglish, mix of telugu and english about mutual funds, can you figure out the hook and story",
+   "expect": "reels-plan"
+  },
+  {
+   "text": "I recorded just one continuous take of 70 seconds, tell me what to keep and where to cut visually",
+   "expect": "reels-plan"
+  },
+  {
+   "text": "watched the draft, it's good but the hook is slow, can you tighten the first line",
+   "expect": "reels-edit"
+  },
+  {
+   "text": "caption at 0:23 says 'cloud' but I said Claude, fix it and re-render",
+   "expect": "reels-edit"
+  },
+  {
+   "text": "cut the follow ask out and rerun it, then tell me how long it is now",
+   "expect": "reels-edit"
+  },
+  {
+   "text": "it's 64 seconds, instagram wants me under 60, what can go?",
+   "expect": "reels-edit"
+  },
+  {
+   "text": "run qa on the latest draft and tell me what's failing",
+   "expect": "reels-edit"
+  },
+  {
+   "text": "I approved it just now in my terminal, go ahead and render the final",
+   "expect": "reels-edit"
+  },
+  {
+   "text": "the caption is covering my face in the middle part",
+   "expect": "reels-edit"
+  },
+  {
+   "text": "too much zoom on the third line, it looks soft",
+   "expect": "reels-edit"
+  },
+  {
+   "text": "the wrong person is in frame when the guest talks",
+   "expect": "reels-edit"
+  },
+  {
+   "text": "audio sounds quieter than my other reels, check loudness and fix it",
+   "expect": "reels-edit"
+  },
+  {
+   "text": "looks off to me, can you review the contact sheet and tell me what a viewer would notice",
+   "expect": "reels-edit"
+  },
+  {
+   "text": "swap line 4 for the other take, I liked it better",
+   "expect": "reels-edit"
+  },
+  {
+   "text": "re-render with the changes in plan.md that I ticked",
+   "expect": "reels-edit"
+  },
+  {
+   "text": "clean up the old drafts and give me the final qa report",
+   "expect": "reels-edit"
+  },
+  {
+   "text": "can the captions be more energetic, bolder, like those fast reels",
+   "expect": "reels-style"
+  },
+  {
+   "text": "change the highlighted word colour to green, the yellow gets lost on my shirt",
+   "expect": "reels-style"
+  },
+  {
+   "text": "switch my captions to tenglish in english letters instead of telugu script",
+   "expect": "reels-style"
+  },
+  {
+   "text": "use a different font for the telugu captions, this one looks heavy",
+   "expect": "reels-style"
+  },
+  {
+   "text": "I want a calmer slower look for this story reel",
+   "expect": "reels-style"
+  },
+  {
+   "text": "add an animated follow button at the end of the reel",
+   "expect": "reels-style"
+  },
+  {
+   "text": "I saved a reel I love, make mine look like it (same caption style and pacing)",
+   "expect": "reels-style"
+  },
+  {
+   "text": "what presets do I have? show me the options",
+   "expect": "reels-style"
+  },
+  {
+   "text": "put a title card with a motion graphic at the start",
+   "expect": "reels-style"
+  },
+  {
+   "text": "make the captions smaller and put them in a dark box so they're readable",
+   "expect": "reels-style"
+  },
+  {
+   "text": "can you do captions in devanagari for my hindi video",
+   "expect": "reels-style"
+  },
+  {
+   "text": "give the video that high-energy look, more punch ins and faster cuts, caption pop",
+   "expect": "reels-style"
+  },
+  {
+   "text": "add whoosh sound effects when the zoom happens",
+   "expect": "reels-style"
+  },
+  {
+   "text": "make it pop",
+   "expect": "reels-style"
+  },
+  {
+   "text": "why is faster-whisper slower on my laptop than the benchmarks say, can you explain how int8_float16 works",
+   "expect": null
+  },
+  {
+   "text": "update my NVIDIA driver, ffmpeg says NVENC API version is too new",
+   "expect": null
+  },
+  {
+   "text": "write a python script that renames all the mp4 files in a folder by their creation date",
+   "expect": null
+  },
+  {
+   "text": "what's the best camera setting for filming vertical video indoors at night",
+   "expect": null
+  },
+  {
+   "text": "git: merge phase-4 into main and delete the old branches",
+   "expect": null
+  },
+  {
+   "text": "run the unit tests and tell me which ones fail",
+   "expect": null
+  },
+  {
+   "text": "explain how the approval hash works in this repo",
+   "expect": null
+  },
+  {
+   "text": "edit my word document so the headings are numbered",
+   "expect": null
+  },
+  {
+   "text": "I want a recipe for dosa batter",
+   "expect": null
+  },
+  {
+   "text": "how do I make a youtube thumbnail in photoshop",
+   "expect": null
+  }
+ ]
 }

@@ -1,6 +1,6 @@
 ---
 name: reels-edit
-description: Revises and renders a reel that already has an edit_plan.json and a draft, using the `reels` CLI. Turns the user's notes ("tighten the hook", "caption says cloud, should be Claude", "cut the follow ask", "too long") into minimal edit_plan diffs, re-validates, re-drafts, runs QA and the frame-qa review, and hands the final render to the user for approval. Use when the user gives feedback on a draft, asks to trim, recaption, fix, re-render, run QA, review the draft, or export the final. Not for ingesting new footage or picking takes (reels-plan) and not for looks, presets or fonts (reels-style).
+description: Revises, checks and finishes any reel that already has an edit_plan.json and a draft (any language, length or source), using the `reels` CLI. Turns the user's notes ("tighten the hook", "caption says cloud, should be Claude", "cut the follow ask", "too long") into minimal edit_plan diffs, re-validates, re-drafts, runs QA and the frame-qa review, and hands the final render to the user for approval. Use when the user gives feedback on a draft, asks to trim, recaption, fix, re-render, run QA, review the draft, or export the final, even when the user only says 'it's too long' or 'looks off'. Not for ingesting new footage or picking takes (reels-plan) and not for looks, presets or fonts (reels-style).
 ---
 
 # reels-edit
@@ -24,6 +24,11 @@ description: Revises and renders a reel that already has an edit_plan.json and a
 6. **Frame review.** Start `frame-qa` (if unavailable: a general-purpose subagent with `model: haiku` told to follow `.claude/agents/frame-qa.md`) on `qa/sheet.jpg`. Apply its smallest fixes to the plan, then repeat from step 3. At most 2 loops, then report what is left.
 7. **Report in four lines:** what changed (segment ids and why), new length, QA result (the one number that matters), draft path.
 8. **Hand over.** Ask the user to watch the draft and either send notes or run in their own terminal `uv run reels approve <slug>` then `uv run reels render <slug> --final`. After the final: `uv run reels qa <slug>`, then `uv run reels clean <slug>`.
+
+## Different footage, same loop
+- Source softness, wrong person framed, no-face crops and language limits come from the footage, not from your change: report them as facts and offer the plan-level option (lower `zoom`, set `center`, caption mode), never silently "fix" them.
+- Some checks pass vacuously: with no face found, `face overlap` reports pass with "0 face samples checked". Read that count and say the check proved nothing.
+- If a note needs something not built (a new preset, an insert, a Devanagari caption font), say which phase builds it. Do not approximate it.
 
 ## Speed
 A one-line note should reach a new draft in under 2 minutes: validate plus draft render is about 15 s; keep `--no-drift` while iterating. Re-ingest only if the takes or the brief's language or glossary changed (otherwise it is a cache hit).
