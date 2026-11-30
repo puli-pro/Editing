@@ -136,3 +136,16 @@ and public footage never did. All ten suggested improvements are in:
 
 Still open: the creator's corrected transcript (#9), confirmation of the proposed caption fixes, and
 Telugu decoding speed (about real time, because windows are decoded one at a time).
+
+## After the hardening pass
+
+- `qa_patch.json` is bound to the edit_plan.json it was made for; a patch for any other plan is set aside
+  (`qa_patch.stale.json`) and never applied. `reels approve` records the patch in effect; `render --final`
+  warns if it changed after approval.
+- Tenglish: `speech_language: tenglish` with Tenglish captions (Telugu in Latin letters, English words in
+  English spelling). The brief's `caption_mode` is now honoured (it was ignored before).
+- An empty word override hides a word from captions.
+- FFmpeg commands use relative input paths and stop with a clear message before the Windows command-line
+  limit. The filtergraph was already passed by file (`-/filter_complex`, the FFmpeg 7+ replacement for the
+  removed `-filter_complex_script`) with `setpts`/`asetpts` after every trim.
+- The creator's 41 confirmed caption fixes are applied to my-first-reel.

@@ -27,8 +27,8 @@
 | `pad_ms` | optional `[before, after]`, 0-300 ms each; default `[60, 120]`. Padding never reaches into a neighbouring word |
 | `reason` | required, plain words |
 | `captions.words_per_card` | 1-4 |
-| `captions.mode` | `te-mixed` (Telugu-English default), `te-script`, `tenglish` or `english` (English speech only) |
-| `word_overrides` | `{word_id: {"text": ..., "was": ...}}` or a plain string: caption spelling fixes. Never edit words.json |
+| `captions.mode` | `te-mixed` (te-en default), `tenglish` (tenglish default: Telugu in Latin letters, English words spelled as English), `te-script`, or `english` (English speech only). Plan beats the brief's `caption_mode`, which beats the language default |
+| `word_overrides` | `{word_id: {"text": ..., "was": ...}}` or a plain string: caption spelling fixes. `"text": ""` hides the word (e.g. two misheard words become one: "background" + ""). Never edit words.json |
 
 Validation errors: unknown word ID, words from two takes in one segment, reversed range, zoom out of range,
 missing reason, total longer than the platform maximum. Warnings: outside the 15-60 s target, overlapping segments,
@@ -36,3 +36,6 @@ a frame held longer than the preset allows (same-zoom contiguous segments count 
 
 Consecutive segments (the next starts on the word right after the previous one ends, same take) meet exactly: the
 cut changes the picture only, and no audio between them is lost.
+
+qa_patch.json is bound to the exact edit_plan.json it was made for. Any plan change (including caption fixes)
+sets the old patch aside as qa_patch.stale.json; run `reels qa <slug> --fix` again after changing the plan.

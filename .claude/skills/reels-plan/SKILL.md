@@ -36,6 +36,8 @@ description: Plans a 9:16 talking-head reel (Instagram Reels, YouTube Shorts) fr
    LONG = stretched over missed speech, EN = shown in English). From context, find words that are misheard
    (especially English tech words written phonetically in Telugu script, e.g. ఫసరింగ్ for "first setting").
    Put a table of proposed fixes (`w_id: was -> text`) in plan.md and ask the user to confirm before writing any override.
+   Copy `was` from words.json, never retype it. Use English spelling for English words in te-mixed/tenglish.
+   Any plan change sets the old qa_patch aside, so run step 10 again after writing overrides.
 10. **Draft and check.** `uv run reels render <slug> --draft` (always allowed), then `uv run reels qa <slug> --fix`.
     It fixes mechanical problems itself (loudness, caption width, a backing box for low contrast) through qa_patch.json.
     If it still fails (caption over a face, sync), change the plan: less zoom or a `center` that puts the face higher.
@@ -48,9 +50,10 @@ description: Plans a 9:16 talking-head reel (Instagram Reels, YouTube Shorts) fr
     Afterwards, `uv run reels clean <slug>` removes old drafts.
 
 ## Captions and Telugu
-- `captions.mode`: `te-mixed` (default for Telugu-English: Telugu script, English loanwords in English),
-  `te-script` (everything as spoken), `tenglish` (Telugu in Latin letters, e.g. namaskaaram), or `english`
-  (English speech only; there is no translation). Default follows the brief's `speech_language`.
+- `captions.mode`: `te-mixed` (default for `te-en`: Telugu script, English loanwords in English),
+  `tenglish` (default for `tenglish`: all Latin letters, "mee daggara vivo mobile ledante"), `te-script`
+  (everything as spoken), or `english` (English speech only; there is no translation).
+  The plan's mode wins, then the brief's `caption_mode`, then the language default.
 - Telugu is transcribed by IndicWhisper in overlapping windows. Expect some wrong words: judge takes by timing and
   pauses too, and propose fixes in step 9 instead of guessing silently.
 - Add names and brand words to the brief's `glossary`: they help transcription and te-mixed recognition.
