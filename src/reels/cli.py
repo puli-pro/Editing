@@ -54,6 +54,15 @@ def _build_parser() -> argparse.ArgumentParser:
         p.add_argument("slug", help="Project folder name under projects/")
         return p
 
+    cap = sub.add_parser("captions", help="List every caption word with ID, confidence and flags (for fixes)")
+    cap.add_argument("slug")
+    cl = sub.add_parser("clean", help="Delete old drafts, work folders and QA test files")
+    cl.add_argument("slug")
+    cl.add_argument("--keep", type=int, default=2, help="Newest drafts to keep (default 2)")
+    cl.add_argument("--dry-run", action="store_true")
+    ref = sub.add_parser("reference", help="Corrected transcript for real accuracy numbers")
+    ref.add_argument("action", choices=["init", "score"])
+    ref.add_argument("slug")
     new = sub.add_parser("new", help="Create projects/<slug>/ from the template")
     new.add_argument("slug")
     ingest = slug_cmd("ingest", PLANNED["ingest"][1])
@@ -192,6 +201,39 @@ def _qa(args: argparse.Namespace) -> int:
     return 0 if report["pass"] else 1
 
 
+def _maintain(args: argparse.Namespace) -> int:
+    from reels.project import ProjectError
+
+    try:
+        if args.command == "captions":
+            from reels.plan.captions_review import review
+
+            out = review(args.slug)
+            print(out.read_text(encoding="utf-8"))
+            print(f"Written to {out}")
+        elif args.command == "clean":
+            from reels.maintain import clean
+
+            doomed, freed = clean(args.slug, keep=args.keep, dry_run=args.dry_run)
+            verb = "Would delete" if args.dry_run else "Deleted"
+            print(f"{verb} {len(doomed)} item(s), {freed / 1e6:.1f} MB")
+        elif args.action == "init":
+            from reels.maintain import reference_init
+
+            print(f"Wrote {reference_init(args.slug)}. Correct it line by line, then run "
+                  f"`uv run reels reference score {args.slug}`.")
+        else:
+            from reels.maintain import reference_score
+
+            r = reference_score(args.slug)
+            print(f"{r['engine']} {r['model']} ({r['mode']}): WER {r['wer']:.1%}, CER {r['cer']:.1%} "
+                  f"({r['transcript_words']} words vs {r['reference_words']} in the reference)")
+    except (ProjectError, FileNotFoundError, FileExistsError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def _new(slug: str) -> int:
     import re
     import shutil
@@ -275,6 +317,8 @@ def main(argv: list[str] | None = None) -> int:
         return _asr(args)
     if args.command == "qa":
         return _qa(args)
+    if args.command in ("captions", "clean", "reference"):
+        return _maintain(args)
     if args.command in ("new", "ingest", "plan", "approve", "render"):
         return _phase1(args)
     if args.command == "refs":
