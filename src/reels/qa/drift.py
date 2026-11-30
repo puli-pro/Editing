@@ -58,7 +58,8 @@ def check_drift(slug: str, render: Path | None = None) -> dict:
     run([tool("ffmpeg"), "-y", "-v", "error", "-i", str(render), "-vn", "-ac", "1", "-ar", "16000", str(wav)])
     settings = asr_settings(project.brief())
     engine = registry.create(settings["engine"], model=settings.get("model_path") or settings.get("model"),
-                             batched=settings.get("batched"), chunk_length=settings.get("chunk_length"))
+                             batched=settings.get("batched"), chunk_length=settings.get("chunk_length"),
+                             windowed=settings.get("windowed"))
     heard = engine.transcribe(wav, settings.get("language"))
     engine.unload()
     heard_words, _ = snap_words(heard.words, silent_spans(wav))

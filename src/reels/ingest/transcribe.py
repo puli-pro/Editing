@@ -22,10 +22,13 @@ DEFAULT_ASR = {
     "hi-en": {"engine": "faster-whisper", "model": "large-v3-turbo", "language": "hi"},
 }
 
-# Provisional Telugu default from the FLEURS preliminary run (docs/asr-bakeoff.md): a Whisper
-# Telugu fine-tune decoded in 10 s VAD chunks (CER 9.9% vs 32.6% for stock turbo). Used when
-# the converted model is on disk; the final choice waits for the user's own recordings.
-TELUGU_FINETUNE = {"model": "models/ct2/vasista22-te-large-v2", "batched": True, "chunk_length": 10}
+# Telugu default, decided on the creator's own Telugu-English speech (docs/decisions/0001):
+# IndicWhisper medium in 10 s chunks gave 129 coherent words on a 64 s clip, where vasista22
+# (the FLEURS winner, CER 9.9% on read speech) dropped most sentences (39-86 words) and stock
+# turbo looped. It is also lighter: 2.5 GB vs 4.1 GB of GPU memory.
+# Overlapping 10 s windows (not VAD chunks): with music under the voice there are no pauses, so
+# VAD chunks were cut mid-word; windows recovered 129 -> 141 words and removed broken characters.
+TELUGU_FINETUNE = {"model": "models/ct2/indicwhisper-te-medium", "windowed": True, "chunk_length": 10}
 
 
 def asr_settings(brief: dict) -> dict:
@@ -58,7 +61,8 @@ def transcribe_sources(items: list[tuple[str, Path, float]], settings: dict) -> 
     glossary = settings.get("glossary") or []
     engine = registry.create(settings["engine"], model=settings.get("model_path") or settings.get("model"),
                              hotwords=", ".join(glossary) if glossary else None,
-                             batched=settings.get("batched"), chunk_length=settings.get("chunk_length"))
+                             batched=settings.get("batched"), chunk_length=settings.get("chunk_length"),
+                             windowed=settings.get("windowed"))
     engine.load()
     words: list[Word] = []
     segments: list[Segment] = []

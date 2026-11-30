@@ -89,6 +89,7 @@ def _build_parser() -> argparse.ArgumentParser:
         ap.add_argument("--language", default=None, help="te, en, or omit to auto-detect")
         ap.add_argument("--batched", action="store_true", help="faster-whisper: VAD chunks decoded separately")
         ap.add_argument("--chunk-length", type=int, default=None, help="faster-whisper batched: max chunk seconds")
+        ap.add_argument("--windowed", action="store_true", help="faster-whisper: overlapping fixed windows, stitched")
         ap.add_argument("--snap", action="store_true", help="Snap word edges to the audio at pauses (as ingest does)")
         if name == "transcribe":
             ap.add_argument("--out", required=True, help="Path of the words.json to write")
@@ -112,7 +113,8 @@ def _asr(args: argparse.Namespace) -> int:
         print(f"No such file: {audio}", file=sys.stderr)
         return 1
     kwargs = {"model": args.model, "device": args.device, "compute_type": args.compute_type,
-              "batched": args.batched or None, "chunk_length": args.chunk_length}
+              "batched": args.batched or None, "chunk_length": args.chunk_length,
+              "windowed": args.windowed or None}
     if args.asr_command == "bench":
         from reels.asr.bench import run_bench
 
