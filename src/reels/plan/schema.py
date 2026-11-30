@@ -152,7 +152,8 @@ def pacing_warnings(segments: list[Resolved], max_hold: float, first_word_offset
 
 def validate(plan: dict, words: list[Word], durations: dict[str, float], platform: dict,
              max_zoom: float, presets: set[str], speech_language: str | None = None,
-             max_hold: float | None = None, brief_caption_mode: str | None = None) -> Validation:
+             max_hold: float | None = None, brief_caption_mode: str | None = None,
+             target_seconds: float | None = None) -> Validation:
     v = Validation()
     by_id = {w.id: w for w in words}
     order = {w.id: i for i, w in enumerate(words)}
@@ -251,6 +252,10 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
         v.errors.append(f"total {total:.1f} s is over the platform maximum of {hard_max} s")
     elif not lo <= total <= hi:
         v.warnings.append(f"total {total:.1f} s is outside the {lo}-{hi} s target")
+    # The brief's target_seconds is the creator's own aim inside the platform window. It was never
+    # read before (found when the brief said 55 s and QA only knew the platform's 60 s).
+    if target_seconds and total > float(target_seconds) + 1.0:
+        v.warnings.append(f"total {total:.1f} s is over the brief's target of {float(target_seconds):g} s")
 
     per_source: dict[str, list[Resolved]] = {}
     for s in v.segments:

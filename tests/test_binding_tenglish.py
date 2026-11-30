@@ -82,6 +82,18 @@ class HiddenWordTests(unittest.TestCase):
         self.assertFalse(bad.ok)
 
 
+class BriefTargetTests(unittest.TestCase):
+    def test_reel_longer_than_the_brief_target_warns(self):
+        words = [Word("w_0001", "a", 0.1, 0.4, 0.9, "s_001", "a.mp4"), Word("w_0002", "b", 49.0, 50.0, 0.9, "s_001", "a.mp4")]
+        plan = {"schema_version": 1, "platform": "reels", "preset": "p",
+                "segments": [{"id": "a", "from_word": "w_0001", "to_word": "w_0002", "reason": "r"}]}
+        plat = {"length_seconds": {"target": [15, 60]}}
+        v = validate(plan, words, {"a.mp4": 60.0}, plat, 2.0, {"p"}, target_seconds=45)
+        self.assertTrue(any("brief's target of 45 s" in w for w in v.warnings), v.warnings)
+        v = validate(plan, words, {"a.mp4": 60.0}, plat, 2.0, {"p"}, target_seconds=55)
+        self.assertFalse(any("brief's target" in w for w in v.warnings))
+
+
 class CommandLengthTests(unittest.TestCase):
     def test_overlong_commands_fail_with_a_clear_message(self):
         from reels.ff import FFmpegError, run
