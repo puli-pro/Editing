@@ -195,7 +195,7 @@ def _qa(args: argparse.Namespace) -> int:
         if f["level"] != "pass" or f["check"] in ("loudness", "caption sync", "safe zone", "face overlap"):
             print(f"  {marks[f['level']]}  {f['check']:<13} {f['message']}")
     if report.get("qa_patch"):
-        print(f"  patch in effect: { {k: v for k, v in report['qa_patch'].items() if k != 'reasons'} }")
+        print(f"  patch in effect: { {k: v for k, v in report['qa_patch'].items() if k not in ('reasons', 'plan_sha256')} }")
     print(f"{'PASS' if report['pass'] else 'FAIL'}  report: {Path(report['render']).parent.parent.parent / 'qa' / 'qa_report.json'}"
           f"  sheet: {report.get('sheet')}")
     return 0 if report["pass"] else 1
