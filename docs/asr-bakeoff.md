@@ -48,8 +48,7 @@ Also write what you actually said into `tests/golden/bakeoff_*.txt`. Accuracy is
 ## Preliminary result (FLEURS, 2026-11-30)
 
 Details in [measurements.md](measurements.md). With 10 s chunks: vasista22 CER 9.9%, IndicWhisper
-14.7%, stock turbo 32.6%. Stock Whisper is out for Telugu. `reels ingest` now uses vasista22 with
-10 s chunks for Telugu when the converted model exists (provisional). Sarvam and IndicConformer
+14.7%, stock turbo 32.6%. Stock Whisper is out for Telugu. Sarvam and IndicConformer
 were not run (Sarvam needs a paid key in `.env`; both need an aligner for word times).
 
 To recreate the models on another machine:
@@ -61,6 +60,14 @@ uv run python scripts/fetch_bakeoff_assets.py
 ```powershell
 uv run --with transformers --with "torch>=2.6" python scripts/convert_to_ct2.py models/hf/vasista22-whisper-telugu-large-v2 models/ct2/vasista22-te-large-v2
 ```
+
+## Final result (creator's own clip, 2026-11-30)
+
+On the creator's real Telugu-English speech with a music bed, vasista22 dropped most sentences and
+IndicWhisper medium gave coherent Telugu. **`reels ingest` uses IndicWhisper medium for Telugu**, decoded
+in 10 s windows overlapping by 5 s and handed over at pauses (197 words on the clip, FLEURS CER 10.6%).
+Details: [decisions/0001-asr-engine.md](decisions/0001-asr-engine.md) (Revision) and
+[measurements.md](measurements.md). vasista22 remains available through the brief's `asr.model`.
 
 ## Decision rule
 

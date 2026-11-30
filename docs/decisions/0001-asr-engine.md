@@ -8,7 +8,10 @@ scored 9.9% (vasista22 large-v2) and 14.7% (IndicWhisper medium) when decoded in
 In 30 s windows the fine-tunes dropped whole sentences. Sarvam documents phrase-level timestamps
 only. English with faster-whisper large-v3-turbo was exact on a 71 s sample (RTF 0.037, 1.3 GB).
 
-## Decision (proposed)
+## Decision (proposed, SUPERSEDED by the Revision at the bottom)
+
+> Kept for history. The creator's own clip overturned it: the Telugu default is IndicWhisper medium in
+> pause-aware overlapping windows, not vasista22 in batched chunks. See "Revision" below.
 - English: faster-whisper `large-v3-turbo`, `int8_float16`, sequential, with
   `condition_on_previous_text=False` and `hallucination_silence_threshold=2.0`.
 - Telugu / Telugu-English: `vasista22/whisper-telugu-large-v2` converted to CTranslate2, run by the

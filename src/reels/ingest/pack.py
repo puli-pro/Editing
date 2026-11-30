@@ -32,8 +32,9 @@ def pack(slug: str, transcript: Transcript, probes: dict, faces: dict, settings:
         "Plan with word IDs (from_word / to_word), then run `uv run reels plan validate <slug>`.",
     ]
     if settings.get("speech_language", "").startswith("te"):
-        lines.append("Note: Telugu transcription is provisional (fine-tune CER ~10% on read speech; stock "
-                     "Whisper far worse). Expect some wrong words; judge takes by timing and pauses too.")
+        lines.append("Note: Telugu is transcribed by IndicWhisper medium in overlapping windows. Expect some "
+                     "wrong words (English tech words especially); judge takes by timing and pauses too, "
+                     "and review captions with `reels captions`.")
 
     by_source: dict[str, list[Word]] = {}
     for w in transcript.words:

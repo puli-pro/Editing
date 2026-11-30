@@ -5,9 +5,9 @@ Durations are estimates. Full detail: [plan.md](plan.md), "Phased build plan".
 
 | Phase | Deliverable | Status |
 |---|---|---|
-| 0 | Setup, `reels doctor`, measured speeds, Telugu speech-to-text bake-off | **Done, except the Telugu decision** (needs your recordings) |
+| 0 | Setup, `reels doctor`, measured speeds, Telugu speech-to-text bake-off | **Done** (engine decided on the creator's clip; ADR 0001) |
 | 1 | One working reel: ingest, minimal `reels-plan`, CLI approval gate, one-pass FFmpeg render | **Done** (tested on real footage) |
-| 2 | Telugu transcription and synced captions | **Done** (Telugu on your own voice still to confirm) |
+| 2 | Telugu transcription and synced captions | **Done** (real accuracy awaits a corrected reference transcript) |
 | 3 | Editing checks, QA loop, approval hooks | **Done** |
 | 4 | Three core skills complete, with trigger tests | Not started |
 | 5 | Styles, motion graphics, Reference Intelligence v1 | Not started |
@@ -25,8 +25,8 @@ Durations are estimates. Full detail: [plan.md](plan.md), "Phased build plan".
 - [ ] **You:** record `bakeoff_te`, `bakeoff_mix`, `bakeoff_en` and the three golden clips ([tests/golden/README.md](../tests/golden/README.md))
 - [ ] **You (optional):** update the NVIDIA driver to 610 or newer to turn on GPU encoding
 - [x] Preliminary Telugu bake-off on FLEURS: vasista22 CER 9.9%, IndicWhisper 14.7%, stock Whisper 32.6%
-- [x] Decision record drafted as proposed ([0001](decisions/0001-asr-engine.md))
-- [ ] Confirm on your own recordings (moves into Phase 2 if they arrive later)
+- [x] Decision record ([0001](decisions/0001-asr-engine.md)): accepted after the creator's clip, IndicWhisper medium windowed
+- [x] Confirmed on the creator's own clip (vasista22 dropped sentences on mixed speech; IndicWhisper chosen)
 
 ## Phase 1
 
@@ -61,7 +61,7 @@ by ear on real speech.
 ### Built
 - [x] Word timing measured against ground truth and fixed: edges snapped to the audio at pauses
   (after-pause words: 420 ms median error -> 28 ms; Telugu 195 ms -> 30 ms)
-- [x] Telugu fine-tune in 10 s chunks as the provisional Telugu engine
+- [x] Telugu fine-tune in 10 s chunks (later replaced: IndicWhisper medium in overlapping windows, see Hardening pass)
 - [x] Caption modes: `te-script`, `tenglish` (casual Latin spelling), `english`; English captions
   for Telugu speech are refused (no translation)
 - [x] Cards pop in as a whole (no word jitter) and break at phrases, never on "the", "on", "to"
