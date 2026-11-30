@@ -32,7 +32,7 @@ class FasterWhisperEngine:
     def __init__(self, model: str = "large-v3-turbo", device: str = "cuda",
                  compute_type: str | None = None, beam_size: int = 5, hotwords: str | None = None,
                  batched: bool = False, chunk_length: int | None = None, batch_size: int = 4,
-                 windowed: bool = False, overlap: float = 2.0):
+                 windowed: bool = False, overlap: float = 5.0):
         self.model = model
         self.device = device
         # Batched mode cuts the audio at speech pauses (VAD) into chunks of up to `chunk_length`
@@ -47,6 +47,9 @@ class FasterWhisperEngine:
         # chunks then end mid-word. Words cut by a window edge are dropped; the neighbour has them.
         self.windowed = windowed
         self.overlap = overlap
+        self.batch_windows = False   # batched decoding dropped ~60 of 531 FLEURS words
+        self.lead = 0.0              # fallback hand-over offset after the next window's start
+        self.tail_guard = 2.0        # never hand over within this many seconds of a window's end
         # Prepended to every 30 s window (unlike initial_prompt, which only primes the first):
         # carries spelling of names and nudges consistent casing and punctuation.
         self.hotwords = hotwords
@@ -104,46 +107,93 @@ class FasterWhisperEngine:
         return self._collect(audio, segments_iter, info)
 
     def _transcribe_windowed(self, audio: Path, language: str | None) -> Transcript:
-        from faster_whisper import decode_audio
+        """Fixed windows of `chunk_length` s, each starting `chunk_length - overlap` s after the last.
+
+        Ownership: window k keeps the words whose middle lies between its own start and the next
+        window's start. Found on the creator's clip: the model under-decodes the last few seconds
+        of a window and stretches its final word over them, so the overlap must come from the
+        NEXT window's start, where decoding is strong (midpoint stitching kept the stretched word).
+
+        Speed: windows alternate into two groups whose members never overlap, and each group is
+        decoded as one batch (BatchedInferencePipeline with clip_timestamps), so every segment maps
+        to exactly one window by time.
+        """
+        from faster_whisper import BatchedInferencePipeline, decode_audio
+
+        import numpy as np
 
         rate = 16000
         samples = decode_audio(str(audio), sampling_rate=rate)
         total = len(samples) / rate
+        # Pad with silence so the last window's weak tail falls on silence, not on the last words
+        # (without it the clip's final 5 s came back as two stretched words).
+        samples = np.concatenate([samples, np.zeros(int(self.overlap * rate), dtype=samples.dtype)])
+        padded = len(samples) / rate
         size = float(self.chunk_length or 10)
         step = max(size - self.overlap, 1.0)
         starts = [0.0]
-        while starts[-1] + size < total:
+        while starts[-1] + size < padded:
             starts.append(starts[-1] + step)
+        windows = [(s0, min(s0 + size, padded)) for s0 in starts]
+        # Hand-over points. Measured: on a music bed (no pauses) the next window's start is best
+        # (clip 141 -> 197 words); on speech with pauses that cuts sentences at window starts and
+        # costs accuracy (FLEURS CER 9.8% -> 14.8%). So hand over in a pause when the overlap has one.
+        from reels.asr.refine import silent_spans
+
+        spans = silent_spans(Path(audio)) if len(starts) > 1 else []
+        bounds = []
+        for k in range(len(starts) - 1):
+            lo, hi = starts[k + 1], windows[k][1] - self.tail_guard
+            best = max(((max(lo, a), min(hi, b)) for a, b in spans if b > lo and a < hi),
+                       key=lambda iv: iv[1] - iv[0], default=None)
+            bounds.append((best[0] + best[1]) / 2 if best and best[1] - best[0] >= 0.15 else lo + self.lead)
+        owned = [(0.0 if k == 0 else bounds[k - 1], bounds[k] if k < len(bounds) else total + 1)
+                 for k in range(len(windows))]
+
+        pipe = BatchedInferencePipeline(self._model)
+        per_window: dict[int, list[Word]] = {k: [] for k in range(len(windows))}
+        detected = None
+
+        def keep(k: int, w, offset: float = 0.0) -> None:
+            text = w.word.strip().replace("�", "")   # half a character from a cut window
+            start, end = float(w.start) + offset, float(w.end) + offset
+            if text and owned[k][0] <= (start + end) / 2 < min(owned[k][1], total):
+                per_window[k].append(Word("", text, round(start, 3), round(min(end, total), 3),
+                                          round(float(w.probability), 3), ""))
+
+        if not self.batch_windows:
+            for k, (s0, s1) in enumerate(windows):
+                segs, info = self._model.transcribe(
+                    samples[int(s0 * rate):int(s1 * rate)], language=language, beam_size=self.beam_size,
+                    word_timestamps=True, vad_filter=False, condition_on_previous_text=False,
+                    hotwords=self.hotwords, temperature=0.0)
+                detected = detected or info.language
+                for seg in segs:
+                    for w in seg.words or []:
+                        keep(k, w, s0)
+        for group in ((range(0, len(windows), 2), range(1, len(windows), 2)) if self.batch_windows else ()):
+            idx = list(group)
+            if not idx:
+                continue
+            # One deterministic pass per window. With Whisper's temperature fallback eight 10 s
+            # windows took 348 s and looped; no_repeat_ngram_size / repetition_penalty turned
+            # Telugu (many byte tokens per character) into gibberish, so loops are collapsed after.
+            segs, info = pipe.transcribe(
+                samples, language=language, beam_size=self.beam_size, batch_size=self.batch_size,
+                word_timestamps=True, vad_filter=False, hotwords=self.hotwords, temperature=0.0,
+                clip_timestamps=[{"start": windows[k][0], "end": windows[k][1]} for k in idx])
+            detected = detected or info.language
+            for seg in segs:
+                k = next((k for k in idx if windows[k][0] - 0.01 <= float(seg.start) < windows[k][1]), None)
+                if k is None:
+                    continue
+                for w in seg.words or []:
+                    keep(k, w)
 
         words: list[Word] = []
         segments: list[Segment] = []
-        detected = None
-        for k, s0 in enumerate(starts):
-            s1 = min(s0 + size, total)
-            # Keep words whose middle lies between the overlap midpoints with the neighbours.
-            keep_from = s0 + self.overlap / 2 if k > 0 else 0.0
-            keep_to = s1 - self.overlap / 2 if k < len(starts) - 1 else total + 1
-            chunk = samples[int(s0 * rate):int(s1 * rate)]
-            # One deterministic pass per window. Measured on the creator's clip: with Whisper's
-            # temperature fallback (re-decoding "unreliable" windows at rising randomness) eight
-            # 10 s windows took 348 s and produced loops ("ఓపెన్ ఓపెన్ ఓపెన్ ఓపెన్").
-            # No no_repeat_ngram_size / repetition_penalty: Telugu is many byte-level tokens per
-            # character, and banning repeated token 3-grams turned the output into gibberish.
-            # Loops are collapsed after decoding instead (collapse_repeats).
-            segs, info = self._model.transcribe(
-                chunk, language=language, beam_size=self.beam_size, word_timestamps=True,
-                vad_filter=False, condition_on_previous_text=False, hotwords=self.hotwords,
-                temperature=0.0)
-            detected = detected or info.language
-            kept: list[Word] = []
-            for seg in segs:
-                for w in seg.words or []:
-                    text = w.word.strip().replace("�", "")
-                    start, end = float(w.start) + s0, float(w.end) + s0
-                    if not text or not keep_from <= (start + end) / 2 < keep_to:
-                        continue
-                    kept.append(Word("", text, round(start, 3), round(end, 3), round(float(w.probability), 3), ""))
-            kept = collapse_repeats(kept)
+        for k in range(len(windows)):
+            kept = collapse_repeats(sorted(per_window[k], key=lambda w: w.start))
             if not kept:
                 continue
             sid = segment_id(len(segments) + 1)
@@ -155,7 +205,7 @@ class FasterWhisperEngine:
             engine=self.name, model=self.model, language=detected or language, audio=str(audio),
             duration=round(total, 3), words=words, segments=segments, word_timestamps="native",
             meta={"device": self.device, "compute_type": self.compute_type, "hotwords": self.hotwords,
-                  "mode": f"windowed({size:g}s, overlap {self.overlap:g}s)"})
+                  "mode": f"windowed({size:g}s, overlap {self.overlap:g}s, batched)"})
 
     def _collect(self, audio: Path, segments_iter, info) -> Transcript:
         words: list[Word] = []
