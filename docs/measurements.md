@@ -76,6 +76,22 @@ The snap threshold is the recording's noise floor + 15 dB (a fixed -40 dB moved 
 Tiled Face Detector + per-face Landmarker (jawOpen), 3 fps, CPU: about 20 s for 2.5 min of 720p.
 Faces found in 96% of frames on a wide two-person interview, 100% on a portrait clip.
 
+## Telugu decoding on the creator's clip (hardening)
+
+64.6 s Telugu-English with a music bed; IndicWhisper medium; FLEURS read speech as a regression check.
+
+| Decoding | Clip words | Stretched words | FLEURS CER | FLEURS WER |
+|---|---|---|---|---|
+| VAD chunks, 10 s (batched) | 129 | - | 18.3% | 33.1% |
+| Windows 10 s, overlap 2 s, midpoint hand-over | 141 | 8 | 9.8% | 24.3% |
+| Overlap 5 s, next-window hand-over, batched | 193 | 0 | 24.2% | 37.7% |
+| Overlap 5 s, next-window hand-over, sequential | 197 | 0 | 14.8% | 31.5% |
+| **Overlap 5 s, hand-over at pauses, sequential (default)** | **197** | **0** | **10.6%** | **28.1%** |
+
+Findings: the model under-decodes the last ~4-5 s of each window and stretches the final word over them;
+batched decoding dropped ~60 of 531 FLEURS words; on a music bed there are no pauses, on read speech there
+are, and the hand-over point should follow them. Speed: about real time (RTF ~1.0).
+
 ## Render
 
 46.4 s draft, 7 segments from two 2160x3840 30 fps takes: 8.9-9.2 s with CPU libx264 `veryfast`

@@ -115,3 +115,24 @@ Still open: Telugu on your own recordings, and a real 4K phone clip of you (shar
 
 Found while testing: the hook failed open on a byte-order mark in its input; a caption across the eyes
 of a large face passed an area rule; the gain fix ignored the patch already in effect. All fixed.
+
+## Hardening pass (after the first real clip)
+
+The creator's own 64.6 s clip (Telugu-English, music bed under the voice) exposed gaps that synthetic
+and public footage never did. All ten suggested improvements are in:
+
+| # | Improvement | Result on the clip |
+|---|---|---|
+| 1 | `reels doctor` checks the Claude guard loads and the hook denies a test approval | Guard verified; CLAUDE.md says where to start Claude Code |
+| 2 | `reels captions` + skill step: Claude proposes word_overrides, user confirms | 30 fixes proposed, 10 questions for the creator |
+| 3 | Missing-caption detection (VAD gaps + stretched words), at ingest and in QA | Caught the phrase hidden in "వినిపి" (1.44 s at 99.8% confidence) |
+| 4 | `te-mixed` captions: English loanwords in English | 43 of 197 words in English, all correct; native-word false matches fixed |
+| 5 | Audio diagnostics and language probe at ingest | Music bed reported automatically; blank language is detected |
+| 6 | Pacing and hook checks in validation | 13-21 s holds flagged; re-plan has 15 segments of 2-7 s |
+| 7 | Caption contrast check; fix loop adds one translucent box per line | 20 of 40 cards low-contrast on the beige shirt; fixed automatically |
+| 8 | Telugu decoding: overlapping windows handed over at pauses | 129 -> 197 words, no broken characters; batching tried and rejected (dropped words) |
+| 9 | `reels reference init/score` | Ready; needs the creator's corrected transcript |
+| 10 | `reels clean` | 50.8 MB of old drafts removed |
+
+Still open: the creator's corrected transcript (#9), confirmation of the proposed caption fixes, and
+Telugu decoding speed (about real time, because windows are decoded one at a time).

@@ -1,5 +1,5 @@
 # 0001 Speech-to-text engine
-Date: 2026-11-30   Status: **proposed** (final after the run on the user's own recordings)
+Date: 2026-11-30   Status: **accepted** (revised after the creator's own clip)
 
 ## Context
 Captions, cuts and take selection all read word-level timestamps. The creator speaks Telugu
@@ -23,3 +23,11 @@ only. English with faster-whisper large-v3-turbo was exact on a 71 s sample (RTF
 ## Consequences
 One adapter, one transcript format, native word timestamps, no paid API. Telugu runs at about
 0.3x real time and uses 4.1 GB of the 6 GB GPU, so no other GPU step may run at the same time.
+
+## Revision (creator's own clip)
+
+On the creator's real Telugu-English speech with a music bed, vasista22 (the FLEURS winner) dropped most
+sentences (39-86 words of ~190) and stock turbo looped. IndicWhisper medium gave coherent Telugu.
+**Telugu default: IndicWhisper medium (CTranslate2), 10 s windows overlapping by 5 s, handed over at pauses,
+one greedy pass per window.** 197 words on the clip, FLEURS CER 10.6%. vasista22 stays available via the
+brief's `asr.model`. Real accuracy on the creator's voice awaits the corrected reference (`reels reference`).
