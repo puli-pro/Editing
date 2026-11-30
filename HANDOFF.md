@@ -9,7 +9,9 @@ Goal of this file: a new session continues with zero context loss and never re-l
 
 1. **Start Claude Code in `E:\Editing\reels`**, not in `E:\Editing`. The approval hook, permission rules,
    the `reels-plan` skill and the `frame-qa` subagent load only from this folder. (The first session started one
-   folder up and ran without them; `uv run reels doctor` now checks this: look for the `claude guard` line.)
+   folder up and ran without them.) **Proof it worked:** a correctly started session prints
+   `reels: project hooks loaded (approval guard active).` at startup. If you don't see that line, restart Claude
+   Code in the repo folder before doing anything. (`uv run reels doctor` only checks that the files exist.)
 2. Read, in order: this file → `CLAUDE.md` (hard rules) → `docs/phases.md` (status log) → `docs/plan.md`
    ("Revision 1" section wins over everything above it) → `docs/measurements.md` → `docs/decisions/0001-asr-engine.md`.
 3. Shell setup (PowerShell; older shells miss PATH changes made by installers):
@@ -36,7 +38,8 @@ Goal of this file: a new session continues with zero context loss and never re-l
   - Keep replies short: what changed, what was and was not verified, then ask.
 - **Git expectations (user asked explicitly):** conventional commits, one feature per commit, a clean documented
   history. Each phase or pass on its own branch, fast-forward merged into `main` when verified. Every commit
-  ends with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` (use the attribution line the harness gives).
+  ends with the attribution line the harness gives for the current model (this session used
+  `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`; a new session may be told a different model name).
 - **The user reviews in files:** they edit `projects/<slug>/plan.md` with ✅ marks and notes. Read it before acting.
 - **They like being challenged:** they bring suggestions (often from other AI tools) and want honest evaluation,
   not agreement. Two examples from this session: "use `-filter_complex_script`" (wrong: removed in FFmpeg 9.1,
@@ -86,10 +89,11 @@ All on `main` (52 commits, 103 tests passing, clean tree). Old branches (`phase-
 | `doctor` | Checks Python/UTF-8, FFmpeg/libass, NVENC (real test encode), GPU, Node, disk, speech-to-text on CUDA, and the Claude guard; writes `.platform.json` |
 | `new <slug>` | Creates `projects/<slug>/` from `projects/_template/` |
 | `ingest <slug>` | Probe, 16 kHz audio, transcript (`words.json`, IDs across takes), word-edge snapping, silences, audio diagnostics (music bed, language probe, untranscribed speech), faces + jaw movement, `takes_packed.md`. Cache hit when nothing changed |
-| `plan validate <slug>` | Validates `edit_plan.json`, prints each segment's exact text, warns on pacing (holds > 8 s), slow hook (> 0.3 s), length |
+| `plan validate <slug>` | Validates `edit_plan.json`, prints each segment's exact text, warns on pacing (holds > 8 s), slow hook (> 0.3 s), length vs the platform window and vs the brief's `target_seconds` |
 | `captions <slug>` | Every caption word with ID, confidence and flags (LOW, LONG, EN, FIXED) → `analysis/caption_review.md` |
 | `approve <slug>` | **User only.** Hashes the plan into `approved.json` (also records the QA patch in effect) |
 | `render <slug> --draft / --final` | One-pass FFmpeg render; `--final` needs the approval hash to match |
+| `sheet <slug>` | Rebuilds `qa/sheet.jpg` for the latest render (no full QA) |
 | `qa <slug> [--fix] [--no-drift]` | Spec, loudness, safe zone, face cover, contrast, missing captions, caption sync; `qa/sheet.jpg`; `--fix` patches and re-drafts (≤ 2 loops) |
 | `asr bench / transcribe` | Speech-to-text benchmarking (`--windowed`, `--batched`, `--snap`, `--model`) |
 | `reference init / score <slug>` | Corrected transcript → real WER/CER (regression set) |
@@ -126,7 +130,7 @@ caption_review.md) · `plan.md` (human plan; the user annotates it) · `edit_pla
 ### Projects
 | Slug | What | State |
 |---|---|---|
-| `my-first-reel` | **The user's real clip** (64.6 s, 1080x1920, Telugu-English, music bed) | Draft `renders/draft/my-first-reel-20261130-170550.mp4` passes QA; 41 user-confirmed caption fixes applied; `qa_patch` = backing box (bound). **Not approved yet.** Brief has an old `caption_mode: te-script`; the plan's `te-mixed` wins |
+| `my-first-reel` | **The user's real clip** (64.6 s, 1080x1920, Telugu-English, music bed) | Draft `renders/draft/my-first-reel-20261130-170550.mp4` passes QA; 41 user-confirmed caption fixes applied; `qa_patch` = backing box (bound). **Not approved yet.** Brief: `target_seconds: 55` (creative aim; validation warns at 64.6 s), `caption_mode: te-mixed` |
 | `real-nasa` | NASA ISS Thanksgiving message (public domain, 720p 59.94 fps, multi-speaker) | Test footage; used by `scripts/qa_selftest.py` |
 | `real-portrait` | 9:16 crop of the NASA clip | Seeded "caption over face" defect test |
 | `demo-synthetic`, `demo-telugu` | Synthetic 4K test pattern + TTS / FLEURS audio | Pipeline tests |
@@ -287,11 +291,19 @@ real-footage exit test, frame review, user approval, fast-forward merge.
 
 ## 10. Machine and environment
 
-Windows 11 Home · NVIDIA GeForce RTX 3050 6 GB Laptop (driver 581.95) · i5-13450HX · 16 GB RAM · E: drive ~110 GB free.
+Windows 11 Home · NVIDIA GeForce RTX 3050 6 GB Laptop (driver 581.95) · i5-13450HX · 16 GB RAM · E: drive ~94 GB free (2026-11-30).
 Python 3.11.9 (uv `.venv`), Node 22.14, Git 2.48, FFmpeg 9.1 full build (gyan.dev, winget), uv 0.11.
 Measured speeds: English ASR RTF ~0.04 (GPU); Telugu windowed ~1.0; ingest of a 64 s clip ~95 s; draft render ~11 s (libx264); QA with drift ~2–3 min.
 
-## 11. Related files outside the repo (`E:\Editing`)
+## 11. Review of this handoff (second session, resolved)
+
+A new session read everything and found seven inconsistencies; all are fixed on `main`: stale ASR docs
+(vasista22 / "provisional"), `reels sheet` not wired, `target_seconds` never read, brief `caption_mode` and BOM,
+the windowed mode label saying "batched", a stale approval docstring, and no proof that hooks loaded. Disk space
+and the attribution line were updated here. The Phase 1 exit test assumed 4K footage; the creator's clip is
+1080p, so punch-ins are soft (the renderer warns). That is expected, not a bug.
+
+## 12. Related files outside the repo (`E:\Editing`)
 
 - `PRD_AI_Video_Editing.md`: original product plan (Pinterest section removed).
 - `AI_Video_Editing_Research_and_Toolchain.md`: merged tool research + video/creator notes.
