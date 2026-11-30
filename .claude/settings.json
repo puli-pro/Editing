@@ -18,7 +18,7 @@
     ],
     "SessionStart": [
       {
-        "matcher": "compact|resume",
+        "matcher": "startup|compact|resume",
         "hooks": [
           { "type": "command", "command": "python .claude/hooks/reinject_state.py", "timeout": 10 }
         ]

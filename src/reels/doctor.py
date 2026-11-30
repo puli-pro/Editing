@@ -248,7 +248,8 @@ def check_claude_config(root: Path) -> Check:
     runs the hook on a fake `reels approve` to prove it denies."""
     settings = root / ".claude" / "settings.json"
     hook = root / ".claude" / "hooks" / "require_approval.py"
-    where = f"Start Claude Code in {root} (sessions started in another folder skip all of this)."
+    where = (f"Start Claude Code in {root} (sessions started in another folder skip all of this). This check "
+             "only sees the files; a correctly started session prints 'reels: project hooks loaded' at start.")
     try:
         data = json.loads(settings.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:

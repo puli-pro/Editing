@@ -1,4 +1,7 @@
-"""SessionStart hook (after compaction or resume): print where each project stands.
+"""SessionStart hook (startup, compaction, resume): print where each project stands.
+
+Its first line is also the visible proof that this project's hooks loaded: a session started outside
+the repo folder never prints it, and then the approval hook is not active either.
 
 Skill text can be trimmed by compaction; state on disk cannot. This prints one line per
 project so Claude resumes from facts, not memory. Standard library only.
@@ -40,6 +43,7 @@ def main() -> None:
         if (folder / "projects").is_dir() and (folder / "pyproject.toml").is_file():
             root = folder
             break
+    print("reels: project hooks loaded (approval guard active).")
     projects = [p for p in sorted((root / "projects").glob("*")) if p.is_dir() and not p.name.startswith("_")]
     if not projects:
         return
