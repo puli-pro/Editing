@@ -170,7 +170,8 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
     if backing:
         # Keep the box, not just the text, inside the safe zone (the first version's box sat
         # 13 px below it on every card).
-        margin_l, margin_r, margin_v = margin_l + 8, margin_r + 8, margin_v + 8
+        # 20 px: the box's 4 px padding plus 16 px of air; at +8 it sat on the zone's edge (frame review).
+        margin_l, margin_r, margin_v = margin_l + 8, margin_r + 8, margin_v + 20
     head = [
         "[Script Info]", "ScriptType: v4.00+", f"PlayResX: {width}", f"PlayResY: {height}",
         "WrapStyle: 0", "ScaledBorderAndShadow: yes", "",
