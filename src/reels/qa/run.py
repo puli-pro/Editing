@@ -113,3 +113,13 @@ def run_fix_loop(slug: str, drift: bool = True, log=print) -> dict:
         run_render(slug, final=False, log=log)
         report = run_checks(slug, drift=drift)
     return report
+
+
+def rebuild_sheet(slug: str, render: Path | None = None) -> Path:
+    """`reels sheet`: only the contact sheet, for re-reviewing frames without a full QA run."""
+    project = Project.open(slug)
+    _, _, platform, _ = load_and_validate(project)
+    render = render or latest_render(project)
+    info_path = render.with_name(render.stem + ".render.json")
+    info = json.loads(info_path.read_text(encoding="utf-8")) if info_path.exists() else None
+    return build_sheet(project, render, info, platform)

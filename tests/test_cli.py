@@ -19,7 +19,7 @@ def run_cli(*argv):
 class CliTests(unittest.TestCase):
     def test_unbuilt_commands_name_their_phase_and_exit_2(self):
         cases = {
-            ("sheet", "demo"): "Phase 3",
+            ("insert", "demo"): "Phase 5",
             ("refs", "analyze", "ref1"): "Phase 5",
             ("cutout", "demo"): "Phase 7",
         }
@@ -31,7 +31,7 @@ class CliTests(unittest.TestCase):
 
     def test_phase1_commands_explain_a_missing_project(self):
         for argv in (("ingest", "no-such-project"), ("plan", "validate", "no-such-project"),
-                     ("render", "no-such-project", "--final")):
+                     ("render", "no-such-project", "--final"), ("sheet", "no-such-project")):
             with self.subTest(argv=argv):
                 code, err = run_cli(*argv)
                 self.assertEqual(code, 1)

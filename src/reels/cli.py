@@ -13,7 +13,7 @@ import sys
 from reels import __version__
 
 EXIT_NOT_BUILT = 2
-BUILT = {"ingest", "plan validate", "approve", "render", "qa"}  # sheet: part of qa
+BUILT = {"ingest", "plan validate", "approve", "render", "qa", "sheet"}
 
 # command name -> (phase that builds it, one-line help)
 PLANNED: dict[str, tuple[int, str]] = {
@@ -22,7 +22,7 @@ PLANNED: dict[str, tuple[int, str]] = {
     "approve": (1, "Hash edit_plan.json into approved.json (you run this, never Claude)"),
     "render": (1, "One-pass FFmpeg render: --draft is always allowed, --final needs approval"),
     "qa": (3, "Check the latest render: spec, loudness, safe zone, captions over faces, caption sync"),
-    "sheet": (3, "Contact sheet only (reels qa also writes it)"),
+    "sheet": (3, "Rebuild qa/sheet.jpg for the latest render (reels qa also writes it)"),
     "refs analyze": (5, "Measure a reference reel: cuts, pacing, beats, palette, caption regions"),
     "refs sheet": (5, "Cut-triplet contact sheet for one reference reel"),
     "refs aggregate": (5, "Combine technique cards into library/patterns.md"),
@@ -175,6 +175,19 @@ def _phase1(args: argparse.Namespace) -> int:
     return 1
 
 
+def _sheet(slug: str) -> int:
+    from reels.ff import FFmpegError
+    from reels.project import ProjectError
+    from reels.qa.run import rebuild_sheet
+
+    try:
+        print(f"Wrote {rebuild_sheet(slug)}")
+    except (ProjectError, FileNotFoundError, FFmpegError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def _qa(args: argparse.Namespace) -> int:
     from pathlib import Path
 
@@ -317,6 +330,8 @@ def main(argv: list[str] | None = None) -> int:
         return _asr(args)
     if args.command == "qa":
         return _qa(args)
+    if args.command == "sheet":
+        return _sheet(args.slug)
     if args.command in ("captions", "clean", "reference"):
         return _maintain(args)
     if args.command in ("new", "ingest", "plan", "approve", "render"):
