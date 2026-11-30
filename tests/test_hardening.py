@@ -70,8 +70,8 @@ class BackingTests(unittest.TestCase):
         plain = build_ass([seg], words, {}, {}, {})
         boxed = build_ass([seg], words, {}, {}, {}, backing=True)
         self.assertIn(",1,7,0,2,", plain)
-        self.assertIn("&H73000000", boxed)
-        self.assertIn(",3,14,0,2,", boxed)
+        self.assertIn("&H66000000", boxed)                 # one translucent box per line
+        self.assertIn(",4,4,0,2,", boxed)                  # BorderStyle 4, crisp 4 px outline
 
     def test_backing_is_a_whitelisted_patch_field(self):
         self.assertEqual(validate_patch({"caption_backing": True}, {"segments": []}), [])

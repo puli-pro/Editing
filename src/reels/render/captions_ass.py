@@ -162,10 +162,15 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
     margin_l, margin_r = zone["x"][0], width - zone["x"][1]
     margin_v = height - zone["y"][1] - y_offset   # bottom on the safe zone's lower edge; qa_patch may nudge
 
-    # Backing (qa_patch caption_backing, set when QA finds low contrast): an opaque-box border
-    # style whose box is 45%-transparent black, padded by the outline width. Without it: a 7 px
-    # black outline on the text.
-    border, edge, edge_colour = ("3", "14", "&H73000000") if backing else ("1", "7", outline)
+    # Backing (qa_patch caption_backing, set when QA finds low contrast): libass BorderStyle 4 draws
+    # ONE translucent box (BackColour) behind the whole line and keeps a crisp 4 px black outline.
+    # BorderStyle 3 was tried first: it boxes each run of text separately, and every colour/font
+    # change starts a run, so cards got stepped boxes with dark seams between words.
+    border, edge, back = ("4", "4", "&H66000000") if backing else ("1", "7", "&H00000000")
+    if backing:
+        # Keep the box, not just the text, inside the safe zone (the first version's box sat
+        # 13 px below it on every card).
+        margin_l, margin_r, margin_v = margin_l + 8, margin_r + 8, margin_v + 8
     head = [
         "[Script Info]", "ScriptType: v4.00+", f"PlayResX: {width}", f"PlayResY: {height}",
         "WrapStyle: 0", "ScaledBorderAndShadow: yes", "",
@@ -173,9 +178,9 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
         "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
         "Alignment, MarginL, MarginR, MarginV, Encoding",
-        f"Style: Latin,{LATIN_FONT},86,{white},{white},{edge_colour},&H00000000,0,0,0,0,100,100,0,0,{border},{edge},0,2,"
+        f"Style: Latin,{LATIN_FONT},86,{white},{white},{outline},{back},0,0,0,0,100,100,0,0,{border},{edge},0,2,"
         f"{margin_l},{margin_r},{margin_v},1",
-        f"Style: Telugu,{TELUGU_FONT},82,{white},{white},{edge_colour},&H00000000,-1,0,0,0,100,100,0,0,{border},{edge},0,2,"
+        f"Style: Telugu,{TELUGU_FONT},82,{white},{white},{outline},{back},-1,0,0,0,100,100,0,0,{border},{edge},0,2,"
         f"{margin_l},{margin_r},{margin_v},1",
         "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
     ]
