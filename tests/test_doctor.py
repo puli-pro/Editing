@@ -57,7 +57,7 @@ class DoctorTests(unittest.TestCase):
 
     def build(self, **world):
         run, which = fake_world(**world)
-        return doctor.build_report(run=run, which=which, root=self.tmp, include_asr=False)
+        return doctor.build_report(run=run, which=which, root=self.tmp, include_asr=False, include_claude=False)
 
     def test_healthy_machine_is_ready(self):
         report = self.build()
@@ -108,6 +108,11 @@ class DoctorTests(unittest.TestCase):
         reason, fix = doctor.explain_nvenc_failure(log, 1)
         self.assertIn("13.0 found, 13.1 needed", reason)
         self.assertIn("610.00 or newer", fix)
+
+    def test_claude_guard_reports_a_missing_config(self):
+        chk = doctor.check_claude_config(self.tmp)
+        self.assertEqual(chk.status, FAIL)
+        self.assertIn("Start Claude Code in", chk.fix)
 
     def test_parse_version(self):
         self.assertEqual(doctor.parse_version("v22.14.0"), (22, 14, 0))

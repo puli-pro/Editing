@@ -241,11 +241,35 @@ def check_asr_stack() -> tuple[list[Check], dict]:
                   'Reinstall: python -m pip install -e ".[asr]"  (needs CUDA 12 + cuDNN 9 libraries).')], facts
 
 
+def check_claude_config(root: Path) -> Check:
+    """The approval hook, permission rules, skills and subagents only load when Claude Code is
+    started in the repo folder. Found on the first real clip: a session started one folder up
+    ran without the hook and without frame-qa, and nothing said so. This verifies the files and
+    runs the hook on a fake `reels approve` to prove it denies."""
+    settings = root / ".claude" / "settings.json"
+    hook = root / ".claude" / "hooks" / "require_approval.py"
+    where = f"Start Claude Code in {root} (sessions started in another folder skip all of this)."
+    try:
+        data = json.loads(settings.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return Check("claude guard", FAIL, f".claude/settings.json unreadable ({exc})", where)
+    if "PreToolUse" not in (data.get("hooks") or {}) or not hook.is_file():
+        return Check("claude guard", FAIL, "approval hook not configured", where)
+    event = json.dumps({"tool_name": "Bash", "cwd": str(root), "tool_input": {"command": "uv run reels approve x"}})
+    done = subprocess.run([sys.executable, str(hook)], input=event, capture_output=True, text=True, timeout=20)
+    if '"deny"' not in done.stdout:
+        return Check("claude guard", FAIL, "approval hook did not deny a test `reels approve`", where)
+    missing = [p for p in ("skills/reels-plan/SKILL.md", "agents/frame-qa.md") if not (root / ".claude" / p).is_file()]
+    if missing:
+        return Check("claude guard", WARN, f"missing {', '.join(missing)}", where)
+    return Check("claude guard", OK, "hook denies a test approval; skills and frame-qa present. " + where)
+
+
 # --- report ------------------------------------------------------------------------
 
 
 def build_report(run: Runner = default_runner, which: Which = shutil.which,
-                 root: Path | None = None, include_asr: bool = True) -> Report:
+                 root: Path | None = None, include_asr: bool = True, include_claude: bool = True) -> Report:
     root = root or find_repo_root()
     report = Report()
     report.checks += [check_python(), check_encoding()]
@@ -260,6 +284,8 @@ def build_report(run: Runner = default_runner, which: Which = shutil.which,
         report.facts.update(facts)
 
     report.checks += [check_git(run, which), check_disk(root)]
+    if include_claude:
+        report.checks.append(check_claude_config(root))
 
     if include_asr:
         asr_checks, asr_facts = check_asr_stack()
