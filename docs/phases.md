@@ -230,6 +230,11 @@ Rejected review notes: moving captions or the chip below the safe zone (app UI c
 
 Not done: the plan's exit test asks for 3 reference reels -> 3 cards and a promoted preset you approve; only one reference exists (your own clip). Needs 2-3 reels you like in `refs/`.
 
+### Follow-ups (tracked, not blockers)
+- **Insert templates** toward the reference's multi-beat edits, in `hyperframes/templates/`: hook title card (paper + Instrument Serif moment), numbered section chip (`01 · MONO AUDIO`), UI breadcrumb / spec chip (`30fps`)
+- **`suppress_during_inserts`** caption option: hide captions while a full-width card is on screen
+- Reference Intelligence exit test with 3 real creator reels (waiting for the reels)
+
 ### Later
 - Devanagari caption font (Hindi), found in the Phase 4 review
 - Caption and Telugu weight mismatch (Montserrat ExtraBold next to Noto Sans Telugu Bold), seen in review

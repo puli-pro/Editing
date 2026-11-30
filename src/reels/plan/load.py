@@ -45,8 +45,15 @@ def load_and_validate(project: Project, with_patch: bool = True) -> tuple[dict, 
     rendered_plan = apply_to_plan(plan, load_patch(project.root, plan)) if with_patch else plan
     max_hold = float((preset.get("pacing") or {}).get("allow_hold_up_to_s", 8))
     words = load_words(project)
+    font_errors = []
+    for key in ("font_latin", "font_telugu"):
+        spec = (preset.get("captions") or {}).get(key)
+        if isinstance(spec, dict) and not (repo / "fonts" / str(spec.get("file", ""))).is_file():
+            # libass would silently fall back to another font: fail loudly instead.
+            font_errors.append(f"preset {plan.get('preset')}: captions.{key} file fonts/{spec.get('file')} is missing")
     result = validate(rendered_plan, words, durations, platform, max_zoom, set(presets),
                       speech_language, max_hold, brief.get("caption_mode"), brief.get("target_seconds"))
+    result.errors += font_errors
     if result.segments and rendered_plan.get("inserts"):
         from reels.plan import inserts as ins
 

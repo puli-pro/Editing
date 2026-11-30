@@ -4,7 +4,7 @@ target_seconds: 45         # 15-60
 goal: ""                   # views | followers | sales | brand
 audience: ""
 tone: ""                   # e.g. warm, direct, playful
-preset: clean-punch        # see presets/
+preset: editorial          # see presets/ and docs/creative-direction.md
 speech_language: ""        # blank = detect; or te | te-en | tenglish | en | hi-en
 caption_mode: ""           # blank = follow speech_language; or te-mixed | te-script | tenglish | english
 glossary: []               # names and brand words to spell right, e.g. [Claude, Vyapar]

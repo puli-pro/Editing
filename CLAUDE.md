@@ -40,6 +40,7 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 A command from a later phase prints which phase builds it and exits with code 2.
 
 ## Where things are
+- **Creative reference for every final export: https://santoshclaudeskill.pages.dev/** — read `docs/creative-direction.md` before choosing a look, a preset or an insert. Our hard rules (nothing on the face, safe zone, licences) win over it.
 - Plan of record: `docs/plan.md` ("Revision 1" wins on conflicts). Phase status: `docs/phases.md`.
 - Per video: `projects/<slug>/` (brief.yaml, analysis/, plan.md, edit_plan.json, approved.json, qa_patch.json, renders/, qa/).
 - Looks: `presets/`. Platform specs and safe zones: `platforms/`. Lessons: `learnings/LESSONS.md`.

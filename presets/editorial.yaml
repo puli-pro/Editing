@@ -1,0 +1,40 @@
+# Editorial: the current look, after the creative reference in docs/creative-direction.md
+# (santoshclaudeskill.pages.dev). Inspired by it, never a copy. DRAFT until approved on a real draft.
+name: editorial
+status: draft
+intent: Clean type that sits on the picture, one or two words at a time, a single purple accent when the point lands.
+pacing:
+  cut_pauses_longer_than_ms: [120, 200]   # "cut every pause and breath"
+  first_word_by_s: 0.2
+  visual_change_every_s: [2.0, 3.5]
+  allow_hold_up_to_s: 6
+punch_in:
+  pattern: alternate
+  zoom: [1.04, 1.08]                      # the reference zooms 104%: a nudge, not a jump
+  max_zoom_from_4k: 2.0
+captions:
+  words_per_card: [1, 2]                  # "captions in SF Pro, 2 words"
+  animation: pop
+  style: shadow                           # no sticker outline: soft shadow, type sits on the picture
+  size_scale: 0.92
+  bold: true
+  tracking_px: -1                         # tight, like the reference's display type (-0.045em at 72 px)
+  colour: "#F4F4F5"                       # the reference's off-white, softer than pure white on skin and shirts
+  stroke: "#0B0B0C"                       # the reference's near-black
+  accent: "#9F87FF"                       # light purple: the reference's #7B5CFF lifted for contrast on video
+  case: as-spoken                         # sentence case; upper case reads as 2020-era caption stickers
+  punctuation: question-exclaim
+  # SF Pro (the reference's font) is Apple-licensed and cannot be burned into videos; Inter is its open stand-in.
+  font_latin: {file: Inter-SemiBold.ttf, family: "Inter SemiBold"}
+  font_telugu: {file: NotoSansTelugu-SemiBold.ttf, family: "Noto Sans Telugu SemiBold"}
+  position: lower-third
+brand:
+  purple: "#491AB1"                       # beats, chips, title-card accents (not caption text: too dark on video)
+  purple_light: "#7B5CFF"
+  paper: "#E6E6E3"                        # full-screen cards: light grey paper, black type
+  ink: "#0B0B0C"
+  serif_moments: {file: InstrumentSerif-Italic.ttf, family: "Instrument Serif"}   # title cards, one word of emphasis
+audio:
+  music: "-18 dB under the voice (Phase 6 mix)"
+  sfx: "a sound on every move (Phase 6)"
+ending: loop

@@ -16,10 +16,11 @@ punch_in:
 captions:
   words_per_card: [3, 4]                  # phrases, not single words (4 is the plan schema's maximum)
   animation: none                         # cards appear without the pop
+  style: shadow                           # soft shadow instead of a sticker outline
   size_scale: 0.9                         # smaller than Clean Punch for phrases; 0.82 made thin Telugu matras too small (review)
-  colour: "#FFFFFF"
-  stroke: "#1A1A1A"
-  accent: "#FFB547"                       # warm amber: calm but distinct; cream (#FFE3A3) was nearly white beside white text (review)
+  colour: "#F4F4F5"
+  stroke: "#0B0B0C"
+  accent: "#B4A0FF"                       # soft lilac from the creative reference's purple; amber read as dated (user, 2026-11-30)
   case: as-spoken
   punctuation: question-exclaim
   font_latin: Montserrat

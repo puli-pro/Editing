@@ -23,6 +23,11 @@ Goal of this file: a new session continues with zero context loss and never re-l
 
 ---
 
+## Creative direction (set 2026-11-30)
+
+**The finished reels should follow https://santoshclaudeskill.pages.dev/** (editing style, visual aesthetic, presentation).
+Details, tokens and the gaps we still have: `docs/creative-direction.md`. Hard rules still win (nothing on the face).
+
 ## 1. The user and how they want to work
 
 - **Who:** a Telugu-speaking creator in India (Git name `pavan-works`). Makes talking-head phone videos in

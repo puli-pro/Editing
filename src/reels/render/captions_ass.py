@@ -67,6 +67,8 @@ def display_text(text: str, case: str = "upper", punctuation: str = "question-ex
         shown = shown.strip(EDGE_PUNCT + "?!") + end
     if case == "upper":
         shown = shown.upper()
+    elif case == "lower":
+        shown = shown.lower()
     return shown or text
 
 
@@ -163,6 +165,10 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
     case, punct = cap.get("case", "upper"), cap.get("punctuation", "question-exclaim")
     accent_tag = _ass_tag_colour(cap.get("accent", "#FFD400"))
     white_tag = _ass_tag_colour(cap.get("colour", "#FFFFFF"))
+    # Fonts come from the preset ({file, family}); the family must be the name stored in the file.
+    latin_font = (cap.get("font_latin") or {}).get("family") if isinstance(cap.get("font_latin"), dict) else None
+    telugu_font = (cap.get("font_telugu") or {}).get("family") if isinstance(cap.get("font_telugu"), dict) else None
+    latin_font, telugu_font = latin_font or LATIN_FONT, telugu_font or TELUGU_FONT
     # Calm presets use longer cards in smaller type; 1.0 keeps Clean Punch exactly as measured.
     scale = float(cap.get("size_scale", 1.0))
     latin_size, telugu_size = round(86 * scale), round(82 * scale)
@@ -174,7 +180,16 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
     # ONE translucent box (BackColour) behind the whole line and keeps a crisp 4 px black outline.
     # BorderStyle 3 was tried first: it boxes each run of text separately, and every colour/font
     # change starts a run, so cards got stepped boxes with dark seams between words.
-    border, edge, back = ("4", "4", "&H66000000") if backing else ("1", "7", "&H00000000")
+    # "outline": the classic 7 px black stroke. "shadow": no stroke, a soft offset shadow, the current
+    # editorial look (clean type that sits on the picture instead of a sticker outline).
+    if backing:
+        border, edge, shadow, back = "4", "4", "0", "&H66000000"
+    elif cap.get("style") == "shadow":
+        border, edge, shadow, back = "1", "1.5", "4", "&H80000000"
+    else:
+        border, edge, shadow, back = "1", "7", "0", "&H00000000"
+    bold = "-1" if cap.get("bold", True) else "0"
+    spacing = str(cap.get("tracking_px", 0))
     if backing:
         # Keep the box, not just the text, inside the safe zone (the first version's box sat
         # 13 px below it on every card).
@@ -187,9 +202,9 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
         "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
         "Alignment, MarginL, MarginR, MarginV, Encoding",
-        f"Style: Latin,{LATIN_FONT},{latin_size},{white},{white},{outline},{back},0,0,0,0,100,100,0,0,{border},{edge},0,2,"
+        f"Style: Latin,{latin_font},{latin_size},{white},{white},{outline},{back},0,0,0,0,100,100,{spacing},0,{border},{edge},{shadow},2,"
         f"{margin_l},{margin_r},{margin_v},1",
-        f"Style: Telugu,{TELUGU_FONT},{telugu_size},{white},{white},{outline},{back},-1,0,0,0,100,100,0,0,{border},{edge},0,2,"
+        f"Style: Telugu,{telugu_font},{telugu_size},{white},{white},{outline},{back},{bold},0,0,0,100,100,0,0,{border},{edge},{shadow},2,"
         f"{margin_l},{margin_r},{margin_v},1",
         "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
     ]
@@ -214,7 +229,7 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
             for w in card:
                 text = _escape(display_text(w.text, case, punct))
                 if style == "Telugu" and not is_telugu(w.text):
-                    text = f"{{\\fn{LATIN_FONT}}}{text}{{\\fn{TELUGU_FONT}}}"
+                    text = f"{{\\fn{latin_font}}}{text}{{\\fn{telugu_font}}}"
                 parts.append(f"{{\\c{accent_tag}}}{text}{{\\c{white_tag}}}" if w is active else text)
             lead = pop if wi == 0 else ""
             events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{lead}{' '.join(parts)}")

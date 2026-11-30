@@ -290,6 +290,10 @@ Overrides change caption text only, never timing. Re-ingest and cache checks nev
 
 **Phase:** v1 in Phase 5, because its output is presets. `/reels-learn` and the pattern library improve it over time in Phase 8.
 
+## Revision 2: creative direction (2026-11-30)
+
+The creator set https://santoshclaudeskill.pages.dev/ as the primary creative reference for every final export. Where it conflicts with the "Clean Punch" defaults above, `docs/creative-direction.md` wins on look (captions, colour, type, cards); the hard rules (approval, safe zone, nothing on the face, licences) are unchanged.
+
 ## Conclusion
 
 The new evidence changes where the plan's risk sits. The creative layer is not the hard part: tenfoldmarc's results come mostly from careful SKILL.md rules on top of faster-whisper, ffmpeg and HyperFrames, and those rules can be re-implemented. The hard parts are the Windows plumbing (the cublas crash, Smart App Control and `sharp`, HarfBuzz shaping) and licences that change without warning, as claude-video-effects showed one day before this research. So the CLI's `doctor`, `tools.lock.yaml` and licence logs are core features, not chores.

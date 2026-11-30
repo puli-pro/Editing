@@ -6,6 +6,7 @@ description: Defines and applies the look of a 9:16 reel for any language or foo
 # reels-style
 
 ## Hard rules (read first)
+0. **Creative reference: https://santoshclaudeskill.pages.dev/** — every look aims at it; read `docs/creative-direction.md` first. The `editorial` preset is the default for new work. Our rules below win where they conflict.
 1. **Never run `reels approve`, never touch `approved.json`.**
 2. **Any look change after approval needs a new approval.** `reels approve` records the preset file's hash and `render --final` refuses if it changed; plan-level looks (`preset`, `captions.mode`, `words_per_card`, `zoom`) change the plan hash. Tell the user: "This changes the look of what you approved; watch a new draft and approve again." 
 3. Edit looks only in `presets/*.yaml` or the plan's caption fields. A new preset stays `status: draft` until the user approves it on a real draft.

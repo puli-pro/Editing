@@ -14,6 +14,8 @@ description: Plans a 9:16 reel (Instagram Reels, YouTube Shorts) from ANY speech
 5. Read `takes_packed.md`. Do not open `words.json` whole; use `reels captions` for word-level detail.
 6. Never assume the footage matches the last project. Classify it first ([references/footage-situations.md](references/footage-situations.md)) and tell the user about anything the tool cannot do (for example Hindi captions) before spending time on it.
 
+The finished look follows `docs/creative-direction.md` (reference: https://santoshclaudeskill.pages.dev/): cut every breath, 1-2 word captions, graphics land on the word.
+
 ## Steps
 0. **Guard.** Claude Code must be started in the repo folder, or the approval hook, rules and `frame-qa` do not load.
    If unsure, run `uv run reels doctor` and check the `claude guard` line.
