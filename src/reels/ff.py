@@ -20,8 +20,16 @@ def tool(name: str) -> str:
     return path
 
 
+# Windows CreateProcess limit is 32,767 characters; stop early with a clear message instead.
+MAX_COMMAND_CHARS = 30000
+
+
 def run(argv: list[str], cwd: Path | None = None) -> str:
     """Run a program; return stderr+stdout text; raise with the useful tail on failure."""
+    length = len(subprocess.list2cmdline(argv))
+    if length > MAX_COMMAND_CHARS:
+        raise FFmpegError(f"{Path(argv[0]).name} command is {length} characters, over the Windows limit; "
+                          "merge some segments in the plan")
     done = subprocess.run(argv, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     out = (done.stdout or "") + (done.stderr or "")
     if done.returncode != 0:

@@ -20,7 +20,7 @@ from reels.ingest.faces import speaker_center
 from reels.paths import find_repo_root
 from reels.plan.approval import check_approved
 from reels.plan.load import load_and_validate, load_words
-from reels.plan.qa_patch import apply_to_plan, load_patch
+from reels.plan.qa_patch import apply_to_plan, load_patch, patch_sha256
 from reels.project import Project, ProjectError
 from reels.plan.schema import caption_mode, overrides_map
 from reels.render.captions_ass import build_ass
@@ -77,7 +77,10 @@ def run_render(slug: str, final: bool, log=print) -> Path:
         raise ProjectError("edit_plan.json has errors; run `uv run reels plan validate "
                            f"{slug}`:\n  " + "\n  ".join(result.errors))
     if final:
-        check_approved(project.plan_path, project.approved_path)
+        approved = check_approved(project.plan_path, project.approved_path)
+        if "qa_patch_sha256" in approved and approved["qa_patch_sha256"] != patch_sha256(project.root):
+            log("warning: the QA patch changed after you approved (mechanical fixes only); "
+                "the final render uses the current qa_patch.json")
 
     probes = project.read_json(project.analysis / "probe.json")
     faces = project.read_json(project.analysis / "faces.json") if (project.analysis / "faces.json").exists() else {}
@@ -116,7 +119,7 @@ def run_render(slug: str, final: bool, log=print) -> Path:
     if caps.get("enabled", True):
         if caps.get("words_per_card"):
             preset = {**preset, "captions": {**(preset.get("captions") or {}), "words_per_card": caps["words_per_card"]}}
-        mode = caption_mode(plan, project.brief().get("speech_language"))
+        mode = caption_mode(plan, project.brief().get("speech_language"), project.brief().get("caption_mode"))
         ass = build_ass(segments, load_words(project), overrides_map(plan), preset, platform, mode=mode,
                         y_offset=int(patch.get("caption_y_px", 0)),
                         glossary=tuple(str(g) for g in project.brief().get("glossary") or []),
@@ -127,7 +130,13 @@ def run_render(slug: str, final: bool, log=print) -> Path:
     fonts_rel = fonts_dir_for(work, repo / "fonts")
 
     t0 = time.perf_counter()
-    inputs = segment_inputs(segments, sources)
+    # Relative paths (FFmpeg runs with cwd=work) keep the command short: each segment is one input.
+    def short(path: str) -> str:
+        try:
+            return os.path.relpath(path, work)
+        except ValueError:            # another drive
+            return path
+    inputs = segment_inputs(segments, {name: short(path) for name, path in sources.items()})
     loudnorm = _measure_loudness(inputs, segments, work, platform.get("loudness") or {})
     if patch.get("gain_db"):
         loudnorm += f",volume={float(patch['gain_db']):+.2f}dB"

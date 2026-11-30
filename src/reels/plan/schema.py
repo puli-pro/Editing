@@ -84,13 +84,16 @@ def overrides_map(plan: dict) -> dict[str, str]:
     return {k: override_text(v) for k, v in (plan.get("word_overrides") or {}).items()}
 
 
-def caption_mode(plan: dict, speech_language: str | None) -> str:
-    mode = (plan.get("captions") or {}).get("mode")
+def caption_mode(plan: dict, speech_language: str | None, brief_mode: str | None = None) -> str:
+    """Plan's captions.mode, else the brief's caption_mode, else the default for the language."""
+    mode = (plan.get("captions") or {}).get("mode") or (brief_mode or "").strip()
     if mode:
         return mode
     lang = str(speech_language or "")
     if lang == "te-en":
         return "te-mixed"      # Telugu in Telugu script, English loanwords in English
+    if lang == "tenglish":
+        return "tenglish"      # all Latin letters: Telugu transliterated, English loanwords spelled normally
     return "te-script" if lang.startswith("te") else "english"
 
 
@@ -149,7 +152,7 @@ def pacing_warnings(segments: list[Resolved], max_hold: float, first_word_offset
 
 def validate(plan: dict, words: list[Word], durations: dict[str, float], platform: dict,
              max_zoom: float, presets: set[str], speech_language: str | None = None,
-             max_hold: float | None = None) -> Validation:
+             max_hold: float | None = None, brief_caption_mode: str | None = None) -> Validation:
     v = Validation()
     by_id = {w.id: w for w in words}
     order = {w.id: i for i, w in enumerate(words)}
@@ -223,15 +226,15 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
     for wid, value in (plan.get("word_overrides") or {}).items():
         if wid not in by_id:
             v.errors.append(f"word_overrides: {wid} is not a word ID")
-        elif not override_text(value).strip():
-            v.errors.append(f"word_overrides: {wid} has empty text")
+        elif not override_text(value).strip() and override_text(value) != "":
+            v.errors.append(f"word_overrides: {wid} is only whitespace; use \"\" to hide the word")
         elif isinstance(value, dict) and value.get("was") and value["was"] != by_id[wid].text:
             # IDs can shift if the takes were re-transcribed with other settings.
             v.warnings.append(f"word_overrides: {wid} was {value['was']!r} when fixed but is now "
                               f"{by_id[wid].text!r}; check this fix still targets the right word")
 
     caps = plan.get("captions") or {}
-    mode = caption_mode(plan, speech_language)
+    mode = caption_mode(plan, speech_language, brief_caption_mode)
     if mode not in CAPTION_MODES:
         v.errors.append(f"captions.mode must be one of {CAPTION_MODES}")
     elif mode == "english" and str(speech_language or "").startswith("te"):

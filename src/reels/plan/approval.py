@@ -68,8 +68,12 @@ def approve(plan_path: Path, approved_path: Path, summary: dict, interactive: bo
         raise ApprovalError("No answer received; not approved.") from None
     if answer != "yes":
         raise ApprovalError("Not approved.")
+    patch = plan_path.with_name("qa_patch.json")
     record = {
         "plan_sha256": plan_hash(plan_path),
+        # The QA patch in effect when you approved (None if none). A later change is allowed (it is
+        # whitelisted and mechanical) but the final render says so.
+        "qa_patch_sha256": hashlib.sha256(patch.read_bytes()).hexdigest() if patch.exists() else None,
         "approved_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "summary": summary,
     }

@@ -76,12 +76,15 @@ def timeline_words(segments: list[Resolved], words: list[Word], overrides: dict[
     out: list[TimedWord] = []
     offset = 0.0
     for seg in segments:
-        for i, wid in enumerate(seg.word_ids):
+        # An empty override hides the word from captions (its audio still plays); the segment's
+        # last visible word still ends a card.
+        visible = [wid for wid in seg.word_ids if overrides.get(wid) != ""]
+        for i, wid in enumerate(visible):
             w = by_id[wid]
             start = offset + max(w.start - seg.start, 0.0)
             end = offset + min(w.end - seg.start, seg.duration)
             out.append(TimedWord(overrides.get(wid, w.text), start, max(end, start + 0.05),
-                                 i == len(seg.word_ids) - 1))
+                                 i == len(visible) - 1))
         offset += seg.duration
     return out
 
@@ -142,7 +145,9 @@ def caption_text(raw: str, mode: str, glossary: tuple[str, ...] = ()) -> str:
     """te-script and english show what was said; tenglish writes Telugu in Latin letters;
     te-mixed keeps Telugu script but writes recognised English loanwords in English."""
     if mode == "tenglish":
-        return to_tenglish(raw)
+        # How people type Tenglish: English words spelled as English ("mobile", not "mobail"),
+        # Telugu in Latin letters ("ledante").
+        return to_english(raw, glossary) or to_tenglish(raw)
     if mode == "te-mixed":
         return to_english(raw, glossary) or raw
     return raw

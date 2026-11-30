@@ -86,7 +86,10 @@ def main(slug: str, portrait: str) -> int:
     # Fix loop on a real mis-mix, and the approval hash must not move.
     project = Project.open(slug)
     before = hashlib.sha256(project.plan_path.read_bytes()).hexdigest()
-    (project.root / "qa_patch.json").write_text(json.dumps({"gain_db": -3.0, "reasons": ["seeded: 3 dB too quiet"]}), encoding="utf-8")
+    from reels.plan.qa_patch import save_patch   # bound to the current plan, like the real fix loop
+
+    save_patch(project.root, {"gain_db": -3.0, "reasons": ["seeded: 3 dB too quiet"]},
+               json.loads(project.plan_path.read_text(encoding="utf-8")))
     run_render(slug, final=False, log=quiet)
     r0 = run_checks(slug, drift=False)
     r1 = run_fix_loop(slug, drift=False, log=quiet)

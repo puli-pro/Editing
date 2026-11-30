@@ -5,8 +5,8 @@ goal: ""                   # views | followers | sales | brand
 audience: ""
 tone: ""                   # e.g. warm, direct, playful
 preset: clean-punch        # see presets/
-speech_language: ""        # blank = detect from the audio; or te | te-en | en | hi-en
-caption_mode: te-script    # te-script | english | tenglish
+speech_language: ""        # blank = detect; or te | te-en | tenglish | en | hi-en
+caption_mode: ""           # blank = follow speech_language; or te-mixed | te-script | tenglish | english
 glossary: []               # names and brand words to spell right, e.g. [Claude, Vyapar]
 must_keep: []              # lines or moments that must stay
 call_to_action: ""

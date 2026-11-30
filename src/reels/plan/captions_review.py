@@ -27,7 +27,7 @@ def review(slug: str) -> Path:
     plan, result, _, _ = load_and_validate(project)
     words = {w.id: w for w in load_words(project)}
     brief = project.brief()
-    mode = caption_mode(plan, brief.get("speech_language"))
+    mode = caption_mode(plan, brief.get("speech_language"), brief.get("caption_mode"))
     glossary = tuple(str(g) for g in brief.get("glossary") or [])
     overrides = overrides_map(plan)
     kept = [words[wid] for seg in result.segments for wid in seg.word_ids]

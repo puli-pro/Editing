@@ -19,6 +19,8 @@ DEFAULT_ASR = {
     "en": {"engine": "faster-whisper", "model": "large-v3-turbo", "language": "en"},
     "te": {"engine": "faster-whisper", "model": "large-v3-turbo", "language": "te"},
     "te-en": {"engine": "faster-whisper", "model": "large-v3-turbo", "language": "te"},
+    # Tenglish: Telugu-English speech, captioned in Latin letters (same engine as te-en).
+    "tenglish": {"engine": "faster-whisper", "model": "large-v3-turbo", "language": "te"},
     "hi-en": {"engine": "faster-whisper", "model": "large-v3-turbo", "language": "hi"},
 }
 
