@@ -91,6 +91,25 @@ def caption_mode(plan: dict, speech_language: str | None) -> str:
     return "te-script" if str(speech_language or "").startswith("te") else "english"
 
 
+def join_contiguous(segments: list[Resolved], order: dict[str, int]) -> None:
+    """A cut between consecutive words of the same take changes the picture, never the audio.
+
+    Found on the creator's first clip: the model missed a phrase between two segments, and
+    because segments are word ranges, the gap between them (1.3 s of real speech) was deleted.
+    Contiguous segments now meet exactly: the earlier one ends where the later one starts.
+    """
+    for a, b in zip(segments, segments[1:]):
+        if a.source != b.source or not a.word_ids or not b.word_ids:
+            continue
+        if order.get(b.word_ids[0]) != order.get(a.word_ids[-1], -2) + 1:
+            continue
+        a.frames = max(1, round((b.start - a.start) * FPS))
+        a.end = round(a.start + a.frames / FPS, 4)
+        b.start = a.end
+        b.frames = max(1, round((b.end - b.start) * FPS))
+        b.end = round(b.start + b.frames / FPS, 4)
+
+
 def validate(plan: dict, words: list[Word], durations: dict[str, float], platform: dict,
              max_zoom: float, presets: set[str], speech_language: str | None = None) -> Validation:
     v = Validation()
@@ -157,6 +176,8 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
         v.segments.append(Resolved(sid, wa.source, start, round(start + frames / FPS, 4), zoom, center,
                                    [w.id for w in span], " ".join(w.text for w in span), seg.get("reason", ""),
                                    frames))
+
+    join_contiguous(v.segments, order)
 
     for wid, value in (plan.get("word_overrides") or {}).items():
         if wid not in by_id:

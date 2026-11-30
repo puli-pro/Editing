@@ -46,6 +46,20 @@ class PlanTests(unittest.TestCase):
         self.assertAlmostEqual(round(s.duration * FPS), s.duration * FPS, places=6)  # whole frames
         self.assertEqual(s.text, "Most people think.")
 
+    def test_cut_between_consecutive_words_keeps_all_audio(self):
+        # "think." ends 1.60 and "Sorry" starts 2.40: 0.8 s the model may simply have missed.
+        v = self.check(plan(seg("one", "w_0001", "w_0003"), seg("two", "w_0004", "w_0004")))
+        a, b = v.segments
+        self.assertAlmostEqual(a.end, b.start, places=4)           # no audio dropped
+        self.assertAlmostEqual(a.duration * FPS, round(a.duration * FPS), places=6)
+        self.assertGreater(b.end, WORDS[3].end)                    # "Sorry" still whole
+
+    def test_non_consecutive_cut_still_drops_the_middle(self):
+        v = self.check(plan(seg("one", "w_0001", "w_0002"), seg("two", "w_0004", "w_0004")))
+        a, b = v.segments
+        self.assertLess(a.end, WORDS[2].start + 0.01)               # "think." cut out
+        self.assertGreater(b.start, WORDS[2].end - 0.01)
+
     def test_errors_are_specific(self):
         cases = {
             "existing word IDs": seg("x", "w_0001", "w_9999"),
