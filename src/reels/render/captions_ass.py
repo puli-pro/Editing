@@ -163,6 +163,9 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
     case, punct = cap.get("case", "upper"), cap.get("punctuation", "question-exclaim")
     accent_tag = _ass_tag_colour(cap.get("accent", "#FFD400"))
     white_tag = _ass_tag_colour(cap.get("colour", "#FFFFFF"))
+    # Calm presets use longer cards in smaller type; 1.0 keeps Clean Punch exactly as measured.
+    scale = float(cap.get("size_scale", 1.0))
+    latin_size, telugu_size = round(86 * scale), round(82 * scale)
     zone = platform.get("safe_zone") or {"x": [65, 1015], "y": [270, 1250]}
     margin_l, margin_r = zone["x"][0], width - zone["x"][1]
     margin_v = height - zone["y"][1] - y_offset   # bottom on the safe zone's lower edge; qa_patch may nudge
@@ -184,9 +187,9 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
         "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
         "Alignment, MarginL, MarginR, MarginV, Encoding",
-        f"Style: Latin,{LATIN_FONT},86,{white},{white},{outline},{back},0,0,0,0,100,100,0,0,{border},{edge},0,2,"
+        f"Style: Latin,{LATIN_FONT},{latin_size},{white},{white},{outline},{back},0,0,0,0,100,100,0,0,{border},{edge},0,2,"
         f"{margin_l},{margin_r},{margin_v},1",
-        f"Style: Telugu,{TELUGU_FONT},82,{white},{white},{outline},{back},-1,0,0,0,100,100,0,0,{border},{edge},0,2,"
+        f"Style: Telugu,{TELUGU_FONT},{telugu_size},{white},{white},{outline},{back},-1,0,0,0,100,100,0,0,{border},{edge},0,2,"
         f"{margin_l},{margin_r},{margin_v},1",
         "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
     ]

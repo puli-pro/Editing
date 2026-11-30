@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from reels.plan.approval import ApprovalError, approve, check_approved, plan_hash
+from reels.plan.approval import ApprovalError, approve, check_approved, file_hash, plan_hash
 
 SUMMARY = {"segments": 1, "duration": 3.0, "platform": "reels", "lines": ["hook ..."]}
 
@@ -46,6 +46,20 @@ class ApprovalTests(unittest.TestCase):
         self.plan.write_text('{"schema_version": 1, "changed": true}\n', encoding="utf-8")
         with self.assertRaises(ApprovalError):
             check_approved(self.plan, self.approved)          # edited after approval: refused
+
+    def test_preset_edit_after_approval_is_refused(self):
+        preset = self.dir / "look.yaml"
+        preset.write_text("captions: {accent: '#FFD400'}\n", encoding="utf-8")
+        self.approved.write_text(json.dumps({"plan_sha256": plan_hash(self.plan),
+                                             "preset_sha256": file_hash(preset)}), encoding="utf-8")
+        check_approved(self.plan, self.approved, preset)       # same look: allowed
+        preset.write_text("captions: {accent: '#00FF00'}\n", encoding="utf-8")
+        with self.assertRaises(ApprovalError):
+            check_approved(self.plan, self.approved, preset)   # look changed: refused
+
+    def test_old_approval_without_preset_hash_still_works(self):
+        self.approved.write_text(json.dumps({"plan_sha256": plan_hash(self.plan)}), encoding="utf-8")
+        check_approved(self.plan, self.approved, self.dir / "missing.yaml")
 
 
 if __name__ == "__main__":

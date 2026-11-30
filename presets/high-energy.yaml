@@ -1,0 +1,30 @@
+# High-Energy: fast tips, lists, hype. DRAFT: numbers are a synthesis (docs/plan.md, "open decisions"),
+# not measured optima. Tune on real drafts before promoting to status: approved.
+name: high-energy
+status: draft
+intent: Something changes every 1.5-2.5 s; short punchy cards; the energy comes from rhythm, not effects.
+pacing:
+  cut_pauses_longer_than_ms: [150, 250]   # tighter than Clean Punch
+  first_word_by_s: 0.2
+  visual_change_every_s: [1.5, 2.5]
+  allow_hold_up_to_s: 5                   # validation warns on longer static holds
+punch_in:
+  pattern: alternate
+  zoom: [1.15, 1.30]                      # bigger jumps read as beats; soft on 1080p sources
+  max_zoom_from_4k: 2.0
+captions:
+  words_per_card: [1, 2]                  # one or two words land on the beat
+  animation: pop
+  size_scale: 1.08                        # fewer words, larger type
+  colour: "#FFFFFF"
+  stroke: "#000000"
+  accent: "#B6FF00"                       # lime: bright on skin and dark rooms; not cyan (the QA sheet's safe-zone colour)
+  case: upper
+  punctuation: question-exclaim
+  font_latin: Montserrat
+  font_telugu: Noto Sans Telugu
+  position: lower-third
+audio:
+  music: none                             # add music in-app
+  sfx: "Phase 6: whoosh on punch-ins, hit on list numbers (not built yet)"
+ending: loop

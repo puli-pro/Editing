@@ -24,7 +24,11 @@ def plan_hash(plan_path: Path) -> str:
     return hashlib.sha256(plan_path.read_bytes()).hexdigest()
 
 
-def check_approved(plan_path: Path, approved_path: Path) -> dict:
+def file_hash(path: Path | None) -> str | None:
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path and path.exists() else None
+
+
+def check_approved(plan_path: Path, approved_path: Path, preset_path: Path | None = None) -> dict:
     if not approved_path.exists():
         raise ApprovalError("No approved.json. Review plan.md and the draft, then run "
                             "`uv run reels approve <slug>` yourself in a terminal.")
@@ -33,6 +37,12 @@ def check_approved(plan_path: Path, approved_path: Path) -> dict:
     if approved.get("plan_sha256") != current:
         raise ApprovalError("edit_plan.json changed after it was approved. Review the change and run "
                             "`uv run reels approve <slug>` again.")
+    # The look lives in presets/<name>.yaml, outside the plan, so a preset edit after approval would
+    # change the final without changing the plan hash. Approvals made before this check have no
+    # preset_sha256 and are not blocked.
+    if approved.get("preset_sha256") and approved["preset_sha256"] != file_hash(preset_path):
+        raise ApprovalError("The preset (the reel's look) changed after it was approved. Watch a new draft "
+                            "and run `uv run reels approve <slug>` again.")
     return approved
 
 
@@ -55,7 +65,7 @@ def is_interactive_console() -> bool:
 
 
 def approve(plan_path: Path, approved_path: Path, summary: dict, interactive: bool | None = None,
-            ask=input) -> dict:
+            ask=input, preset_path: Path | None = None) -> dict:
     interactive = is_interactive_console() if interactive is None else interactive
     if not interactive:
         raise ApprovalError("`reels approve` must be run by you in an interactive terminal. "
@@ -75,6 +85,7 @@ def approve(plan_path: Path, approved_path: Path, summary: dict, interactive: bo
         # The QA patch in effect when you approved (None if none). A later change is allowed (it is
         # whitelisted and mechanical) but the final render says so.
         "qa_patch_sha256": hashlib.sha256(patch.read_bytes()).hexdigest() if patch.exists() else None,
+        "preset_sha256": file_hash(preset_path),
         "approved_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "summary": summary,
     }

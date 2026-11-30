@@ -10,7 +10,7 @@ Durations are estimates. Full detail: [plan.md](plan.md), "Phased build plan".
 | 2 | Telugu transcription and synced captions | **Done** (real accuracy awaits a corrected reference transcript) |
 | 3 | Editing checks, QA loop, approval hooks | **Done** |
 | 4 | Three core skills complete, with trigger tests | **Built; trigger rate not yet measured** (see Phase 4) |
-| 5 | Styles, motion graphics, Reference Intelligence v1 | Not started |
+| 5 | Styles, motion graphics, Reference Intelligence v1 | **In progress:** step 1 (presets) done |
 | 6 | Sound effects and advanced effects | Not started |
 | 7 | Background removal (GPU matting) | Not started |
 | 8 | `/reels-learn` and hardening | Not started |
@@ -170,3 +170,28 @@ Known gap: presets are separate files, so a preset change after approval alters 
 ### Any-footage review
 - `reels-plan/references/footage-situations.md`: language, aspect ratio, resolution, face or none, retakes, music bed, several speakers, length, and what the tool cannot do.
 - Known product gaps the skills now state instead of hiding: **Hindi/Devanagari and other scripts have no caption font**; unknown languages silently fall back to English transcription unless the brief sets `asr.language`; `face overlap` QA passes with 0 samples when no face is found; no speech means no plan.
+
+## Phase 5
+
+### Step 1: presets (done)
+- [x] `presets/high-energy.yaml` and `presets/calm-story.yaml` (drafts), table in `presets/README.md`
+- [x] Renderer reads `captions.size_scale` (1.0 keeps Clean Punch exactly as before)
+- [x] `reels approve` records the preset file's hash; `render --final` refuses if the look changed after approval (closes the Phase 4 gap)
+- [x] `reels-style` skill updated: three presets; switching preset changes the look, not the cut rhythm
+
+Exit check "the same clip renders in all 3 presets" (copy of my-first-reel in `projects/preset-test`, the user's project untouched):
+
+| Preset | Caption file | QA | frame-qa |
+|---|---|---|---|
+| clean-punch | 86/82 px, `#FFD400`, pop, upper | PASS (backing box added, length warning) | ship |
+| high-energy | 93/89 px, `#B6FF00`, pop, 1-2 words, upper | PASS (same) | ship |
+| calm-story | 71/67 px, `#FFE3A3`, no pop, as spoken | PASS (same) | ship |
+
+Found: the clip's plan was cut for Clean Punch, so High-Energy reports 5 holds over its 5 s limit. A preset switch needs a
+re-plan; the skill says so. All three needed the backing box (beige shirt). Not done: watching the drafts by eye.
+
+### Still to build in Phase 5
+- Slow push-in motion (calm-story) in the filtergraph
+- HyperFrames inserts via `insert-builder` (alpha overlay on Windows)
+- `reels refs analyze | sheet | aggregate`, `ref-analyst`, technique cards, `library/patterns.md`, promote to preset
+- Devanagari caption font (Hindi), found in the Phase 4 review

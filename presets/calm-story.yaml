@@ -1,0 +1,31 @@
+# Calm Story: stories, explainers, reflective pieces. DRAFT: numbers are a synthesis (docs/plan.md),
+# not measured optima. Tune on real drafts before promoting to status: approved.
+name: calm-story
+status: draft
+intent: Let lines breathe. Long shots, phrase-length captions in calmer type, few visual changes.
+pacing:
+  cut_pauses_longer_than_ms: [400, 700]   # keep natural pauses
+  first_word_by_s: 0.4
+  visual_change_every_s: [4.0, 8.0]
+  allow_hold_up_to_s: 10
+punch_in:
+  pattern: rare                           # only on the turn of the story
+  zoom: [1.00, 1.08]
+  max_zoom_from_4k: 2.0
+  slow_push_in: "Phase 5 motion (not built yet): crops are static today"
+captions:
+  words_per_card: [3, 4]                  # phrases, not single words (4 is the plan schema's maximum)
+  animation: none                         # cards appear without the pop
+  size_scale: 0.82                        # longer cards need smaller type to stay inside the safe zone
+  colour: "#FFFFFF"
+  stroke: "#1A1A1A"
+  accent: "#FFE3A3"                       # warm cream: a soft highlight, not a shout
+  case: as-spoken
+  punctuation: question-exclaim
+  font_latin: Montserrat
+  font_telugu: Noto Sans Telugu
+  position: lower-third
+audio:
+  music: "low bed added in-app"
+  sfx: none
+ending: rest                              # a held last frame, not a loop

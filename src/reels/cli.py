@@ -306,7 +306,10 @@ def _approve(slug: str) -> int:
     if not result.ok:
         print("error: the plan has errors; run `uv run reels plan validate` first", file=sys.stderr)
         return 1
-    approve(project.plan_path, project.approved_path, _summary(result, plan))
+    from reels.paths import find_repo_root
+
+    preset_path = find_repo_root() / "presets" / f"{plan.get('preset')}.yaml"
+    approve(project.plan_path, project.approved_path, _summary(result, plan), preset_path=preset_path)
     print(f"Approved. Final render: uv run reels render {slug} --final")
     return 0
 

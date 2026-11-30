@@ -10,6 +10,9 @@
 | Spoken-word colour | preset `captions.accent` | hex; QA checks contrast |
 | Text and stroke colour | preset `captions.colour`, `captions.stroke` | hex |
 | Case | preset `captions.case` | `upper` or `as-spoken` |
+| Caption size | preset `captions.size_scale` | 1.0 = Clean Punch (86 px Latin, 82 px Telugu); 0.8-1.1 sensible; QA checks the safe zone |
+| Pop animation | preset `captions.animation` | `pop` or `none` |
+| Whole look | plan `preset` | `clean-punch`, `high-energy`, `calm-story` |
 | Punch-in strength | preset `punch_in.zoom`; segment `zoom` | 1.10-1.20; max 2.0; soft on 1080p |
 | Cut rhythm | preset `pacing.visual_change_every_s` | [2.5, 4.0]; hold limit `allow_hold_up_to_s` 8 |
 | Names and brand words | brief `glossary` | helps ASR and loanword matching; re-ingest with `--force` |

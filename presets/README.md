@@ -1,5 +1,19 @@
 # presets
 
-A look is data, kept apart from edit logic. `clean-punch.yaml` is the default (draft).
-`high-energy.yaml` and `calm-story.yaml` arrive in Phase 5, along with presets promoted from
-`library/patterns.md` after you approve them.
+A look is data, kept apart from edit logic. All three are `status: draft` until tuned on real drafts.
+
+| Preset | For | Cards | Rhythm | Accent |
+|---|---|---|---|---|
+| `clean-punch` (default) | tips, talking head | 1-3 words, upper case, pop | change every 2.5-4 s, hold ≤ 8 s, zoom 1.10-1.20 | `#FFD400` |
+| `high-energy` | lists, hype | 1-2 words, larger, upper, pop | 1.5-2.5 s, hold ≤ 5 s, zoom 1.15-1.30 | `#B6FF00` |
+| `calm-story` | stories, explainers | 3-4 words, smaller, as spoken, no pop | 4-8 s, hold ≤ 10 s, zoom ≤ 1.08 | `#FFE3A3` |
+
+What the renderer reads: `captions.words_per_card`, `size_scale`, `colour`, `stroke`, `accent`, `case`,
+`punctuation`, `animation` (`pop` or `none`). Validation reads `pacing.allow_hold_up_to_s` and
+`punch_in.max_zoom_from_4k`. The other fields (cut rhythm, zoom range, slow push-in, SFX) guide Claude's plan;
+slow push-in and SFX are not built yet.
+
+Switching preset changes the look only. The cut rhythm comes from the plan, so a new preset usually needs a
+re-plan (validation shows pacing warnings against the new hold limit).
+
+`reels approve` records the preset file's hash; `render --final` refuses if the preset changed after approval.

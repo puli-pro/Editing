@@ -77,7 +77,8 @@ def run_render(slug: str, final: bool, log=print) -> Path:
         raise ProjectError("edit_plan.json has errors; run `uv run reels plan validate "
                            f"{slug}`:\n  " + "\n  ".join(result.errors))
     if final:
-        approved = check_approved(project.plan_path, project.approved_path)
+        approved = check_approved(project.plan_path, project.approved_path,
+                                  repo / "presets" / f"{plan.get('preset')}.yaml")
         if "qa_patch_sha256" in approved and approved["qa_patch_sha256"] != patch_sha256(project.root):
             log("warning: the QA patch changed after you approved (mechanical fixes only); "
                 "the final render uses the current qa_patch.json")
