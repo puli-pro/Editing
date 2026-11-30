@@ -11,6 +11,7 @@ from dataclasses import dataclass
 
 from reels.asr.base import Word
 from reels.plan.schema import Resolved
+from reels.render.loanwords import to_english
 from reels.render.translit import is_telugu, to_tenglish
 
 # Family names exactly as stored in the font files (see fonts/README.md).
@@ -137,14 +138,19 @@ def cards(timed: list[TimedWord], per_card: int) -> list[list[TimedWord]]:
 POP = r"{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}"   # whole card pops in from 92%; no word jitter
 
 
-def caption_text(raw: str, mode: str) -> str:
-    """te-script and english show what was said; tenglish writes Telugu in Latin letters."""
-    return to_tenglish(raw) if mode == "tenglish" else raw
+def caption_text(raw: str, mode: str, glossary: tuple[str, ...] = ()) -> str:
+    """te-script and english show what was said; tenglish writes Telugu in Latin letters;
+    te-mixed keeps Telugu script but writes recognised English loanwords in English."""
+    if mode == "tenglish":
+        return to_tenglish(raw)
+    if mode == "te-mixed":
+        return to_english(raw, glossary) or raw
+    return raw
 
 
 def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, str], preset: dict,
               platform: dict, width: int = 1080, height: int = 1920, mode: str = "english",
-              y_offset: int = 0) -> str:
+              y_offset: int = 0, glossary: tuple[str, ...] = (), backing: bool = False) -> str:
     cap = preset.get("captions") or {}
     per_card = int(cap.get("words_per_card", [1, 3])[-1] if isinstance(cap.get("words_per_card"), list)
                    else cap.get("words_per_card", 3))
@@ -156,6 +162,10 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
     margin_l, margin_r = zone["x"][0], width - zone["x"][1]
     margin_v = height - zone["y"][1] - y_offset   # bottom on the safe zone's lower edge; qa_patch may nudge
 
+    # Backing (qa_patch caption_backing, set when QA finds low contrast): an opaque-box border
+    # style whose box is 45%-transparent black, padded by the outline width. Without it: a 7 px
+    # black outline on the text.
+    border, edge, edge_colour = ("3", "14", "&H73000000") if backing else ("1", "7", outline)
     head = [
         "[Script Info]", "ScriptType: v4.00+", f"PlayResX: {width}", f"PlayResY: {height}",
         "WrapStyle: 0", "ScaledBorderAndShadow: yes", "",
@@ -163,16 +173,16 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
         "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
         "Alignment, MarginL, MarginR, MarginV, Encoding",
-        f"Style: Latin,{LATIN_FONT},86,{white},{white},{outline},&H00000000,0,0,0,0,100,100,0,0,1,7,0,2,"
+        f"Style: Latin,{LATIN_FONT},86,{white},{white},{edge_colour},&H00000000,0,0,0,0,100,100,0,0,{border},{edge},0,2,"
         f"{margin_l},{margin_r},{margin_v},1",
-        f"Style: Telugu,{TELUGU_FONT},82,{white},{white},{outline},&H00000000,-1,0,0,0,100,100,0,0,1,7,0,2,"
+        f"Style: Telugu,{TELUGU_FONT},82,{white},{white},{edge_colour},&H00000000,-1,0,0,0,100,100,0,0,{border},{edge},0,2,"
         f"{margin_l},{margin_r},{margin_v},1",
         "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
     ]
     events = []
     timed = timeline_words(segments, words, overrides)
     for t in timed:
-        t.text = caption_text(t.text, mode)
+        t.text = caption_text(t.text, mode, glossary)
     groups = cards(timed, per_card)
     pop = POP if cap.get("animation", "pop") == "pop" else ""
     for gi, card in enumerate(groups):

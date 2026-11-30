@@ -42,6 +42,7 @@ def load_and_validate(project: Project, with_patch: bool = True) -> tuple[dict, 
 
     speech_language = project.brief().get("speech_language")
     rendered_plan = apply_to_plan(plan, load_patch(project.root, plan)) if with_patch else plan
+    max_hold = float((preset.get("pacing") or {}).get("allow_hold_up_to_s", 8))
     result = validate(rendered_plan, load_words(project), durations, platform, max_zoom, set(presets),
-                      speech_language)
+                      speech_language, max_hold)
     return plan, result, platform, preset

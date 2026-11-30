@@ -1,0 +1,124 @@
+"""English loanwords spoken in Telugu, written back in English for `te-mixed` captions.
+
+Telugu creators say "settings", "battery", "click" inside Telugu sentences, and the Telugu model
+writes them in Telugu script (సెట్టింగ్స్). Most Telugu reels caption those words in English.
+
+Method: transliterate the Telugu word (to_tenglish), reduce it and every candidate English word
+to a consonant skeleton (sounds Telugu spells the same way collapse together: v/w, ph/f, c/k),
+then pick the candidate with the same skeleton whose spelling is most similar. Short skeletons
+(2 consonants) need a near-exact spelling match, so native Telugu words are not mistaken for
+English. It is a heuristic: anything it misses or gets wrong is fixed with word_overrides.
+"""
+
+from __future__ import annotations
+
+import difflib
+import re
+from functools import lru_cache
+
+from reels.render.translit import is_telugu, to_tenglish
+
+# Words common in Telugu tech, lifestyle and creator speech. Extend freely; the brief's glossary
+# is added at run time.
+COMMON = """
+account accessibility ad ads address alarm always ambient android app apps audio auto
+background backup balance bank battery bike bill blink block bluetooth body brand brightness
+budget business button cable call camera card case cash charge charger charging chat check
+class clean clear click code college colour comment computer contact content corner corners
+course cover data delete design device dial display download drain driver edit email emergency
+enable enter exam face family fan fans feature file filter first flash follow follower followers
+font free friend friends full game gallery gift google group gym hair headset health help
+home hotel icon idea image instagram internet job keyboard laptop light lights like link list
+live location lock login mail market message mic mobile mode money mono network news night
+normal notification notifications number offer office online open option options order page
+password payment pc phone photo photos plan play post power premium price problem profile
+reel reels remove reply reset review room safe save scan scanning school screen search second
+security service setting settings share shop shopping shortcut shortcuts show simple sim size
+skin smart software sound speaker speed start status step steps storage story student style
+subscribe support switch system tab table team tech test third time tip tips today tool tools
+touch trick tricks type update upload use useful user video videos view views voice volume
+wallpaper watch wifi window work youtube zoom
+""".split()
+
+SHORT_SKELETON = 2       # skeletons this short need a close spelling match
+MIN_RATIO_SHORT = 0.75
+MIN_RATIO = 0.5
+
+
+def _norm_latin(s: str) -> str:
+    s = s.lower()
+    s = re.sub(r"[^a-z]", "", s)
+    for a, b in (("tion", "shan"), ("sion", "shan"), ("ght", "t"), ("ph", "f"), ("ck", "k"), ("qu", "kv"),
+                 ("q", "k"), ("x", "ks"), ("z", "j"), ("w", "v"), ("th", "t"), ("dh", "d"), ("bh", "b"),
+                 ("kh", "k"), ("gh", "g")):
+        s = s.replace(a, b)
+    s = re.sub(r"c(?=[eiy])", "s", s)
+    s = s.replace("c", "k")
+    s = re.sub(r"ow$", "o", s)
+    return s
+
+
+def skeleton(s: str) -> str:
+    """Consonant skeleton: first vowel kept as 'V', other vowels (and y) dropped, doubles merged."""
+    n = _norm_latin(s)
+    if not n:
+        return ""
+    head = "V" if n[0] in "aeiouy" else ""
+    body = re.sub(r"[aeiouy]", "", n)
+    return head + re.sub(r"(.)\1+", r"\1", body)
+
+
+@lru_cache(maxsize=8)
+def _index(extra: tuple[str, ...]) -> dict[str, list[str]]:
+    idx: dict[str, list[str]] = {}
+    for w in [*COMMON, *extra]:
+        idx.setdefault(skeleton(w), []).append(w)
+    return idx
+
+
+# Telugu case endings that attach to a loanword: డిస్ప్లేని = display + ని.
+SUFFIXES = ("ల్లో", "లో", "ని", "ను", "కి", "కు", "తో", "గా")
+
+
+def _similar(a: str, b: str) -> float:
+    """Spelling similarity after evening out long vowels (aadiyo ~ audio, veediyo ~ video)."""
+    def even(s: str) -> str:
+        s = _norm_latin(s)
+        for x, y in (("aa", "a"), ("ee", "i"), ("oo", "u"), ("iy", "i"), ("uv", "u")):
+            s = s.replace(x, y)
+        return s
+    return difflib.SequenceMatcher(None, even(a), even(b)).ratio()
+
+
+def to_english(word: str, glossary: tuple[str, ...] = ()) -> str | None:
+    """English spelling for a Telugu-script loanword (keeping any Telugu ending), else None."""
+    if not is_telugu(word):
+        return None
+    hit = _match(word, glossary)
+    if hit:
+        return hit
+    for suffix in SUFFIXES:
+        if word.endswith(suffix) and len(word) > len(suffix) + 2:
+            hit = _match(word[: -len(suffix)], glossary)
+            if hit:
+                return f"{hit} {suffix}"
+    return None
+
+
+def _match(word: str, glossary: tuple[str, ...]) -> str | None:
+    latin = to_tenglish(word)
+    key = skeleton(latin)
+    candidates = _index(tuple(glossary)).get(key)
+    if not candidates:
+        return None
+    # Native Telugu words end in a vowel (మీకు); an English word ending in a consonant is written
+    # with a virama (మైక్ = mic). So a vowel-ending Telugu word never maps to a consonant-ending
+    # English word. Without this, మీకు ("to you") became "mic".
+    if not word.endswith("్"):
+        candidates = [c for c in candidates if _norm_latin(c)[-1:] in tuple("aeiouy")]  # "follow" ends in a vowel sound
+        if not candidates:
+            return None
+    best = max(candidates, key=lambda c: _similar(latin, c))
+    ratio = _similar(latin, best)
+    short = len(key.replace("V", "")) <= SHORT_SKELETON
+    return best if ratio >= (MIN_RATIO_SHORT if short else MIN_RATIO) else None

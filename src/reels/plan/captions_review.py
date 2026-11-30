@@ -1,0 +1,62 @@
+"""`reels captions <slug>`: every caption word in the planned reel, with the facts needed to fix it.
+
+The transcript is what viewers read, and on the creator's first clip about 9 of 141 words were
+misheard (English tech words in Telugu script, like ఫసరింగ్ for "first setting"). Claude is good
+at spotting those from context; this command gives it word IDs, timings and flags so it can
+propose word_overrides for the user to confirm. Writes analysis/caption_review.md.
+
+Flags: LOW = model confidence < 0.6; LONG = word stretched over missed speech; EN = shown in
+English in te-mixed mode; FIXED = already overridden in the plan.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from reels.ingest.diagnose import swallowed
+from reels.plan.load import load_and_validate, load_words
+from reels.plan.schema import caption_mode, overrides_map
+from reels.project import Project
+from reels.render.captions_ass import caption_text
+
+LOW_CONF = 0.6
+
+
+def review(slug: str) -> Path:
+    project = Project.open(slug)
+    plan, result, _, _ = load_and_validate(project)
+    words = {w.id: w for w in load_words(project)}
+    brief = project.brief()
+    mode = caption_mode(plan, brief.get("speech_language"))
+    glossary = tuple(str(g) for g in brief.get("glossary") or [])
+    overrides = overrides_map(plan)
+    kept = [words[wid] for seg in result.segments for wid in seg.word_ids]
+    spans = swallowed(kept)
+    long_ids = {w.id for w in kept for a, _ in spans if w.start < a <= w.end}
+
+    lines = [f"# Caption review: {slug}", "",
+             f"Caption mode `{mode}`. {len(kept)} words in the planned reel. Flags: LOW confidence < {LOW_CONF}, "
+             "LONG = stretched over speech the model missed, EN = shown in English, FIXED = override in the plan.",
+             "Propose fixes as word_overrides `{\"w_0042\": {\"text\": \"...\", \"was\": \"...\"}}` and ask the user "
+             "to confirm them before writing them into edit_plan.json.", ""]
+    for seg in result.segments:
+        lines.append(f"## {seg.id}")
+        for wid in seg.word_ids:
+            w = words[wid]
+            shown = overrides.get(wid) or caption_text(w.text, mode, glossary)
+            flags = []
+            if w.conf is not None and w.conf < LOW_CONF:
+                flags.append("LOW")
+            if wid in long_ids:
+                flags.append("LONG")
+            if wid in overrides:
+                flags.append("FIXED")
+            elif shown != w.text:
+                flags.append("EN")
+            arrow = f" -> {shown}" if shown != w.text else ""
+            conf = f"{w.conf:.2f}" if w.conf is not None else "  - "
+            lines.append(f"{wid} {w.start:6.2f} {conf} {w.text}{arrow}" + (f"  [{' '.join(flags)}]" if flags else ""))
+        lines.append("")
+    out = project.analysis / "caption_review.md"
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return out

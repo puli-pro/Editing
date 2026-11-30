@@ -118,7 +118,9 @@ def run_render(slug: str, final: bool, log=print) -> Path:
             preset = {**preset, "captions": {**(preset.get("captions") or {}), "words_per_card": caps["words_per_card"]}}
         mode = caption_mode(plan, project.brief().get("speech_language"))
         ass = build_ass(segments, load_words(project), overrides_map(plan), preset, platform, mode=mode,
-                        y_offset=int(patch.get("caption_y_px", 0)))
+                        y_offset=int(patch.get("caption_y_px", 0)),
+                        glossary=tuple(str(g) for g in project.brief().get("glossary") or []),
+                        backing=bool(patch.get("caption_backing")))
         ass_name = "captions.ass"
         (work / ass_name).write_text(ass, encoding="utf-8")
     # Relative, forward-slash paths keep Windows drive colons out of the filter string.

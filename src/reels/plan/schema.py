@@ -26,7 +26,7 @@ from reels.asr.base import Word
 
 SCHEMA_VERSION = 1
 PLATFORMS = ("reels", "shorts")
-CAPTION_MODES = ("te-script", "tenglish", "english")
+CAPTION_MODES = ("te-script", "te-mixed", "tenglish", "english")
 PAD_MS_DEFAULT = (60, 120)       # before the first word, after the last word
 PAD_MS_MAX = 300
 MIN_GAP_S = 0.02                 # never let padding reach into the neighbouring word
@@ -88,7 +88,10 @@ def caption_mode(plan: dict, speech_language: str | None) -> str:
     mode = (plan.get("captions") or {}).get("mode")
     if mode:
         return mode
-    return "te-script" if str(speech_language or "").startswith("te") else "english"
+    lang = str(speech_language or "")
+    if lang == "te-en":
+        return "te-mixed"      # Telugu in Telugu script, English loanwords in English
+    return "te-script" if lang.startswith("te") else "english"
 
 
 def join_contiguous(segments: list[Resolved], order: dict[str, int]) -> None:
@@ -110,8 +113,43 @@ def join_contiguous(segments: list[Resolved], order: dict[str, int]) -> None:
         b.end = round(b.start + b.frames / FPS, 4)
 
 
+HOOK_FIRST_WORD_S = 0.3
+
+
+def pacing_warnings(segments: list[Resolved], max_hold: float, first_word_offset: float | None) -> list[str]:
+    """The preset asks for a visual change every few seconds; nothing enforced it.
+
+    Found on the creator's first clip: segments of 13-21 s with a single zoom each, i.e. long
+    static stretches. Consecutive segments from the same take at the same zoom and centre count
+    as one hold, because the cut between them is invisible.
+    """
+    out = []
+    run_start, run_ids, run_len = None, [], 0.0
+    prev = None
+    for s in segments:
+        same = (prev is not None and s.source == prev.source and abs(s.start - prev.end) < 0.01
+                and s.zoom == prev.zoom and s.center == prev.center)
+        if same:
+            run_ids.append(s.id)
+            run_len += s.duration
+        else:
+            if run_ids and run_len > max_hold:
+                out.append(f"pacing: {'+'.join(run_ids)} holds one frame for {run_len:.1f} s (limit {max_hold:g} s); "
+                           f"split at a sentence break and alternate zoom")
+            run_ids, run_len = [s.id], s.duration
+        prev = s
+    if run_ids and run_len > max_hold:
+        out.append(f"pacing: {'+'.join(run_ids)} holds one frame for {run_len:.1f} s (limit {max_hold:g} s); "
+                   f"split at a sentence break and alternate zoom")
+    if first_word_offset is not None and first_word_offset > HOOK_FIRST_WORD_S + 0.05:
+        out.append(f"hook: the first word starts {first_word_offset:.2f} s in; aim for under {HOOK_FIRST_WORD_S} s "
+                   f"(lower the first segment's pad_ms before)")
+    return out
+
+
 def validate(plan: dict, words: list[Word], durations: dict[str, float], platform: dict,
-             max_zoom: float, presets: set[str], speech_language: str | None = None) -> Validation:
+             max_zoom: float, presets: set[str], speech_language: str | None = None,
+             max_hold: float | None = None) -> Validation:
     v = Validation()
     by_id = {w.id: w for w in words}
     order = {w.id: i for i, w in enumerate(words)}
@@ -178,6 +216,9 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
                                    frames))
 
     join_contiguous(v.segments, order)
+    if max_hold and v.segments:
+        first = by_id[v.segments[0].word_ids[0]]
+        v.warnings += pacing_warnings(v.segments, max_hold, first.start - v.segments[0].start)
 
     for wid, value in (plan.get("word_overrides") or {}).items():
         if wid not in by_id:
@@ -195,7 +236,7 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
         v.errors.append(f"captions.mode must be one of {CAPTION_MODES}")
     elif mode == "english" and str(speech_language or "").startswith("te"):
         v.errors.append("captions.mode english needs English speech; translation is not supported. "
-                        "Use te-script or tenglish")
+                        "Use te-mixed, te-script or tenglish")
     wpc = caps.get("words_per_card")
     if wpc is not None and not (isinstance(wpc, int) and 1 <= wpc <= 4):
         v.errors.append("captions.words_per_card must be 1-4")
