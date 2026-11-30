@@ -59,7 +59,7 @@ def fill(template: str, values: dict[str, str]) -> str:
 
 
 def build_insert(slug: str, insert_id: str, template: str = "follow-cta", text: str = "FOLLOW",
-                 accent: str = "#FFD400", duration: float | None = None, log=print) -> Path:
+                 accent: str = "#FFD400", duration: float | None = None, compact: bool = False, log=print) -> Path:
     from reels.ff import ffprobe_json, run
     from reels.plan.inserts import has_alpha
 
@@ -85,7 +85,9 @@ def build_insert(slug: str, insert_id: str, template: str = "follow-cta", text: 
         shutil.copy2(repo / "fonts" / font, work / font)
     values = {"TEXT": html.escape(text), "ACCENT": accent, "WIDTH": str(SIZE[0]), "HEIGHT": str(SIZE[1]),
               "DURATION": f"{total:g}", "TAP_AT": f"{min(0.9, total * 0.45):.2f}",
-              "LEAVE_AT": f"{max(total - TAIL_S, 0.5):.2f}"}
+              "LEAVE_AT": f"{max(total - TAIL_S, 0.5):.2f}",
+              "DOT": "none" if compact else "grid",
+              "PADDING": "26px 46px" if compact else "34px 70px 34px 40px"}
     (work / "index.html").write_text(fill(src.read_text(encoding="utf-8"), values), encoding="utf-8")
 
     out = project.root / "inserts" / f"{insert_id}.mov"

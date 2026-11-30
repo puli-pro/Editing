@@ -76,7 +76,8 @@ def push_chain(push: float, frames: int) -> str:
     """
     n = max(frames - 1, 1)
     return (f",scale={OUT_W * 2}:{OUT_H * 2}:flags=bicubic,"
-            f"zoompan=z='1+{push - 1:.4f}*on/{n}':d=1:x='iw/2-(iw/zoom/2)':"
+            # Ease in and out (half cosine): a linear 5% drift read as nothing on a phone (Phase 5 review).
+            f"zoompan=z='1+{push - 1:.4f}*(1-cos(PI*on/{n}))/2':d=1:x='iw/2-(iw/zoom/2)':"
             f"y='ih*{FACE_TARGET_Y}-(ih/zoom*{FACE_TARGET_Y})':s={OUT_W}x{OUT_H}:fps={FPS}")
 
 

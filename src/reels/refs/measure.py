@@ -27,6 +27,7 @@ from reels.paths import find_repo_root
 VIDEO_EXTS = {".mp4", ".mov", ".m4v", ".mkv", ".webm"}
 CUT_SCORE = 0.30          # scene change score; 0.3 catches hard cuts on phone footage without firing on fast motion
 MIN_SHOT_S = 0.25         # two "cuts" closer than this are one (flash frames, transitions)
+CAPTION_MIN_CONF = 0.5   # below this the caption band is reported as not found
 BEAT_TOLERANCE_S = 0.08   # a cut within this of a beat counts as on the beat
 
 
@@ -188,8 +189,12 @@ def caption_rows(frames: np.ndarray) -> dict:
         top -= 1
     while bottom < h - 1 and keep[bottom + 1]:
         bottom += 1
-    conf = float(smooth[peak] / (smooth.mean() + 1e-9))
-    return {"band": [round(top / h, 3), round((bottom + 1) / h, 3)], "confidence": round(min(conf / 10, 1.0), 2)}
+    conf = round(min(float(smooth[peak] / (smooth.mean() + 1e-9)) / 10, 1.0), 2)
+    band = [round(top / h, 3), round((bottom + 1) / h, 3)]
+    if conf < CAPTION_MIN_CONF:
+        # The creator's caption-free clip scored 0.4 on moving hands and a lav mic: below this, say "none found".
+        return {"band": None, "confidence": conf, "weak_guess": band}
+    return {"band": band, "confidence": conf}
 
 
 # --- all -------------------------------------------------------------------------------

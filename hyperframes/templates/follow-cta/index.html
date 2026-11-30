@@ -7,6 +7,7 @@
   - white pill + dark text reads on any footage without a backing box; one accent dot carries the brand colour
   - pop from 86% with a small overshoot, then one "tap" at ~45%: says "press this" without looping
   - no platform logo or icon: the creator's own words do the asking
+  - compact mode (no dot, tighter padding) gives the words most of a narrow gap beside a close-up face
 -->
 <html>
 <head>
@@ -19,7 +20,7 @@
   .pill {
     position: absolute; left: 50%; top: 50%;
     display: flex; align-items: center; gap: 34px;
-    padding: 34px 70px 34px 40px;
+    padding: {{PADDING}};
     background: #FFFFFF; color: #111111; border-radius: 999px;
     font: 800 76px/1 "Montserrat", "Noto Sans Telugu", sans-serif; letter-spacing: 0.02em;
     white-space: nowrap;
@@ -33,7 +34,7 @@
   }
   .dot {
     width: 78px; height: 78px; border-radius: 50%; background: {{ACCENT}}; flex: none;
-    display: grid; place-items: center;
+    display: {{DOT}}; place-items: center;
   }
   .dot::before, .dot::after { content: ""; position: absolute; background: #111111; border-radius: 4px; }
   .dot::before { width: 36px; height: 9px; }

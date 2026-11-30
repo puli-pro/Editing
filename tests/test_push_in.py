@@ -32,7 +32,7 @@ class PushTests(unittest.TestCase):
                 Resolved("b", "a.mp4", 2, 4, 1.0, None, [], "", "", 60)]
         g = filtergraph(segs, [Crop(1080, 1920, 0, 0)] * 2, None, None, "anull", pushes=[1.05, 1.0])
         self.assertEqual(g.count("zoompan"), 1)
-        self.assertIn("z='1+0.0500*on/59'", g)
+        self.assertIn("z='1+0.0500*(1-cos(PI*on/59))/2'", g)
 
     @unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
     def test_chain_runs_and_keeps_the_frame_count(self):

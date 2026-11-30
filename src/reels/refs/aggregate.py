@@ -23,6 +23,7 @@ from reels.paths import find_repo_root
 JUDGED = ("hook", "structure", "pacing_feel", "transitions", "typography", "colour_grade", "sfx_music", "replicability")
 TYPO_KEYS = ("class", "case", "words_per_card", "position", "animation")
 SHARED_MIN = 3
+UNSEEN_MAX = 0.2          # a judged field this unsure may have no evidence; it never feeds patterns or presets
 
 
 def read_card(path: Path) -> tuple[dict, list[str]]:
@@ -45,8 +46,10 @@ def read_card(path: Path) -> tuple[dict, list[str]]:
         c = item.get("confidence")
         if not isinstance(c, (int, float)) or not 0 <= c <= 1:
             problems.append(f"judged.{key}.confidence must be 0-1")
-        if not item.get("evidence"):
-            problems.append(f"judged.{key}.evidence must name frames from the sheet")
+        # "Can't tell from the sheet" is an honest answer: allowed without evidence at confidence <= 0.2
+        # (the first real card left typography and sound empty that way and was wrongly skipped).
+        if not item.get("evidence") and not (isinstance(c, (int, float)) and c <= UNSEEN_MAX):
+            problems.append(f"judged.{key}.evidence must name frames from the sheet (or set confidence <= {UNSEEN_MAX})")
     return meta, problems
 
 

@@ -78,6 +78,11 @@ class CaptionRowTests(unittest.TestCase):
         self.assertLessEqual(band[0], 120 / 192 + 0.02)
         self.assertGreaterEqual(band[1], 135 / 192 - 0.02)
 
+    def test_no_text_reports_no_band(self):
+        rng = np.random.default_rng(2)
+        frames = np.clip(90 + rng.normal(0, 3, (8, 192, 108, 3)), 0, 255).astype(np.uint8)   # grain, no text
+        self.assertIsNone(m.caption_rows(frames)["band"])
+
 
 class CardTests(unittest.TestCase):
     def setUp(self):
@@ -100,6 +105,17 @@ class CardTests(unittest.TestCase):
         refs, skipped = agg.load_all(self.repo)
         self.assertEqual([r["id"] for r in refs], ["a"])
         self.assertTrue(any("evidence" in s for s in skipped))
+
+    def test_cannot_tell_at_low_confidence_needs_no_evidence(self):
+        self.add("a", [1, 2])
+        meta = yaml.safe_load(card("b").split("---")[1])
+        meta["judged"]["sfx_music"] = {"value": "can't tell from frames", "confidence": 0.2, "evidence": []}
+        (self.repo / "refs" / "b").mkdir(parents=True)
+        (self.repo / "refs" / "b" / "measured.json").write_text(json.dumps(measured("b", [1])), encoding="utf-8")
+        (self.repo / "library" / "refs" / "b.md").write_text("---\n" + yaml.safe_dump(meta) + "---\n",
+                                                              encoding="utf-8")
+        refs, skipped = agg.load_all(self.repo)
+        self.assertEqual(sorted(r["id"] for r in refs), ["a", "b"])
 
     def test_three_agreeing_refs_make_a_shared_pattern(self):
         for rid in ("a", "b", "c"):

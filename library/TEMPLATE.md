@@ -2,7 +2,8 @@
 ref_id: <ref-id>
 judged:
   # value: what you saw. confidence: 0-1 (0.5 = a guess you would bet on, 0.9 = obvious on the sheet).
-  # evidence: frame labels from refs/<ref-id>/sheet.jpg (e.g. "0.50s", "12.34s CUT"). No evidence, no claim.
+  # evidence: frame labels from refs/<ref-id>/sheet.jpg (e.g. "0.50s", "12.34s CUT"). No evidence, no claim;
+  # if the sheet cannot show it, say so in value with confidence <= 0.2 and evidence [].
   hook: {value: "", confidence: 0.0, evidence: []}
   structure: {value: "", confidence: 0.0, evidence: []}
   pacing_feel: {value: "", confidence: 0.0, evidence: []}        # read measured.json pacing first

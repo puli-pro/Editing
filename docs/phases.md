@@ -10,7 +10,7 @@ Durations are estimates. Full detail: [plan.md](plan.md), "Phased build plan".
 | 2 | Telugu transcription and synced captions | **Done** (real accuracy awaits a corrected reference transcript) |
 | 3 | Editing checks, QA loop, approval hooks | **Done** |
 | 4 | Three core skills complete, with trigger tests | **Built; trigger rate not yet measured** (see Phase 4) |
-| 5 | Styles, motion graphics, Reference Intelligence v1 | **In progress:** steps 1 (presets) and 2 (insert compositing) done |
+| 5 | Styles, motion graphics, Reference Intelligence v1 | **Built; awaiting your review** |
 | 6 | Sound effects and advanced effects | Not started |
 | 7 | Background removal (GPU matting) | Not started |
 | 8 | `/reels-learn` and hardening | Not started |
@@ -197,8 +197,39 @@ re-plan; the skill says so. All three needed the backing box (beige shirt). Not 
 - [x] Test on preset-test with a ProRes 4444 "FOLLOW FOR MORE" pill: red pixels in the insert box at 59.8 s and 60.5 s, none at 58.6 s or 61.2 s (insert window 58.80-60.66 s); QA PASS
 - Found: FFmpeg's `drawbox` leaves alpha untouched, so the first test pill was invisible; validation now warns on a nearly transparent insert
 
-### Still to build in Phase 5
-- Making inserts: HyperFrames + `insert-builder` subagent (needs Node 22.19+, the `hyperframes` npm package and a headless Chrome: waiting for your OK to install)
-- Slow push-in motion (calm-story) in the filtergraph
-- `reels refs analyze | sheet | aggregate`, `ref-analyst`, technique cards, `library/patterns.md`, promote to preset
+### Step 3: HyperFrames inserts, never on a face (done)
+- [x] Node 22.23.5 (winget, same 22 line); `hyperframes` 0.10.2 pinned in `hyperframes/package.json` (Apache-2.0, no `sharp`); headless Chrome 158 (284 MB, user cache)
+- [x] `reels insert <slug> <id> [--text] [--compact]`: CSS-only template `follow-cta`, renders offline in about 25 s, checks alpha
+- [x] **Inserts never sit on a face or hair, on any video**: the render refuses and prints a free spot (x, y, smaller scale); QA re-checks `insert on face`; the protected zone is the face box plus 0.8 face heights above (hair), 0.2 face widths each side and 60 px of air; placement uses the painted pixels
+- [x] `insert-builder` subagent (one insert per spawn)
+
+### Step 4: slow push-in (done)
+- [x] segment `push` (1.0-1.15) or preset `punch_in.push_in`; eased zoompan on a 2x canvas; calm-story 1.08
+
+### Step 5: Reference Intelligence v1 (done)
+- [x] `reels refs analyze`: cuts, shot lengths, first-3-second cuts, LUFS, BPM with confidence, palette, caption band (FFmpeg + numpy, no new dependency)
+- [x] `reels refs sheet` (hook frames + cut triplets), `ref-analyst` subagent, `library/TEMPLATE.md`
+- [x] `reels refs aggregate` (shared = 3+ references), `reels refs promote <id> --name` (draft preset, never overwrites)
+
+### End-of-phase demo and review
+Demo: `projects/preset-test/phase5-demo.mp4` (copy of my-first-reel; calm-story, push-in, FOLLOW chip on the closing ask).
+QA PASS: -14.0 LUFS, sync offset -3 ms (full check on the first demo render; audio unchanged after), 193 cards inside the safe zone, no caption or insert on a face.
+Reference demo: your original upload as `refs/creator-tips` -> 0 cuts (one take), -23 LUFS, no clear beat; card `library/refs/creator-tips.md`.
+
+Refined after review:
+| Found | Fix |
+|---|---|
+| The ref card was skipped for honest "can't tell" fields | allowed without evidence at confidence <= 0.2; never used in patterns |
+| Caption band reported on a reel with no captions (confidence 0.4) | below 0.5 reported as none found |
+| 5% linear push-in invisible on a phone | 8%, eased |
+| Cream highlight nearly white | amber `#FFB547` |
+| Telugu matras too small in calm-story | size 0.82 -> 0.9 |
+| FOLLOW chip tiny beside a tight close-up | compact chip: scale 0.35 -> 0.45 in the same gap |
+
+Rejected review notes: moving captions or the chip below the safe zone (app UI covers it); a much larger chip (no room off the face on this framing; the honest answer is to frame wider when an insert is planned).
+
+Not done: the plan's exit test asks for 3 reference reels -> 3 cards and a promoted preset you approve; only one reference exists (your own clip). Needs 2-3 reels you like in `refs/`.
+
+### Later
 - Devanagari caption font (Hindi), found in the Phase 4 review
+- Caption and Telugu weight mismatch (Montserrat ExtraBold next to Noto Sans Telugu Bold), seen in review

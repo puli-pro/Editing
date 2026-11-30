@@ -12,14 +12,14 @@ punch_in:
   pattern: rare                           # only on the turn of the story
   zoom: [1.00, 1.08]
   max_zoom_from_4k: 2.0
-  push_in: 1.05                           # every shot drifts in 5% over its length (a segment's "push" overrides)
+  push_in: 1.08                           # every shot eases in 8% over its length; 5% did not register on a phone (review)
 captions:
   words_per_card: [3, 4]                  # phrases, not single words (4 is the plan schema's maximum)
   animation: none                         # cards appear without the pop
-  size_scale: 0.82                        # longer cards need smaller type to stay inside the safe zone
+  size_scale: 0.9                         # smaller than Clean Punch for phrases; 0.82 made thin Telugu matras too small (review)
   colour: "#FFFFFF"
   stroke: "#1A1A1A"
-  accent: "#FFE3A3"                       # warm cream: a soft highlight, not a shout
+  accent: "#FFB547"                       # warm amber: calm but distinct; cream (#FFE3A3) was nearly white beside white text (review)
   case: as-spoken
   punctuation: question-exclaim
   font_latin: Montserrat

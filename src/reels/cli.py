@@ -85,6 +85,7 @@ def _build_parser() -> argparse.ArgumentParser:
     ins.add_argument("--text", default="FOLLOW", help="Text on the insert")
     ins.add_argument("--accent", default=None, help="Hex colour (default: the plan preset's accent)")
     ins.add_argument("--duration", type=float, default=None, help="Seconds (default: the plan's word window)")
+    ins.add_argument("--compact", action="store_true", help="No icon, tighter padding: bigger words in a narrow gap")
     slug_cmd("cutout", PLANNED["cutout"][1])
 
     plan = sub.add_parser("plan", help="Edit plan tools")
@@ -340,7 +341,7 @@ def _insert(args: argparse.Namespace) -> int:
             plan = json.loads(project.plan_path.read_text(encoding="utf-8")) if project.plan_path.exists() else {}
             preset = find_repo_root() / "presets" / f"{plan.get('preset', 'clean-punch')}.yaml"
             accent = ((load_yaml(preset).get("captions") or {}).get("accent") if preset.exists() else None) or "#FFD400"
-        build_insert(args.slug, args.id, args.template, args.text, accent, args.duration)
+        build_insert(args.slug, args.id, args.template, args.text, accent, args.duration, args.compact)
     except ProjectError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
