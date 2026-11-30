@@ -1,5 +1,7 @@
 # reels: Claude Code project guide
 
+Start Claude Code in this folder: the approval hook, permission rules, skills and subagents load only from here.
+
 This repo turns raw 9:16 talking-head takes into finished Reels/Shorts.
 **Code measures and executes. Claude judges and plans. The user approves.**
 
@@ -27,6 +29,8 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 | `reels plan validate <slug>` | Checks edit_plan.json against the schema | 1 |
 | `reels approve <slug>` | User only. Hashes the plan into approved.json | 1 |
 | `reels render <slug> --draft / --final` | One-pass FFmpeg render | 1 |
+| `reels captions <slug>` | Every caption word with ID, confidence and flags, for proposing fixes | 3+ |
+| `reels clean <slug>` / `reels reference init\|score <slug>` | Remove old drafts / score the transcript against a corrected one | 3+ |
 | `reels qa <slug> [--fix]` | Spec, loudness, safe zone, face cover, sync; sheet.jpg; --fix patches and re-drafts | 3 |
 | `reels refs analyze <ref-id>` | Measures a reference reel | 5 |
 | `reels insert` / `reels cutout` | HyperFrames insert / windowed matte | 5 / 7 |
