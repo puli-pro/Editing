@@ -2,8 +2,9 @@
 refuses unless the current plan has exactly that hash.
 
 `reels approve` also refuses to run without an interactive terminal. Claude Code's shell has
-none, so Claude cannot approve its own plan; you run it yourself in PowerShell. Phase 3 adds a
-hook and a permissions.deny rule on top of this.
+none, so Claude cannot approve its own plan; you run it yourself in PowerShell. Two more layers
+back this up: the PreToolUse hook (.claude/hooks/require_approval.py) and the permissions.deny
+rule on approved.json in .claude/settings.json.
 """
 
 from __future__ import annotations

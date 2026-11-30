@@ -47,7 +47,9 @@ class FasterWhisperEngine:
         # chunks then end mid-word. Words cut by a window edge are dropped; the neighbour has them.
         self.windowed = windowed
         self.overlap = overlap
-        self.batch_windows = False   # batched decoding dropped ~60 of 531 FLEURS words
+        # EXPERIMENTAL, off: batched window decoding is 3-4x faster but dropped ~60 of 531 FLEURS words.
+        # Kept for the speed investigation (HANDOFF backlog item 1); re-measure before enabling.
+        self.batch_windows = False
         self.lead = 0.0              # fallback hand-over offset after the next window's start
         self.tail_guard = 2.0        # never hand over within this many seconds of a window's end
         # Prepended to every 30 s window (unlike initial_prompt, which only primes the first):
@@ -205,7 +207,7 @@ class FasterWhisperEngine:
             engine=self.name, model=self.model, language=detected or language, audio=str(audio),
             duration=round(total, 3), words=words, segments=segments, word_timestamps="native",
             meta={"device": self.device, "compute_type": self.compute_type, "hotwords": self.hotwords,
-                  "mode": f"windowed({size:g}s, overlap {self.overlap:g}s, batched)"})
+                  "mode": f"windowed({size:g}s, overlap {self.overlap:g}s, {'batched' if self.batch_windows else 'sequential'})"})
 
     def _collect(self, audio: Path, segments_iter, info) -> Transcript:
         words: list[Word] = []
