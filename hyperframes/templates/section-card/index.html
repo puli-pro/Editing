@@ -17,7 +17,7 @@
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .07 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"); }
   /* anchored from the top, not centred: titles of different lengths must not move the number tile between cards */
   .stack { position: absolute; left: 80px; right: 80px; top: 30%;
-           display: flex; flex-direction: column; align-items: flex-start; gap: 44px; }
+           display: flex; flex-direction: column; align-items: center; text-align: center; gap: 44px; }  /* centred like the hook card */
   .num { display: grid; place-items: center; width: 210px; height: 210px; border-radius: 48px;
          background: {{PURPLE}}; color: {{OFFWHITE}}; font: 600 132px/1 "Inter", sans-serif; letter-spacing: -0.05em;
          font-variant-numeric: tabular-nums; transform: scale(.6) rotate(-6deg); opacity: 0;
@@ -35,8 +35,9 @@
   @keyframes rise { to { opacity: 1; transform: translateY(0); } }
   @keyframes spark { 0% { opacity: 0; transform: scale(.2) rotate(-30deg); } 100% { opacity: 1; transform: scale(1); } }
   /* speaker kept in a circle (--pip): the words move up to leave the lower centre to the circle */
-  .pip .stack { top: 14.5%; gap: 34px; }          /* tile at the safe-zone top; ~90 px of air above the circle */
-  .pip .title { font-size: 150px; }
+  .pip .stack { top: 14.5%; gap: 30px; }          /* tile at the safe-zone top; the circle sits under the title */
+  .pip .num { width: 170px; height: 170px; font-size: 108px; border-radius: 40px; }
+  .pip .title { font-size: 138px; }
 {{PIP_CSS}}
 </style>
 </head>

@@ -101,6 +101,23 @@ class InsertFaceTests(unittest.TestCase):
         from dataclasses import replace
         self.assertEqual(ins.face_hits([replace(small, x=spot[0], y=spot[1])], big_face), [])
 
+    def test_band_chip_may_use_the_caption_band_and_clears_captions(self):
+        from dataclasses import replace
+
+        from reels.render.run import _quiet_windows
+
+        zone = {"x": [65, 1015], "y": [270, 1250]}
+        tight = [(2.0, (300, 450, 780, 1000))]              # a close-up: the head reaches past the band's top
+        chip = ins.Insert("follow", "inserts/f.mov", 1.0, 3.0, 0.5, 0.6, 0.5, "r", 1200, 300)
+        chip.content = (0.3, 0.25, 0.7, 0.85)
+        self.assertIsNone(ins.free_spot(chip, tight, zone))  # no room above the band at this size
+        band = replace(chip, band=True)
+        spot = ins.free_spot(band, tight, zone)
+        self.assertIsNotNone(spot)
+        self.assertEqual(ins.face_hits([replace(band, x=spot[0], y=spot[1])], tight), [])
+        self.assertEqual(_quiet_windows({}, {"captions": {"suppress_during_inserts": False}}, [band]), [(1.0, 3.0)])
+        self.assertEqual(_quiet_windows({}, {}, [chip]), [])
+
     def test_painted_area_not_canvas_decides(self):
         a = ins.Insert("p", "inserts/p.mov", 1.0, 3.0, 0.5, 0.5, 0.5, "r", 1200, 300)
         a.content = (0.25, 0.25, 0.75, 0.75)                # paint is the middle half of the canvas

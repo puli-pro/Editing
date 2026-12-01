@@ -53,6 +53,10 @@ class Insert:
     mode: str = "overlay"
     segment: int = -1        # behind: index of the one segment (shot) the window sits in
     engine: str = "rvm"      # behind: matte engine (rvm on the GPU, mediapipe on the CPU)
+    # overlay: take the caption band for its window (captions step aside). On a tight close-up the face leaves no
+    # room above the band for a readable call-to-action chip; the band below the chin is free (director review:
+    # a follow chip squeezed beside the head came out "microscopic").
+    band: bool = False
 
 
 def output_times(segments: list[Resolved], words: list[Word]) -> dict[str, tuple[float, float]]:
@@ -142,7 +146,7 @@ def resolve(plan: dict, segments: list[Resolved], words: list[Word], total: floa
             errors.append(f"{label}: scale must be {SCALE_RANGE[0]}-{SCALE_RANGE[1]} (share of frame width)")
             continue
         inserts.append(Insert(iid, f, round(start, 3), round(min(end, total), 3), float(x), float(y),
-                              float(scale), ins.get("reason", "")))
+                              float(scale), ins.get("reason", ""), band=bool(ins.get("band", False))))
     for p, q in zip(sorted(inserts, key=lambda k: k.start), sorted(inserts, key=lambda k: k.start)[1:]):
         if q.start < p.end:
             warnings.append(f"inserts {p.id} and {q.id} overlap in time; one covers the other")
@@ -246,12 +250,12 @@ def face_hits(inserts: list[Insert], faces_out: list[tuple[float, tuple]]) -> li
 
 def free_spot(ins: Insert, faces_out: list[tuple[float, tuple]], zone: dict) -> tuple[float, float] | None:
     """A centre (x, y), as 0-1 shares of the frame, where the insert's paint stays inside the safe zone,
-    off every face (and hair) during its window and above the caption band. Tries the spots nearest the
+    off every face (and hair) during its window and above the caption band (unless it takes the band). Tries the spots nearest the
     requested position first, so it moves as little as possible. None if nothing fits at this size."""
     from dataclasses import replace
 
     faces = [face_zone(f) for t, f in faces_out if ins.start <= t <= ins.end]
-    top, bottom = zone["y"][0], zone["y"][1] - CAPTION_BAND_PX
+    top, bottom = zone["y"][0], zone["y"][1] - (0 if ins.band else CAPTION_BAND_PX)
     left, right = zone["x"][0], zone["x"][1]
     cands = [(cx / 100, cy / 1000) for cx in range(5, 96) for cy in range(50, 951, 5)]
     cands.sort(key=lambda c: (c[0] - ins.x) ** 2 + (c[1] - ins.y) ** 2)
@@ -269,7 +273,7 @@ def free_y(ins: Insert, faces_out: list[tuple[float, tuple]], zone: dict) -> flo
     from dataclasses import replace
 
     faces = [face_zone(f) for t, f in faces_out if ins.start <= t <= ins.end]
-    top, bottom = zone["y"][0], zone["y"][1] - CAPTION_BAND_PX
+    top, bottom = zone["y"][0], zone["y"][1] - (0 if ins.band else CAPTION_BAND_PX)
     for cy in sorted(range(50, 951, 5), key=lambda v: abs(v / 1000 - ins.y)):
         r = painted_rect(replace(ins, y=cy / 1000))
         if r[1] >= top and r[3] <= bottom and not any(_hits(r, f) for f in faces):

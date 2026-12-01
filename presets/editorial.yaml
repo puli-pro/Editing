@@ -18,7 +18,7 @@ captions:
   animation: pop
   highlight: keywords                     # one tinted key word per card (numbers, names, tech terms), not karaoke
   style: shadow                           # no sticker outline: soft shadow, type sits on the picture
-  size_scale: 1.0                         # 0.92 read tiny on a phone beside the paper cards (Phase 6 review)
+  size_scale: 1.15                        # 1.0 still read small in review; 1.15 keeps two-word Telugu cards in the zone
   bold: false                             # the SemiBold files carry their weight; bold here would add fake bolding
   tracking_px: -1                         # tight, like the reference's display type (-0.045em at 72 px)
   colour: "#F4F4F5"                       # the reference's off-white, softer than pure white on skin and shirts

@@ -219,7 +219,7 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
     blur = r"{\blur10}" if halo else ""
     if halo:
         border, edge, shadow, back = "1", "14", "0", "&H00000000"
-        outline = "&H50000000"            # 0x50 = about 69% opaque: at 0x8C the halo read as a smudge (review)
+        outline = "&H40000000"            # 0x40 = 75% opaque: firmer, so the tinted word stands off the shirt (review)
     elif backing:
         border, edge, shadow, back = "4", "4", "0", "&H66000000"
     elif cap.get("style") == "shadow":
@@ -273,8 +273,12 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
                 if style == "Telugu" and not is_telugu(w.text):
                     text = f"{{\\fn{latin_font}}}{text}{{\\fn{telugu_font}}}"
                 parts.append(f"{{\\c{accent_tag}}}{text}{{\\c{white_tag}}}" if moment_style == "punch" else text)
-            size = r"{\fscx84\fscy84\alpha&H30&}" if moment_style == "whisper" else r"{\fscx118\fscy118}"
-            lead = blur + size + (pop if moment_style == "punch" else "")
+            size = r"{\fscx84\fscy84\alpha&H30&}" if moment_style == "whisper" else r"{\fscx145\fscy145}"
+            if moment_style == "punch" and pop:
+                # The pop must land on the punch size: POP's own transform to 100% reset it, so the 1.45x never
+                # showed (found in frame review).
+                size = r"{\fscx128\fscy128\t(0,110,\fscx145\fscy145)}"
+            lead = blur + size
             events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{lead}{' '.join(parts)}")
             continue
         if keywords:

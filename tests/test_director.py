@@ -118,7 +118,8 @@ class CaptionMomentTests(unittest.TestCase):
         events = [l for l in ass.splitlines() if l.startswith("Dialogue")]
         self.assertIn(r"\fscx84", events[0])
         self.assertIn("secret", events[0])                 # whisper is lower case
-        self.assertIn(r"\fscx118", events[1])
+        self.assertIn(r"\fscx145", events[1])
+        self.assertNotIn(r"\fscx100", events[1])           # the pop must not reset the punch size
         self.assertIn("0:00:00.95", events[0])             # 1.0 s word, card leads by CAPTION_LEAD_S
         self.assertEqual(CAPTION_LEAD_S, 0.05)
 

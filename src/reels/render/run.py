@@ -260,10 +260,13 @@ def _glossary(project) -> tuple[str, ...]:
 
 
 def _quiet_windows(caps: dict, preset: dict, inserts: list) -> list[tuple[float, float]]:
-    """Caption-free windows: full-frame cards while `suppress_during_inserts` is on (plan, else preset; default on)."""
+    """Caption-free windows: full-frame cards while `suppress_during_inserts` is on (plan, else preset; default on),
+    and overlays placed in the caption band (`"band": true`)."""
     pc = preset.get("captions") or {}
     on = caps.get("suppress_during_inserts", pc.get("suppress_during_inserts", True))
-    return [(i.start, i.end) for i in inserts if on and getattr(i, "mode", "overlay") == "card"]
+    # An overlay that takes the caption band always clears it: two things in one place is never right.
+    return [(i.start, i.end) for i in inserts
+            if (on and getattr(i, "mode", "overlay") == "card") or getattr(i, "band", False)]
 
 
 def _refuse_inserts_on_faces(inserts, segments, crops, faces, probes, platform) -> None:

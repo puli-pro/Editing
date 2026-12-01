@@ -93,8 +93,8 @@ def step_spans(text: str, gap: float = 0.28) -> str:
     return "".join(out)
 
 
-PIP_R = 165                 # the circle's radius on the 1080x1920 card
-PIP_CENTER = (540, 1080)    # lower centre: under the card's words, above where captions would sit
+PIP_R = 240                 # the circle's radius: big enough to be a second subject, not a thumbnail (review)
+PIP_CENTER = (540, 1000)    # centred under the words as one composition; bottom edge 1240, inside the safe zone
 FACE_R = 330                # the circle shows this much around the face (head and shoulders read at 330 px)
 
 
@@ -173,7 +173,8 @@ def build_insert(slug: str, insert_id: str, template: str = "follow-cta", text: 
               "STEPS_HTML": step_spans(text),
               "PIP_HTML": pip_html, "PIP_CLASS": pip_class,
               # behind-word: one line fitted to ~1000 px (Inter SemiBold caps average ~0.66 em per letter, tight)
-              "FIT_PX": str(min(330, int(1000 / (0.66 * max(len(text), 1))))),
+              # caps in Inter SemiBold run ~0.75 em a letter; 960 px leaves margin for the drift (330 px clipped "MONO")
+              "FIT_PX": str(min(300, int(960 / (0.75 * max(len(text), 1))))),
               "DURATION": f"{total:g}", "TAP_AT": f"{min(0.9, total * 0.45):.2f}",
               "LEAVE_AT": f"{max(total - TAIL_S, 0.5):.2f}",
               "DOT": "none" if compact else "grid",

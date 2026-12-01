@@ -20,10 +20,10 @@ from pathlib import Path
 
 import numpy as np
 
-BRAND_FAMILY = ("#B9A6FF", "#9F87FF", "#C7B8FF")
+BRAND_FAMILY = ("#AE95FF", "#B9A6FF", "#9F87FF", "#C7B8FF")   # #AE95FF: saturated enough (0.42) to read as a colour beside white, light enough for 4.5:1 on the halo
 CANDIDATES = (*BRAND_FAMILY, "#FFD400", "#B6FF00", "#7FE7E0", "#FF9B71", "#FFC2D6")
 OFFWHITE = (244, 244, 245)
-HALO_OPACITY = 0.69          # the soft caption halo (&H50 outline): how dark the band gets behind the words
+HALO_OPACITY = 0.75          # the soft caption halo (&H50 outline): how dark the band gets behind the words
 PAPERS = {"warm": "#ECE6DC", "neutral": "#E6E6E3", "cool": "#E2E6EA"}
 
 
@@ -81,7 +81,10 @@ def decide(band: list[tuple[tuple[int, int, int], float]], frame: np.ndarray) ->
         # (first version: lime won everywhere because raw contrast and saturation outweighed the brand).
         readable = min(worst, 4.5) + 0.1 * max(0.0, worst - 4.5)
         brand = 3.0 if cand in BRAND_FAMILY and worst >= 4.5 else 0.0
-        score = readable + 1.5 * sat + brand - (3.0 if same_hue else 0.0)
+        # The tint must read as a different colour from the white words, not a paler white: saturation below 0.4
+        # failed that in review (#B9A6FF "barely distinguishable from white").
+        distinct = -2.0 if sat < 0.4 else 0.0
+        score = readable + 1.5 * sat + brand + distinct - (3.0 if same_hue else 0.0)
         scored.append((score, worst, cand))
     scored.sort(reverse=True)
     _, accent_contrast, accent = scored[0]
