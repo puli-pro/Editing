@@ -1,0 +1,1478 @@
+{
+ "source_reference_id": "creator-edit",
+ "recipes": [
+  {
+   "id": "rcp-creator-edit-hook-word-swap-names",
+   "technique_id": "hook-word-swap-names",
+   "category": "hook",
+   "source_reference_id": "creator-edit",
+   "name": "Names land as one swapping big word",
+   "timestamps": [
+    {
+     "start": 0.0,
+     "end": 2.5
+    }
+   ],
+   "frames": [
+    "0.0s",
+    "1.5s"
+   ],
+   "parameters": {
+    "duration_s": 2.5,
+    "lead": "small italic serif ('mee daggara')",
+    "word": "condensed caps, white, ~170 px",
+    "swap": "on each spoken brand",
+    "position": "above the head"
+   },
+   "characteristics": {
+    "energy": 3,
+    "attention": "primary",
+    "register": [
+     "informational",
+     "playful"
+    ],
+    "emotion": [
+     "clear",
+     "energetic",
+     "fun",
+     "urgent"
+    ]
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "the brands viewers own land on screen as they are said",
+   "confidence": 0.85,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-creator-edit-hook-number-promise-header",
+   "technique_id": "hook-number-promise-header",
+   "category": "hook",
+   "source_reference_id": "creator-edit",
+   "name": "Number promise held as a header",
+   "timestamps": [
+    {
+     "start": 2.5,
+     "end": 10.0
+    },
+    {
+     "start": 55.0,
+     "end": 64.0
+    }
+   ],
+   "frames": [
+    "3.0s",
+    "7.3s",
+    "56.0s"
+   ],
+   "parameters": {
+    "visual_changes_at": [
+     10.0,
+     11.33,
+     16.17,
+     28.0,
+     30.33,
+     31.33,
+     33.0,
+     39.83,
+     44.0,
+     45.33,
+     47.67,
+     53.17,
+     56.17,
+     56.83,
+     58.0
+    ],
+    "duration_s": 8.25,
+    "numeral": "theme-hue gradient, ~1.35x the word",
+    "word": "white condensed caps",
+    "position": "above the head",
+    "hold_s": 7.5,
+    "returns": "last 6-9 s"
+   },
+   "characteristics": {
+    "energy": 2,
+    "attention": "primary",
+    "register": [
+     "informational",
+     "playful"
+    ],
+    "emotion": [
+     "clear",
+     "fun"
+    ]
+   },
+   "applies_when": [
+    "number_in_hook",
+    "list_content"
+   ],
+   "with": [
+    "rcp-creator-edit-structure-bookend",
+    "rcp-creator-edit-hook-word-swap-names"
+   ],
+   "reason": "the number is the promise; holding it keeps the viewer counting",
+   "confidence": 0.9,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "measured",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-creator-edit-caption-alert-tag",
+   "technique_id": "caption-alert-tag",
+   "category": "caption",
+   "source_reference_id": "creator-edit",
+   "name": "Warning words as a red label",
+   "timestamps": [
+    {
+     "start": 5.0,
+     "end": 6.5
+    }
+   ],
+   "frames": [
+    "5.0s"
+   ],
+   "parameters": {
+    "class": "heavy condensed caps for headers and numerals; clean sans for captions and UI; italic serif for one key word; spaced caps for breadcrumbs",
+    "case": "upper",
+    "words_per_card": 2,
+    "position": "chest",
+    "animation": "pop",
+    "duration_s": 1.5,
+    "words": 1,
+    "box": "alert red"
+   },
+   "characteristics": {
+    "energy": 3,
+    "attention": "secondary",
+    "register": [
+     "informational",
+     "playful"
+    ],
+    "emotion": [
+     "clear",
+     "energetic",
+     "fun",
+     "urgent"
+    ]
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "EMERGENCY is the stake of the whole reel",
+   "confidence": 0.8,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "judged",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-creator-edit-graphics-follow-profile",
+   "technique_id": "graphics-follow-profile",
+   "category": "graphics",
+   "source_reference_id": "creator-edit",
+   "name": "Follow as the real interaction",
+   "timestamps": [
+    {
+     "start": 7.0,
+     "end": 10.0
+    },
+    {
+     "start": 60.0,
+     "end": 63.0
+    }
+   ],
+   "frames": [
+    "7.3s",
+    "60.0s"
+   ],
+   "parameters": {
+    "duration_s": 3.0,
+    "avatar": "initials on theme gradient",
+    "button": "Follow -> Following ✓",
+    "cursor": "taps on 'follow'",
+    "position": "chest"
+   },
+   "characteristics": {
+    "energy": 2,
+    "attention": "secondary",
+    "register": [
+     "informational",
+     "editorial",
+     "playful"
+    ],
+    "emotion": [
+     "clear",
+     "confident",
+     "fun"
+    ]
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "the ask shown as the real interaction",
+   "confidence": 0.9,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-creator-edit-structure-chapter-cards",
+   "technique_id": "structure-chapter-cards",
+   "category": "structure",
+   "source_reference_id": "creator-edit",
+   "name": "Chapter card per item, speaker blurred behind",
+   "timestamps": [
+    {
+     "start": 10.0,
+     "end": 11.3
+    },
+    {
+     "start": 30.3,
+     "end": 31.3
+    },
+    {
+     "start": 44.0,
+     "end": 45.3
+    }
+   ],
+   "frames": [
+    "10.0s",
+    "30.33s",
+    "44.0s"
+   ],
+   "parameters": {
+    "reel_context": {
+     "shot_median_s": 32.3,
+     "cuts_per_10s": 0.15,
+     "cuts_first_3s": 0,
+     "changes_per_10s": 2.32,
+     "cutaway_share": 0.503
+    },
+    "duration_s": 1.3,
+    "lead": "Step (italic serif)",
+    "numeral": "01-03 theme gradient ~380 px",
+    "pills": "progress 01 02 03",
+    "label": "spaced caps",
+    "background": "speaker blurred ~26 px, darkened"
+   },
+   "characteristics": {
+    "energy": 2,
+    "attention": "primary",
+    "register": [
+     "informational"
+    ],
+    "emotion": [
+     "clear"
+    ]
+   },
+   "applies_when": [
+    "list_content"
+   ],
+   "with": [
+    "rcp-creator-edit-transition-blur-into-card",
+    "rcp-creator-edit-structure-breadcrumb"
+   ],
+   "reason": "announce each setting so the viewer knows where they are in the list",
+   "confidence": 0.9,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "measured",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-creator-edit-transition-blur-into-card",
+   "technique_id": "transition-blur-into-card",
+   "category": "transition",
+   "source_reference_id": "creator-edit",
+   "name": "Cards enter with a blur from the speaker",
+   "timestamps": [
+    {
+     "start": 10.0,
+     "end": 11.3
+    }
+   ],
+   "frames": [
+    "10.0s"
+   ],
+   "parameters": {
+    "visual_changes_at": [
+     10.0,
+     11.33
+    ],
+    "duration_s": 1.3,
+    "blur_px": 26,
+    "in_s": 0.4,
+    "out_s": 0.4
+   },
+   "characteristics": {
+    "energy": 1,
+    "attention": "ambient",
+    "register": [
+     "informational",
+     "editorial",
+     "cinematic"
+    ],
+    "emotion": [
+     "calm",
+     "clear",
+     "confident",
+     "luxurious"
+    ]
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "the speaker stays present under the card",
+   "confidence": 0.8,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "measured",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-creator-edit-structure-breadcrumb",
+   "technique_id": "structure-breadcrumb",
+   "category": "structure",
+   "source_reference_id": "creator-edit",
+   "name": "Breadcrumb keeps the viewer oriented",
+   "timestamps": [
+    {
+     "start": 12.0,
+     "end": 64.0
+    }
+   ],
+   "frames": [
+    "12.0s",
+    "33.2s"
+   ],
+   "parameters": {
+    "reel_context": {
+     "shot_median_s": 32.3,
+     "cuts_per_10s": 0.15,
+     "cuts_first_3s": 0,
+     "changes_per_10s": 2.32,
+     "cutaway_share": 0.503
+    },
+    "duration_s": 52.0,
+    "format": "01 // LABEL",
+    "type": "spaced caps",
+    "position": "top of safe zone"
+   },
+   "characteristics": {
+    "energy": 1,
+    "attention": "ambient",
+    "register": [
+     "informational"
+    ],
+    "emotion": [
+     "calm",
+     "clear"
+    ]
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "keeps the viewer oriented inside a chapter",
+   "confidence": 0.8,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "measured",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-creator-edit-graphics-level-meter",
+   "technique_id": "graphics-level-meter",
+   "category": "graphics",
+   "source_reference_id": "creator-edit",
+   "name": "A level that moves on its word",
+   "timestamps": [
+    {
+     "start": 11.0,
+     "end": 14.0
+    },
+    {
+     "start": 33.0,
+     "end": 35.0
+    }
+   ],
+   "frames": [
+    "11.2s",
+    "33.2s"
+   ],
+   "parameters": {
+    "duration_s": 2.5,
+    "volume": "75 -> 100 %",
+    "battery": "80 -> 19 %, green to red",
+    "count": "number counts with the bar"
+   },
+   "characteristics": {
+    "energy": 2,
+    "attention": "secondary",
+    "register": [
+     "informational"
+    ],
+    "emotion": [
+     "clear"
+    ]
+   },
+   "applies_when": [
+    "spoken_levels"
+   ],
+   "with": [
+    "rcp-creator-edit-colour-real-world-semantics"
+   ],
+   "reason": "volume full and battery drain are levels; a moving number proves the claim",
+   "confidence": 0.9,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-creator-edit-graphics-ui-demo",
+   "technique_id": "graphics-ui-demo",
+   "category": "graphics",
+   "source_reference_id": "creator-edit",
+   "name": "Show the steps on a UI panel",
+   "timestamps": [
+    {
+     "start": 16.0,
+     "end": 28.0
+    },
+    {
+     "start": 33.0,
+     "end": 40.0
+    },
+    {
+     "start": 47.0,
+     "end": 53.0
+    }
+   ],
+   "frames": [
+    "16.5s",
+    "25.5s",
+    "47.0s"
+   ],
+   "parameters": {
+    "duration_s": 8.33,
+    "surface": "fluted theme-hue gradient",
+    "panel": "near-white, 780 px, rounded",
+    "steps": "type in search -> tap row -> toggle",
+    "cursor": "white arrow, taps on the word",
+    "captions": "docked as the panel heading"
+   },
+   "characteristics": {
+    "energy": 2,
+    "attention": "primary",
+    "register": [
+     "informational"
+    ],
+    "emotion": [
+     "clear"
+    ]
+   },
+   "applies_when": [
+    "tutorial_steps"
+   ],
+   "with": [
+    "rcp-creator-edit-caption-dock-on-demo",
+    "rcp-creator-edit-colour-theme-from-footage"
+   ],
+   "reason": "the speaker names a path in Settings; showing it lets the viewer copy it",
+   "confidence": 0.9,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-creator-edit-caption-dock-on-demo",
+   "technique_id": "caption-dock-on-demo",
+   "category": "caption",
+   "source_reference_id": "creator-edit",
+   "name": "Captions dock as the card's heading",
+   "timestamps": [
+    {
+     "start": 16.0,
+     "end": 28.0
+    }
+   ],
+   "frames": [
+    "16.5s",
+    "25.5s"
+   ],
+   "parameters": {
+    "class": "heavy condensed caps for headers and numerals; clean sans for captions and UI; italic serif for one key word; spaced caps for breadcrumbs",
+    "case": "as-spoken",
+    "words_per_card": 2,
+    "position": "between breadcrumb and panel",
+    "animation": "pop",
+    "duration_s": 12.0,
+    "style": "sans + italic serif key word"
+   },
+   "characteristics": {
+    "energy": 0,
+    "attention": "ambient",
+    "register": [
+     "informational"
+    ],
+    "emotion": [
+     "clear"
+    ]
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "the spoken step names the screen",
+   "confidence": 0.9,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "judged",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-creator-edit-graphics-waveform-on-sound",
+   "technique_id": "graphics-waveform-on-sound",
+   "category": "graphics",
+   "source_reference_id": "creator-edit",
+   "name": "Waveform when sound is heard",
+   "timestamps": [
+    {
+     "start": 26.0,
+     "end": 28.0
+    }
+   ],
+   "frames": [
+    "27.0s"
+   ],
+   "parameters": {
+    "duration_s": 2.0,
+    "style": "orange waveform across the chest"
+   },
+   "characteristics": {
+    "energy": 2,
+    "attention": "secondary",
+    "register": [
+     "informational",
+     "playful"
+    ],
+    "emotion": [
+     "clear",
+     "fun"
+    ]
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "sound becomes visible",
+   "confidence": 0.7,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-creator-edit-graphics-toggle-tiles",
+   "technique_id": "graphics-toggle-tiles",
+   "category": "graphics",
+   "source_reference_id": "creator-edit",
+   "name": "Switches flip on their word",
+   "timestamps": [
+    {
+     "start": 40.0,
+     "end": 43.0
+    }
+   ],
+   "frames": [
+    "40.0s",
+    "42.0s"
+   ],
+   "parameters": {
+    "duration_s": 3.0,
+    "tiles": "Wi-Fi, Bluetooth",
+    "false": "red slash + OFF badge on the word"
+   },
+   "characteristics": {
+    "energy": 2,
+    "attention": "secondary",
+    "register": [
+     "informational"
+    ],
+    "emotion": [
+     "clear"
+    ]
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "turning things off is a physical act",
+   "confidence": 0.9,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-creator-edit-graphics-tap-actions",
+   "technique_id": "graphics-tap-actions",
+   "category": "graphics",
+   "source_reference_id": "creator-edit",
+   "name": "Like and save pressed by a cursor",
+   "timestamps": [
+    {
+     "start": 45.6,
+     "end": 47.0
+    },
+    {
+     "start": 57.0,
+     "end": 59.0
+    }
+   ],
+   "frames": [
+    "45.6s",
+    "57.0s"
+   ],
+   "parameters": {
+    "duration_s": 1.7,
+    "buttons": "like, save (share at the end)",
+    "press": "fills theme hue",
+    "cursor": true
+   },
+   "characteristics": {
+    "energy": 2,
+    "attention": "secondary",
+    "register": [
+     "informational",
+     "playful"
+    ],
+    "emotion": [
+     "clear",
+     "fun"
+    ]
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "the viewer copies the gesture",
+   "confidence": 0.85,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-creator-edit-transition-flash-into-chapter",
+   "technique_id": "transition-flash-into-chapter",
+   "category": "transition",
+   "source_reference_id": "creator-edit",
+   "name": "Theme-colour flash into a new chapter",
+   "timestamps": [
+    {
+     "start": 47.6,
+     "end": 47.6
+    }
+   ],
+   "frames": [
+    "47.6s"
+   ],
+   "parameters": {
+    "visual_changes_at": [
+     47.67
+    ],
+    "duration_s": 0.0,
+    "colour": "theme deep",
+    "frames": 3
+   },
+   "characteristics": {
+    "energy": 3,
+    "attention": "secondary",
+    "register": [
+     "informational",
+     "playful"
+    ],
+    "emotion": [
+     "clear",
+     "energetic",
+     "fun",
+     "urgent"
+    ]
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "a chapter change felt, not just seen",
+   "confidence": 0.6,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "measured",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-creator-edit-transition-whip-slide",
+   "technique_id": "transition-whip-slide",
+   "category": "transition",
+   "source_reference_id": "creator-edit",
+   "name": "Whip or slide between scenes",
+   "timestamps": [
+    {
+     "start": 45.6,
+     "end": 45.6
+    }
+   ],
+   "frames": [
+    "45.6s"
+   ],
+   "parameters": {
+    "visual_changes_at": [
+     45.33
+    ],
+    "duration_s": 0.0,
+    "direction": "horizontal",
+    "motion_blur": true
+   },
+   "characteristics": {
+    "energy": 3,
+    "attention": "secondary",
+    "register": [
+     "playful",
+     "informational"
+    ],
+    "emotion": [
+     "clear",
+     "energetic",
+     "fun",
+     "urgent"
+    ]
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "card hands back to the speaker with momentum",
+   "confidence": 0.6,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "measured",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-creator-edit-graphics-lock-screen-demo",
+   "technique_id": "graphics-lock-screen-demo",
+   "category": "graphics",
+   "source_reference_id": "creator-edit",
+   "name": "Phone lock-screen demo",
+   "timestamps": [
+    {
+     "start": 50.0,
+     "end": 53.0
+    }
+   ],
+   "frames": [
+    "50.0s",
+    "52.0s"
+   ],
+   "parameters": {
+    "duration_s": 3.0,
+    "device": "phone frame",
+    "screen": "10:24 lock screen, notification",
+    "effect": "edge lighting"
+   },
+   "characteristics": {
+    "energy": 2,
+    "attention": "primary",
+    "register": [
+     "informational"
+    ],
+    "emotion": [
+     "clear"
+    ]
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "the feature lives on the lock screen",
+   "confidence": 0.8,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-creator-edit-structure-recap-checklist",
+   "technique_id": "structure-recap-checklist",
+   "category": "structure",
+   "source_reference_id": "creator-edit",
+   "name": "Recap checklist closes the list",
+   "timestamps": [
+    {
+     "start": 54.0,
+     "end": 56.0
+    }
+   ],
+   "frames": [
+    "54.0s",
+    "55.0s"
+   ],
+   "parameters": {
+    "reel_context": {
+     "shot_median_s": 32.3,
+     "cuts_per_10s": 0.15,
+     "cuts_first_3s": 0,
+     "changes_per_10s": 2.32,
+     "cutaway_share": 0.503
+    },
+    "duration_s": 2.0,
+    "items": 3,
+    "style": "white pills, theme check",
+    "stagger": "on each item's word"
+   },
+   "characteristics": {
+    "energy": 2,
+    "attention": "primary",
+    "register": [
+     "informational"
+    ],
+    "emotion": [
+     "clear"
+    ]
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "the viewer leaves with the whole list",
+   "confidence": 0.85,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "measured",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-creator-edit-structure-bookend",
+   "technique_id": "structure-bookend",
+   "category": "structure",
+   "source_reference_id": "creator-edit",
+   "name": "Bookend the promise",
+   "timestamps": [
+    {
+     "start": 55.0,
+     "end": 64.0
+    }
+   ],
+   "frames": [
+    "55.0s",
+    "62.0s"
+   ],
+   "parameters": {
+    "reel_context": {
+     "shot_median_s": 32.3,
+     "cuts_per_10s": 0.15,
+     "cuts_first_3s": 0,
+     "changes_per_10s": 2.32,
+     "cutaway_share": 0.503
+    },
+    "duration_s": 9.0,
+    "returns": "the 3 SETTINGS header"
+   },
+   "characteristics": {
+    "energy": 2,
+    "attention": "secondary",
+    "register": [
+     "informational",
+     "editorial"
+    ],
+    "emotion": [
+     "clear",
+     "confident"
+    ]
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "closes the loop the hook opened",
+   "confidence": 0.8,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "measured",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-creator-edit-caption-serif-accent-latin",
+   "technique_id": "caption-serif-accent-latin",
+   "category": "caption",
+   "source_reference_id": "creator-edit",
+   "name": "Italic serif for the key word (Latin script)",
+   "timestamps": [
+    {
+     "start": 7.3,
+     "end": 7.3
+    },
+    {
+     "start": 45.6,
+     "end": 45.6
+    }
+   ],
+   "frames": [
+    "7.3s",
+    "45.6s"
+   ],
+   "parameters": {
+    "class": "heavy condensed caps for headers and numerals; clean sans for captions and UI; italic serif for one key word; spaced caps for breadcrumbs",
+    "case": "as-spoken",
+    "words_per_card": 2,
+    "position": "lower middle on the speaker, docked above the panel on demos",
+    "animation": "pop",
+    "duration_s": 0.0,
+    "key_word": "italic serif, accent colour, ~18% larger",
+    "rest": "clean sans, lowercase"
+   },
+   "characteristics": {
+    "energy": 0,
+    "attention": "secondary",
+    "register": [
+     "editorial",
+     "cinematic"
+    ],
+    "emotion": [
+     "calm",
+     "confident",
+     "luxurious"
+    ]
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "one word carries the point",
+   "confidence": 0.85,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "judged",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-creator-edit-colour-theme-from-footage",
+   "technique_id": "colour-theme-from-footage",
+   "category": "colour",
+   "source_reference_id": "creator-edit",
+   "name": "One theme hue chosen from the footage",
+   "timestamps": [
+    {
+     "start": 7.0,
+     "end": 64.0
+    }
+   ],
+   "frames": [
+    "7.3s",
+    "16.5s",
+    "40.0s"
+   ],
+   "parameters": {
+    "palette": [
+     "#322925",
+     "#817B72",
+     "#DA6B29"
+    ],
+    "grade_notes": "Cool grey wall graded darker with a strong vignette; one orange carries header numeral, chips, toggles, buttons and the fluted card surface; phone colours kept for battery and toggles",
+    "duration_s": 57.0,
+    "hue": "orange",
+    "against": "cool grey wall"
+   },
+   "characteristics": {
+    "energy": 0,
+    "attention": "invisible",
+    "register": [],
+    "emotion": []
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "one hue ties every graphic",
+   "confidence": 0.85,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "judged",
+     "measured",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-creator-edit-colour-vignette-flat-light",
+   "technique_id": "colour-vignette-flat-light",
+   "category": "colour",
+   "source_reference_id": "creator-edit",
+   "name": "Vignette on flat light",
+   "timestamps": [
+    {
+     "start": 0.0,
+     "end": 64.0
+    }
+   ],
+   "frames": [
+    "1.5s",
+    "11.2s"
+   ],
+   "parameters": {
+    "palette": [
+     "#322925",
+     "#817B72",
+     "#DA6B29"
+    ],
+    "grade_notes": "Cool grey wall graded darker with a strong vignette; one orange carries header numeral, chips, toggles, buttons and the fluted card surface; phone colours kept for battery and toggles",
+    "duration_s": 64.0,
+    "strength": "strong",
+    "edges": "darkened"
+   },
+   "characteristics": {
+    "energy": 1,
+    "attention": "ambient",
+    "register": [
+     "editorial",
+     "cinematic"
+    ],
+    "emotion": [
+     "calm",
+     "confident",
+     "luxurious"
+    ]
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "the face leads on a flat-lit wall",
+   "confidence": 0.8,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "judged",
+     "measured",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-creator-edit-colour-real-world-semantics",
+   "technique_id": "colour-real-world-semantics",
+   "category": "colour",
+   "source_reference_id": "creator-edit",
+   "name": "Real-world colours keep their meaning",
+   "timestamps": [
+    {
+     "start": 33.0,
+     "end": 43.0
+    }
+   ],
+   "frames": [
+    "33.2s",
+    "40.0s"
+   ],
+   "parameters": {
+    "palette": [
+     "#322925",
+     "#817B72",
+     "#DA6B29"
+    ],
+    "grade_notes": "Cool grey wall graded darker with a strong vignette; one orange carries header numeral, chips, toggles, buttons and the fluted card surface; phone colours kept for battery and toggles",
+    "duration_s": 10.0,
+    "battery": "green -> red",
+    "toggles": "red OFF"
+   },
+   "characteristics": {
+    "energy": 0,
+    "attention": "invisible",
+    "register": [
+     "informational"
+    ],
+    "emotion": [
+     "clear"
+    ]
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "states read instantly",
+   "confidence": 0.8,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "judged",
+     "measured",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-creator-edit-graphics-handle-signature",
+   "technique_id": "graphics-handle-signature",
+   "category": "graphics",
+   "source_reference_id": "creator-edit",
+   "name": "Quiet handle signature",
+   "timestamps": [
+    {
+     "start": 0.0,
+     "end": 64.0
+    }
+   ],
+   "frames": [
+    "1.5s",
+    "11.2s"
+   ],
+   "parameters": {
+    "duration_s": 64.0,
+    "text": "@handle",
+    "opacity": 0.55,
+    "position": "mid-right"
+   },
+   "characteristics": {
+    "energy": 0,
+    "attention": "ambient",
+    "register": [],
+    "emotion": []
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "quiet signature",
+   "confidence": 0.7,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-creator-edit-typography-type-roles",
+   "technique_id": "typography-type-roles",
+   "category": "typography",
+   "source_reference_id": "creator-edit",
+   "name": "Type has roles",
+   "timestamps": [
+    {
+     "start": 0.0,
+     "end": 64.0
+    }
+   ],
+   "frames": [
+    "1.5s",
+    "16.5s",
+    "25.5s"
+   ],
+   "parameters": {
+    "class": "heavy condensed caps for headers and numerals; clean sans for captions and UI; italic serif for one key word; spaced caps for breadcrumbs",
+    "case": "as-spoken",
+    "words_per_card": 2,
+    "position": "lower middle on the speaker, docked above the panel on demos",
+    "animation": "pop",
+    "duration_s": 64.0,
+    "display": "condensed caps",
+    "ui": "clean sans",
+    "accent": "italic serif",
+    "labels": "spaced caps"
+   },
+   "characteristics": {
+    "energy": 0,
+    "attention": "invisible",
+    "register": [],
+    "emotion": []
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "each family keeps one job",
+   "confidence": 0.8,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "judged",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-creator-edit-typography-condensed-display",
+   "technique_id": "typography-condensed-display",
+   "category": "typography",
+   "source_reference_id": "creator-edit",
+   "name": "Condensed heavy display for headers",
+   "timestamps": [
+    {
+     "start": 3.0,
+     "end": 10.0
+    }
+   ],
+   "frames": [
+    "3.0s",
+    "10.0s"
+   ],
+   "parameters": {
+    "class": "heavy condensed caps for headers and numerals; clean sans for captions and UI; italic serif for one key word; spaced caps for breadcrumbs",
+    "case": "upper",
+    "words_per_card": 2,
+    "position": "lower middle on the speaker, docked above the panel on demos",
+    "animation": "pop",
+    "duration_s": 7.0,
+    "use": "header and numerals"
+   },
+   "characteristics": {
+    "energy": 2,
+    "attention": "ambient",
+    "register": [
+     "informational",
+     "editorial",
+     "playful"
+    ],
+    "emotion": [
+     "clear",
+     "confident",
+     "fun"
+    ]
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "big words fit above the head",
+   "confidence": 0.8,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "judged",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  }
+ ]
+}

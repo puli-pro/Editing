@@ -1,0 +1,5195 @@
+[
+ {
+  "id": "rel-0001",
+  "from": "rcp-creator-edit-graphics-level-meter",
+  "to": "rcp-creator-edit-colour-real-world-semantics",
+  "level": "recipe",
+  "type": "complements",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.5,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "source": "ref:creator-edit",
+    "relation": "used together",
+    "reason": "volume full and battery drain are levels; a moving number proves the claim"
+   }
+  ]
+ },
+ {
+  "id": "rel-0002",
+  "from": "rcp-creator-edit-graphics-ui-demo",
+  "to": "rcp-creator-edit-caption-dock-on-demo",
+  "level": "recipe",
+  "type": "complements",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.5,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "source": "ref:creator-edit",
+    "relation": "used together",
+    "reason": "the speaker names a path in Settings; showing it lets the viewer copy it"
+   }
+  ]
+ },
+ {
+  "id": "rel-0003",
+  "from": "rcp-creator-edit-graphics-ui-demo",
+  "to": "rcp-creator-edit-colour-theme-from-footage",
+  "level": "recipe",
+  "type": "complements",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.5,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "source": "ref:creator-edit",
+    "relation": "used together",
+    "reason": "the speaker names a path in Settings; showing it lets the viewer copy it"
+   }
+  ]
+ },
+ {
+  "id": "rel-0004",
+  "from": "rcp-creator-edit-hook-number-promise-header",
+  "to": "rcp-creator-edit-hook-word-swap-names",
+  "level": "recipe",
+  "type": "complements",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.5,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "source": "ref:creator-edit",
+    "relation": "used together",
+    "reason": "the number is the promise; holding it keeps the viewer counting"
+   }
+  ]
+ },
+ {
+  "id": "rel-0005",
+  "from": "rcp-creator-edit-hook-number-promise-header",
+  "to": "rcp-creator-edit-structure-bookend",
+  "level": "recipe",
+  "type": "complements",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.5,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "source": "ref:creator-edit",
+    "relation": "used together",
+    "reason": "the number is the promise; holding it keeps the viewer counting"
+   }
+  ]
+ },
+ {
+  "id": "rel-0006",
+  "from": "rcp-creator-edit-structure-chapter-cards",
+  "to": "rcp-creator-edit-structure-breadcrumb",
+  "level": "recipe",
+  "type": "complements",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.5,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "source": "ref:creator-edit",
+    "relation": "used together",
+    "reason": "announce each setting so the viewer knows where they are in the list"
+   }
+  ]
+ },
+ {
+  "id": "rel-0007",
+  "from": "rcp-creator-edit-structure-chapter-cards",
+  "to": "rcp-creator-edit-transition-blur-into-card",
+  "level": "recipe",
+  "type": "complements",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.5,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "source": "ref:creator-edit",
+    "relation": "used together",
+    "reason": "announce each setting so the viewer knows where they are in the list"
+   }
+  ]
+ },
+ {
+  "id": "rel-0008",
+  "from": "caption-alert-tag",
+  "to": "caption-serif-accent-latin",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": 0.2,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "6.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0009",
+  "from": "caption-alert-tag",
+  "to": "colour-theme-from-footage",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "6.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0010",
+  "from": "caption-alert-tag",
+  "to": "graphics-follow-profile",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.2
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "6.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0011",
+  "from": "caption-alert-tag",
+  "to": "hook-number-promise-header",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "7.3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0012",
+  "from": "caption-colour-accent",
+  "to": "caption-serif-accent-latin",
+  "level": "technique",
+  "type": "conflicts",
+  "dimensions": {
+   "pacing": null,
+   "typography": -0.8,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": -1.0,
+  "confidence": 0.8,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "conflicts"
+   }
+  ]
+ },
+ {
+  "id": "rel-0013",
+  "from": "caption-dock-on-demo",
+  "to": "colour-theme-from-footage",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "16.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0014",
+  "from": "caption-dock-on-demo",
+  "to": "graphics-ui-demo",
+  "level": "technique",
+  "type": "complements",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.6,
+  "confidence": 0.6,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "pairs_with"
+   },
+   {
+    "source": "library",
+    "note": "pairs_with"
+   }
+  ]
+ },
+ {
+  "id": "rel-0015",
+  "from": "caption-dock-on-demo",
+  "to": "graphics-ui-demo",
+  "level": "technique",
+  "type": "complements",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "16-28s, 33-40s, 47-53s",
+    "reason": "the speaker names a path in Settings; showing it lets the viewer copy it",
+    "relation": "used together",
+    "source": "ref:creator-edit"
+   },
+   {
+    "at": "16s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0016",
+  "from": "caption-dock-on-demo",
+  "to": "graphics-ui-demo",
+  "level": "technique",
+  "type": "requires",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.8,
+  "confidence": 0.8,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "caption-dock-on-demo needs graphics-ui-demo (or another of its requires)"
+   }
+  ]
+ },
+ {
+  "id": "rel-0017",
+  "from": "caption-dock-on-demo",
+  "to": "graphics-waveform-on-sound",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "25.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0018",
+  "from": "caption-dock-on-demo",
+  "to": "typography-type-roles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "16.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0019",
+  "from": "caption-key-word-only",
+  "to": "structure-claim-cutaway",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "16.47s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-after"
+   }
+  ]
+ },
+ {
+  "id": "rel-0020",
+  "from": "caption-serif-accent-latin",
+  "to": "caption-colour-accent",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": null,
+   "typography": -0.8,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot caption.emphasis: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0021",
+  "from": "caption-serif-accent-latin",
+  "to": "colour-theme-from-footage",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "7.3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0022",
+  "from": "caption-serif-accent-latin",
+  "to": "graphics-follow-profile",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.6
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "7.3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0023",
+  "from": "caption-serif-accent-latin",
+  "to": "graphics-tap-actions",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "45.6s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0024",
+  "from": "caption-serif-accent-latin",
+  "to": "graphics-ui-demo",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "47s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0025",
+  "from": "caption-serif-accent-latin",
+  "to": "hook-number-promise-header",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "7.3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0026",
+  "from": "caption-serif-accent-latin",
+  "to": "structure-chapter-cards",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "45.3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0027",
+  "from": "caption-serif-accent-latin",
+  "to": "transition-whip-slide",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "45.6s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0028",
+  "from": "caption-small-sentence-case",
+  "to": "colour-dark-ground-white-type",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "2.25s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-claude"
+   }
+  ]
+ },
+ {
+  "id": "rel-0029",
+  "from": "caption-small-sentence-case",
+  "to": "colour-theme-from-footage",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "0.97s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-chips"
+   }
+  ]
+ },
+ {
+  "id": "rel-0030",
+  "from": "caption-small-sentence-case",
+  "to": "graphics-spec-chip",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "2.4s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-chips"
+   }
+  ]
+ },
+ {
+  "id": "rel-0031",
+  "from": "caption-small-sentence-case",
+  "to": "hook-behind-head-headline",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "0.75s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-claude"
+   }
+  ]
+ },
+ {
+  "id": "rel-0032",
+  "from": "caption-small-sentence-case",
+  "to": "hook-flash-word-card",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "0s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-chips"
+   }
+  ]
+ },
+ {
+  "id": "rel-0033",
+  "from": "caption-small-sentence-case",
+  "to": "hook-floating-cards-around-head",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "1s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-claude"
+   }
+  ]
+ },
+ {
+  "id": "rel-0034",
+  "from": "caption-small-sentence-case",
+  "to": "structure-claim-cutaway",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "2.37s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-chips"
+   }
+  ]
+ },
+ {
+  "id": "rel-0035",
+  "from": "caption-small-sentence-case",
+  "to": "typography-type-roles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "2.25s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-claude"
+   }
+  ]
+ },
+ {
+  "id": "rel-0036",
+  "from": "colour-dark-ground-white-type",
+  "to": "hook-behind-head-headline",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "0.75s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-claude"
+   }
+  ]
+ },
+ {
+  "id": "rel-0037",
+  "from": "colour-dark-ground-white-type",
+  "to": "hook-floating-cards-around-head",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "0s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-claude"
+   }
+  ]
+ },
+ {
+  "id": "rel-0038",
+  "from": "colour-dark-ground-white-type",
+  "to": "typography-type-roles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "0s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-claude"
+   }
+  ]
+ },
+ {
+  "id": "rel-0039",
+  "from": "colour-real-world-semantics",
+  "to": "colour-theme-from-footage",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "40s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0040",
+  "from": "colour-real-world-semantics",
+  "to": "graphics-level-meter",
+  "level": "technique",
+  "type": "complements",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "11-14s, 33-35s",
+    "reason": "volume full and battery drain are levels; a moving number proves the claim",
+    "relation": "used together",
+    "source": "ref:creator-edit"
+   },
+   {
+    "at": "33s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0041",
+  "from": "colour-real-world-semantics",
+  "to": "graphics-toggle-tiles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "40s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0042",
+  "from": "colour-real-world-semantics",
+  "to": "graphics-ui-demo",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "33s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0043",
+  "from": "colour-real-world-semantics",
+  "to": "structure-breadcrumb",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "33.2s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0044",
+  "from": "colour-real-world-semantics",
+  "to": "structure-chapter-cards",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "44s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0045",
+  "from": "colour-theme-from-footage",
+  "to": "colour-vignette-flat-light",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "64s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0046",
+  "from": "colour-theme-from-footage",
+  "to": "graphics-follow-profile",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "7.3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0047",
+  "from": "colour-theme-from-footage",
+  "to": "graphics-handle-signature",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "64s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0048",
+  "from": "colour-theme-from-footage",
+  "to": "graphics-spec-chip",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "2.73s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-chips"
+   }
+  ]
+ },
+ {
+  "id": "rel-0049",
+  "from": "colour-theme-from-footage",
+  "to": "graphics-toggle-tiles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "40s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0050",
+  "from": "colour-theme-from-footage",
+  "to": "graphics-ui-demo",
+  "level": "technique",
+  "type": "complements",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "16-28s, 33-40s, 47-53s",
+    "reason": "the speaker names a path in Settings; showing it lets the viewer copy it",
+    "relation": "used together",
+    "source": "ref:creator-edit"
+   },
+   {
+    "at": "16s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0051",
+  "from": "colour-theme-from-footage",
+  "to": "hook-flash-word-card",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "0s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-chips"
+   }
+  ]
+ },
+ {
+  "id": "rel-0052",
+  "from": "colour-theme-from-footage",
+  "to": "hook-number-promise-header",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "7.3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0053",
+  "from": "colour-theme-from-footage",
+  "to": "structure-bookend",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "64s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0054",
+  "from": "colour-theme-from-footage",
+  "to": "structure-breadcrumb",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "64s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0055",
+  "from": "colour-theme-from-footage",
+  "to": "structure-claim-cutaway",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "2.37s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-chips"
+   }
+  ]
+ },
+ {
+  "id": "rel-0056",
+  "from": "colour-theme-from-footage",
+  "to": "typography-type-roles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "16.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0057",
+  "from": "colour-vignette-flat-light",
+  "to": "graphics-follow-profile",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.6
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0058",
+  "from": "colour-vignette-flat-light",
+  "to": "graphics-handle-signature",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "1.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0059",
+  "from": "colour-vignette-flat-light",
+  "to": "graphics-level-meter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "11s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0060",
+  "from": "colour-vignette-flat-light",
+  "to": "hook-number-promise-header",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "2.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0061",
+  "from": "colour-vignette-flat-light",
+  "to": "hook-word-swap-names",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": -0.6,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "0s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0062",
+  "from": "colour-vignette-flat-light",
+  "to": "structure-bookend",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "64s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0063",
+  "from": "colour-vignette-flat-light",
+  "to": "structure-breadcrumb",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -0.5
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "12s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0064",
+  "from": "colour-vignette-flat-light",
+  "to": "structure-chapter-cards",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0065",
+  "from": "colour-vignette-flat-light",
+  "to": "transition-blur-into-card",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.5
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0066",
+  "from": "colour-vignette-flat-light",
+  "to": "typography-condensed-display",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.6
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "1.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0067",
+  "from": "colour-vignette-flat-light",
+  "to": "typography-type-roles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "1.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0068",
+  "from": "composition-circle-speaker-on-cards",
+  "to": "hook-paper-card-pip",
+  "level": "technique",
+  "type": "requires",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.8,
+  "confidence": 0.8,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "composition-circle-speaker-on-cards needs hook-paper-card-pip (or another of its requires)"
+   }
+  ]
+ },
+ {
+  "id": "rel-0069",
+  "from": "composition-circle-speaker-on-cards",
+  "to": "structure-section-card-pip",
+  "level": "technique",
+  "type": "requires",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.8,
+  "confidence": 0.8,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "composition-circle-speaker-on-cards needs structure-section-card-pip (or another of its requires)"
+   }
+  ]
+ },
+ {
+  "id": "rel-0070",
+  "from": "composition-cta-in-caption-band",
+  "to": "graphics-follow-chip",
+  "level": "technique",
+  "type": "requires",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.8,
+  "confidence": 0.8,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "composition-cta-in-caption-band needs graphics-follow-chip (or another of its requires)"
+   }
+  ]
+ },
+ {
+  "id": "rel-0071",
+  "from": "composition-cta-in-caption-band",
+  "to": "graphics-follow-profile",
+  "level": "technique",
+  "type": "requires",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.8,
+  "confidence": 0.8,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "composition-cta-in-caption-band needs graphics-follow-profile (or another of its requires)"
+   }
+  ]
+ },
+ {
+  "id": "rel-0072",
+  "from": "composition-cta-in-caption-band",
+  "to": "graphics-tap-actions",
+  "level": "technique",
+  "type": "requires",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.8,
+  "confidence": 0.8,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "composition-cta-in-caption-band needs graphics-tap-actions (or another of its requires)"
+   }
+  ]
+ },
+ {
+  "id": "rel-0073",
+  "from": "composition-props-on-chest",
+  "to": "graphics-level-meter",
+  "level": "technique",
+  "type": "complements",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "11-14s, 33-35s",
+    "reason": "volume full and battery drain are levels; a moving number proves the claim",
+    "relation": "used together",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0074",
+  "from": "graphics-follow-profile",
+  "to": "graphics-follow-chip",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot graphics.follow: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0075",
+  "from": "graphics-follow-profile",
+  "to": "graphics-follow-chip",
+  "level": "technique",
+  "type": "conflicts",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": -1.0,
+  "confidence": 0.8,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "conflicts"
+   }
+  ]
+ },
+ {
+  "id": "rel-0076",
+  "from": "graphics-follow-profile",
+  "to": "graphics-handle-signature",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0077",
+  "from": "graphics-follow-profile",
+  "to": "graphics-level-meter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.33
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0078",
+  "from": "graphics-follow-profile",
+  "to": "graphics-tap-actions",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.33
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "60s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0079",
+  "from": "graphics-follow-profile",
+  "to": "hook-number-promise-header",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.33
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "7.3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0080",
+  "from": "graphics-follow-profile",
+  "to": "structure-bookend",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.33
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "63s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0081",
+  "from": "graphics-follow-profile",
+  "to": "structure-breadcrumb",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "63s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0082",
+  "from": "graphics-follow-profile",
+  "to": "structure-chapter-cards",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.33
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0083",
+  "from": "graphics-follow-profile",
+  "to": "transition-blur-into-card",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.2
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0084",
+  "from": "graphics-follow-profile",
+  "to": "typography-condensed-display",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0085",
+  "from": "graphics-follow-profile",
+  "to": "typography-type-roles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "63s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0086",
+  "from": "graphics-handle-signature",
+  "to": "graphics-level-meter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "11s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0087",
+  "from": "graphics-handle-signature",
+  "to": "hook-number-promise-header",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "2.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0088",
+  "from": "graphics-handle-signature",
+  "to": "hook-word-swap-names",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "0s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0089",
+  "from": "graphics-handle-signature",
+  "to": "structure-bookend",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "64s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0090",
+  "from": "graphics-handle-signature",
+  "to": "structure-breadcrumb",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "12s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0091",
+  "from": "graphics-handle-signature",
+  "to": "structure-chapter-cards",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0092",
+  "from": "graphics-handle-signature",
+  "to": "transition-blur-into-card",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0093",
+  "from": "graphics-handle-signature",
+  "to": "typography-condensed-display",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "1.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0094",
+  "from": "graphics-handle-signature",
+  "to": "typography-type-roles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "1.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0095",
+  "from": "graphics-level-meter",
+  "to": "graphics-spec-chip",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot graphics.level: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0096",
+  "from": "graphics-level-meter",
+  "to": "graphics-ui-demo",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "33s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0097",
+  "from": "graphics-level-meter",
+  "to": "hook-number-promise-header",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0098",
+  "from": "graphics-level-meter",
+  "to": "structure-breadcrumb",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "12s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0099",
+  "from": "graphics-level-meter",
+  "to": "structure-chapter-cards",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0100",
+  "from": "graphics-level-meter",
+  "to": "transition-blur-into-card",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0101",
+  "from": "graphics-level-meter",
+  "to": "typography-condensed-display",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.33
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "11s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0102",
+  "from": "graphics-lock-screen-demo",
+  "to": "graphics-ui-demo",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 1.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "53s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0103",
+  "from": "graphics-lock-screen-demo",
+  "to": "structure-recap-checklist",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 1.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "53s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0104",
+  "from": "graphics-spec-chip",
+  "to": "structure-claim-cutaway",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "2.73s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-chips"
+   }
+  ]
+ },
+ {
+  "id": "rel-0105",
+  "from": "graphics-tap-actions",
+  "to": "graphics-ui-demo",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "47s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0106",
+  "from": "graphics-tap-actions",
+  "to": "hook-number-promise-header",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "56s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0107",
+  "from": "graphics-tap-actions",
+  "to": "structure-chapter-cards",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "45.3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0108",
+  "from": "graphics-tap-actions",
+  "to": "structure-recap-checklist",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "57s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0109",
+  "from": "graphics-tap-actions",
+  "to": "transition-flash-into-chapter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "47s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0110",
+  "from": "graphics-tap-actions",
+  "to": "transition-whip-slide",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "45.6s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0111",
+  "from": "graphics-toggle-tiles",
+  "to": "graphics-ui-demo",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "40s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0112",
+  "from": "graphics-toggle-tiles",
+  "to": "structure-chapter-cards",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "44s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0113",
+  "from": "graphics-ui-demo",
+  "to": "graphics-waveform-on-sound",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "25.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0114",
+  "from": "graphics-ui-demo",
+  "to": "structure-breadcrumb",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "33.2s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0115",
+  "from": "graphics-ui-demo",
+  "to": "structure-claim-cutaway",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 0.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot graphics.demo: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0116",
+  "from": "graphics-ui-demo",
+  "to": "structure-recap-checklist",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 1.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "53s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0117",
+  "from": "graphics-ui-demo",
+  "to": "transition-flash-into-chapter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "47s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0118",
+  "from": "graphics-ui-demo",
+  "to": "transition-whip-slide",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "47s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0119",
+  "from": "graphics-ui-demo",
+  "to": "typography-type-roles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "16s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0120",
+  "from": "graphics-waveform-on-sound",
+  "to": "typography-type-roles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "27s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0121",
+  "from": "hook-behind-head-headline",
+  "to": "hook-flash-word-card",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.67
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0122",
+  "from": "hook-behind-head-headline",
+  "to": "hook-floating-cards-around-head",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.5
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0123",
+  "from": "hook-behind-head-headline",
+  "to": "hook-floating-cards-around-head",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.5
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "0.75s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-claude"
+   }
+  ]
+ },
+ {
+  "id": "rel-0124",
+  "from": "hook-behind-head-headline",
+  "to": "hook-uncut-opening-with-word-cards",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.33
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0125",
+  "from": "hook-behind-head-headline",
+  "to": "typography-type-roles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "0.75s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-claude"
+   }
+  ]
+ },
+ {
+  "id": "rel-0126",
+  "from": "hook-flash-word-card",
+  "to": "hook-floating-cards-around-head",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.6
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0127",
+  "from": "hook-floating-cards-around-head",
+  "to": "hook-uncut-opening-with-word-cards",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 0.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "0.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-after"
+   }
+  ]
+ },
+ {
+  "id": "rel-0128",
+  "from": "hook-floating-cards-around-head",
+  "to": "pacing-change-every-hold-limit",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "3.54s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-after"
+   }
+  ]
+ },
+ {
+  "id": "rel-0129",
+  "from": "hook-floating-cards-around-head",
+  "to": "structure-claim-cutaway",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 1.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "3.54s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-after"
+   }
+  ]
+ },
+ {
+  "id": "rel-0130",
+  "from": "hook-floating-cards-around-head",
+  "to": "typography-type-roles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "1s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-claude"
+   }
+  ]
+ },
+ {
+  "id": "rel-0131",
+  "from": "hook-number-promise-header",
+  "to": "hook-behind-head-headline",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0132",
+  "from": "hook-number-promise-header",
+  "to": "hook-flash-word-card",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.6
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0133",
+  "from": "hook-number-promise-header",
+  "to": "hook-floating-cards-around-head",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.33
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0134",
+  "from": "hook-number-promise-header",
+  "to": "hook-paper-card-pip",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.33
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0135",
+  "from": "hook-number-promise-header",
+  "to": "hook-paper-card-pip",
+  "level": "technique",
+  "type": "conflicts",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.33
+  },
+  "score": -1.0,
+  "confidence": 0.8,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "conflicts"
+   },
+   {
+    "source": "library",
+    "note": "conflicts"
+   }
+  ]
+ },
+ {
+  "id": "rel-0136",
+  "from": "hook-number-promise-header",
+  "to": "hook-uncut-opening-with-word-cards",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0137",
+  "from": "hook-number-promise-header",
+  "to": "hook-word-swap-names",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 0.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0138",
+  "from": "hook-number-promise-header",
+  "to": "hook-word-swap-names",
+  "level": "technique",
+  "type": "complements",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 0.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "2.5-10s, 55-64s",
+    "reason": "the number is the promise; holding it keeps the viewer counting",
+    "relation": "used together",
+    "source": "ref:creator-edit"
+   },
+   {
+    "at": "1.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0139",
+  "from": "hook-number-promise-header",
+  "to": "structure-bookend",
+  "level": "technique",
+  "type": "complements",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.33
+  },
+  "score": 0.6,
+  "confidence": 0.6,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "pairs_with"
+   },
+   {
+    "source": "library",
+    "note": "pairs_with"
+   }
+  ]
+ },
+ {
+  "id": "rel-0140",
+  "from": "hook-number-promise-header",
+  "to": "structure-bookend",
+  "level": "technique",
+  "type": "complements",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.33
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "2.5-10s, 55-64s",
+    "reason": "the number is the promise; holding it keeps the viewer counting",
+    "relation": "used together",
+    "source": "ref:creator-edit"
+   },
+   {
+    "at": "55s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0141",
+  "from": "hook-number-promise-header",
+  "to": "structure-breadcrumb",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.33
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "64s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0142",
+  "from": "hook-number-promise-header",
+  "to": "structure-chapter-cards",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 0.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0143",
+  "from": "hook-number-promise-header",
+  "to": "structure-chapter-cards",
+  "level": "technique",
+  "type": "complements",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 0.0
+  },
+  "score": 0.6,
+  "confidence": 0.6,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "pairs_with"
+   },
+   {
+    "source": "library",
+    "note": "pairs_with"
+   }
+  ]
+ },
+ {
+  "id": "rel-0144",
+  "from": "hook-number-promise-header",
+  "to": "structure-recap-checklist",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 0.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "55s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0145",
+  "from": "hook-number-promise-header",
+  "to": "transition-blur-into-card",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.6
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0146",
+  "from": "hook-number-promise-header",
+  "to": "typography-condensed-display",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.33
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "2.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0147",
+  "from": "hook-number-promise-header",
+  "to": "typography-type-roles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "2.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0148",
+  "from": "hook-paper-card-pip",
+  "to": "hook-behind-head-headline",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.5
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0149",
+  "from": "hook-paper-card-pip",
+  "to": "hook-flash-word-card",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.6
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0150",
+  "from": "hook-paper-card-pip",
+  "to": "hook-floating-cards-around-head",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 1.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0151",
+  "from": "hook-paper-card-pip",
+  "to": "hook-uncut-opening-with-word-cards",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 0.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0152",
+  "from": "hook-paper-card-pip",
+  "to": "hook-word-swap-names",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.6
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0153",
+  "from": "hook-slow-cinematic-reveal",
+  "to": "hook-behind-head-headline",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 0.33
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0154",
+  "from": "hook-slow-cinematic-reveal",
+  "to": "hook-flash-word-card",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": -0.6,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0155",
+  "from": "hook-slow-cinematic-reveal",
+  "to": "hook-floating-cards-around-head",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0156",
+  "from": "hook-slow-cinematic-reveal",
+  "to": "hook-number-promise-header",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0157",
+  "from": "hook-slow-cinematic-reveal",
+  "to": "hook-paper-card-pip",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0158",
+  "from": "hook-slow-cinematic-reveal",
+  "to": "hook-uncut-opening-with-word-cards",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0159",
+  "from": "hook-slow-cinematic-reveal",
+  "to": "hook-word-swap-names",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": -0.6,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0160",
+  "from": "hook-slow-cinematic-reveal",
+  "to": "sound-atmospheric-riser",
+  "level": "technique",
+  "type": "complements",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.6,
+  "confidence": 0.6,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "pairs_with"
+   },
+   {
+    "source": "library",
+    "note": "pairs_with"
+   }
+  ]
+ },
+ {
+  "id": "rel-0161",
+  "from": "hook-slow-cinematic-reveal",
+  "to": "typography-elegant-serif-minimal",
+  "level": "technique",
+  "type": "complements",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.33
+  },
+  "score": 0.6,
+  "confidence": 0.6,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "pairs_with"
+   },
+   {
+    "source": "library",
+    "note": "pairs_with"
+   }
+  ]
+ },
+ {
+  "id": "rel-0162",
+  "from": "hook-uncut-opening-with-word-cards",
+  "to": "hook-flash-word-card",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.5
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0163",
+  "from": "hook-uncut-opening-with-word-cards",
+  "to": "hook-floating-cards-around-head",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 0.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0164",
+  "from": "hook-uncut-opening-with-word-cards",
+  "to": "pacing-change-every-hold-limit",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "0s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-after"
+   }
+  ]
+ },
+ {
+  "id": "rel-0165",
+  "from": "hook-uncut-opening-with-word-cards",
+  "to": "structure-claim-cutaway",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 0.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-after"
+   }
+  ]
+ },
+ {
+  "id": "rel-0166",
+  "from": "hook-word-swap-names",
+  "to": "hook-behind-head-headline",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0167",
+  "from": "hook-word-swap-names",
+  "to": "hook-flash-word-card",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 0.2
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0168",
+  "from": "hook-word-swap-names",
+  "to": "hook-floating-cards-around-head",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.6
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0169",
+  "from": "hook-word-swap-names",
+  "to": "hook-uncut-opening-with-word-cards",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0170",
+  "from": "hook-word-swap-names",
+  "to": "typography-condensed-display",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.2
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "1.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0171",
+  "from": "hook-word-swap-names",
+  "to": "typography-type-roles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "0s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0172",
+  "from": "motion-parallax-push",
+  "to": "hook-slow-cinematic-reveal",
+  "level": "technique",
+  "type": "complements",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.6,
+  "confidence": 0.6,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "pairs_with"
+   }
+  ]
+ },
+ {
+  "id": "rel-0173",
+  "from": "motion-parallax-push",
+  "to": "motion-slow-push",
+  "level": "technique",
+  "type": "complements",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": 1.0,
+   "sound": null,
+   "visual": null,
+   "emotion": 0.0
+  },
+  "score": 0.6,
+  "confidence": 0.6,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "pairs_with"
+   }
+  ]
+ },
+ {
+  "id": "rel-0174",
+  "from": "pacing-change-every-hold-limit",
+  "to": "structure-claim-cutaway",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "3.54s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-after"
+   }
+  ]
+ },
+ {
+  "id": "rel-0175",
+  "from": "sound-whoosh-before-card",
+  "to": "graphics-ui-demo",
+  "level": "technique",
+  "type": "requires",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.33
+  },
+  "score": 0.8,
+  "confidence": 0.8,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "sound-whoosh-before-card needs graphics-ui-demo (or another of its requires)"
+   }
+  ]
+ },
+ {
+  "id": "rel-0176",
+  "from": "sound-whoosh-before-card",
+  "to": "hook-paper-card-pip",
+  "level": "technique",
+  "type": "requires",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.33
+  },
+  "score": 0.8,
+  "confidence": 0.8,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "sound-whoosh-before-card needs hook-paper-card-pip (or another of its requires)"
+   }
+  ]
+ },
+ {
+  "id": "rel-0177",
+  "from": "sound-whoosh-before-card",
+  "to": "structure-chapter-cards",
+  "level": "technique",
+  "type": "requires",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.33
+  },
+  "score": 0.8,
+  "confidence": 0.8,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "sound-whoosh-before-card needs structure-chapter-cards (or another of its requires)"
+   }
+  ]
+ },
+ {
+  "id": "rel-0178",
+  "from": "sound-whoosh-before-card",
+  "to": "structure-section-card-pip",
+  "level": "technique",
+  "type": "requires",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.33
+  },
+  "score": 0.8,
+  "confidence": 0.8,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "sound-whoosh-before-card needs structure-section-card-pip (or another of its requires)"
+   }
+  ]
+ },
+ {
+  "id": "rel-0179",
+  "from": "structure-bookend",
+  "to": "hook-number-promise-header",
+  "level": "technique",
+  "type": "requires",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.33
+  },
+  "score": 0.8,
+  "confidence": 0.8,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "structure-bookend needs hook-number-promise-header (or another of its requires)"
+   }
+  ]
+ },
+ {
+  "id": "rel-0180",
+  "from": "structure-bookend",
+  "to": "structure-breadcrumb",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.33
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "64s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0181",
+  "from": "structure-bookend",
+  "to": "structure-recap-checklist",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "54s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0182",
+  "from": "structure-bookend",
+  "to": "typography-type-roles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "64s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0183",
+  "from": "structure-breadcrumb",
+  "to": "structure-chapter-cards",
+  "level": "technique",
+  "type": "complements",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "10-11.3s, 30.3-31.3s, 44-45.3s",
+    "reason": "announce each setting so the viewer knows where they are in the list",
+    "relation": "used together",
+    "source": "ref:creator-edit"
+   },
+   {
+    "at": "11.3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0184",
+  "from": "structure-breadcrumb",
+  "to": "structure-chapter-cards",
+  "level": "technique",
+  "type": "requires",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.8,
+  "confidence": 0.8,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "structure-breadcrumb needs structure-chapter-cards (or another of its requires)"
+   }
+  ]
+ },
+ {
+  "id": "rel-0185",
+  "from": "structure-breadcrumb",
+  "to": "structure-section-card-pip",
+  "level": "technique",
+  "type": "requires",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.33
+  },
+  "score": 0.8,
+  "confidence": 0.8,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "structure-breadcrumb needs structure-section-card-pip (or another of its requires)"
+   }
+  ]
+ },
+ {
+  "id": "rel-0186",
+  "from": "structure-breadcrumb",
+  "to": "transition-blur-into-card",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "11.3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0187",
+  "from": "structure-breadcrumb",
+  "to": "typography-type-roles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "64s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0188",
+  "from": "structure-chapter-cards",
+  "to": "structure-breadcrumb",
+  "level": "technique",
+  "type": "complements",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.6,
+  "confidence": 0.6,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "pairs_with"
+   }
+  ]
+ },
+ {
+  "id": "rel-0189",
+  "from": "structure-chapter-cards",
+  "to": "structure-section-card-pip",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 0.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot structure.chapters: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0190",
+  "from": "structure-chapter-cards",
+  "to": "structure-section-card-pip",
+  "level": "technique",
+  "type": "conflicts",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 0.0
+  },
+  "score": -1.0,
+  "confidence": 0.8,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "conflicts"
+   },
+   {
+    "source": "library",
+    "note": "conflicts"
+   }
+  ]
+ },
+ {
+  "id": "rel-0191",
+  "from": "structure-chapter-cards",
+  "to": "transition-blur-into-card",
+  "level": "technique",
+  "type": "complements",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "10-11.3s, 30.3-31.3s, 44-45.3s",
+    "reason": "announce each setting so the viewer knows where they are in the list",
+    "relation": "used together",
+    "source": "ref:creator-edit"
+   },
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0192",
+  "from": "structure-chapter-cards",
+  "to": "transition-whip-slide",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "45.3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0193",
+  "from": "structure-chapter-cards",
+  "to": "typography-condensed-display",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.33
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0194",
+  "from": "structure-recap-checklist",
+  "to": "structure-chapter-cards",
+  "level": "technique",
+  "type": "requires",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 1.0
+  },
+  "score": 0.8,
+  "confidence": 0.8,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "structure-recap-checklist needs structure-chapter-cards (or another of its requires)"
+   }
+  ]
+ },
+ {
+  "id": "rel-0195",
+  "from": "structure-recap-checklist",
+  "to": "structure-section-card-pip",
+  "level": "technique",
+  "type": "requires",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 0.0
+  },
+  "score": 0.8,
+  "confidence": 0.8,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "structure-recap-checklist needs structure-section-card-pip (or another of its requires)"
+   }
+  ]
+ },
+ {
+  "id": "rel-0196",
+  "from": "transition-blur-into-card",
+  "to": "structure-chapter-cards",
+  "level": "technique",
+  "type": "requires",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.8,
+  "confidence": 0.8,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "transition-blur-into-card needs structure-chapter-cards (or another of its requires)"
+   }
+  ]
+ },
+ {
+  "id": "rel-0197",
+  "from": "transition-blur-into-card",
+  "to": "typography-condensed-display",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.2
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0198",
+  "from": "transition-flash-into-chapter",
+  "to": "structure-chapter-cards",
+  "level": "technique",
+  "type": "complements",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.6,
+  "confidence": 0.6,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "pairs_with"
+   },
+   {
+    "source": "library",
+    "note": "pairs_with"
+   }
+  ]
+ },
+ {
+  "id": "rel-0199",
+  "from": "transition-flash-into-chapter",
+  "to": "structure-chapter-cards",
+  "level": "technique",
+  "type": "requires",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.8,
+  "confidence": 0.8,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "transition-flash-into-chapter needs structure-chapter-cards (or another of its requires)"
+   }
+  ]
+ },
+ {
+  "id": "rel-0200",
+  "from": "transition-flash-into-chapter",
+  "to": "structure-section-card-pip",
+  "level": "technique",
+  "type": "requires",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.6
+  },
+  "score": 0.8,
+  "confidence": 0.8,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "transition-flash-into-chapter needs structure-section-card-pip (or another of its requires)"
+   }
+  ]
+ },
+ {
+  "id": "rel-0201",
+  "from": "typography-condensed-display",
+  "to": "typography-type-roles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "1.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0202",
+  "from": "typography-elegant-serif-minimal",
+  "to": "colour-warm-neutral-luxury",
+  "level": "technique",
+  "type": "complements",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.6,
+  "confidence": 0.6,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "pairs_with"
+   },
+   {
+    "source": "library",
+    "note": "pairs_with"
+   }
+  ]
+ }
+]

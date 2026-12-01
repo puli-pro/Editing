@@ -18,6 +18,7 @@ Durations are estimates. Full detail: [plan.md](plan.md), "Phased build plan".
 | 9 | Adaptive theme and editorial devices (from the creator's own edit) | **Done** (merged 2026-12-02) |
 | 10 | Reference Intelligence v2: the technique library | **Done** (merged 2026-12-02) |
 | 11 | Creative Compatibility Engine and evaluated learning | **Done** (merged 2026-12-02) |
+| 12 | Creative Intelligence Schema v2: recipe atoms, relation graph, blueprints | **Built; awaiting merge** (branch `phase-12-recipes`) |
 
 ## Phase 0
 
@@ -333,6 +334,33 @@ Not done: no reel rendered with behind text (no video this phase, as asked); the
 
 Found while building: the cover first picked a frame with an open mouth (faces are sampled 3x a second; the mouth now has to stay closed across neighbouring samples) and set text over the hair (now placed from the face box, above the head or below the chin, with a fade behind the words).
 Not done: your own golden clips (clean, retake-heavy, noisy) are still not recorded, so the golden set uses the test copy and your first reel.
+
+## Phase 12: Creative Intelligence Schema v2: recipe atoms, relation graph, blueprints (2026-12-02)
+
+### Built
+- [x] Schema doc (`docs/creative-intelligence-schema.md`) and JSON Schemas (`library/schema/`): Reference, Recipe,
+      Technique, Relation, Evaluation, Decision
+- [x] Recipe atoms (`reels refs atomize`, also in `refs extract`): 40 from 4 references, each with id,
+      `source_reference_id`, technique, parameters (measured, judged, carded), timestamps, frames, characteristics
+      (with emotional direction), applies_when, with, reason, provenance, status and metrics; `library/references.json`
+      indexes the untouched references; `reels recipes list|search|show|validate`
+- [x] Relation graph (`reels relations build|show|between|validate`): 202 typed edges (complements, conflicts,
+      requires, alternative, co_occurs), one per basis (validated, observed, curated) plus on-demand predictions
+      scored on six dimensions; selection uses it (validated clashes block)
+- [x] `reels techniques blueprint <slug>`: best recipe per chosen technique for this video, alternatives from other
+      references, word windows from devices and moments, relations with their basis, verify lines
+- [x] Ratings mark the blueprint's recipes adapted / validated
+
+### Verified
+- Unit tests (atomize keeps the reference untouched and links back, parameters from measured/judged/card, best
+  recipe depends on the video, validation, use tracking, relation types and bases, labelled predictions, blueprint
+  windows); the library's recipes and graph validate; blueprint on my-first-reel places header, chapter cards,
+  demo and props on real word windows
+
+### Not done
+- Recipes exist only for the 4 analysed references; the cinematic techniques have none until Reference Reel #001
+  is analysed
+- No video rendered (core development rules)
 
 ## Phase 11: Creative Compatibility Engine and evaluated learning (2026-12-02)
 

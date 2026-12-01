@@ -36,6 +36,7 @@ uv run reels render morning-routine --final
 |---|---|
 | Takes, cuts, story | Claude, from the transcript (`takes_packed.md`) |
 | Colour theme, halo, vignette, grade | `reels look`: measured from this footage |
+| Concrete recipes to adapt | `reels techniques blueprint`: the best creative atom from the reference library for each chosen technique, placed on word windows |
 | Which techniques to use | `reels techniques select`: the video's measured profile matched against `library/techniques/`, judged as a combination against this footage (energy, attention, register, motion) |
 | Beats (secret, reveal, warning...) | `reels moments`: one beat drives zoom, music, sound and caption style |
 | Graphics (chapter cards, props, UI demo, recap, follow) | `reels devices`: what is said, timed on its words |

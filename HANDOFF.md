@@ -92,6 +92,7 @@ editor, for any video, with the creator approving every final render. Telugu, En
 | director pass | seamless audio on picture-only cuts, eased zoom moves, moments (one beat drives zoom, music, sound, type), voice-first mix, speaker circle on cards, adaptive look; art-review fixes; captions may give way to a CTA chip (`band`) |
 | 9 | theme from the footage (whole hue wheel, harmony with the backdrop, vignette on flat light), device library + `reels devices`, 10 word-timed device templates, serif/colour key-word treatment, captions dock on cards, alert-red tag, flash transition |
 | 10 | Reference Intelligence v2: technique library, `reels profile`, `reels techniques select/check/search`, `reels refs extract`, soft-transition measurement, outcomes in `reels learn` |
+| 12 | Creative Intelligence Schema v2 (`docs/creative-intelligence-schema.md`): recipe atoms per reference (`library/recipes/`, `source_reference_id`), reference index, typed relation graph with per-dimension scores and basis (validated/observed/curated/predicted), `reels techniques blueprint`; on branch `phase-12-recipes` |
 | 11 | Creative Compatibility Engine: technique character (energy, attention, register), footage direction (picture motion, picture-led, faceless), combination memory, attention cap, motion consistency, tiers (core > demanded > generic), decision log; evaluated learning (`techniques rate`, `promote`, capped +-25%); references store decisions (at, reason, with, applies_when); 7 cinematic techniques (76 total) |
 
 ### Commands (`uv run reels <command>`; full table in `CLAUDE.md`)
@@ -103,7 +104,8 @@ refs analyze/sheet/extract/aggregate/promote · asr.
 ### How a reel is made now
 `reels ingest` → `reels look` (theme) → `reels techniques select` (profile + recipe) → `reels moments` and
 `reels devices` (beats and graphics the words earn) → Claude writes `plan.md` + `edit_plan.json` following the
-recipe → `reels techniques check` (combination holds together, visual checklist) → `reels plan validate` →
+recipe → `reels techniques blueprint` (recipe atoms to adapt, word windows, relations) →
+`reels techniques check` (combination holds together, visual checklist) → `reels plan validate` →
 (when the user asks) `reels insert` for each device, `reels render --draft`, `reels qa --fix`, frame-qa →
 `reels techniques rate --source review` (frame-review verdicts) → user approves in their terminal →
 `reels render --final` → `reels learn` (corrections) and `reels techniques rate --source human` (the creator's verdict).
@@ -116,12 +118,13 @@ src/reels/  cli doctor env ff paths project winenv maintain look golden lockfile
             plan/    schema load approval qa_patch captions_review inserts moments sfx music devices
             render/  run graph captions_ass loanwords translit insert cover icons devices_html
             qa/      checks drift sheet run
-            refs/    measure cut_sheet aggregate profile techniques
+            refs/    measure cut_sheet aggregate profile techniques recipes relations blueprint
             cutout/  setup run rvm_worker
             learn/   history corrections glossary
 .claude/    settings.json, hooks/, agents/ (frame-qa, insert-builder, ref-analyst), skills/ (reels-plan, reels-edit, reels-style, reels-learn)
 hyperframes/templates/  18 templates (cards, overlays, devices); each has template.json (size, mode, builder, zone)
-library/    techniques/ (the technique library), devices.yaml, moments.yaml, refs/ (reference cards), patterns.md, TEMPLATE.md
+library/    techniques/ (the technique library), recipes/ (creative atoms per reference), relations.json (graph),
+            references.json (reference index), schema/ (JSON Schemas), devices.yaml, moments.yaml, refs/ (cards), patterns.md, TEMPLATE.md
 presets/ platforms/ fonts/ sfx/ music/ learnings/ refs/ (reference media, gitignored) docs/ tests/ scripts/
 ```
 Not in Git: `projects/*` except `_template`, `refs/*/` media, `models/`, `.cache/`, `.env`, `.platform.json`.

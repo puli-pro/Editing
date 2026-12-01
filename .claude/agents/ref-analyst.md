@@ -24,7 +24,8 @@ Write `library/refs/<id>.md` from the template:
   what not to borrow.
 - Link techniques: read `library/techniques/INDEX.md` and list in the front matter `techniques:` every technique
   this reel clearly shows, by id, with `at` (time range), frame evidence, confidence, `reason` (why the editor
-  did it there), `with` (ids composed with it on screen) and `applies_when` (profile signals of footage it suits).
+  did it there), `with` (ids composed with it on screen), `applies_when` (profile signals of footage it suits) and
+  `params` (the concrete values an editor would copy: words, sizes, durations, colour roles, motion).
   Only what the sheet proves. An idea the
   library lacks: a "What to borrow" line without an id, described so it could become a technique (what, when it
   fits, how to see it done well).

@@ -1,4 +1,52 @@
 {
+ "caption-alert-tag|caption-serif-accent-latin": {
+  "observed": [
+   {
+    "at": "6.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-alert-tag|colour-theme-from-footage": {
+  "observed": [
+   {
+    "at": "6.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-alert-tag|graphics-follow-profile": {
+  "observed": [
+   {
+    "at": "6.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-alert-tag|hook-number-promise-header": {
+  "observed": [
+   {
+    "at": "7.3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "caption-dock-on-demo|colour-theme-from-footage": {
   "observed": [
    {
@@ -173,6 +221,18 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "caption-small-sentence-case|graphics-spec-chip": {
+  "observed": [
+   {
+    "at": "2.4s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-chips"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "caption-small-sentence-case|hook-behind-head-headline": {
   "observed": [
    {
@@ -192,6 +252,18 @@
     "reason": "on screen at the same moment",
     "relation": "same moment",
     "source": "ref:santosh-chips"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-small-sentence-case|hook-floating-cards-around-head": {
+  "observed": [
+   {
+    "at": "1s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-claude"
    }
   ],
   "rated_bad": 0,
@@ -323,10 +395,46 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "colour-real-world-semantics|structure-chapter-cards": {
+  "observed": [
+   {
+    "at": "44s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-theme-from-footage|colour-vignette-flat-light": {
+  "observed": [
+   {
+    "at": "64s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "colour-theme-from-footage|graphics-follow-profile": {
   "observed": [
    {
     "at": "7.3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-theme-from-footage|graphics-handle-signature": {
+  "observed": [
+   {
+    "at": "64s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
     "source": "ref:creator-edit"
@@ -377,10 +485,46 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "colour-theme-from-footage|hook-flash-word-card": {
+  "observed": [
+   {
+    "at": "0s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-chips"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "colour-theme-from-footage|hook-number-promise-header": {
   "observed": [
    {
     "at": "7.3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-theme-from-footage|structure-bookend": {
+  "observed": [
+   {
+    "at": "64s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-theme-from-footage|structure-breadcrumb": {
+  "observed": [
+   {
+    "at": "64s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
     "source": "ref:creator-edit"
@@ -405,6 +549,18 @@
   "observed": [
    {
     "at": "16.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-vignette-flat-light|graphics-follow-profile": {
+  "observed": [
+   {
+    "at": "10s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
     "source": "ref:creator-edit"
@@ -453,6 +609,18 @@
   "observed": [
    {
     "at": "0s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-vignette-flat-light|structure-bookend": {
+  "observed": [
+   {
+    "at": "64s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
     "source": "ref:creator-edit"
@@ -533,10 +701,118 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "graphics-follow-profile|graphics-handle-signature": {
+  "observed": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-follow-profile|graphics-level-meter": {
+  "observed": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-follow-profile|graphics-tap-actions": {
+  "observed": [
+   {
+    "at": "60s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "graphics-follow-profile|hook-number-promise-header": {
   "observed": [
    {
     "at": "7.3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-follow-profile|structure-bookend": {
+  "observed": [
+   {
+    "at": "63s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-follow-profile|structure-breadcrumb": {
+  "observed": [
+   {
+    "at": "63s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-follow-profile|structure-chapter-cards": {
+  "observed": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-follow-profile|transition-blur-into-card": {
+  "observed": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-follow-profile|typography-condensed-display": {
+  "observed": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-follow-profile|typography-type-roles": {
+  "observed": [
+   {
+    "at": "63s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
     "source": "ref:creator-edit"
@@ -573,6 +849,18 @@
   "observed": [
    {
     "at": "0s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-handle-signature|structure-bookend": {
+  "observed": [
+   {
+    "at": "64s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
     "source": "ref:creator-edit"
@@ -725,6 +1013,18 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "graphics-lock-screen-demo|structure-recap-checklist": {
+  "observed": [
+   {
+    "at": "53s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "graphics-spec-chip|structure-claim-cutaway": {
   "observed": [
    {
@@ -773,6 +1073,30 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "graphics-tap-actions|structure-recap-checklist": {
+  "observed": [
+   {
+    "at": "57s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-tap-actions|transition-flash-into-chapter": {
+  "observed": [
+   {
+    "at": "47s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "graphics-tap-actions|transition-whip-slide": {
   "observed": [
    {
@@ -789,6 +1113,18 @@
   "observed": [
    {
     "at": "40s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-toggle-tiles|structure-chapter-cards": {
+  "observed": [
+   {
+    "at": "44s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
     "source": "ref:creator-edit"
@@ -989,6 +1325,18 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "hook-number-promise-header|structure-breadcrumb": {
+  "observed": [
+   {
+    "at": "64s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "hook-number-promise-header|structure-chapter-cards": {
   "observed": [
    {
@@ -1049,6 +1397,30 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "hook-uncut-opening-with-word-cards|pacing-change-every-hold-limit": {
+  "observed": [
+   {
+    "at": "0s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-after"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "hook-uncut-opening-with-word-cards|structure-claim-cutaway": {
+  "observed": [
+   {
+    "at": "3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-after"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "hook-word-swap-names|typography-condensed-display": {
   "observed": [
    {
@@ -1085,10 +1457,34 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "structure-bookend|structure-breadcrumb": {
+  "observed": [
+   {
+    "at": "64s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "structure-bookend|structure-recap-checklist": {
   "observed": [
    {
     "at": "54s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "structure-bookend|typography-type-roles": {
+  "observed": [
+   {
+    "at": "64s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
     "source": "ref:creator-edit"
@@ -1107,6 +1503,30 @@
    },
    {
     "at": "11.3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "structure-breadcrumb|transition-blur-into-card": {
+  "observed": [
+   {
+    "at": "11.3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "structure-breadcrumb|typography-type-roles": {
+  "observed": [
+   {
+    "at": "64s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
     "source": "ref:creator-edit"

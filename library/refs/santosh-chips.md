@@ -13,11 +13,11 @@ judged:
   sfx_music: {value: "can't tell from the sheet; the clip has no audio track and no clear beat (tempo confidence 0)", confidence: 0.1, evidence: []}
   replicability: {value: "medium: the chip board and prompt box are simple flat graphics and fit an insert, but the speaker footage has to be shot to leave room for text, and the whole look depends on a fixed violet and grey brand system", confidence: 0.5, evidence: ["2.73s after", "0.97s after", "5.35s before"]}
 techniques:
-  - {id: hook-flash-word-card, confidence: 0.8, evidence: ["0.00s", "0.25s"]}
-  - {id: graphics-spec-chip, confidence: 0.75, evidence: ["2.73s after"]}
-  - {id: structure-claim-cutaway, confidence: 0.75, evidence: ["2.37s CUT", "2.73s after"]}
-  - {id: caption-small-sentence-case, confidence: 0.5, evidence: ["0.97s after"]}
-  - {id: colour-theme-from-footage, confidence: 0.5, evidence: ["2.37s CUT"]}
+  - {id: hook-flash-word-card, confidence: 0.8, evidence: ["0.00s", "0.25s"], params: {duration_s: 0.6, words: 1, ground: "solid brand colour", accents: "white sparkles"}, at: "0-0.6s", reason: "one word stops the scroll before the face"}
+  - {id: graphics-spec-chip, confidence: 0.75, evidence: ["2.73s after"], params: {values: "30fps, 4 frames, -14 LUFS", style: "small tiles", motion: "float in around the words"}, at: "2.4-5.6s", reason: "numbers are the proof"}
+  - {id: structure-claim-cutaway, confidence: 0.75, evidence: ["2.37s CUT", "2.73s after"], params: {board: "light grey paper", duration_s: 3.3}, at: "2.4-5.6s", reason: "a run of numbers needs its own stage"}
+  - {id: caption-small-sentence-case, confidence: 0.5, evidence: ["0.97s after"], params: {words_per_card: "up to 4", case: "as-spoken"}, at: "0.6-2.3s", reason: "captions stay out of the way"}
+  - {id: colour-theme-from-footage, confidence: 0.5, evidence: ["2.37s CUT"], params: {accent: "one saturated violet", against: "neutral grey and white"}, at: "0-7s", reason: "chips read instantly on neutral"}
 ---
 
 # santosh-chips

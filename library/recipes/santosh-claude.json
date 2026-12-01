@@ -1,0 +1,284 @@
+{
+ "source_reference_id": "santosh-claude",
+ "recipes": [
+  {
+   "id": "rcp-santosh-claude-hook-behind-head-headline",
+   "technique_id": "hook-behind-head-headline",
+   "category": "hook",
+   "source_reference_id": "santosh-claude",
+   "name": "Giant headline behind the head",
+   "timestamps": [
+    {
+     "start": 0.75,
+     "end": 1.5
+    }
+   ],
+   "frames": [
+    "0.75s",
+    "1.25s"
+   ],
+   "parameters": {
+    "duration_s": 0.75,
+    "words": 3,
+    "case": "upper",
+    "last_word": "bigger",
+    "position": "upper third behind the head",
+    "build": "word by word"
+   },
+   "characteristics": {
+    "energy": 2,
+    "attention": "primary",
+    "register": [
+     "editorial",
+     "cinematic"
+    ],
+    "emotion": [
+     "calm",
+     "confident",
+     "luxurious"
+    ]
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "the headline reads while the speaker stays in front",
+   "confidence": 0.6,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-santosh-claude-caption-small-sentence-case",
+   "technique_id": "caption-small-sentence-case",
+   "category": "caption",
+   "source_reference_id": "santosh-claude",
+   "name": "Small sentence-case running captions",
+   "timestamps": [
+    {
+     "start": 1.0,
+     "end": 3.0
+    }
+   ],
+   "frames": [
+    "2.25s"
+   ],
+   "parameters": {
+    "class": "heavy condensed sans, all caps, white, one large headline behind the head (the last word set bigger) plus a small separate spoken-word caption line below",
+    "case": "as-spoken",
+    "words_per_card": 3,
+    "position": "chest",
+    "animation": "pop",
+    "caption_band": [
+     0.422,
+     0.453
+    ],
+    "duration_s": 2.0,
+    "separate_from_headline": true
+   },
+   "characteristics": {
+    "energy": 0,
+    "attention": "invisible",
+    "register": [],
+    "emotion": []
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "two layers read at once",
+   "confidence": 0.55,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "judged",
+     "measured",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-santosh-claude-colour-dark-ground-white-type",
+   "technique_id": "colour-dark-ground-white-type",
+   "category": "colour",
+   "source_reference_id": "santosh-claude",
+   "name": "Dark ground, white type",
+   "timestamps": [
+    {
+     "start": 0.0,
+     "end": 3.0
+    }
+   ],
+   "frames": [
+    "0.00s",
+    "1.50s"
+   ],
+   "parameters": {
+    "palette": [
+     "#07090A",
+     "#A6988E",
+     "#352D27"
+    ],
+    "grade_notes": "Dark, near-black background (about half the frame), warm muted skin and beige shirt tones, white type. Contrasty and slightly warm; no purple is visible in this clip despite the note",
+    "duration_s": 3.0,
+    "ground": "near-black",
+    "type": "white"
+   },
+   "characteristics": {
+    "energy": 1,
+    "attention": "ambient",
+    "register": [
+     "editorial",
+     "cinematic"
+    ],
+    "emotion": [
+     "calm",
+     "confident",
+     "luxurious"
+    ]
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "maximum contrast for big type",
+   "confidence": 0.5,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "judged",
+     "measured",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-santosh-claude-typography-type-roles",
+   "technique_id": "typography-type-roles",
+   "category": "typography",
+   "source_reference_id": "santosh-claude",
+   "name": "Type has roles",
+   "timestamps": [
+    {
+     "start": 1.0,
+     "end": 2.25
+    }
+   ],
+   "frames": [
+    "1.00s",
+    "2.25s"
+   ],
+   "parameters": {
+    "class": "heavy condensed sans, all caps, white, one large headline behind the head (the last word set bigger) plus a small separate spoken-word caption line below",
+    "case": "upper",
+    "words_per_card": 3,
+    "position": "headline upper third behind the head; small caption at chest height",
+    "animation": "pop",
+    "caption_band": [
+     0.422,
+     0.453
+    ],
+    "duration_s": 1.25,
+    "headline": "heavy condensed caps",
+    "caption": "small sans"
+   },
+   "characteristics": {
+    "energy": 0,
+    "attention": "invisible",
+    "register": [],
+    "emotion": []
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "hierarchy by role",
+   "confidence": 0.55,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "judged",
+     "measured",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-santosh-claude-hook-floating-cards-around-head",
+   "technique_id": "hook-floating-cards-around-head",
+   "category": "hook",
+   "source_reference_id": "santosh-claude",
+   "name": "Small cards floating around the head",
+   "timestamps": [
+    {
+     "start": 0.0,
+     "end": 0.5
+    }
+   ],
+   "frames": [
+    "0.00s"
+   ],
+   "parameters": {
+    "duration_s": 0.5,
+    "cards": "phone screens fanned behind the speaker"
+   },
+   "characteristics": {
+    "energy": 2,
+    "attention": "primary",
+    "register": [
+     "informational",
+     "editorial"
+    ],
+    "emotion": [
+     "clear",
+     "confident"
+    ]
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "topic shown before it is said",
+   "confidence": 0.6,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  }
+ ]
+}

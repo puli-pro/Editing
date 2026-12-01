@@ -21,8 +21,10 @@ judged:
 # (applies_when: profile signals, src/reels/refs/profile.py). `reels refs extract <ref-id>` turns each into evidence
 # and relations (library/techniques/combinations.json). A technique the library lacks goes in "What to borrow"
 # without an id; extract queues it in library/techniques/inbox.md to be written up.
+# `params:` holds the concrete values an editor would copy (sizes, durations, words, colour roles, motion): they
+# become the parameters of the recipe atom (library/recipes/<ref-id>.json) extracted from this link.
 techniques:
-  - {id: "", at: "0-3s", evidence: [], confidence: 0.0, reason: "", with: [], applies_when: []}
+  - {id: "", at: "0-3s", evidence: [], confidence: 0.0, reason: "", with: [], applies_when: [], params: {}}
 ---
 
 # <ref-id>

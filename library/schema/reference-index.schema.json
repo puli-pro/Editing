@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "reels/reference-index.schema.json",
+  "title": "Reference index entry (library/references.json)",
+  "description": "A queryable summary of one reference; the source of truth stays refs/<id>/measured.json and library/refs/<id>.md.",
+  "type": "object",
+  "required": ["id", "measured_path", "recipe_ids"],
+  "properties": {
+    "id": {"type": "string"}, "note": {"type": "string"},
+    "duration_s": {"type": "number"}, "size": {"type": "array"},
+    "measured_path": {"type": "string"}, "card_path": {"type": ["string", "null"]},
+    "measured": {"type": "object"}, "judged": {"type": "object"},
+    "recipe_ids": {"type": "array", "items": {"type": "string"}}
+  }
+}

@@ -13,11 +13,11 @@ judged:
   sfx_music: {value: "can't tell from the sheet. Measured tempo confidence is 2.58 (under 3), so there is no clear beat; loudness is -14.2 LUFS.", confidence: 0.1, evidence: []}
   replicability: {value: "medium. Overlay captions, hook words and a spoken-line-matched insert are easy; the polished paper-board and UI-mock graphic scenes need custom HyperFrames inserts built per video. Cards in the hook sit around the face, not on it, which fits our nothing-on-the-face rule.", confidence: 0.55, evidence: ["0.50s", "2.75s", "3.90s after", "16.47s CUT"]}
 techniques:
-  - {id: hook-uncut-opening-with-word-cards, confidence: 0.75, evidence: ["0.50s", "1.25s", "1.75s"]}
-  - {id: structure-claim-cutaway, confidence: 0.7, evidence: ["3.54s CUT", "16.47s CUT"]}
-  - {id: caption-key-word-only, confidence: 0.5, evidence: ["16.83s after"]}
-  - {id: pacing-change-every-hold-limit, confidence: 0.7, evidence: ["3.54s CUT", "7.77s CUT"]}
-  - {id: hook-floating-cards-around-head, confidence: 0.75, evidence: ["0.50s", "2.75s"]}
+  - {id: hook-uncut-opening-with-word-cards, confidence: 0.75, evidence: ["0.50s", "1.25s", "1.75s"], params: {cuts_first_3s: 0, words: "LOOK / THE / SAME, one per card, last bigger", captions: "small lowercase underneath"}, at: "0-3s", reason: "energy from overlays, not edits"}
+  - {id: structure-claim-cutaway, confidence: 0.7, evidence: ["3.54s CUT", "16.47s CUT"], params: {boards: "grey paper board, chat window, rule book", back_to_face: "hard cut"}, at: "3.5-4s, 7.8-8.1s, 16.5-17s, 26.6-27s", reason: "each claim gets a picture"}
+  - {id: caption-key-word-only, confidence: 0.5, evidence: ["16.83s after"], params: {tint: "one purple key word"}, at: "16.8s", reason: "one word carries the point"}
+  - {id: pacing-change-every-hold-limit, confidence: 0.7, evidence: ["3.54s CUT", "7.77s CUT"], params: {shot_median_s: 2.5, cuts_per_10s: 3.6}, at: "0-31s", reason: "steady explainer pace"}
+  - {id: hook-floating-cards-around-head, confidence: 0.75, evidence: ["0.50s", "2.75s"], params: {cards: "small phone cards around the head"}, at: "0.5-2.75s", reason: "topic shown around the face"}
 ---
 
 # santosh-after

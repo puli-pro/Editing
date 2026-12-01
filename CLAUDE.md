@@ -33,7 +33,8 @@ This repo turns raw 9:16 talking-head takes into finished Reels/Shorts.
   timing) must read as one composition and be **decided from the content**: subject, motion, words, footage colour.
 - Nothing creative is hard-coded when it can be measured or chosen: the theme comes from the footage (`reels look`),
   devices come from what is said (`reels devices`), placement comes from the face and the free space.
-- Full rules and the device grammar: `docs/creative-direction.md`.
+- Full rules and the device grammar: `docs/creative-direction.md`. Data model (references, recipe atoms,
+  techniques, relations, evaluations, decisions): `docs/creative-intelligence-schema.md`.
 - Creative knowledge accumulates in `library/techniques/` (one structured, evidenced entry per technique). Plan from
   the recipe `reels techniques select` gives for this video, not from memory; check the result with
   `reels techniques check`. New references add evidence (`reels refs extract`), never free-form notes alone.
@@ -60,6 +61,7 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 | `reels techniques select\|check <slug>` | Recipe of techniques this video earns (analysis/techniques.md) / does the plan's combination hold together + qa/visual_checklist.md | 10 |
 | `reels techniques search\|list\|show\|validate\|index\|promote` / `reels refs extract <ref-id>` | Search the technique library, status advice / add a reference's evidence and relations | 10-11 |
 | `reels techniques rate <slug> --good --bad --recipe` | Explicit evaluation (creator or frame review) that the ranking learns from | 11 |
+| `reels techniques blueprint <slug>`, `reels recipes ...`, `reels relations ...`, `reels refs atomize <ref-id>` | Editing blueprint from recipe atoms; creative atoms from references; the relation graph; extract atoms | 12 |
 | `reels devices <slug>` | Suggest editorial devices the words earn (header, chapters, props, UI demo, recap, follow); library/devices.yaml | 9 |
 | `reels learn <slug>` | Record your corrections: plan changes, caption fixes into learnings/glossary.yaml; then `/reels-learn` writes LESSONS.md | 8 |
 | `reels cover <slug> --text "..."` | Reels grid cover: clearest face frame, mouth closed, hook line off the face | 8 |

@@ -1,0 +1,278 @@
+{
+ "source_reference_id": "santosh-chips",
+ "recipes": [
+  {
+   "id": "rcp-santosh-chips-hook-flash-word-card",
+   "technique_id": "hook-flash-word-card",
+   "category": "hook",
+   "source_reference_id": "santosh-chips",
+   "name": "Half-second word card before the face",
+   "timestamps": [
+    {
+     "start": 0.0,
+     "end": 0.6
+    }
+   ],
+   "frames": [
+    "0.00s",
+    "0.25s"
+   ],
+   "parameters": {
+    "duration_s": 0.6,
+    "words": 1,
+    "ground": "solid brand colour",
+    "accents": "white sparkles"
+   },
+   "characteristics": {
+    "energy": 3,
+    "attention": "primary",
+    "register": [
+     "playful",
+     "editorial"
+    ],
+    "emotion": [
+     "confident",
+     "energetic",
+     "fun",
+     "urgent"
+    ]
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "one word stops the scroll before the face",
+   "confidence": 0.8,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-santosh-chips-graphics-spec-chip",
+   "technique_id": "graphics-spec-chip",
+   "category": "graphics",
+   "source_reference_id": "santosh-chips",
+   "name": "Numbers fly in as chips",
+   "timestamps": [
+    {
+     "start": 2.4,
+     "end": 5.6
+    }
+   ],
+   "frames": [
+    "2.73s after"
+   ],
+   "parameters": {
+    "duration_s": 3.2,
+    "values": "30fps, 4 frames, -14 LUFS",
+    "style": "small tiles",
+    "motion": "float in around the words"
+   },
+   "characteristics": {
+    "energy": 2,
+    "attention": "secondary",
+    "register": [
+     "informational",
+     "editorial"
+    ],
+    "emotion": [
+     "clear",
+     "confident"
+    ]
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "numbers are the proof",
+   "confidence": 0.75,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-santosh-chips-structure-claim-cutaway",
+   "technique_id": "structure-claim-cutaway",
+   "category": "structure",
+   "source_reference_id": "santosh-chips",
+   "name": "A designed board backs each key claim",
+   "timestamps": [
+    {
+     "start": 2.4,
+     "end": 5.6
+    }
+   ],
+   "frames": [
+    "2.37s CUT",
+    "2.73s after"
+   ],
+   "parameters": {
+    "reel_context": {
+     "shot_median_s": 1.58,
+     "cuts_per_10s": 4.29,
+     "cuts_first_3s": 2,
+     "changes_per_10s": 4.29,
+     "cutaway_share": 0.548
+    },
+    "duration_s": 3.3,
+    "board": "light grey paper"
+   },
+   "characteristics": {
+    "energy": 2,
+    "attention": "primary",
+    "register": [
+     "informational",
+     "editorial"
+    ],
+    "emotion": [
+     "clear",
+     "confident"
+    ]
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "a run of numbers needs its own stage",
+   "confidence": 0.75,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "measured",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-santosh-chips-caption-small-sentence-case",
+   "technique_id": "caption-small-sentence-case",
+   "category": "caption",
+   "source_reference_id": "santosh-chips",
+   "name": "Small sentence-case running captions",
+   "timestamps": [
+    {
+     "start": 0.6,
+     "end": 2.3
+    }
+   ],
+   "frames": [
+    "0.97s after"
+   ],
+   "parameters": {
+    "class": "geometric bold sans, mixed case as spoken, up to 4 words per card, centred just above the lower third on the speaker; separate large type (word card, 'RAW') and small white chips on the board",
+    "case": "as-spoken",
+    "words_per_card": "up to 4",
+    "position": "lower third",
+    "animation": "pop",
+    "caption_band": [
+     0.677,
+     0.714
+    ],
+    "duration_s": 1.7
+   },
+   "characteristics": {
+    "energy": 0,
+    "attention": "invisible",
+    "register": [],
+    "emotion": []
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "captions stay out of the way",
+   "confidence": 0.5,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "judged",
+     "measured",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-santosh-chips-colour-theme-from-footage",
+   "technique_id": "colour-theme-from-footage",
+   "category": "colour",
+   "source_reference_id": "santosh-chips",
+   "name": "One theme hue chosen from the footage",
+   "timestamps": [
+    {
+     "start": 0.0,
+     "end": 7.0
+    }
+   ],
+   "frames": [
+    "2.37s CUT"
+   ],
+   "parameters": {
+    "palette": [
+     "#E5E5E6",
+     "#4D3F30",
+     "#0E0E0B"
+    ],
+    "grade_notes": "Warm, dim, slightly low-key room footage (brown and dark tones) set against one saturated violet brand colour (#613CAB) and a light grey board; white text and white cards. Palette is violet plus neutr",
+    "duration_s": 7.0,
+    "accent": "one saturated violet",
+    "against": "neutral grey and white"
+   },
+   "characteristics": {
+    "energy": 0,
+    "attention": "invisible",
+    "register": [],
+    "emotion": []
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "chips read instantly on neutral",
+   "confidence": 0.5,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "judged",
+     "measured",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  }
+ ]
+}

@@ -39,6 +39,10 @@ The finished look follows `docs/creative-direction.md` (reference: https://santo
    register, motion consistency), each with how to apply it and why. Plan from this recipe. Depart
    from it only with a reason in plan.md (the footage shows something the signals missed). Search more with
    `uv run reels techniques search <words> --for <slug>`.
+   Then `uv run reels techniques blueprint <slug>` (`analysis/blueprint.md`): for each chosen technique the best
+   recipe atom for this video (parameters to adapt, from which reference), the word windows where it can land, and
+   the relations that justify the combination with their basis (validated > observed > curated > predicted).
+   Write the plan from the blueprint; adapt parameters to this footage, never copy reference seconds.
 6a. **Direct it**: `uv run reels moments <slug>` and choose the beats (`moments`), cards with `"pip": true`, and the
    look is measured by the render (`reels look`). See [references/creative-pass.md](references/creative-pass.md) 4b-4c.
 6c. **Devices**: `uv run reels devices <slug>` lists what the words earn (topic header, chapter cards, props such as a

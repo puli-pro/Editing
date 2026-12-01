@@ -1,0 +1,289 @@
+{
+ "source_reference_id": "santosh-after",
+ "recipes": [
+  {
+   "id": "rcp-santosh-after-hook-uncut-opening-with-word-cards",
+   "technique_id": "hook-uncut-opening-with-word-cards",
+   "category": "hook",
+   "source_reference_id": "santosh-after",
+   "name": "One uncut opening shot carried by word cards",
+   "timestamps": [
+    {
+     "start": 0.0,
+     "end": 3.0
+    }
+   ],
+   "frames": [
+    "0.50s",
+    "1.25s",
+    "1.75s"
+   ],
+   "parameters": {
+    "visual_changes_at": [
+     2.17,
+     3.5
+    ],
+    "duration_s": 3.0,
+    "cuts_first_3s": 0,
+    "words": "LOOK / THE / SAME, one per card, last bigger",
+    "captions": "small lowercase underneath"
+   },
+   "characteristics": {
+    "energy": 2,
+    "attention": "primary",
+    "register": [
+     "editorial"
+    ],
+    "emotion": [
+     "confident"
+    ]
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "energy from overlays, not edits",
+   "confidence": 0.75,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "measured",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-santosh-after-structure-claim-cutaway",
+   "technique_id": "structure-claim-cutaway",
+   "category": "structure",
+   "source_reference_id": "santosh-after",
+   "name": "A designed board backs each key claim",
+   "timestamps": [
+    {
+     "start": 3.5,
+     "end": 4.0
+    },
+    {
+     "start": 7.8,
+     "end": 8.1
+    },
+    {
+     "start": 16.5,
+     "end": 17.0
+    },
+    {
+     "start": 26.6,
+     "end": 27.0
+    }
+   ],
+   "frames": [
+    "3.54s CUT",
+    "16.47s CUT"
+   ],
+   "parameters": {
+    "reel_context": {
+     "shot_median_s": 2.5,
+     "cuts_per_10s": 3.59,
+     "cuts_first_3s": 0,
+     "changes_per_10s": 5.99,
+     "cutaway_share": 0.445
+    },
+    "duration_s": 0.42,
+    "boards": "grey paper board, chat window, rule book",
+    "back_to_face": "hard cut"
+   },
+   "characteristics": {
+    "energy": 2,
+    "attention": "primary",
+    "register": [
+     "informational",
+     "editorial"
+    ],
+    "emotion": [
+     "clear",
+     "confident"
+    ]
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "each claim gets a picture",
+   "confidence": 0.7,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "measured",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-santosh-after-caption-key-word-only",
+   "technique_id": "caption-key-word-only",
+   "category": "caption",
+   "source_reference_id": "santosh-after",
+   "name": "One key word per card",
+   "timestamps": [
+    {
+     "start": 16.8,
+     "end": 16.8
+    }
+   ],
+   "frames": [
+    "16.83s after"
+   ],
+   "parameters": {
+    "class": "two classes: hook cards in heavy geometric sans, all caps, 1 word per card, upper area, white; running captions in small lowercase sans, 1-3 words, lower middle, white on the face footage and dark on the light graphics, one key word tinted purple",
+    "case": "as-spoken",
+    "words_per_card": 2,
+    "position": "lower third",
+    "animation": "pop",
+    "duration_s": 0.0,
+    "tint": "one purple key word"
+   },
+   "characteristics": {
+    "energy": 0,
+    "attention": "invisible",
+    "register": [],
+    "emotion": []
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "one word carries the point",
+   "confidence": 0.5,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "judged",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-santosh-after-pacing-change-every-hold-limit",
+   "technique_id": "pacing-change-every-hold-limit",
+   "category": "pacing",
+   "source_reference_id": "santosh-after",
+   "name": "Something changes every 2.5-6 s",
+   "timestamps": [
+    {
+     "start": 0.0,
+     "end": 31.0
+    }
+   ],
+   "frames": [
+    "3.54s CUT",
+    "7.77s CUT"
+   ],
+   "parameters": {
+    "shot_median_s": 2.5,
+    "cuts_per_10s": 3.6,
+    "cuts_first_3s": 0,
+    "changes_per_10s": 5.99,
+    "cutaway_share": 0.445,
+    "duration_s": 31.0
+   },
+   "characteristics": {
+    "energy": 0,
+    "attention": "invisible",
+    "register": [],
+    "emotion": []
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "steady explainer pace",
+   "confidence": 0.7,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "measured",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-santosh-after-hook-floating-cards-around-head",
+   "technique_id": "hook-floating-cards-around-head",
+   "category": "hook",
+   "source_reference_id": "santosh-after",
+   "name": "Small cards floating around the head",
+   "timestamps": [
+    {
+     "start": 0.5,
+     "end": 2.75
+    }
+   ],
+   "frames": [
+    "0.50s",
+    "2.75s"
+   ],
+   "parameters": {
+    "visual_changes_at": [
+     2.17
+    ],
+    "duration_s": 2.25,
+    "cards": "small phone cards around the head"
+   },
+   "characteristics": {
+    "energy": 2,
+    "attention": "primary",
+    "register": [
+     "informational",
+     "editorial"
+    ],
+    "emotion": [
+     "clear",
+     "confident"
+    ]
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "topic shown around the face",
+   "confidence": 0.75,
+   "provenance": {
+    "extracted_from": [
+     "card",
+     "measured",
+     "user"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-02"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  }
+ ]
+}

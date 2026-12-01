@@ -19,6 +19,7 @@ raw takes (9:16)
   │  reels techniques select      Creative Compatibility Engine: retrieve, filter by footage, complement,
   │                               evaluate (attention, motion, colour), declutter, decision log
   │  reels moments / devices      beats and graphics the words earn, as word windows
+  │  reels techniques blueprint   best recipe atom per technique for this video + word windows + relations
   ▼
 reels-plan skill                  Claude writes plan.md + edit_plan.json (word IDs) from the recipe
   │  reels techniques check       the combination holds together; qa/visual_checklist.md
@@ -55,6 +56,8 @@ reels learn                       corrections → glossary and lessons; manual c
 |---|---|
 | `library/techniques/*.yaml` | the technique library: evidenced, validated, searchable; `INDEX.md` generated |
 | `library/techniques/evidence.json`, `inbox.md` | evidence from references (`reels refs extract`): time, frames, reason, conditions; ideas waiting to become techniques |
+| `library/recipes/<ref-id>.json`, `library/references.json` | creative atoms extracted from each reference (`source_reference_id`), and the reference index |
+| `library/relations.json` | the typed relation graph (complements, conflicts, requires, alternative, co_occurs; basis validated/observed/curated) |
 | `library/techniques/combinations.json` | how techniques were used together (relation, source, time, reason) and how combinations were rated |
 | `library/refs/<id>.md` | one card per reference (judged fields + technique links) |
 | `library/devices.yaml`, `library/moments.yaml` | device vocabulary and beat recipes |

@@ -9,6 +9,16 @@
       "kind": "observed",
       "note": "",
       "source": "ref:creator-edit"
+    },
+    {
+      "at": "5-6.5s",
+      "confidence": 0.8,
+      "frames": [
+        "5.0s"
+      ],
+      "kind": "observed",
+      "note": "EMERGENCY is the stake of the whole reel",
+      "source": "ref:creator-edit"
     }
   ],
   "caption-dock-on-demo": [
@@ -22,6 +32,17 @@
       "kind": "observed",
       "note": "",
       "source": "ref:creator-edit"
+    },
+    {
+      "at": "16-28s",
+      "confidence": 0.9,
+      "frames": [
+        "16.5s",
+        "25.5s"
+      ],
+      "kind": "observed",
+      "note": "the spoken step names the screen",
+      "source": "ref:creator-edit"
     }
   ],
   "caption-key-word-only": [
@@ -33,6 +54,16 @@
       ],
       "kind": "observed",
       "note": "",
+      "source": "ref:santosh-after"
+    },
+    {
+      "at": "16.8s",
+      "confidence": 0.5,
+      "frames": [
+        "16.83s after"
+      ],
+      "kind": "observed",
+      "note": "one word carries the point",
       "source": "ref:santosh-after"
     }
   ],
@@ -97,6 +128,26 @@
       "kind": "observed",
       "note": "card mentions 'small'",
       "source": "ref:santosh-claude"
+    },
+    {
+      "at": "0.6-2.3s",
+      "confidence": 0.5,
+      "frames": [
+        "0.97s after"
+      ],
+      "kind": "observed",
+      "note": "captions stay out of the way",
+      "source": "ref:santosh-chips"
+    },
+    {
+      "at": "1-3s",
+      "confidence": 0.55,
+      "frames": [
+        "2.25s"
+      ],
+      "kind": "observed",
+      "note": "two layers read at once",
+      "source": "ref:santosh-claude"
     }
   ],
   "colour-dark-ground-white-type": [
@@ -131,6 +182,17 @@
       "kind": "observed",
       "note": "card mentions 'near-black'",
       "source": "ref:santosh-claude"
+    },
+    {
+      "at": "0-3s",
+      "confidence": 0.5,
+      "frames": [
+        "0.00s",
+        "1.50s"
+      ],
+      "kind": "observed",
+      "note": "maximum contrast for big type",
+      "source": "ref:santosh-claude"
     }
   ],
   "colour-real-world-semantics": [
@@ -143,6 +205,17 @@
       ],
       "kind": "observed",
       "note": "",
+      "source": "ref:creator-edit"
+    },
+    {
+      "at": "33-43s",
+      "confidence": 0.8,
+      "frames": [
+        "33.2s",
+        "40.0s"
+      ],
+      "kind": "observed",
+      "note": "states read instantly",
       "source": "ref:creator-edit"
     }
   ],
@@ -175,6 +248,28 @@
       "kind": "observed",
       "note": "",
       "source": "ref:santosh-chips"
+    },
+    {
+      "at": "7-64s",
+      "confidence": 0.85,
+      "frames": [
+        "7.3s",
+        "16.5s",
+        "40.0s"
+      ],
+      "kind": "observed",
+      "note": "one hue ties every graphic",
+      "source": "ref:creator-edit"
+    },
+    {
+      "at": "0-7s",
+      "confidence": 0.5,
+      "frames": [
+        "2.37s CUT"
+      ],
+      "kind": "observed",
+      "note": "chips read instantly on neutral",
+      "source": "ref:santosh-chips"
     }
   ],
   "colour-vignette-flat-light": [
@@ -187,6 +282,17 @@
       ],
       "kind": "observed",
       "note": "",
+      "source": "ref:creator-edit"
+    },
+    {
+      "at": "0-64s",
+      "confidence": 0.8,
+      "frames": [
+        "1.5s",
+        "11.2s"
+      ],
+      "kind": "observed",
+      "note": "the face leads on a flat-lit wall",
       "source": "ref:creator-edit"
     }
   ],
@@ -201,6 +307,17 @@
       "kind": "observed",
       "note": "",
       "source": "ref:creator-edit"
+    },
+    {
+      "at": "7-10s, 60-63s",
+      "confidence": 0.9,
+      "frames": [
+        "7.3s",
+        "60.0s"
+      ],
+      "kind": "observed",
+      "note": "the ask shown as the real interaction",
+      "source": "ref:creator-edit"
     }
   ],
   "graphics-handle-signature": [
@@ -213,6 +330,17 @@
       ],
       "kind": "observed",
       "note": "",
+      "source": "ref:creator-edit"
+    },
+    {
+      "at": "0-64s",
+      "confidence": 0.7,
+      "frames": [
+        "1.5s",
+        "11.2s"
+      ],
+      "kind": "observed",
+      "note": "quiet signature",
       "source": "ref:creator-edit"
     }
   ],
@@ -243,6 +371,17 @@
       "kind": "observed",
       "note": "",
       "source": "ref:creator-edit"
+    },
+    {
+      "at": "50-53s",
+      "confidence": 0.8,
+      "frames": [
+        "50.0s",
+        "52.0s"
+      ],
+      "kind": "observed",
+      "note": "the feature lives on the lock screen",
+      "source": "ref:creator-edit"
     }
   ],
   "graphics-spec-chip": [
@@ -262,6 +401,16 @@
       "kind": "observed",
       "note": "card mentions 'chip'",
       "source": "ref:santosh-chips"
+    },
+    {
+      "at": "2.4-5.6s",
+      "confidence": 0.75,
+      "frames": [
+        "2.73s after"
+      ],
+      "kind": "observed",
+      "note": "numbers are the proof",
+      "source": "ref:santosh-chips"
     }
   ],
   "graphics-tap-actions": [
@@ -275,6 +424,17 @@
       "kind": "observed",
       "note": "",
       "source": "ref:creator-edit"
+    },
+    {
+      "at": "45.6-47s, 57-59s",
+      "confidence": 0.85,
+      "frames": [
+        "45.6s",
+        "57.0s"
+      ],
+      "kind": "observed",
+      "note": "the viewer copies the gesture",
+      "source": "ref:creator-edit"
     }
   ],
   "graphics-toggle-tiles": [
@@ -287,6 +447,17 @@
       ],
       "kind": "observed",
       "note": "",
+      "source": "ref:creator-edit"
+    },
+    {
+      "at": "40-43s",
+      "confidence": 0.9,
+      "frames": [
+        "40.0s",
+        "42.0s"
+      ],
+      "kind": "observed",
+      "note": "turning things off is a physical act",
       "source": "ref:creator-edit"
     }
   ],
@@ -317,6 +488,16 @@
       "kind": "observed",
       "note": "",
       "source": "ref:creator-edit"
+    },
+    {
+      "at": "26-28s",
+      "confidence": 0.7,
+      "frames": [
+        "27.0s"
+      ],
+      "kind": "observed",
+      "note": "sound becomes visible",
+      "source": "ref:creator-edit"
     }
   ],
   "hook-behind-head-headline": [
@@ -337,6 +518,17 @@
       "kind": "observed",
       "note": "card mentions 'behind'",
       "source": "ref:santosh-claude"
+    },
+    {
+      "at": "0.75-1.5s",
+      "confidence": 0.6,
+      "frames": [
+        "0.75s",
+        "1.25s"
+      ],
+      "kind": "observed",
+      "note": "the headline reads while the speaker stays in front",
+      "source": "ref:santosh-claude"
     }
   ],
   "hook-flash-word-card": [
@@ -349,6 +541,17 @@
       ],
       "kind": "observed",
       "note": "",
+      "source": "ref:santosh-chips"
+    },
+    {
+      "at": "0-0.6s",
+      "confidence": 0.8,
+      "frames": [
+        "0.00s",
+        "0.25s"
+      ],
+      "kind": "observed",
+      "note": "one word stops the scroll before the face",
       "source": "ref:santosh-chips"
     }
   ],
@@ -372,6 +575,27 @@
       ],
       "kind": "observed",
       "note": "",
+      "source": "ref:santosh-claude"
+    },
+    {
+      "at": "0.5-2.75s",
+      "confidence": 0.75,
+      "frames": [
+        "0.50s",
+        "2.75s"
+      ],
+      "kind": "observed",
+      "note": "topic shown around the face",
+      "source": "ref:santosh-after"
+    },
+    {
+      "at": "0-0.5s",
+      "confidence": 0.6,
+      "frames": [
+        "0.00s"
+      ],
+      "kind": "observed",
+      "note": "topic shown before it is said",
       "source": "ref:santosh-claude"
     }
   ],
@@ -405,6 +629,18 @@
       "kind": "observed",
       "note": "",
       "source": "ref:santosh-after"
+    },
+    {
+      "at": "0-3s",
+      "confidence": 0.75,
+      "frames": [
+        "0.50s",
+        "1.25s",
+        "1.75s"
+      ],
+      "kind": "observed",
+      "note": "energy from overlays, not edits",
+      "source": "ref:santosh-after"
     }
   ],
   "hook-word-swap-names": [
@@ -424,6 +660,17 @@
       "confidence": 0.5,
       "kind": "observed",
       "note": "hook: the screen shows the words the viewer would search for, the moment they are said (0.85). (technique: hook-word-swap-names)",
+      "source": "ref:creator-edit"
+    },
+    {
+      "at": "0-2.5s",
+      "confidence": 0.85,
+      "frames": [
+        "0.0s",
+        "1.5s"
+      ],
+      "kind": "observed",
+      "note": "the brands viewers own land on screen as they are said",
       "source": "ref:creator-edit"
     }
   ],
@@ -459,6 +706,17 @@
       "kind": "measured",
       "note": "visual.changes_per_10s = 4.29",
       "source": "ref:santosh-chips"
+    },
+    {
+      "at": "0-31s",
+      "confidence": 0.7,
+      "frames": [
+        "3.54s CUT",
+        "7.77s CUT"
+      ],
+      "kind": "observed",
+      "note": "steady explainer pace",
+      "source": "ref:santosh-after"
     }
   ],
   "pacing-fast-tips-cadence": [
@@ -488,6 +746,17 @@
       "kind": "observed",
       "note": "",
       "source": "ref:creator-edit"
+    },
+    {
+      "at": "55-64s",
+      "confidence": 0.8,
+      "frames": [
+        "55.0s",
+        "62.0s"
+      ],
+      "kind": "observed",
+      "note": "closes the loop the hook opened",
+      "source": "ref:creator-edit"
     }
   ],
   "structure-breadcrumb": [
@@ -500,6 +769,17 @@
       ],
       "kind": "observed",
       "note": "",
+      "source": "ref:creator-edit"
+    },
+    {
+      "at": "12-64s",
+      "confidence": 0.8,
+      "frames": [
+        "12.0s",
+        "33.2s"
+      ],
+      "kind": "observed",
+      "note": "keeps the viewer oriented inside a chapter",
       "source": "ref:creator-edit"
     }
   ],
@@ -570,6 +850,28 @@
       "kind": "measured",
       "note": "visual.cutaway_share = 0.548",
       "source": "ref:santosh-chips"
+    },
+    {
+      "at": "3.5-4s, 7.8-8.1s, 16.5-17s, 26.6-27s",
+      "confidence": 0.7,
+      "frames": [
+        "3.54s CUT",
+        "16.47s CUT"
+      ],
+      "kind": "observed",
+      "note": "each claim gets a picture",
+      "source": "ref:santosh-after"
+    },
+    {
+      "at": "2.4-5.6s",
+      "confidence": 0.75,
+      "frames": [
+        "2.37s CUT",
+        "2.73s after"
+      ],
+      "kind": "observed",
+      "note": "a run of numbers needs its own stage",
+      "source": "ref:santosh-chips"
     }
   ],
   "structure-recap-checklist": [
@@ -582,6 +884,17 @@
       ],
       "kind": "observed",
       "note": "",
+      "source": "ref:creator-edit"
+    },
+    {
+      "at": "54-56s",
+      "confidence": 0.85,
+      "frames": [
+        "54.0s",
+        "55.0s"
+      ],
+      "kind": "observed",
+      "note": "the viewer leaves with the whole list",
       "source": "ref:creator-edit"
     }
   ],
@@ -601,6 +914,16 @@
       "confidence": 0.5,
       "kind": "observed",
       "note": "pacing_feel: carry a single take with soft transitions into graphics rather than hard cuts (0.8). (technique: transition-blur-into-card)",
+      "source": "ref:creator-edit"
+    },
+    {
+      "at": "10-11.3s",
+      "confidence": 0.8,
+      "frames": [
+        "10.0s"
+      ],
+      "kind": "observed",
+      "note": "the speaker stays present under the card",
       "source": "ref:creator-edit"
     }
   ],
@@ -653,6 +976,17 @@
       "kind": "observed",
       "note": "card mentions 'condensed'",
       "source": "ref:santosh-claude"
+    },
+    {
+      "at": "3-10s",
+      "confidence": 0.8,
+      "frames": [
+        "3.0s",
+        "10.0s"
+      ],
+      "kind": "observed",
+      "note": "big words fit above the head",
+      "source": "ref:creator-edit"
     }
   ],
   "typography-type-roles": [
@@ -677,6 +1011,29 @@
       ],
       "kind": "observed",
       "note": "",
+      "source": "ref:santosh-claude"
+    },
+    {
+      "at": "0-64s",
+      "confidence": 0.8,
+      "frames": [
+        "1.5s",
+        "16.5s",
+        "25.5s"
+      ],
+      "kind": "observed",
+      "note": "each family keeps one job",
+      "source": "ref:creator-edit"
+    },
+    {
+      "at": "1-2.25s",
+      "confidence": 0.55,
+      "frames": [
+        "1.00s",
+        "2.25s"
+      ],
+      "kind": "observed",
+      "note": "hierarchy by role",
       "source": "ref:santosh-claude"
     }
   ]

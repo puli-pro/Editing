@@ -104,6 +104,15 @@ no number header, chapter cards, recap or UI demo; the same "reveal" cue gets a 
 lean-in on the calm one; a cinematic, faceless profile gets the cinematic techniques and no talking-head rules; the
 creator's list reel still gets its hand-edit recipe. Pinned by a unit test.
 
+### Creative atoms and the relation graph (Phase 12)
+
+References stay whole; their reusable elements are extracted as recipe atoms (`library/recipes/`, linked by
+`source_reference_id`) with parameters, timestamps, characteristics and provenance. Techniques and recipes are
+joined by a typed relation graph (`library/relations.json`: complements, conflicts, requires, alternative,
+co_occurs) scored per dimension (pacing, typography, transition, sound, visual, emotion) with confidence, evidence
+and a basis that separates validated, observed, curated and predicted. `reels techniques blueprint` turns the
+recipe for a video into an editing blueprint. Model: `docs/creative-intelligence-schema.md`.
+
 ### References store decisions, not tags
 
 A card links techniques with when (`at`), the frames that show it, why the editor did it there (`reason`), what it

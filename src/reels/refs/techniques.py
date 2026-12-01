@@ -275,6 +275,34 @@ def combination_score(tid: str, chosen_ids: list[str], combos: dict) -> tuple[fl
     return round(max(-1.0, min(1.0, score)), 3), notes
 
 
+def relation_score(t: dict, chosen_ids: list[str], edge_index: dict, by_id: dict) -> tuple[float, list[str], str | None]:
+    """How a technique goes with what is already chosen, from the relation graph: stored edges (validated >
+    observed > curated) weigh fully, the predicted estimate (character only) at half weight. Returns
+    (score, notes with their basis, blocking reason or None)."""
+    from reels.refs.relations import BASIS_RANK, predict
+
+    score, notes = 0.0, []
+    for other in chosen_ids:
+        stored = sorted(edge_index.get(tuple(sorted((t["id"], other))), []),
+                        key=lambda e: (-BASIS_RANK[e["basis"]], -e["confidence"]))
+        for e in stored:
+            if e["type"] == "conflicts" and e["basis"] == "validated" and e["score"] <= -0.5:
+                return 0.0, notes, f"rated as clashing with {other} ({e['evidence'][-1]})"
+        top = next((e for e in stored if e["type"] != "alternative"), None)
+        if top:
+            contrib = 0.5 * top["score"] * top["confidence"]
+            notes.append(f"{other}: {top['type']} {top['score']:+.2f} ({top['basis']}, conf {top['confidence']:.2f})")
+        elif other in by_id:
+            pred = predict(t, by_id[other])
+            contrib = 0.25 * pred["score"] * pred["confidence"]
+            if abs(pred["score"]) >= 0.3:
+                notes.append(f"{other}: {pred['score']:+.2f} (predicted: {pred['evidence'][0]['note']})")
+        else:
+            contrib = 0.0
+        score += contrib
+    return round(max(-1.0, min(1.0, score)), 3), notes, None
+
+
 def select(items: list[dict], profile: dict, include_candidates: bool = False, repo: Path | None = None) -> dict:
     """The Creative Compatibility Engine: the recipe for one video.
 
@@ -299,7 +327,12 @@ def select(items: list[dict], profile: dict, include_candidates: bool = False, r
     video_registers = set(direction.get("registers") or [])
     budget = max(1.0, round(duration / SECONDS_PER_UNIT, 1))
     max_primary = max(1, int(duration // 12))
-    combos = combinations(repo)
+    from reels.refs import relations as rel
+
+    # Built fresh on every selection (cheap), so new ratings and references count at once; relations.json is the
+    # same graph written out for browsing (`reels relations build`).
+    edge_index = rel.index_for(rel.build(items, None, repo))
+    by_id = {t["id"]: t for t in items}
     fits = {t["id"]: relevant(t, signals) for t in items}
     left: list[dict] = []
     scored = []
@@ -344,9 +377,9 @@ def select(items: list[dict], profile: dict, include_candidates: bool = False, r
         if req and not any(c["id"] in req for c in chosen):
             left.append({"id": t["id"], "stage": "declutter", "why": f"needs one of {', '.join(req)} in the recipe"})
             continue
-        combo, combo_notes = combination_score(t["id"], [c["id"] for c in chosen], combos)
-        if combo <= -0.5:
-            left.append({"id": t["id"], "stage": "complement", "why": "rated as clashing with " + "; ".join(combo_notes)})
+        combo, combo_notes, blocked = relation_score(t, [c["id"] for c in chosen], edge_index, by_id)
+        if blocked:
+            left.append({"id": t["id"], "stage": "complement", "why": blocked})
             continue
         slot = t.get("slot")
         if slot and slot in slots:

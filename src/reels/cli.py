@@ -14,7 +14,7 @@ from reels import __version__
 
 EXIT_NOT_BUILT = 2
 BUILT = {"ingest", "plan validate", "approve", "render", "qa", "sheet", "insert", "cutout",
-         "refs analyze", "refs sheet", "refs aggregate", "refs promote", "refs extract"}
+         "refs analyze", "refs sheet", "refs aggregate", "refs promote", "refs extract", "refs atomize"}
 
 # command name -> (phase that builds it, one-line help)
 PLANNED: dict[str, tuple[int, str]] = {
@@ -29,6 +29,7 @@ PLANNED: dict[str, tuple[int, str]] = {
     "refs aggregate": (5, "Combine technique cards into library/patterns.md"),
     "refs promote": (5, "Draft preset from one reference's measurements and card (you approve it)"),
     "refs extract": (9, "Add a reference's measured and judged evidence to the technique library"),
+    "refs atomize": (12, "Extract a reference's creative atoms (recipes) into library/recipes/<ref-id>.json"),
     "insert": (5, "Render one HyperFrames insert, card or device (template and data from the plan entry)"),
     "cutout": (7, "Windowed background matte (RVM on GPU, MediaPipe fallback)"),
 }
@@ -110,7 +111,7 @@ def _build_parser() -> argparse.ArgumentParser:
     prof.add_argument("slug")
     tq = sub.add_parser("techniques", help="Technique library: search, select a recipe for a video, check a plan")
     tq.add_argument("action", choices=["list", "search", "show", "validate", "index", "select", "check", "rate",
-                                       "promote"])
+                                       "promote", "blueprint"])
     tq.add_argument("target", nargs="?", default="", help="search words, a technique id (show) or a slug (select, check)")
     tq.add_argument("--category", default=None)
     tq.add_argument("--status", default=None, choices=["proven", "built", "candidate"])
@@ -123,6 +124,15 @@ def _build_parser() -> argparse.ArgumentParser:
     tq.add_argument("--source", choices=["human", "review"], default="human",
                     help="rate: the creator's verdict or the frame review's checklist result")
     tq.add_argument("--note", default="", help="rate: why")
+    rc = sub.add_parser("recipes", help="Creative atoms from references: list, search, show, validate")
+    rc.add_argument("action", choices=["list", "search", "show", "validate"])
+    rc.add_argument("target", nargs="?", default="", help="search words or a recipe id (show)")
+    rc.add_argument("--category", default=None)
+    rc.add_argument("--reference", default=None, help="only recipes from this reference")
+    rc.add_argument("--signal", default=None, help="only recipes that apply when this profile signal is present")
+    rl = sub.add_parser("relations", help="Relation graph: build, validate, show one element, or compare two")
+    rl.add_argument("action", choices=["build", "validate", "show", "between"])
+    rl.add_argument("ids", nargs="*", help="show: one technique/recipe id; between: two technique ids")
     dev = sub.add_parser("devices", help="Suggest editorial devices (chapters, props, UI demo, recap...) from the words")
     dev.add_argument("slug")
     learn = sub.add_parser("learn", help="Record what you corrected: plan changes, caption fixes, QA patches")
@@ -162,6 +172,8 @@ def _build_parser() -> argparse.ArgumentParser:
     refs_sub.add_parser("aggregate", help=PLANNED["refs aggregate"][1])
     ex = refs_sub.add_parser("extract", help=PLANNED["refs extract"][1])
     ex.add_argument("ref_id")
+    at = refs_sub.add_parser("atomize", help=PLANNED["refs atomize"][1])
+    at.add_argument("ref_id")
     pr = refs_sub.add_parser("promote", help=PLANNED["refs promote"][1])
     pr.add_argument("ref_id")
     pr.add_argument("--name", required=True, help="New preset name (never overwrites)")
@@ -551,9 +563,33 @@ def _techniques(args: argparse.Namespace) -> int:
         except ValueError as exc:
             print(f"error: {exc}", file=sys.stderr)
             return 1
+        bp_p = project.analysis / "blueprint.json"
+        if bp_p.exists():
+            # The recipes the blueprint chose for the techniques this plan uses become adapted / validated.
+            from reels.refs.recipes import record_use
+
+            bp = _json.loads(bp_p.read_text(encoding="utf-8"))
+            ids = [s["recipe"]["id"] for s in bp.get("steps") or [] if s.get("recipe") and s["technique"] in used]
+            n = record_use(ids, good, bad)
+            if n:
+                print(f"{n} recipe(s) from the blueprint marked adapted/validated")
         print(f"rated ({entry['source']}): good {good or '-'}, bad {bad or '-'}"
               + (f", recipe {args.recipe} ({entry['pairs_rated']} pairs)" if args.recipe else "")
               + ". Logged in learnings/ratings.jsonl; stats in learnings/technique_stats.json.")
+        return 0
+    if args.action == "blueprint":
+        from reels.refs import blueprint as bpm
+        from reels.refs.recipes import load_all
+
+        recipe = tq.select(items, prof, include_candidates=args.include_candidates)
+        recipe_p.write_text(_json.dumps(recipe, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        bp = bpm.build(project, items, recipe, load_all())
+        (project.analysis / "blueprint.json").write_text(_json.dumps(bp, indent=2, ensure_ascii=False) + "\n",
+                                                         encoding="utf-8")
+        md = bpm.markdown(bp)
+        (project.analysis / "blueprint.md").write_text(md, encoding="utf-8")
+        print(md)
+        print(f"Wrote {project.analysis / 'blueprint.md'} and blueprint.json")
         return 0
     if args.action == "select":
         recipe = tq.select(items, prof, include_candidates=args.include_candidates)
@@ -602,6 +638,82 @@ def _techniques(args: argparse.Namespace) -> int:
                    + "\n", encoding="utf-8")
     print(f"Wrote {out} ({len(rep['checklist'])} checks for the frame review)")
     return 1 if rep["verdict"] == "FAIL" else 0
+
+
+def _recipes(args: argparse.Namespace) -> int:
+    import json as _json
+
+    from reels.refs import recipes as rc
+    from reels.refs.techniques import load
+
+    items = load()
+    all_r = rc.load_all()
+    if args.action == "validate":
+        errors = rc.validate(all_r, items)
+        for e in errors:
+            print(f"error: {e}", file=sys.stderr)
+        print(f"{len(all_r)} recipes, {len(errors)} error(s)")
+        return 1 if errors else 0
+    if args.action == "show":
+        r = next((r for r in all_r if r["id"] == args.target), None)
+        if not r:
+            print(f"error: no recipe {args.target!r}", file=sys.stderr)
+            return 1
+        print(_json.dumps(r, indent=2, ensure_ascii=False))
+        return 0
+    hits = rc.search(all_r, args.target if args.action == "search" else "", args.category, args.reference, args.signal)
+    for r in hits:
+        print(f"{r['id']:<58} {r['category']:<11} {r['source_reference_id']:<15} conf {r['confidence']:.2f}  {r['status']}")
+    print(f"{len(hits)} recipe(s)")
+    return 0
+
+
+def _relations(args: argparse.Namespace) -> int:
+    from reels.refs import relations as rel
+    from reels.refs.recipes import load_all
+    from reels.refs.techniques import load
+
+    items, recipes = load(), load_all()
+    if args.action == "build":
+        edges = rel.build(items, recipes)
+        out = rel.write(edges)
+        counts: dict[str, int] = {}
+        for e in edges:
+            counts[f"{e['type']}/{e['basis']}"] = counts.get(f"{e['type']}/{e['basis']}", 0) + 1
+        print(f"{len(edges)} relations -> {out}")
+        for k in sorted(counts):
+            print(f"  {k:<26} {counts[k]}")
+        return 0
+    edges = rel.load() or rel.build(items, recipes)
+    if args.action == "validate":
+        errors = rel.validate(edges, items, recipes)
+        for e in errors:
+            print(f"error: {e}", file=sys.stderr)
+        print(f"{len(edges)} relations, {len(errors)} error(s)")
+        return 1 if errors else 0
+    if args.action == "show":
+        if len(args.ids) != 1:
+            print("error: give one id", file=sys.stderr)
+            return 1
+        mine = [e for e in edges if args.ids[0] in (e["from"], e["to"])]
+        for e in sorted(mine, key=lambda e: (-rel.BASIS_RANK[e["basis"]], -e["confidence"])):
+            other = e["to"] if e["from"] == args.ids[0] else e["from"]
+            print(f"  {e['type']:<12} {other:<40} {e['score']:+.2f}  conf {e['confidence']:.2f}  {e['basis']}")
+        print(f"{len(mine)} relation(s)")
+        return 0
+    if len(args.ids) != 2:
+        print("error: give two technique ids", file=sys.stderr)
+        return 1
+    info = rel.between(args.ids[0], args.ids[1], edges, items)
+    print(f"compatibility {info['compatibility']:+.2f} (strongest basis: {info['basis']})"
+          + (f"; BLOCKED: {info['blocked_by']['type']} ({info['blocked_by']['basis']})" if info["blocked_by"] else ""))
+    for e in info["edges"]:
+        print(f"  {e['type']:<12} {e['score']:+.2f}  conf {e['confidence']:.2f}  {e['basis']:<9} {e['evidence'][0]}")
+    if info["predicted"]:
+        p = info["predicted"]
+        dims = ", ".join(f"{k} {v:+.2f}" for k, v in p["dimensions"].items() if v is not None)
+        print(f"  predicted    {p['score']:+.2f}  conf {p['confidence']:.2f}  {dims or 'no shared dimension'}")
+    return 0
 
 
 def _learn(args: argparse.Namespace) -> int:
@@ -765,10 +877,21 @@ def _refs(args: argparse.Namespace) -> int:
             for s in skipped:
                 print(f"skipped {s}", file=sys.stderr)
             print(f"Wrote {out}")
+        elif args.refs_command == "atomize":
+            from reels.refs.recipes import atomize
+            from reels.refs.techniques import load
+
+            a = atomize(args.ref_id, load())
+            print(f"{args.ref_id}: {a['recipes']} recipe(s) -> {a['path']}; library/references.json updated")
+            for w in a["warnings"]:
+                print(f"  warn: {w}")
         elif args.refs_command == "extract":
+            from reels.refs.recipes import atomize
             from reels.refs.techniques import extract, load
 
             r = extract(args.ref_id, load())
+            a = atomize(args.ref_id, load())
+            print(f"  {a['recipes']} recipe(s) (creative atoms) -> {a['path']}")
             print(f"{args.ref_id}: {r['evidence_added']} new evidence row(s) for {len(r['matched'])} technique(s)"
                   + (f": {', '.join(r['matched'])}" if r["matched"] else ""))
             print(f"  {r['relations']} new relation(s) between techniques (library/techniques/combinations.json)")
@@ -822,6 +945,10 @@ def main(argv: list[str] | None = None) -> int:
         return _profile(args)
     if args.command == "techniques":
         return _techniques(args)
+    if args.command == "recipes":
+        return _recipes(args)
+    if args.command == "relations":
+        return _relations(args)
     if args.command == "look":
         import json as _json
 
