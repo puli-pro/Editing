@@ -424,3 +424,48 @@ def check_sfx_timing(render_info: dict) -> list[Finding]:
                         f"frame (worst {e[1]}: {e[0] * 1000:.0f} ms)", {"worst_ms": round(worst * 1000, 1)})]
     return [Finding("sfx timing", "pass", f"all {len(errors)} sound(s) land within one frame "
                     f"(worst {worst * 1000:.0f} ms)", {"worst_ms": round(worst * 1000, 1)})]
+
+
+# --- retention ---------------------------------------------------------------------------------
+
+HOOK_ON_SCREEN_S = 1.0          # something to read (a caption or a card) inside the first second
+
+
+def visual_changes(render_info: dict) -> list[float]:
+    """Output times where the picture visibly changes: a cut that jumps in the source or changes framing,
+    and every insert in or out. A cut between consecutive words at the same framing is invisible."""
+    times, t, prev = [0.0], 0.0, None
+    for seg in render_info.get("segments") or []:
+        if prev is not None:
+            jump = seg["source"] != prev["source"] or abs(seg["start"] - prev["end"]) > 0.02
+            reframe = seg.get("zoom") != prev.get("zoom") or seg.get("crop") != prev.get("crop")
+            if jump or reframe:
+                times.append(round(t, 3))
+        t += seg["end"] - seg["start"]
+        prev = seg
+    for ins in render_info.get("inserts") or []:
+        times += [ins["start"], ins["end"]]
+    times.append(round(t, 3))
+    return sorted(set(round(x, 3) for x in times))
+
+
+def check_retention(render_info: dict, max_hold: float, caption_starts: list[float]) -> list[Finding]:
+    """Creative checks a viewer feels: is there something to read in the first second, and does the picture
+    ever sit unchanged longer than the preset allows? Warnings: the cut is the creator's call."""
+    found: list[Finding] = []
+    first = min([*caption_starts, *[i["start"] for i in render_info.get("inserts") or []]], default=None)
+    if first is None or first > HOOK_ON_SCREEN_S:
+        found.append(Finding("retention", "warn", f"nothing to read in the first {HOOK_ON_SCREEN_S:g} s "
+                             f"(first text at {first if first is not None else 'none'} s); open on a hook card or caption"))
+    ch = visual_changes(render_info)
+    gaps = [(b - a, a) for a, b in zip(ch, ch[1:])]
+    longest, at = max(gaps, default=(0.0, 0.0))
+    if longest > max_hold:
+        found.append(Finding("retention", "warn", f"the picture holds unchanged for {longest:.1f} s from {at:.1f} s "
+                             f"(preset allows {max_hold:g} s): add a punch-in, a card or a cut",
+                             {"longest_s": round(longest, 1), "at": at, "changes": len(ch) - 2}))
+    else:
+        found.append(Finding("retention", "pass", f"visual change at least every {max_hold:g} s "
+                             f"(longest hold {longest:.1f} s, {len(ch) - 2} changes)",
+                             {"longest_s": round(longest, 1), "changes": len(ch) - 2}))
+    return found

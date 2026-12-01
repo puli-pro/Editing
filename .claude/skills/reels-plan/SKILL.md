@@ -31,6 +31,10 @@ The finished look follows `docs/creative-direction.md` (reference: https://santo
 6. **Pace it.** Something must change every 2.5-4 s and no frame may hold longer than the preset's limit (8 s).
    Split long passages into segments at sentence breaks and alternate `zoom` 1.0 / 1.10-1.20 on **idea changes**.
    Consecutive segments keep all audio between them, so splitting is free.
+6b. **Creative pass** ([references/creative-pass.md](references/creative-pass.md)): hook on screen within 1 s
+   (a `hook-card` or the first caption) stating the payoff; length 30-45 s for tips; one `section-card` per numbered
+   item; one key word per caption card (`captions.emphasis` where the automatic pick is wrong); a sound cue only on
+   a payoff word; one ask at the end. Plan these inserts and cues now, in the same edit_plan.json.
 7. **Write two files** in the project folder:
    - `edit_plan.json`, exactly as in [references/edit-plan-schema.md](references/edit-plan-schema.md).
    - `plan.md`: one line per segment with the spoken text and its reason, then the total length and anything you were unsure about.

@@ -28,6 +28,8 @@ class TimedWord:
     start: float
     end: float
     last_in_segment: bool
+    id: str = ""
+    raw: str = ""            # the transcript text before caption_text (loanword detection needs both)
 
 
 def _ass_colour(hex_rgb: str) -> str:
@@ -86,7 +88,7 @@ def timeline_words(segments: list[Resolved], words: list[Word], overrides: dict[
             start = offset + max(w.start - seg.start, 0.0)
             end = offset + min(w.end - seg.start, seg.duration)
             out.append(TimedWord(overrides.get(wid, w.text), start, max(end, start + 0.05),
-                                 i == len(visible) - 1))
+                                 i == len(visible) - 1, wid, w.text))
         offset += seg.duration
     return out
 
@@ -155,10 +157,36 @@ def caption_text(raw: str, mode: str, glossary: tuple[str, ...] = ()) -> str:
     return raw
 
 
+NUMBER_WORDS = {"one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "first", "second",
+                "third", "hundred", "thousand", "lakh", "crore", "million", "percent"}
+
+
+def key_word(card: list[TimedWord], glossary: tuple[str, ...]) -> TimedWord | None:
+    """The one word a viewer must catch in this card, or None.
+
+    Order: numbers, glossary names, English terms inside Telugu speech (a loanword the caption shows in English),
+    then for English the longest content word of 7+ letters. The creative reference tints one key word; tinting
+    every spoken word (karaoke) makes nothing stand out.
+    """
+    gloss = {g.lower() for g in glossary}
+
+    def plain(w: TimedWord) -> str:
+        return w.text.strip(EDGE_PUNCT + "?!").lower()
+
+    for test in (lambda w: any(ch.isdigit() for ch in w.text) or plain(w) in NUMBER_WORDS,
+                 lambda w: plain(w) in gloss,
+                 lambda w: is_telugu(w.raw) and not is_telugu(w.text)):
+        hits = [w for w in card if test(w)]
+        if hits:
+            return max(hits, key=lambda w: len(w.text))
+    long = [w for w in card if not is_telugu(w.text) and len(plain(w)) >= 7 and plain(w) not in WEAK_ENDINGS]
+    return max(long, key=lambda w: len(w.text)) if long else None
+
+
 def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, str], preset: dict,
               platform: dict, width: int = 1080, height: int = 1920, mode: str = "english",
               y_offset: int = 0, glossary: tuple[str, ...] = (), backing: bool = False,
-              quiet: list[tuple[float, float]] | None = None) -> str:
+              quiet: list[tuple[float, float]] | None = None, emphasis: set[str] | None = None) -> str:
     cap = preset.get("captions") or {}
     per_card = int(cap.get("words_per_card", [1, 3])[-1] if isinstance(cap.get("words_per_card"), list)
                    else cap.get("words_per_card", 3))
@@ -222,12 +250,30 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
         t.text = caption_text(t.text, mode, glossary)
     groups = cards(timed, per_card)
     pop = POP if cap.get("animation", "pop") == "pop" else ""
+    keywords = cap.get("highlight", "active") == "keywords"
     for gi, card in enumerate(groups):
         nxt_start = groups[gi + 1][0].start if gi + 1 < len(groups) else None
         card_end = card[-1].end + HOLD_AFTER_S
         if nxt_start is not None:
             card_end = min(card_end, nxt_start) if nxt_start - card[-1].end < 0.3 else card_end
         style = "Telugu" if any(is_telugu(w.text) for w in card) else "Latin"
+        if keywords:
+            # One event per card; only its key word carries the accent (plan emphasis, else key_word()).
+            if emphasis:
+                key = next((w for w in card if w.id in emphasis), None)
+            else:
+                key = key_word(card, glossary)
+            t0, t1 = card[0].start, card_end
+            if t1 <= t0 or (quiet and any(q0 < t1 and t0 < q1 for q0, q1 in quiet)):
+                continue
+            parts = []
+            for w in card:
+                text = _escape(display_text(w.text, case, punct))
+                if style == "Telugu" and not is_telugu(w.text):
+                    text = f"{{\\fn{latin_font}}}{text}{{\\fn{telugu_font}}}"
+                parts.append(f"{{\\c{accent_tag}}}{text}{{\\c{white_tag}}}" if w is key else text)
+            events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{blur}{pop}{' '.join(parts)}")
+            continue
         for wi, active in enumerate(card):
             t0 = active.start
             t1 = card[wi + 1].start if wi + 1 < len(card) else card_end

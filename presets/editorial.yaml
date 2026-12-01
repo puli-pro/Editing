@@ -4,7 +4,8 @@ name: editorial
 status: draft
 intent: Clean type that sits on the picture, one or two words at a time, a single purple accent when the point lands.
 pacing:
-  cut_pauses_longer_than_ms: [120, 200]   # "cut every pause and breath"
+  cut_pauses_longer_than_ms: [220, 320]   # "cut every pause and breath": pauses over 220 ms are cut to ~90 ms
+  auto_tighten: true                      # applied at resolve time (off automatically on music beds)
   first_word_by_s: 0.2
   visual_change_every_s: [2.0, 3.5]
   allow_hold_up_to_s: 6
@@ -15,6 +16,7 @@ punch_in:
 captions:
   words_per_card: [1, 2]                  # "captions in SF Pro, 2 words"
   animation: pop
+  highlight: keywords                     # one tinted key word per card (numbers, names, tech terms), not karaoke
   style: shadow                           # no sticker outline: soft shadow, type sits on the picture
   size_scale: 1.0                         # 0.92 read tiny on a phone beside the paper cards (Phase 6 review)
   bold: false                             # the SemiBold files carry their weight; bold here would add fake bolding

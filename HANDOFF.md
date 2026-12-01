@@ -271,6 +271,10 @@ real-footage exit test, frame review, user approval, fast-forward merge.
 - Speed ramps and transitions defined in presets; keep "restraint" (one effect per idea change).
 
 ### Phase 7: background removal (GPU matting)
+Guardrails (set by the creator, 2026-12-01), enforced in code from the first commit:
+1. **VRAM handoff**: unload Whisper / CTranslate2 (and free CUDA) before `onnxruntime-gpu` loads RVM; assert free VRAM before loading; never both at once on the 6 GB RTX 3050.
+2. **GPL-3.0 isolation**: RVM weights only via `reels setup --cutout` into gitignored `models/`; never committed; the repo stays MIT. MediaPipe Selfie Segmenter (Apache-2.0) is the fallback.
+3. **Pre-roll + frame parity**: feed ~1 s of pre-roll into RVM for each 2-6 s window so its temporal state settles, trim it off, and assert the matte's frame count equals the a-roll window's exactly before compositing behind-head text.
 - RVM MobileNetV3 via `onnxruntime-gpu` on the marked 2–6 s windows only, ~1 s pre-roll, frame-count assertion,
   MediaPipe fallback; unload Whisper first (6 GB VRAM). Solve the onnxruntime vs onnxruntime-gpu conflict first.
 

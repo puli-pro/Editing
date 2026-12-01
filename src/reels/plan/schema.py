@@ -47,6 +47,7 @@ class Resolved:
     reason: str
     frames: int = 0
     push: float | None = None    # slow push-in: zoom multiplier reached by the segment's last frame
+    tight: bool = False          # a jump cut made by pause tightening: never re-joined to its neighbour
 
     @property
     def duration(self) -> float:
@@ -102,6 +103,48 @@ def caption_mode(plan: dict, speech_language: str | None, brief_mode: str | None
     return "te-script" if lang.startswith("te") else "english"
 
 
+TIGHT_KEEP_MS = 90               # silence kept around a tightened pause: enough breath to stay natural
+JUMP_ZOOM = 1.05                 # every other piece of a tightened segment shifts zoom, so jump cuts read as a cut
+
+
+def tighten(segments: list[dict], words: list[Word], threshold_ms: int, max_zoom: float) -> tuple[list[dict], int, float]:
+    """Split each segment at pauses longer than `threshold_ms` into pieces that drop the pause ("cut every
+    breath"). Returns (segments, pauses cut, seconds saved). Pieces alternate zoom (x JUMP_ZOOM) so the jump cut
+    looks deliberate, the way editors hide them; pieces keep the segment's reason and are marked `tight`.
+    """
+    by_id = {w.id: i for i, w in enumerate(words)}
+    out: list[dict] = []
+    cut, saved = 0, 0.0
+    keep = TIGHT_KEEP_MS / 1000
+    for seg in segments:
+        a, b = by_id.get(seg.get("from_word")), by_id.get(seg.get("to_word"))
+        if a is None or b is None or a > b or seg.get("tighten") is False:
+            out.append(seg)
+            continue
+        pieces, start = [], a
+        for i in range(a, b):
+            gap = words[i + 1].start - words[i].end
+            if words[i + 1].source == words[i].source and gap * 1000 > threshold_ms:
+                pieces.append((start, i))
+                start = i + 1
+                cut += 1
+                saved += gap - keep
+        pieces.append((start, b))
+        if len(pieces) == 1:
+            out.append(seg)
+            continue
+        base = float(seg.get("zoom", 1.0))
+        half = int(TIGHT_KEEP_MS / 2)
+        for k, (x, y) in enumerate(pieces):
+            piece = {**seg, "id": f"{seg['id']}.{k + 1}", "from_word": words[x].id, "to_word": words[y].id,
+                     "zoom": round(min(base * JUMP_ZOOM, max_zoom), 3) if k % 2 else base,
+                     "_tight": k > 0}
+            pad = list(seg.get("pad_ms", PAD_MS_DEFAULT))
+            piece["pad_ms"] = [pad[0] if k == 0 else half, pad[1] if k == len(pieces) - 1 else half]
+            out.append(piece)
+    return out, cut, round(saved, 2)
+
+
 def join_contiguous(segments: list[Resolved], order: dict[str, int]) -> None:
     """A cut between consecutive words of the same take changes the picture, never the audio.
 
@@ -110,7 +153,7 @@ def join_contiguous(segments: list[Resolved], order: dict[str, int]) -> None:
     Contiguous segments now meet exactly: the earlier one ends where the later one starts.
     """
     for a, b in zip(segments, segments[1:]):
-        if a.source != b.source or not a.word_ids or not b.word_ids:
+        if a.source != b.source or not a.word_ids or not b.word_ids or b.tight:
             continue
         if order.get(b.word_ids[0]) != order.get(a.word_ids[-1], -2) + 1:
             continue
@@ -158,7 +201,7 @@ def pacing_warnings(segments: list[Resolved], max_hold: float, first_word_offset
 def validate(plan: dict, words: list[Word], durations: dict[str, float], platform: dict,
              max_zoom: float, presets: set[str], speech_language: str | None = None,
              max_hold: float | None = None, brief_caption_mode: str | None = None,
-             target_seconds: float | None = None) -> Validation:
+             target_seconds: float | None = None, tighten_ms: int | None = None) -> Validation:
     v = Validation()
     by_id = {w.id: w for w in words}
     order = {w.id: i for i, w in enumerate(words)}
@@ -174,6 +217,11 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
     if not isinstance(segments, list) or not segments:
         v.errors.append("segments must be a non-empty list")
         return v
+    if tighten_ms:
+        segments, cut, saved = tighten(segments, words, int(tighten_ms), max_zoom)
+        if cut:
+            v.warnings.append(f"tightened: {cut} pause(s) over {int(tighten_ms)} ms cut, {saved:.1f} s saved "
+                              f"(jump cuts alternate zoom x{JUMP_ZOOM})")
 
     seen_ids: set[str] = set()
     for i, seg in enumerate(segments, 1):
@@ -226,7 +274,7 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
         frames = max(1, round((end - start) * FPS))
         v.segments.append(Resolved(sid, wa.source, start, round(start + frames / FPS, 4), zoom, center,
                                    [w.id for w in span], " ".join(w.text for w in span), seg.get("reason", ""),
-                                   frames, float(push) if push else None))
+                                   frames, float(push) if push else None, bool(seg.get("_tight"))))
 
     join_contiguous(v.segments, order)
     if max_hold and v.segments:
@@ -250,6 +298,10 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
     elif mode == "english" and str(speech_language or "").startswith("te"):
         v.errors.append("captions.mode english needs English speech; translation is not supported. "
                         "Use te-mixed, te-script or tenglish")
+    kept = {wid for s in v.segments for wid in s.word_ids}
+    bad = [w for w in (caps.get("emphasis") or []) if w not in kept]
+    if bad:
+        v.errors.append(f"captions.emphasis: {', '.join(bad[:5])} not in the reel (word IDs of kept words only)")
     wpc = caps.get("words_per_card")
     if wpc is not None and not (isinstance(wpc, int) and 1 <= wpc <= 4):
         v.errors.append("captions.words_per_card must be 1-4")

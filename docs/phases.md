@@ -242,6 +242,13 @@ References: three edits from the creative reference site (`refs/santosh-after` 3
 Found and fixed: `promote` built on Clean Punch, so the draft inherited the dated yellow upper-case look; it now builds on `editorial`. The creator's unedited take was dropped as a reference (not a reel they like; it skewed the numbers).
 Still yours: approve or reject `santosh-inspired` after watching a draft with it.
 
+## Phase 7 guardrails
+
+Guardrails (set by the creator, 2026-12-01), enforced in code from the first commit:
+1. **VRAM handoff**: unload Whisper / CTranslate2 (and free CUDA) before `onnxruntime-gpu` loads RVM; assert free VRAM before loading; never both at once on the 6 GB RTX 3050.
+2. **GPL-3.0 isolation**: RVM weights only via `reels setup --cutout` into gitignored `models/`; never committed; the repo stays MIT. MediaPipe Selfie Segmenter (Apache-2.0) is the fallback.
+3. **Pre-roll + frame parity**: feed ~1 s of pre-roll into RVM for each 2-6 s window so its temporal state settles, trim it off, and assert the matte's frame count equals the a-roll window's exactly before compositing behind-head text.
+
 ### Follow-ups (tracked, not blockers)
 - **Insert templates** toward the reference's multi-beat edits, in `hyperframes/templates/`: hook title card (paper + Instrument Serif moment), numbered section chip (`01 · MONO AUDIO`), UI breadcrumb / spec chip (`30fps`)
 - **`suppress_during_inserts`** caption option: hide captions while a full-width card is on screen

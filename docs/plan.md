@@ -290,6 +290,13 @@ Overrides change caption text only, never timing. Re-ingest and cache checks nev
 
 **Phase:** v1 in Phase 5, because its output is presets. `/reels-learn` and the pattern library improve it over time in Phase 8.
 
+## Revision 3: Phase 7 guardrails (2026-12-01)
+
+Guardrails (set by the creator, 2026-12-01), enforced in code from the first commit:
+1. **VRAM handoff**: unload Whisper / CTranslate2 (and free CUDA) before `onnxruntime-gpu` loads RVM; assert free VRAM before loading; never both at once on the 6 GB RTX 3050.
+2. **GPL-3.0 isolation**: RVM weights only via `reels setup --cutout` into gitignored `models/`; never committed; the repo stays MIT. MediaPipe Selfie Segmenter (Apache-2.0) is the fallback.
+3. **Pre-roll + frame parity**: feed ~1 s of pre-roll into RVM for each 2-6 s window so its temporal state settles, trim it off, and assert the matte's frame count equals the a-roll window's exactly before compositing behind-head text.
+
 ## Revision 2: creative direction (2026-11-30)
 
 The creator set https://santoshclaudeskill.pages.dev/ as the primary creative reference for every final export. Where it conflicts with the "Clean Punch" defaults above, `docs/creative-direction.md` wins on look (captions, colour, type, cards); the hard rules (approval, safe zone, nothing on the face, licences) are unchanged.

@@ -32,6 +32,8 @@
 | `inserts[].mode` | `overlay` (default: a graphic over the video, never on a face) or `card` (a full-frame cutaway such as the hook card; x/y/scale ignored; keep it ≤ 2.5 s). Captions are hidden during cards while `captions.suppress_during_inserts` is on (editorial default) |
 | `sfx` | optional list `{"id", "sound": "<kit role>", "at_word" \| "at_cut" \| "at_insert": ..., "gain_db": -24..6, "reason"}`. Roles: tick, tick.crisp, tock, hit, land, land.light, pop, whoosh.short, whoosh.long, drop, key, click, click.confirm, snap, bell, text. The preset's `sfx.auto` already sounds every insert (pop) and card (whoosh); add explicit cues only for words that earn one. `"sfx_auto": false` turns the rules off |
 | `music` | optional `{"file": "music/<name>", "gain_db": -18, "duck": true, "reason"}`. Needs a row in `music/LICENSES.csv` (commercial use, this platform) or validation fails |
+| `tighten_pauses_ms` | optional: cut pauses longer than this inside segments (about 90 ms kept; jump cuts alternate zoom). Default from the preset (`editorial`: 220), off on music beds; `false` turns it off; a segment's `"tighten": false` keeps its pauses |
+| `captions.emphasis` | optional list of word IDs: the one key word per card that gets the accent (`highlight: keywords` presets). Without it, numbers, glossary names and English terms in Telugu speech are picked automatically |
 | `word_overrides` | `{word_id: {"text": ..., "was": ...}}` or a plain string: caption spelling fixes. `"text": ""` hides the word (e.g. two misheard words become one: "background" + ""). Never edit words.json |
 
 Validation errors: unknown word ID, words from two takes in one segment, reversed range, zoom out of range,

@@ -218,7 +218,7 @@ def _qa(args: argparse.Namespace) -> int:
         return 1
     marks = {"pass": "ok  ", "warn": "WARN", "fail": "FAIL"}
     for f in report["findings"]:
-        if f["level"] != "pass" or f["check"] in ("loudness", "caption sync", "safe zone", "face overlap", "insert on face", "sfx timing"):
+        if f["level"] != "pass" or f["check"] in ("loudness", "caption sync", "safe zone", "face overlap", "insert on face", "sfx timing", "retention"):
             print(f"  {marks[f['level']]}  {f['check']:<13} {f['message']}")
     if report.get("qa_patch"):
         print(f"  patch in effect: { {k: v for k, v in report['qa_patch'].items() if k not in ('reasons', 'plan_sha256')} }")

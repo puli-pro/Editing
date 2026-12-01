@@ -18,6 +18,26 @@ def load_words(project: Project) -> list[Word]:
     return [Word(**w) for w in data["words"]]
 
 
+def tighten_setting(project: Project, plan: dict, preset: dict) -> tuple[int | None, str | None]:
+    """Pause tightening ("cut every breath"): the plan's `tighten_pauses_ms` (a number, or false) wins; else the
+    preset's `pacing.auto_tighten` with its `cut_pauses_longer_than_ms` floor. Never automatic on a music bed:
+    cutting the pauses would chop the music (the creator's first clip)."""
+    if "tighten_pauses_ms" in plan:
+        value = plan["tighten_pauses_ms"]
+        return (int(value) if value else None), None
+    pacing = preset.get("pacing") or {}
+    if not pacing.get("auto_tighten"):
+        return None, None
+    floor = pacing.get("cut_pauses_longer_than_ms") or [250]
+    diag = project.analysis / "diagnostics.json"
+    if diag.exists():
+        sources = (project.read_json(diag).get("sources") or {}).values()
+        if any(s.get("music_bed") for s in sources):
+            return None, ("tightening off: music bed under the voice (cuts would chop the music); "
+                          "set \"tighten_pauses_ms\" in the plan to force it")
+    return int(floor[0] if isinstance(floor, list) else floor), None
+
+
 def load_and_validate(project: Project, with_patch: bool = True) -> tuple[dict, Validation, dict, dict]:
     """Returns (plan, validation, platform spec, preset).
 
@@ -51,8 +71,12 @@ def load_and_validate(project: Project, with_patch: bool = True) -> tuple[dict, 
         if isinstance(spec, dict) and not (repo / "fonts" / str(spec.get("file", ""))).is_file():
             # libass would silently fall back to another font: fail loudly instead.
             font_errors.append(f"preset {plan.get('preset')}: captions.{key} file fonts/{spec.get('file')} is missing")
+    tighten_ms, tighten_note = tighten_setting(project, rendered_plan, preset)
     result = validate(rendered_plan, words, durations, platform, max_zoom, set(presets),
-                      speech_language, max_hold, brief.get("caption_mode"), brief.get("target_seconds"))
+                      speech_language, max_hold, brief.get("caption_mode"), brief.get("target_seconds"),
+                      tighten_ms)
+    if tighten_note:
+        result.warnings.append(tighten_note)
     result.errors += font_errors
     if result.segments and rendered_plan.get("inserts"):
         from reels.plan import inserts as ins
