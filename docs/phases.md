@@ -11,7 +11,7 @@ Durations are estimates. Full detail: [plan.md](plan.md), "Phased build plan".
 | 3 | Editing checks, QA loop, approval hooks | **Done** |
 | 4 | Three core skills complete, with trigger tests | **Built; trigger rate not yet measured** (see Phase 4) |
 | 5 | Styles, motion graphics, Reference Intelligence v1 | **Built; awaiting your review** |
-| 6 | Sound effects and advanced effects | **In progress**: built, demo pending |
+| 6 | Sound effects and advanced effects | **Built; awaiting your review** |
 | 7 | Background removal (GPU matting) | Not started |
 | 8 | `/reels-learn` and hardening | Not started |
 
@@ -250,3 +250,25 @@ Still yours: approve or reject `santosh-inspired` after watching a draft with it
 ### Later
 - Devanagari caption font (Hindi), found in the Phase 4 review
 - Caption and Telugu weight mismatch (Montserrat ExtraBold next to Noto Sans Telugu Bold), seen in review
+
+## Phase 6
+
+### Built
+- [x] Earshot 1.0.0 (MIT, uv tool, CPU, outputs free for any use); kit `crisp` in `sfx/` (recipe + lock in Git, 64 takes regenerated in ~80 s)
+- [x] SFX cues on word IDs (`sfx`: at a word, a cut or an insert) plus preset `sfx.auto` (pop on graphics, whoosh on cards, nothing on plain cuts, nothing on the first frame); whooshes peak and pops start on their moment; one pre-mixed stem
+- [x] Music licence gate (`music/LICENSES.csv`: commercial use + platform, else validation fails); bed 18 dB under the voice, ducked; Shorts >60 s warning
+- [x] Full-frame `card` inserts; `suppress_during_inserts`; templates `hook-card`, `section-card` (numbered, from the reference's "light board when numbers are spoken"), `section-chip` (overlay), `follow-cta` restyled
+- [x] Soft halo instead of the hard caption box for shadow-style looks
+- Not built: speed ramps and transitions (deferred: restraint, and no demo need yet); spec chip / UI breadcrumb templates
+
+### Exit tests
+| Test | Result |
+|---|---|
+| A track with no licence record blocks export | Pass (unit tests: no row, not commercial, wrong platform all fail validation) |
+| Every SFX cue within 1 frame of its word or cut | Pass: re-measured in the mixed stem, worst 5 ms (one frame = 33 ms); unit test and demo |
+
+### Demo and review
+`projects/preset-test/phase6-demo.mp4`: first full reel in the `editorial` look: hook card, three numbered section cards, FOLLOW pill, whoosh on every card, pop on the chip.
+QA PASS: -14.0 LUFS, caption sync +0 ms (full check), 177 cards in the safe zone, nothing on a face, SFX worst 5 ms.
+
+Found and fixed: QA counted full-frame cards as "on the face" (cards hide the speaker); overlay section chips had no room beside a tight close-up (became section cards, as in the reference); hook type and sparkles too small; section card was a small caps pill in empty space; hard caption box fought the paper look (now a blurred halo); FOLLOW chip colourless (now purple); pop masked by the voice (+5 dB; peak now level with the voice, needs your ears).

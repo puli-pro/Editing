@@ -228,7 +228,7 @@ def run_render(slug: str, final: bool, log=print) -> Path:
                 for c in result.sfx],
         "sfx_stem": str(stem) if stem else None,
         "music": result.music,
-        "inserts": [{"id": i.id, "file": i.file, "start": i.start, "end": i.end, "box": list(box(i)),
+        "inserts": [{"id": i.id, "file": i.file, "start": i.start, "end": i.end, "box": list(box(i)), "mode": getattr(i, "mode", "overlay"),
                      "painted": list(painted_rect(i))}
                     for i in result.inserts],
         "segments": [{"id": s.id, "source": s.source, "start": s.start, "end": s.end, "zoom": s.zoom,

@@ -114,6 +114,14 @@ class InsertFaceTests(unittest.TestCase):
         self.assertIsNone(ins.free_y(self.make(0.35), [(2.0, (0, 300, 1080, 1300))], zone))
 
 
+class QaCardTests(unittest.TestCase):
+    def test_card_is_not_checked_by_qa(self):
+        from reels.qa.checks import check_insert_faces
+
+        info = {"inserts": [{"id": "hook", "start": 0.0, "end": 1.0, "box": [0, 0, 1080, 1920], "mode": "card"}]}
+        self.assertEqual(check_insert_faces(info, [(0.5, (300, 500, 700, 900))]), [])
+
+
 @unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
 class InsertFileTests(unittest.TestCase):
     def setUp(self):

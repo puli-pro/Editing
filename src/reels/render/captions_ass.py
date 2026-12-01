@@ -183,7 +183,14 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
     # change starts a run, so cards got stepped boxes with dark seams between words.
     # "outline": the classic 7 px black stroke. "shadow": no stroke, a soft offset shadow, the current
     # editorial look (clean type that sits on the picture instead of a sticker outline).
-    if backing:
+    # Shadow-style looks get a soft blurred halo for low contrast instead of the hard box: the box's edges fought
+    # the editorial paper language (Phase 6 review). The halo is a wide, half-transparent outline, blurred.
+    halo = backing and cap.get("style") == "shadow"
+    blur = r"{\blur14}" if halo else ""
+    if halo:
+        border, edge, shadow, back = "1", "16", "0", "&H00000000"
+        outline = "&H8C000000"
+    elif backing:
         border, edge, shadow, back = "4", "4", "0", "&H66000000"
     elif cap.get("style") == "shadow":
         border, edge, shadow, back = "1", "1.5", "4", "&H80000000"
@@ -235,6 +242,6 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
             if quiet and any(q0 < t1 and t0 < q1 for q0, q1 in quiet):
                 # suppress_during_inserts: a full-frame card carries the words itself; captions on top read twice.
                 continue
-            lead = pop if wi == 0 else ""
+            lead = blur + (pop if wi == 0 else "")
             events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{lead}{' '.join(parts)}")
     return "\n".join(head + events) + "\n"

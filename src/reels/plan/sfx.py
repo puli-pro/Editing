@@ -27,6 +27,7 @@ from reels.plan.inserts import output_times
 from reels.plan.schema import Resolved
 
 GAIN_RANGE = (-24.0, 6.0)
+AUTO_MIN_START_S = 0.15     # no automatic sound for a graphic that opens the reel
 MIN_GAP_S = 0.12            # two cues closer than this collapse into the first: a machine-gun of ticks reads as a glitch
 RENDER_HINT = "earshot kit render sfx/kit.json --out sfx/{kit}"
 
@@ -130,8 +131,12 @@ def resolve(plan: dict, segments: list[Resolved], words: list, inserts: list, pr
         if ins.id in explicit_inserts:
             continue
         role = rule("card_in" if getattr(ins, "mode", "overlay") == "card" else "insert_in")
+        if role and ins.start < AUTO_MIN_START_S:
+            continue                      # the reel's first frame: a whoosh would lose its lead-in, a pop reads as a glitch
         if role:
-            wanted.append((f"auto-{ins.id}", role, ins.start, level - 2, f"auto: {ins.id} appears"))
+            # A pop under speech was masked (+0.7 dB over the voice in the Phase 6 demo); whooshes on cards read fine.
+            boost = 3 if getattr(ins, "mode", "overlay") == "overlay" else -2
+            wanted.append((f"auto-{ins.id}", role, ins.start, level + boost, f"auto: {ins.id} appears"))
     role = rule("punch_in")
     if role:
         for a, b in zip(segments, segments[1:]):

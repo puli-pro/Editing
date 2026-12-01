@@ -39,6 +39,14 @@ class EditorialTests(unittest.TestCase):
         classic = style_line(build_ass(SEG, WORDS, {}, {}, {}), "Latin")
         self.assertEqual((classic[16], classic[17]), ("7", "0"))
 
+    def test_shadow_style_low_contrast_gets_a_soft_halo_not_a_box(self):
+        ass = build_ass(SEG, WORDS, {}, {"captions": {"style": "shadow"}}, {}, backing=True)
+        f = style_line(ass, "Latin")
+        self.assertEqual((f[15], f[16]), ("1", "16"))                 # wide outline halo, BorderStyle 1: no box
+        self.assertIn(r"{\blur14}", ass)
+        boxed = style_line(build_ass(SEG, WORDS, {}, {}, {}, backing=True), "Latin")
+        self.assertEqual(boxed[15], "4")                               # classic looks keep the box
+
     def test_case_options(self):
         self.assertEqual(display_text("Mono", "upper"), "MONO")
         self.assertEqual(display_text("Mono", "lower"), "mono")

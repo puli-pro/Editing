@@ -356,6 +356,8 @@ def check_insert_faces(render_info: dict, face_boxes: list) -> list[Finding]:
 
     found = []
     for ins in render_info.get("inserts") or []:
+        if ins.get("mode") == "card":
+            continue                      # a full-frame card replaces the picture: no face is visible under it
         x, y, w, h = ins["box"]
         rect = tuple(ins.get("painted") or (x, y, x + w, y + h))
         near = [(t, f) for t, f in face_boxes if ins["start"] <= t <= ins["end"]]

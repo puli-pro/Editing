@@ -55,9 +55,15 @@ class SfxTests(unittest.TestCase):
         self.assertEqual(len(errors), 3)
 
     def test_auto_rules_sound_every_graphic_but_not_cuts(self):
-        card = ins.Insert("card", "inserts/k.mp4", 0.0, 1.0, 0.5, 0.5, 1.0, "r", mode="card")
+        card = ins.Insert("card", "inserts/k.mp4", 1.2, 2.2, 0.5, 0.5, 1.0, "r", mode="card")
         cues, _, _ = sfx.resolve({}, SEGS, WORDS, [card, self.chip()], PRESET, self.kit)
         self.assertEqual([c.sound for c in cues], ["whoosh.short", "pop"])
+
+    def test_no_auto_sound_on_the_first_frame(self):
+        card = ins.Insert("card", "inserts/k.mp4", 0.0, 1.0, 0.5, 0.5, 1.0, "r", mode="card")
+        cues, _, warnings = sfx.resolve({}, SEGS, WORDS, [card], PRESET, self.kit)
+        self.assertEqual(cues, [])
+        self.assertEqual(warnings, [])
 
     def test_cues_too_close_collapse(self):
         plan = {"sfx": [{"id": "a", "sound": "pop", "at_word": "w_0002", "reason": "r"},

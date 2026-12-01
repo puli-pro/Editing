@@ -21,10 +21,10 @@
     position: absolute; left: 50%; top: 50%;
     display: flex; align-items: center; gap: 34px;
     padding: {{PADDING}};
-    background: {{OFFWHITE}}; color: {{INK}}; border-radius: 999px;
+    background: {{PURPLE}}; color: {{OFFWHITE}}; border-radius: 999px;
     font: 600 76px/1 "Inter", "Noto Sans Telugu", sans-serif; letter-spacing: -0.02em;
     white-space: nowrap;
-    border: 3px solid rgba(0, 0, 0, 0.12);          /* keeps the white edge on pale walls */
+    border: 3px solid rgba(255, 255, 255, 0.18);    /* a light rim keeps the purple edge on dark shirts */
     box-shadow: 0 8px 0 rgba(0, 0, 0, 0.22), 0 14px 36px rgba(0, 0, 0, 0.38);
     transform: translate(-50%, -50%) scale(0.86); opacity: 0;
     animation:
@@ -33,7 +33,7 @@
       leave 0.25s ease-in {{LEAVE_AT}}s forwards;
   }
   .dot {
-    width: 78px; height: 78px; border-radius: 50%; background: {{PURPLE}}; flex: none;
+    width: 78px; height: 78px; border-radius: 50%; background: {{PURPLE_LIGHT}}; flex: none;
     display: {{DOT}}; place-items: center;
   }
   .dot::before, .dot::after { content: ""; position: absolute; background: {{OFFWHITE}}; border-radius: 4px; }
