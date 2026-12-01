@@ -2,7 +2,7 @@
 # (santoshclaudeskill.pages.dev). Inspired by it, never a copy. DRAFT until approved on a real draft.
 name: editorial
 status: draft
-intent: Clean type that sits on the picture, one or two words at a time, a single purple accent when the point lands.
+intent: Clean type that sits on the picture, one or two words at a time, one accent (its hue measured from the footage) when the point lands.
 pacing:
   cut_pauses_longer_than_ms: [220, 320]   # "cut every pause and breath": pauses over 220 ms are cut to ~90 ms
   auto_tighten: true                      # applied at resolve time (off automatically on music beds)

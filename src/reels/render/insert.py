@@ -1,9 +1,11 @@
 """`reels insert <slug> <id>`: render one animated insert with HyperFrames as a transparent ProRes 4444 .mov.
 
 Templates live in hyperframes/templates/<name>/index.html with {{PLACEHOLDERS}}. The command copies
-the template into projects/<slug>/inserts/<id>/, fills it, renders inserts/<id>.mov and checks the
-result has alpha. When the plan already lists an insert with this id, its word window sets the
-length, so the animation ends with the words.
+the template into projects/<slug>/inserts/<id>/, fills it, renders inserts/<id>.mov (cards: .mp4) and
+checks overlays have alpha. The plan entry for this id supplies the template, text and data, and its
+word window sets the length, so the animation ends with the words. Device templates (template.json
+"builder") are filled by reels.render.devices_html, with every move timed by a word ID in `data`.
+Colours come from the theme measured on the footage (reels look), never from fixed brand tokens.
 
 HyperFrames (Apache-2.0) is pinned in hyperframes/package.json and needs Node 22.19+ and its own
 headless Chrome (`npx hyperframes browser ensure`). Templates use CSS animation only, so rendering

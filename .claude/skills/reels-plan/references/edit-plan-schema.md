@@ -4,14 +4,23 @@
 {
   "schema_version": 1,
   "platform": "reels",
-  "preset": "clean-punch",
+  "preset": "editorial",
   "segments": [
     {"id": "hook", "from_word": "w_0011", "to_word": "w_0018", "zoom": 1.0,
      "reason": "Second take of the hook; the first breaks off at 'um, sorry'"},
-    {"id": "turn", "from_word": "w_0019", "to_word": "w_0023", "zoom": 1.15,
-     "reason": "The promise lands as its own beat; punch-in marks the turn"}
+    {"id": "step-1", "from_word": "w_0019", "to_word": "w_0040", "zoom": 1.06, "transition": "flash",
+     "reason": "First setting starts: a new chapter"}
   ],
-  "captions": {"enabled": true, "words_per_card": 3, "mode": "te-script"},
+  "captions": {"enabled": true, "words_per_card": 2, "mode": "te-mixed"},
+  "moments": [{"id": "r1", "type": "reveal", "from_word": "w_0031", "to_word": "w_0034", "reason": "the payoff"}],
+  "inserts": [
+    {"id": "header", "template": "title-header", "file": "inserts/header.mov", "from_word": "w_0011",
+     "to_word": "w_0018", "x": 0.5, "y": 0.2, "scale": 0.78, "data": {"text": "3 settings"},
+     "reason": "Hold the number promise above the head (recipe: hook-number-promise-header)"},
+    {"id": "ch1", "template": "chapter-card", "file": "inserts/ch1.mp4", "mode": "card", "from_word": "w_0019",
+     "to_word": "w_0022", "data": {"number": 1, "total": 3, "label": "Louder sound"},
+     "reason": "Announce chapter 1 over the blurred speaker"}
+  ],
   "word_overrides": {"w_0042": {"text": "Claude", "was": "cloud"}}
 }
 ```

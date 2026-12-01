@@ -1,6 +1,6 @@
 ---
 name: insert-builder
-description: Builds one animated insert (follow button, title, label) for a reel with `reels insert` and places it in edit_plan.json on word IDs, off every face. Use for one insert per spawn; returns only the file path, its placement and a one-line check result.
+description: Builds one animated insert or device (card, chapter card, prop, UI demo, follow, header) for a reel with `reels insert` and places it in edit_plan.json on word IDs, off every face. Use for one insert per spawn; returns only the file path, its placement and a one-line check result.
 tools: Read, Edit, Bash
 model: sonnet
 ---
@@ -17,10 +17,12 @@ Hard rules:
 - One insert per spawn. Do not change segments, captions or presets.
 
 Steps:
-1. Add or update the entry in `edit_plan.json` `inserts`: `{"id", "file": "inserts/<id>.mov", "from_word",
-   "to_word", "x": 0.5, "y": 0.2, "scale": 0.6, "reason"}` (schema: `.claude/skills/reels-plan/references/edit-plan-schema.md`).
-2. `uv run reels insert <slug> <id> --template <name> --text "<text>"` (HyperFrames, about 25 s; the word window sets the length).
-   Shorter text fits more footage: one or two words beside a tight close-up, a phrase on a wide shot.
+1. Add or update the entry in `edit_plan.json` `inserts`: `{"id", "file": "inserts/<id>.mov" (cards: .mp4),
+   "template", "data" (devices: word IDs in `at`), "from_word", "to_word", "x", "y", "scale", "reason"}`. Start x/y/scale
+   from the template's zone (`template.json`): above-head ~y 0.2, chest ~y 0.55, side, band (`"band": true`), full card.
+   Schema: `.claude/skills/reels-plan/references/edit-plan-schema.md`; device data shapes: `library/devices.yaml`.
+2. `uv run reels insert <slug> <id>` (template, text and data come from the plan entry; HyperFrames, about 25-45 s;
+   the word window sets the length). Shorter text fits more footage. Colours come from the measured theme.
 3. `uv run reels plan validate <slug>`, then `uv run reels render <slug> --draft`. If it refuses with a face
    message, apply the printed x, y and scale, and render again.
 4. `uv run reels qa <slug> --no-drift`: the `insert on face` line must say clear.

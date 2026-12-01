@@ -301,6 +301,25 @@ Guardrails (set by the creator, 2026-12-01), enforced in code from the first com
 
 The creator set https://santoshclaudeskill.pages.dev/ as the primary creative reference for every final export. Where it conflicts with the "Clean Punch" defaults above, `docs/creative-direction.md` wins on look (captions, colour, type, cards); the hard rules (approval, safe zone, nothing on the face, licences) are unchanged.
 
+## Revision 4: adaptive direction, devices and the technique library (2026-12-01 to 2026-12-02)
+
+Set by the creator after watching the demos; where it conflicts with anything above, this section wins.
+
+1. **Directed, not assembled.** Picture-only cuts never touch the audio; zoom changes glide; one beat ("can I tell
+   you a secret") moves zoom, music, sound and type together (`library/moments.yaml`); the speaker stays visible
+   during cards (a circle, or blurred behind a chapter card).
+2. **Adaptive, never fixed.** Colours (theme, halo, grade, vignette), key-word treatment, graphics and placement are
+   decided from each video's content and footage. The Santosh reference remains the taste target, its purple is no
+   longer a constant: the theme comes from `reels look`; brand colours are a brief preference.
+3. **Graphics the words earn** (Phase 9): a device vocabulary (`library/devices.yaml`) and data-driven templates
+   timed by word IDs, learned from the creator's own hand edit and generalised.
+4. **Knowledge that accumulates** (Phase 10): Reference Intelligence v2 stores techniques as evidenced data
+   (`library/techniques/`), matches them to a measured profile of each video, checks the combination and learns
+   from outcomes. The pattern library of Phase 8 lives on as `library/patterns.md`; the technique library is now
+   what planning draws on.
+5. **Development rules.** No video generation during development or after each change; render only when the
+   creator asks. Verify with unit tests and still previews (CLAUDE.md "Core development rules").
+
 ## Conclusion
 
 The new evidence changes where the plan's risk sits. The creative layer is not the hard part: tenfoldmarc's results come mostly from careful SKILL.md rules on top of faster-whisper, ffmpeg and HyperFrames, and those rules can be re-implemented. The hard parts are the Windows plumbing (the cublas crash, Smart App Control and `sharp`, HarfBuzz shaping) and licences that change without warning, as claude-video-effects showed one day before this research. So the CLI's `doctor`, `tools.lock.yaml` and licence logs are core features, not chores.

@@ -12,10 +12,10 @@ Read this before choosing a look, writing a preset, building an insert template 
 | Area | Reference | How we do it |
 |---|---|---|
 | Captions | SF Pro, 2 words at a time, small, white, sentence case, no heavy outline | `editorial` preset: Inter SemiBold (SF Pro is Apple-licensed), 1-2 words, `as-spoken`, soft shadow, `#F4F4F5` |
-| Accent | one purple beat when the point lands; brand `#491AB1`, light `#7B5CFF` | caption accent `#9F87FF` (lifted for contrast on video); `#491AB1` for chips, cards and beats, never caption text |
+| Accent | one purple beat when the point lands; brand `#491AB1`, light `#7B5CFF` | one accent beat, but the hue is measured per video (`reels look`): a theme accent for captions plus a deep tone for chips, cards and numerals; purple only when the brief asks for it (`brand_colors`) |
 | Big type | giant bold words and numbers behind the speaker's head ("Claude Editing", most used look) | built (Phase 7): `behind` inserts with the `behind-word` template, matted with RVM; one short word, on a 1.0x shot |
-| Full-screen cards | light grey paper, black bold lowercase word, small purple sparkles; "editorial serif moments" | insert templates (follow-up): paper `#E6E6E3`, ink `#0B0B0C`, Instrument Serif italic for one emphasised word |
-| Spec chips | numbers flying in as chips while talking ("30fps", purple tile) | insert template `spec-chip` (follow-up) |
+| Full-screen cards | light grey paper, black bold lowercase word, small purple sparkles; "editorial serif moments" | `hook-card`, `section-card` (paper tinted to the footage, Instrument Serif italic for one word, speaker in a circle), `chapter-card` (speaker blurred behind), `ui-steps` (themed surface) |
+| Spec chips | numbers flying in as chips while talking ("30fps", purple tile) | `spec-chip`, plus props that move on their word (`prop-meter`, `prop-toggles`, `prop-tap`) |
 | Pacing | "cut every pause and breath", "graphics land on the word" | word-ID cuts and inserts already land on words; `editorial` pause cuts at 120-200 ms |
 | Zoom | "Zoom in 104%" | `editorial` punch-in 1.04-1.08 |
 | Sound | "music 18 dB under the voice", "a sound on every move" | Phase 6 (SFX cue sheet, music gate, mix at -18 dB) |
@@ -32,7 +32,7 @@ Read this before choosing a look, writing a preset, building an insert template 
 
 1. **Our hard rules win over the reference.** Its signature look puts big type "over my face"; ours never puts an
    insert or caption on a face. Big type goes behind the head (Phase 7 matte) or on a full-screen card.
-2. Captions stay inside the platform safe zone and pass QA contrast; the purple accent must stay readable.
+2. Captions stay inside the platform safe zone and pass QA contrast; the accent (whatever hue the footage gets) must read at 4.5:1 and as a colour, not a paler white.
 3. Licence-clean only: OFL fonts (Inter, Instrument Serif, Noto Sans Telugu), our own templates, no assets from the
    reference site in the repo or in any output.
 4. Telugu and English captions share one weight and colour system (Noto Sans Telugu SemiBold beside Inter SemiBold).
@@ -40,9 +40,10 @@ Read this before choosing a look, writing a preset, building an insert template 
 
 ## Gaps between our output today and the reference (tracked in docs/phases.md)
 
-- Insert templates: hook title card, numbered section chip (`01 · MONO AUDIO`), UI breadcrumb / spec chip.
-- `suppress_during_inserts`: hide captions while a full-width card is on screen.
-- Music bed at -18 dB and a sound on every move: Phase 6.
+Closed since Phase 5: title and section cards, breadcrumb and spec chip, caption suppression and docking, music at
+-18 dB and a sound on every move, text behind the head, adaptive theme, devices. Open (candidate techniques in
+`library/techniques/`): a condensed display face, whip/slide transitions, floating cards around the head,
+lock-screen demo, waveform prop, loop ending.
 
 ## Adaptive, never fixed (creator's direction, 2026-12-02)
 

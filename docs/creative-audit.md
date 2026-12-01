@@ -15,13 +15,14 @@ Target look: `docs/creative-direction.md`. Fixed in this pass unless marked othe
 | QA | technical only (spec, loudness, safe zone, faces, sync, SFX timing) | nothing measured what a viewer feels | **retention checks**: something to read in the first second; longest unchanged picture vs the preset's hold limit |
 | Reference Intelligence | measures and cards | fine | unchanged |
 
-## Not done yet (worth doing, ranked)
+## Not done yet (worth doing, ranked; updated 2026-12-02)
 1. **Loop ending** (`ending: loop` in presets is unused): end on a frame and line that flow into the first.
-2. ~~Cover frame~~: done in Phase 8 (`reels cover`).
-3. ~~Spec chip / UI breadcrumb~~: done in Phase 8 (`spec-chip`, `breadcrumb` templates).
-4. **Speed ramps and transitions**: only where an idea turns; restraint first.
-5. ~~Text behind the head~~: done in Phase 7.
-6. ~~Pacing check that sees inserts~~: done in Phase 8.
+2. **Candidate techniques** in `library/techniques/` (status `candidate`): whip/slide transitions, floating cards
+   around the head, lock-screen demo, waveform prop, a condensed display face, speed ramps (never on speech).
+3. **Vision signals** for `reels profile` (gestures, energy, objects in frame).
+4. Done since: cover (Phase 8), spec chip and breadcrumb (Phase 8), text behind the head (Phase 7), pacing that
+   sees inserts (Phase 8), flash transition, chapter cards, props, UI demo, recap (Phase 9), technique library
+   (Phase 10).
 
 ## Demo results (2026-12-01)
 - Creator's clip (`projects/preset-test/creative-demo.mp4`): tightening switched itself off (music bed), as designed.

@@ -29,7 +29,7 @@ PLANNED: dict[str, tuple[int, str]] = {
     "refs aggregate": (5, "Combine technique cards into library/patterns.md"),
     "refs promote": (5, "Draft preset from one reference's measurements and card (you approve it)"),
     "refs extract": (9, "Add a reference's measured and judged evidence to the technique library"),
-    "insert": (5, "Render one HyperFrames insert as an alpha overlay"),
+    "insert": (5, "Render one HyperFrames insert, card or device (template and data from the plan entry)"),
     "cutout": (7, "Windowed background matte (RVM on GPU, MediaPipe fallback)"),
 }
 
@@ -102,7 +102,7 @@ def _build_parser() -> argparse.ArgumentParser:
     gold.add_argument("action", choices=["snapshot", "check"])
     gold.add_argument("slug")
     sub.add_parser("lock", help="Write tools.lock.yaml: exact tools, packages, models and assets (doctor checks drift)")
-    lk = sub.add_parser("look", help="Measure this footage's colours: accent, halo, card paper, gentle grade")
+    lk = sub.add_parser("look", help="Measure this footage's look: theme colours, halo, card paper, grade, vignette")
     lk.add_argument("slug")
     mom = sub.add_parser("moments", help="Suggest moments (secret, reveal, question...) from the transcript")
     mom.add_argument("slug")

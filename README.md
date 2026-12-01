@@ -1,14 +1,16 @@
 # reels
 
-Raw talking-head takes in, a finished 9:16 Reel or Short out, with Claude Code as the editor.
+Raw talking-head takes in, a finished 9:16 Reel or Short out, edited the way an expert human editor would, with
+Claude Code as the editor and you approving every final render.
 
-You film on your phone. `reels` measures the footage (transcript, pauses, faces).
-Claude reads those measurements, picks the best takes and writes an edit plan.
-**You approve the plan.** Then FFmpeg renders it, the program checks its own work, and
-Claude reviews a single contact sheet before you see the result.
+You film on your phone. `reels` measures the footage (transcript, pauses, faces, colour). Claude reads those
+measurements, retrieves the editing techniques this video earns from a growing technique library, and writes an
+edit plan. **You approve the plan.** Then FFmpeg renders it, the program checks its own work, and Claude reviews a
+single contact sheet before you see the result.
 
-> **Status: Phases 0-3 done.** Ingest, Telugu/English captions, plan, approval gate, render and QA
-> work end to end, tested on real footage. See [docs/phases.md](docs/phases.md).
+> **Status: Phases 0-10 built** (Telugu/English captions, approval gate, render and QA, presets, word-timed
+> graphics, sound design, text behind the head, learning loop, adaptive theme, editorial devices, and Reference
+> Intelligence v2). Phases 8-10 await your review on branch `phase-9-devices`. See [docs/phases.md](docs/phases.md).
 
 ## Make a reel
 
@@ -16,8 +18,9 @@ Claude reviews a single contact sheet before you see the result.
 uv run reels new morning-routine
 ```
 
-Put your takes in `projects/morning-routine/raw/`, fill in `brief.yaml`, then ask Claude Code to
-plan the reel. Claude ingests, writes the plan and renders a draft. When you like the draft:
+Put your takes in `projects/morning-routine/raw/`, fill in `brief.yaml` (add `handle` for follow graphics), then
+ask Claude Code to plan the reel. Claude ingests, measures the look, selects techniques, plans moments and
+graphics, and renders a draft when you ask. When you like the draft:
 
 ```powershell
 uv run reels approve morning-routine
@@ -27,16 +30,29 @@ uv run reels approve morning-routine
 uv run reels render morning-routine --final
 ```
 
+## What decides the edit
+
+| Decision | Made by |
+|---|---|
+| Takes, cuts, story | Claude, from the transcript (`takes_packed.md`) |
+| Colour theme, halo, vignette, grade | `reels look`: measured from this footage |
+| Which techniques to use | `reels techniques select`: the video's measured profile matched against `library/techniques/` |
+| Beats (secret, reveal, warning...) | `reels moments`: one beat drives zoom, music, sound and caption style |
+| Graphics (chapter cards, props, UI demo, recap, follow) | `reels devices`: what is said, timed on its words |
+| Placement | the face rule: nothing ever sits on a face or hair |
+| Whether it holds together | `reels techniques check` + `reels qa` + the frame review |
+| What to do better next time | `reels learn`: your corrections and which techniques you kept |
+
 ## How it is built
 
 | Part | Job | Never does |
 |---|---|---|
 | `reels` CLI (Python) | Measures, caches, renders, checks | Creative decisions |
-| Claude Code skills | Picks takes, writes the plan, applies styles, turns notes into plan changes | Renders without approval |
+| Claude Code skills | Plans from the recipe, applies styles, turns notes into plan changes | Renders finals without approval |
 | You | Approve the plan, judge the result | Edit timelines by hand |
 
-Rendering is FFmpeg (one pass, NVIDIA encoder, burned-in captions).
-HyperFrames renders animated overlays only. Details in [docs/architecture.md](docs/architecture.md).
+Rendering is FFmpeg (one pass, burned-in captions, NVENC when the driver allows). HyperFrames renders animated
+graphics as transparent overlays or cards. Details in [docs/architecture.md](docs/architecture.md).
 
 ## Quick start (Windows 11)
 
@@ -48,11 +64,11 @@ uv sync --extra asr
 uv run reels doctor
 ```
 
-`reels doctor` checks FFmpeg, the NVIDIA encoder, caption support, Node, the GPU,
-free disk space and text encoding, and writes the results to `.platform.json`.
-Fix whatever it marks `FAIL` using [docs/windows-setup.md](docs/windows-setup.md).
+`reels doctor` checks FFmpeg, the encoder, caption support, Node, the GPU, disk space, text encoding, the tool
+lock and the skills, and writes `.platform.json`. Fix whatever it marks `FAIL` using
+[docs/windows-setup.md](docs/windows-setup.md).
 
-Run the tests (standard library only, no installs):
+Run the tests:
 
 ```powershell
 uv run python -m unittest discover -s tests
@@ -61,19 +77,19 @@ uv run python -m unittest discover -s tests
 ## Folder map
 
 ```
-src/reels/        the CLI: ingest, asr, plan, render, qa, refs, cutout
-.claude/          skills, subagents and hooks Claude Code loads
-presets/          looks (Clean Punch first)
-platforms/        Reels and Shorts specs and safe zones that QA enforces
-fonts/ sfx/ music/  assets, each with a licence record
-refs/ library/    reference reels you add, and what was learned from them
-projects/<slug>/  one folder per video (footage stays out of Git)
-tests/            unit tests and the three golden clips
-docs/             plan of record, architecture, phases, setup
+src/reels/            the CLI: ingest, asr, plan, render, qa, refs, cutout, learn, look
+.claude/              skills, subagents and hooks Claude Code loads
+hyperframes/          animated templates (cards, overlays, devices) rendered by HyperFrames
+library/              technique library, devices, moments, reference cards and patterns
+presets/ platforms/   looks, and the Reels/Shorts specs and safe zones QA enforces
+fonts/ sfx/ music/    assets, each with a licence record
+refs/                 reference reels you add (media stays out of Git)
+learnings/            lessons, glossary and technique outcomes learned from your corrections
+projects/<slug>/      one folder per video (footage stays out of Git)
+tests/  docs/         unit tests; plan of record, architecture, phases, creative direction, setup
 ```
 
 ## Licences
 
-The code is MIT. Some tools it can use are not: RVM is GPL-3.0 and is downloaded at
-setup, never committed. See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) before
-adding any model, font, sound or track.
+The code is MIT. Some tools it can use are not: RVM is GPL-3.0 and is downloaded at setup, never committed. See
+[THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) before adding any model, font, sound or track.

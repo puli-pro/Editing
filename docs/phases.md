@@ -10,10 +10,13 @@ Durations are estimates. Full detail: [plan.md](plan.md), "Phased build plan".
 | 2 | Telugu transcription and synced captions | **Done** (real accuracy awaits a corrected reference transcript) |
 | 3 | Editing checks, QA loop, approval hooks | **Done** |
 | 4 | Three core skills complete, with trigger tests | **Built; trigger rate not yet measured** (see Phase 4) |
-| 5 | Styles, motion graphics, Reference Intelligence v1 | **Built; awaiting your review** |
-| 6 | Sound effects and advanced effects | **Built; awaiting your review** |
-| 7 | Background removal (GPU matting) | **Built; awaiting your review** (no demo video, as asked) |
-| 8 | `/reels-learn` and hardening | **Built; awaiting your review** |
+| 5 | Styles, motion graphics, Reference Intelligence v1 | **Done** (on `main`) |
+| 6 | Sound effects and advanced effects | **Done** (on `main`) |
+| 7 | Background removal (GPU matting) | **Done** (on `main`) |
+| 8 | `/reels-learn` and hardening | **Built; awaiting merge** (branch `phase-9-devices`) |
+| Director pass | Seamless audio, eased motion, moments, speaker circle, adaptive look, art-review fixes | **Built; awaiting merge** |
+| 9 | Adaptive theme and editorial devices (from the creator's own edit) | **Built; awaiting merge** (no video, as asked) |
+| 10 | Reference Intelligence v2: the technique library | **Built; awaiting merge** (no video, as asked) |
 
 ## Phase 0
 
