@@ -22,3 +22,20 @@ Target look: `docs/creative-direction.md`. Fixed in this pass unless marked othe
 4. **Speed ramps and transitions**: only where an idea turns; restraint first.
 5. **Text behind the head**: Phase 7 matte (guardrails in `docs/phases.md`).
 6. A **pacing check that sees inserts** at plan time (QA sees them; `plan validate` does not yet).
+
+## Demo results (2026-12-01)
+- Creator's clip (`projects/preset-test/creative-demo.mp4`): tightening switched itself off (music bed), as designed.
+  Key words: 43 of 91 cards carry one tinted word, all real terms (emergency, accessibility, mono, Bluetooth,
+  battery, notification...). Retention caught a 7.2 s static stretch; splitting `s2-how` at its pause with a
+  punch-in brought the longest hold to 5.7 s (20 changes). QA PASS.
+- Tightening on real word timings (copy of the synthetic project): 46.1 s -> 41.2 s, 9 pauses cut, jump cuts on
+  natural breaks; renders cleanly.
+
+## Found, not fixed (needs a measured decision)
+- **Silence threshold clamp breaks noisy rooms.** `speech_threshold_db` = noise floor + 15 dB, capped at -35 dB.
+  On the NASA clip the floor is -33 dB, so the cap puts the threshold *below* the noise: no pause is ever found,
+  word edges are never snapped, and tightening sees no gaps (all 0.0 s). Proposed fix: when floor + 15 is capped
+  below floor + 2, use floor + 8 (about -25 dB there: 8 pauses found). It changes timing on re-ingest, so measure
+  it on a noisy golden clip first.
+- Jump cuts at every comma (pieces of ~1 s) alternate zoom quickly; watch whether it feels choppy on real
+  footage and, if so, alternate only on pieces longer than about 1.2 s.
