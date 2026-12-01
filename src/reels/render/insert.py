@@ -80,6 +80,19 @@ def word_spans(text: str, emph: str | None, stagger: float = 0.12) -> str:
     return " ".join(out)
 
 
+def step_spans(text: str, gap: float = 0.28) -> str:
+    """Breadcrumb steps split on '>' or '›', each revealed in turn with a chevron between."""
+    import re as _re
+
+    steps = [s.strip() for s in _re.split(r"\s*[>›]\s*", text) if s.strip()]
+    out = []
+    for k, step in enumerate(steps):
+        if k:
+            out.append(f'<span class="chev" style="animation-delay:{0.12 + k * gap - 0.08:.2f}s">›</span>')
+        out.append(f'<span class="step" style="animation-delay:{0.12 + k * gap:.2f}s">{html.escape(step)}</span>')
+    return "".join(out)
+
+
 def build_insert(slug: str, insert_id: str, template: str = "follow-cta", text: str = "FOLLOW",
                  accent: str = "#FFD400", duration: float | None = None, compact: bool = False, log=print,
                  number: str = "", emph: str | None = None) -> Path:
@@ -110,6 +123,7 @@ def build_insert(slug: str, insert_id: str, template: str = "follow-cta", text: 
     size = meta["size"]
     values = {**BRAND, "TEXT": html.escape(text), "ACCENT": accent, "WIDTH": str(size[0]), "HEIGHT": str(size[1]),
               "WORDS_HTML": word_spans(text, emph), "NUMBER": html.escape(number or "01"),
+              "STEPS_HTML": step_spans(text),
               # behind-word: one line fitted to ~1000 px (Inter SemiBold caps average ~0.66 em per letter, tight)
               "FIT_PX": str(min(330, int(1000 / (0.66 * max(len(text), 1))))),
               "DURATION": f"{total:g}", "TAP_AT": f"{min(0.9, total * 0.45):.2f}",
@@ -121,8 +135,13 @@ def build_insert(slug: str, insert_id: str, template: str = "follow-cta", text: 
     card = meta["mode"] == "card"
     out = project.root / "inserts" / f"{insert_id}.{'mp4' if card else 'mov'}"   # cards are opaque: no alpha needed
     log(f"insert {insert_id}: {template}, {total:g} s, rendering with HyperFrames")
+    import os
+
+    # HyperFrames sends usage telemetry to PostHog unless opted out (found in the Phase 8 security review);
+    # renders here are local and private, so both documented opt-outs are always set.
+    env = {**os.environ, "HYPERFRAMES_NO_TELEMETRY": "1", "DO_NOT_TRACK": "1"}
     proc = subprocess.run([str(bin_path), "render", "--format", "mp4" if card else "mov", "--fps", "30", "--output", str(out)],
-                          cwd=work, capture_output=True, text=True, encoding="utf-8", errors="replace")
+                          cwd=work, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if proc.returncode != 0 or not out.exists():
         tail = "\n".join((proc.stdout + proc.stderr).strip().splitlines()[-12:])
         raise ProjectError(f"HyperFrames render failed:\n{tail}")

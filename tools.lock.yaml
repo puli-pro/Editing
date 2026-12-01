@@ -1,29 +1,61 @@
-# Exact versions this repo is tested with. Phase 0 fills in `pinned` after measuring.
-# Never upgrade a pinned tool without re-running the golden clips.
-recorded: 2026-11-29
-machine: Windows 11, RTX 3050 6GB Laptop (driver 581.95), i5-13450HX, 16 GB RAM
-
-installed:
-  python: 3.11.9
-  node: 22.14.0
-  git: 2.48.1.windows.1
-
-to_install:            # version seen in research; pin after the Phase 0 measurement
-  ffmpeg: { source: "winget Gyan.FFmpeg (full build)", pinned: null }
-  faster-whisper: { pinned: null }
-  ctranslate2: { needs: "CUDA 12 + cuDNN 9 (pin 4.4.0 only if stuck on cuDNN 8)", pinned: null }
-  nvidia-cudnn-cu12: { range: "9.*", pinned: null }
-
-later_phases:
-  pyscenedetect: { researched: 0.7.3, phase: 1 }
-  mediapipe: { researched: 0.10.35, phase: 1, note: "CPU-only wheel on Windows" }
-  hyperframes: { researched: null, phase: 5, note: "pin exact version and commit SHA" }
-  earshot: { researched: null, phase: 6, note: "install from Git, not PyPI (name taken)" }
-  onnxruntime-gpu: { researched: null, phase: 7, note: "never alongside onnxruntime / onnxruntime-directml" }
-  rvm-mobilenetv3: { licence: GPL-3.0, phase: 7, note: "download to models/, never commit" }
-
-asr_candidates:        # Phase 0 bake-off
-  faster-whisper-large-v3-turbo: { licence: MIT }
-  indicwhisper-telugu: { licence: MIT, source: "AI4Bharat Vistaar" }
-  indicconformer-te: { licence: MIT }
-  sarvam-saaras-v4: { licence: commercial API }
+# Exact tools, packages and assets. Written by `reels lock`; `reels doctor` warns on drift.
+tools:
+  ffmpeg: 9.1-full_build-www.gyan.dev
+  node: v22.23.5
+  hyperframes:
+    version: 0.10.2
+    integrity: sha512-2lJQUlUIOaP02g4ffo2pzkb8zUdYzHiy/fQyNzMRW+fsWDRheRF5U6Syk+8PvvZFTJvZV7vhSxvJKzQxUMMjjA==
+  earshot:
+    version: 1.0.0
+    commit: 7a7f7c5c70d4a763a1eca4b3666af7c77e313f97
+  cutout_worker:
+  - onnxruntime-gpu[cuda,cudnn]==1.23.2
+  - numpy
+python:
+  ctranslate2: 4.9.1
+  faster-whisper: 1.2.1
+  indic-transliteration: 2.3.83
+  mediapipe: 1.2.3
+  numpy: 2.5.5
+  onnxruntime: 1.32.0
+  pyyaml: 6.0.4
+assets:
+  models/rvm/rvm_mobilenetv3_fp16.onnx:
+    bytes: 7503483
+    sha256: 6a0d5ce6cc17702613be548559879b4521ed424cfe14ddc48d1acaa44d616f64
+  models/mediapipe/blaze_face_short_range.tflite:
+    bytes: 229746
+    sha256: b4578f35940bf5a1a655214a1cce5cab13eba73c1297cd78e1a04c2380b0152f
+  models/mediapipe/selfie_multiclass_256x256.tflite:
+    bytes: 16371837
+    sha256: c6748b1253a99067ef71f7e26ca71096cd449baefa8f101900ea23016507e0e0
+  models/mediapipe/face_landmarker.task:
+    bytes: 3758596
+    sha256: 64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff
+  models/ct2/indicwhisper-te-medium/model.bin:
+    bytes: 1527906453
+    sha256: 521dbcd471bfe9226fe85691bab056d6d3bf65c3b3ffcbc838856e2a74b4417f
+  models/ct2/vasista22-te-large-v2/model.bin:
+    bytes: 3086913037
+    sha256: c5f3184e70c6de8491adc9501b8084bbca4c249d17aef2be8d24adda7535fac5
+  fonts/InstrumentSerif-Italic.ttf:
+    bytes: 50908
+    sha256: 96d8189b55e15aa208f0f596bc560762e13a7534a7cd8c2a60ef414f1866286c
+  fonts/Inter-SemiBold.ttf:
+    bytes: 67144
+    sha256: fb6efb6500fe6531b73c7a06d025ceaefc562ee03e9d840c76d48ee11e85b998
+  fonts/Montserrat-ExtraBold.ttf:
+    bytes: 49324
+    sha256: 4a79f3ba15938cde3c17b55189b8d975ec2646959d47723f2918f93d161a31e6
+  fonts/NotoSansTelugu-Bold.ttf:
+    bytes: 149928
+    sha256: 47958aa92c03423cfd429f7d52450cb9223d40102755b991212b4230013a5a6b
+  fonts/NotoSansTelugu-SemiBold.ttf:
+    bytes: 150252
+    sha256: 0a437f5f9f1048ad6b3646f20b3311aed1ee4089be41fe860966c1dd082a99ae
+  sfx/kit.json:
+    bytes: 5666
+    sha256: 0c6419d8072ad668d4583813c0f0b695c17b970aba96aa2036bb33567934fc5e
+  sfx/crisp/kit.lock.json:
+    bytes: 24905
+    sha256: 6629ffe5ebe984ca44fe1c614297061e08287739e165d39cf0c03c02d2fd8338

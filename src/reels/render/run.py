@@ -158,6 +158,27 @@ def _text_matte_pairs(text_file: Path, matte: Path, samples: int = 5) -> list:
     return pairs
 
 
+def caption_text_for(project, plan: dict, result, preset: dict, platform: dict, patch: dict) -> str | None:
+    """The .ass captions exactly as the render burns them (shared with `reels golden`), or None if captions are off."""
+    caps = plan.get("captions") or {}
+    if not caps.get("enabled", True):
+        return None
+    if caps.get("words_per_card"):
+        preset = {**preset, "captions": {**(preset.get("captions") or {}), "words_per_card": caps["words_per_card"]}}
+    mode = caption_mode(plan, project.brief().get("speech_language"), project.brief().get("caption_mode"))
+    return build_ass(result.segments, load_words(project), overrides_map(plan), preset, platform, mode=mode,
+                     y_offset=int(patch.get("caption_y_px", 0)), glossary=_glossary(project),
+                     backing=bool(patch.get("caption_backing")), quiet=_quiet_windows(caps, preset, result.inserts),
+                     emphasis=set(caps.get("emphasis") or []) or None)
+
+
+def _glossary(project) -> tuple[str, ...]:
+    """The brief's names plus English terms the creator confirmed on earlier reels (learnings/glossary.yaml)."""
+    from reels.learn.glossary import english_terms
+
+    return tuple(dict.fromkeys([*(str(g) for g in project.brief().get("glossary") or []), *english_terms()]))
+
+
 def _quiet_windows(caps: dict, preset: dict, inserts: list) -> list[tuple[float, float]]:
     """Caption-free windows: full-frame cards while `suppress_during_inserts` is on (plan, else preset; default on)."""
     pc = preset.get("captions") or {}
@@ -200,6 +221,9 @@ def _refuse_inserts_on_faces(inserts, segments, crops, faces, probes, platform) 
 def run_render(slug: str, final: bool, log=print) -> Path:
     project = Project.open(slug)
     repo = find_repo_root()
+    from reels.learn.history import snapshot
+
+    snapshot(project.root, "final render" if final else "draft render")
     plan, result, platform, preset = load_and_validate(project)
     for w in result.warnings:
         log(f"warning: {w}")
@@ -239,18 +263,9 @@ def run_render(slug: str, final: bool, log=print) -> Path:
 
     patch = load_patch(project.root, plan)
     plan = apply_to_plan(plan, patch)
-    caps = plan.get("captions") or {}
     ass_name = None
-    if caps.get("enabled", True):
-        if caps.get("words_per_card"):
-            preset = {**preset, "captions": {**(preset.get("captions") or {}), "words_per_card": caps["words_per_card"]}}
-        mode = caption_mode(plan, project.brief().get("speech_language"), project.brief().get("caption_mode"))
-        ass = build_ass(segments, load_words(project), overrides_map(plan), preset, platform, mode=mode,
-                        y_offset=int(patch.get("caption_y_px", 0)),
-                        glossary=tuple(str(g) for g in project.brief().get("glossary") or []),
-                        backing=bool(patch.get("caption_backing")),
-                        quiet=_quiet_windows(caps, preset, result.inserts),
-                        emphasis=set(caps.get("emphasis") or []) or None)
+    ass = caption_text_for(project, plan, result, preset, platform, patch)
+    if ass is not None:
         ass_name = "captions.ass"
         (work / ass_name).write_text(ass, encoding="utf-8")
     # Relative, forward-slash paths keep Windows drive colons out of the filter string.

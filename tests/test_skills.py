@@ -10,18 +10,24 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / ".claude" / "skills"
 NAMES = ("reels-plan", "reels-edit", "reels-style")
+ALL = (*NAMES, "reels-learn")
 
 
 def parse(name: str) -> tuple[dict, str]:
     text = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")
     head, body = re.match(r"---\n(.*?)\n---\n(.*)", text, re.S).groups()
-    meta = dict(re.match(r"(\w+): (.*)", line).groups() for line in head.splitlines())
+    meta = dict(re.match(r"([\w-]+): (.*)", line).groups() for line in head.splitlines())
     return meta, body
 
 
 class SkillTests(unittest.TestCase):
+    def test_learn_skill_is_manual_only(self):
+        meta, body = parse("reels-learn")
+        self.assertEqual(meta.get("disable-model-invocation"), "true")   # costs nothing until /reels-learn
+        self.assertIn("reels approve", body.split("## Steps")[0])
+
     def test_frontmatter_and_size(self):
-        for name in NAMES:
+        for name in ALL:
             meta, body = parse(name)
             self.assertEqual(meta["name"], name)
             self.assertLess(len(meta["description"]), 1024, name)

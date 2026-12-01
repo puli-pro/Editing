@@ -1,0 +1,35 @@
+<!doctype html>
+<!--
+  spec-chip: a number or spec that flies in while it is said ("30fps", "2x louder", "5 min"), the reference's
+  "Spec Chips" look. Off-white chip, the value in the brand purple, a quiet label after it; springs in, drifts up
+  12 px over its life (it feels alive without moving the eye), fades out. Overlay mode: placed off the face.
+  --text "VALUE label", the first word is the value. Pure CSS, offline.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Inter"; font-weight: 600; src: url("Inter-SemiBold.ttf"); }
+  @font-face { font-family: "Noto Sans Telugu"; font-weight: 600; src: url("NotoSansTelugu-SemiBold.ttf"); }
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: {{WIDTH}}px; height: {{HEIGHT}}px; overflow: hidden; }
+  .chip { position: absolute; left: 50%; top: 50%; display: flex; align-items: baseline; gap: 22px;
+          padding: 30px 50px; border-radius: 34px; background: {{OFFWHITE}}; color: {{INK}};
+          font: 600 64px/1 "Inter", "Noto Sans Telugu", sans-serif; letter-spacing: -0.02em; white-space: nowrap;
+          box-shadow: 0 10px 0 rgba(11, 11, 12, .18), 0 18px 40px rgba(11, 11, 12, .3);
+          transform: translate(-50%, -50%) scale(.7); opacity: 0;
+          animation: pop .42s cubic-bezier(.2, 1.5, .4, 1) .02s forwards, drift {{DURATION}}s linear forwards,
+                     out .25s ease-in {{LEAVE_AT}}s forwards; }
+  .chip .w:first-child { color: {{PURPLE}}; font-size: 1.5em; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+  @keyframes pop { to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+  @keyframes drift { to { margin-top: -12px; } }
+  @keyframes out { to { opacity: 0; } }
+</style>
+</head>
+<body>
+  <div id="root" data-composition-id="spec-chip" data-start="0" data-duration="{{DURATION}}"
+       data-width="{{WIDTH}}" data-height="{{HEIGHT}}" data-no-timeline>
+    <div class="chip clip" data-start="0" data-duration="{{DURATION}}" data-track-index="0">{{WORDS_HTML}}</div>
+  </div>
+</body>
+</html>

@@ -17,11 +17,11 @@ Target look: `docs/creative-direction.md`. Fixed in this pass unless marked othe
 
 ## Not done yet (worth doing, ranked)
 1. **Loop ending** (`ending: loop` in presets is unused): end on a frame and line that flow into the first.
-2. **Cover frame**: export a Reels grid cover (hook line on the best face frame).
-3. **Spec chip / UI breadcrumb** templates (numbers flying in while talking).
+2. ~~Cover frame~~: done in Phase 8 (`reels cover`).
+3. ~~Spec chip / UI breadcrumb~~: done in Phase 8 (`spec-chip`, `breadcrumb` templates).
 4. **Speed ramps and transitions**: only where an idea turns; restraint first.
-5. **Text behind the head**: Phase 7 matte (guardrails in `docs/phases.md`).
-6. A **pacing check that sees inserts** at plan time (QA sees them; `plan validate` does not yet).
+5. ~~Text behind the head~~: done in Phase 7.
+6. ~~Pacing check that sees inserts~~: done in Phase 8.
 
 ## Demo results (2026-12-01)
 - Creator's clip (`projects/preset-test/creative-demo.mp4`): tightening switched itself off (music bed), as designed.

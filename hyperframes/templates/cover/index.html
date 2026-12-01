@@ -1,0 +1,33 @@
+<!doctype html>
+<!--
+  cover: the Reels grid cover. The chosen frame (clearest single face, mouth closed) under the hook line in the
+  hook card's type: Inter SemiBold off-white, one word in Instrument Serif in the brand purple, over a soft top fade
+  so the words read on any background. Static (no animation): a cover is one frame. Filled by `reels cover`.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Inter"; font-weight: 600; src: url("Inter-SemiBold.ttf"); }
+  @font-face { font-family: "Noto Sans Telugu"; font-weight: 600; src: url("NotoSansTelugu-SemiBold.ttf"); }
+  @font-face { font-family: "Instrument Serif"; font-style: italic; src: url("InstrumentSerif-Italic.ttf"); }
+  html, body { margin: 0; background: {{INK}}; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden;
+          background: url("{{FRAME}}") center / cover no-repeat; }
+  /* the fade follows the words: behind them, wherever the face left room (top or bottom) */
+  #root::before { content: ""; position: absolute; left: 0; right: 0; {{FADE}} }
+  .line { position: absolute; left: 80px; right: 80px; top: {{TOP_PX}}px; text-align: center; text-wrap: balance;
+          font: 600 {{FIT_PX}}px/1.0 "Inter", "Noto Sans Telugu", sans-serif; letter-spacing: -0.045em;
+          color: {{OFFWHITE}}; text-shadow: 0 6px 28px rgba(11, 11, 12, .45); }
+  .w { display: inline-block; }
+  .emph { font-family: "Instrument Serif", serif; font-style: italic; font-weight: 400; letter-spacing: -0.02em;
+          color: {{PURPLE_LIGHT}}; font-size: 1.16em; }
+</style>
+</head>
+<body>
+  <div id="root" data-composition-id="cover" data-start="0" data-duration="0.3" data-width="1080" data-height="1920"
+       data-no-timeline>
+    <div class="line clip" data-start="0" data-duration="0.3" data-track-index="0">{{WORDS_HTML}}</div>
+  </div>
+</body>
+</html>

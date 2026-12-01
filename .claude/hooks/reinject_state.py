@@ -51,6 +51,11 @@ def main() -> None:
     for p in projects:
         print(f"  {p.name}: {stage(p)}")
     print("Rules: never run `reels approve` or touch approved.json; QA fixes go in qa_patch.json.")
+    lessons = root / "learnings" / "LESSONS.md"
+    if lessons.exists():
+        n = sum(1 for line in lessons.read_text(encoding="utf-8").splitlines() if line.startswith("- 20"))
+        if n:
+            print(f"{n} lesson(s) in learnings/LESSONS.md: read them before planning.")
 
 
 if __name__ == "__main__":

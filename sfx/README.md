@@ -12,7 +12,7 @@ row in `LICENSES.csv`.
 
 Regenerate on a new machine (about 80 s, CPU only):
 
-    uv tool install "earshot @ git+https://github.com/Leonxlnx/earshot"
+    uv tool install "earshot @ git+https://github.com/Leonxlnx/earshot@7a7f7c5c70d4a763a1eca4b3666af7c77e313f97"
     earshot kit render sfx/kit.json --out sfx/crisp
 
 Cues: `edit_plan.json` `sfx` (at a word, a cut or an insert) plus the preset's `sfx.auto` rules. Whooshes peak on

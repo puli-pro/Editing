@@ -35,6 +35,9 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 | `reels qa <slug> [--fix]` | Spec, loudness, safe zone, face cover, sync; sheet.jpg; --fix patches and re-drafts | 3 |
 | `reels refs analyze\|sheet\|aggregate\|promote` | Reference Intelligence: measure, one sheet, patterns, draft preset | 5 |
 | `reels insert <slug> <id>` | HyperFrames insert (transparent .mov), placed by word IDs, never on a face | 5 |
+| `reels learn <slug>` | Record your corrections: plan changes, caption fixes into learnings/glossary.yaml; then `/reels-learn` writes LESSONS.md | 8 |
+| `reels cover <slug> --text "..."` | Reels grid cover: clearest face frame, mouth closed, hook line off the face | 8 |
+| `reels lock` / `reels golden snapshot\|check <slug>` | Pin tools and asset hashes (doctor checks drift) / prove a reel renders identically | 8 |
 | `reels setup --cutout` / `reels cutout <slug> <id>` | Matting models into models/ (RVM GPL-3.0, never committed) / matte one behind-the-head window | 7 |
 
 A command from a later phase prints which phase builds it and exits with code 2.
@@ -43,7 +46,7 @@ A command from a later phase prints which phase builds it and exits with code 2.
 - **Creative reference for every final export: https://santoshclaudeskill.pages.dev/** — read `docs/creative-direction.md` before choosing a look, a preset or an insert. Our hard rules (nothing on the face, safe zone, licences) win over it.
 - Plan of record: `docs/plan.md` ("Revision 1" wins on conflicts). Phase status: `docs/phases.md`.
 - Per video: `projects/<slug>/` (brief.yaml, analysis/, plan.md, edit_plan.json, approved.json, qa_patch.json, renders/, qa/).
-- Looks: `presets/`. Platform specs and safe zones: `platforms/`. Lessons: `learnings/LESSONS.md`.
+- Looks: `presets/`. Platform specs and safe zones: `platforms/`. Lessons: `learnings/LESSONS.md` (read before planning) and `learnings/glossary.yaml`. Security and pins: `docs/security.md`, `tools.lock.yaml`.
 
 ## Working style
 - Use `/clear` between reels. All state is on disk.

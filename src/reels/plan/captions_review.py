@@ -28,7 +28,10 @@ def review(slug: str) -> Path:
     words = {w.id: w for w in load_words(project)}
     brief = project.brief()
     mode = caption_mode(plan, brief.get("speech_language"), brief.get("caption_mode"))
-    glossary = tuple(str(g) for g in brief.get("glossary") or [])
+    from reels.learn.glossary import english_terms, known_fixes
+
+    glossary = tuple(dict.fromkeys([*(str(g) for g in brief.get("glossary") or []), *english_terms()]))
+    known = known_fixes()
     overrides = overrides_map(plan)
     kept = [words[wid] for seg in result.segments for wid in seg.word_ids]
     spans = swallowed(kept)
@@ -36,7 +39,8 @@ def review(slug: str) -> Path:
 
     lines = [f"# Caption review: {slug}", "",
              f"Caption mode `{mode}`. {len(kept)} words in the planned reel. Flags: LOW confidence < {LOW_CONF}, "
-             "LONG = stretched over speech the model missed, EN = shown in English, FIXED = override in the plan.",
+             "LONG = stretched over speech the model missed, EN = shown in English, FIXED = override in the plan, "
+             "KNOWN = fixed the same way on an earlier reel (propose it; the creator confirms).",
              "Propose fixes as word_overrides `{\"w_0042\": {\"text\": \"...\", \"was\": \"...\"}}` and ask the user "
              "to confirm them before writing them into edit_plan.json.", ""]
     for seg in result.segments:
@@ -51,6 +55,11 @@ def review(slug: str) -> Path:
                 flags.append("LONG")
             if wid in overrides:
                 flags.append("FIXED")
+            elif w.text in known:
+                # The creator fixed this exact transcript word on an earlier reel: propose the same fix.
+                k = known[w.text]
+                shown = k["text"]
+                flags.append(f"KNOWN x{k.get('count', 1)} from {', '.join(k.get('projects', [])[:2])}")
             elif shown != w.text:
                 flags.append("EN")
             arrow = f" -> {shown}" if shown != w.text else ""

@@ -81,6 +81,25 @@ editor and the creator approving every final render. Telugu, English and Tenglis
 
 ---
 
+## 2b. State on 2026-12-01 (read this first; older sections below describe Phases 0-3 in detail)
+
+**All planned phases (0-8) are built** and on `main` up to Phase 7; Phase 8 is on `phase-8` awaiting review.
+Status, exit tests and findings per phase: `docs/phases.md`. Creative target: `docs/creative-direction.md`
+(santoshclaudeskill.pages.dev). Gaps and ideas: `docs/creative-audit.md`. Supply chain: `docs/security.md`.
+
+| Phase | What it added |
+|---|---|
+| 4 | `reels-edit`, `reels-style` skills; any-footage guide; trigger prompts |
+| 5 | presets (editorial default, calm-story, high-energy, santosh-inspired draft), HyperFrames inserts placed on word IDs and never on a face, push-in, Reference Intelligence (`reels refs ...`) |
+| 6 | Earshot SFX cues on words + auto rules, music licence gate, cards, hook/section templates, caption suppression |
+| creative pass | cut every breath (tightening), one key word per caption, retention QA |
+| 7 | text behind the head: RVM matte in an isolated GPU worker (25 fps), MediaPipe fallback, QA >= 70% visible |
+| 8 | `reels learn` + `/reels-learn`, learned glossary, plan history, `tools.lock.yaml`, golden fingerprints, security review, cover, spec chip, breadcrumb |
+
+New commands: `insert`, `cutout`, `setup --cutout`, `refs analyze|sheet|aggregate|promote`, `learn`, `cover`,
+`lock`, `golden snapshot|check`. Waiting on the creator: approve/merge Phase 8, watch drafts, the four caption
+questions in my-first-reel/plan.md, golden clips, a 3-reel set of their own references.
+
 ## 3. Current state (what exists and works)
 
 **Phases done:** 0 (setup), 1 (one working reel), 2 (Telugu + synced captions), 3 (QA + approval guard), plus a

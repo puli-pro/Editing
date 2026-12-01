@@ -91,6 +91,17 @@ def _build_parser() -> argparse.ArgumentParser:
     cut = slug_cmd("cutout", PLANNED["cutout"][1])
     cut.add_argument("id", help="The plan's behind insert id")
     cut.add_argument("--engine", choices=["rvm", "mediapipe"], default=None, help="Override the plan's engine (compare)")
+    cov = sub.add_parser("cover", help="Reels grid cover image: clearest face frame + the hook line")
+    cov.add_argument("slug")
+    cov.add_argument("--text", required=True, help="The hook line on the cover")
+    cov.add_argument("--emph", default=None, help="One word in the serif accent")
+    gold = sub.add_parser("golden", help="Fingerprint a reel's cuts, captions, graph, inserts and sound; check it is unchanged")
+    gold.add_argument("action", choices=["snapshot", "check"])
+    gold.add_argument("slug")
+    sub.add_parser("lock", help="Write tools.lock.yaml: exact tools, packages, models and assets (doctor checks drift)")
+    learn = sub.add_parser("learn", help="Record what you corrected: plan changes, caption fixes, QA patches")
+    learn.add_argument("slug")
+    learn.add_argument("--dry-run", action="store_true", help="Show the corrections without updating the glossary")
     setup = sub.add_parser("setup", help="Fetch optional models into models/ (gitignored)")
     setup.add_argument("--cutout", action="store_true", help="RVM (GPL-3.0, models/ only) + MediaPipe segmenter")
 
@@ -301,7 +312,11 @@ def _plan_validate(slug: str) -> int:
     from reels.plan.load import load_and_validate
     from reels.project import Project
 
-    plan, result, _, _ = load_and_validate(Project.open(slug))
+    from reels.learn.history import snapshot
+
+    project = Project.open(slug)
+    snapshot(project.root, "validate")
+    plan, result, _, _ = load_and_validate(project)
     for line in _summary(result, plan)["lines"]:
         print(line)
     print(f"total {result.duration:.2f} s in {len(result.segments)} segments")
@@ -328,6 +343,39 @@ def _approve(slug: str) -> int:
     preset_path = find_repo_root() / "presets" / f"{plan.get('preset')}.yaml"
     approve(project.plan_path, project.approved_path, _summary(result, plan), preset_path=preset_path)
     print(f"Approved. Final render: uv run reels render {slug} --final")
+    return 0
+
+
+def _learn(args: argparse.Namespace) -> int:
+    import json
+
+    from reels.learn import corrections as corr
+    from reels.learn import glossary
+    from reels.learn.history import snapshot
+    from reels.paths import find_repo_root
+    from reels.project import Project, ProjectError
+
+    try:
+        project = Project.open(args.slug)
+    except ProjectError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    if not args.dry_run:
+        snapshot(project.root, "learn")
+    c = corr.extract(project.root)
+    out = find_repo_root() / "learnings" / "corrections" / f"{args.slug}.json"
+    if not args.dry_run:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(c, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        new, updated = glossary.merge(c["word_fixes"], args.slug)
+    print(f"{args.slug}: {c['versions']} plan version(s), {len(c['changes'])} change(s), "
+          f"{len(c['word_fixes'])} caption fix(es), {len(c['qa_patches'])} QA patch(es)")
+    for line in corr.candidate_lessons(c):
+        print(f"  - {line}")
+    if not args.dry_run:
+        print(f"glossary: {new} new, {updated} confirmed again ({glossary.path()})")
+        print(f"corrections: {out}")
+        print("Next: /reels-learn turns these into short rules in learnings/LESSONS.md (you confirm each).")
     return 0
 
 
@@ -450,6 +498,38 @@ def main(argv: list[str] | None = None) -> int:
         return _insert(args)
     if args.command == "setup":
         return _setup(args)
+    if args.command == "learn":
+        return _learn(args)
+    if args.command == "cover":
+        from reels.ff import FFmpegError
+        from reels.project import ProjectError
+        from reels.render.cover import make_cover
+
+        try:
+            print(f"Wrote {make_cover(args.slug, args.text, args.emph)}")
+        except (ProjectError, FFmpegError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+        return 0
+    if args.command == "golden":
+        from reels import golden
+        from reels.project import ProjectError
+
+        try:
+            if args.action == "snapshot":
+                print(f"Wrote {golden.snapshot(args.slug)}")
+                return 0
+            changed = golden.check(args.slug)
+        except (ProjectError, FileNotFoundError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+        print(f"{args.slug}: identical" if not changed else f"{args.slug}: " + "; ".join(changed))
+        return 0 if not changed else 1
+    if args.command == "lock":
+        from reels.lockfile import write
+
+        print(f"Wrote {write()}")
+        return 0
     if args.command == "cutout":
         return _cutout(args)
     if args.command in ("captions", "clean", "reference"):

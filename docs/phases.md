@@ -13,7 +13,7 @@ Durations are estimates. Full detail: [plan.md](plan.md), "Phased build plan".
 | 5 | Styles, motion graphics, Reference Intelligence v1 | **Built; awaiting your review** |
 | 6 | Sound effects and advanced effects | **Built; awaiting your review** |
 | 7 | Background removal (GPU matting) | **Built; awaiting your review** (no demo video, as asked) |
-| 8 | `/reels-learn` and hardening | Not started |
+| 8 | `/reels-learn` and hardening | **Built; awaiting your review** |
 
 ## Phase 0
 
@@ -308,3 +308,24 @@ Second pass: sparkles collided with letters (space now reserved), section cards 
 - A "shrink until visible" fitter was tried and removed: shrinking pulls the outer letters over the head (worse, proven in a test)
 
 Not done: no reel rendered with behind text (no video this phase, as asked); the composite is proven on synthetic layers.
+
+## Phase 8
+
+### Built
+- [x] Plan history: every validate and render snapshots `edit_plan.json` when it changed (`projects/<slug>/history/`)
+- [x] `reels learn <slug>`: diffs the versions (segments cut or trimmed, zoom, padding, look, inserts, sound), reads QA patches, merges confirmed caption fixes into `learnings/glossary.yaml`, prints candidate lessons; `learnings/corrections/<slug>.json`
+- [x] `/reels-learn` skill (manual only, zero context cost until typed): turns corrections + the creator's notes into at most 5 confirmed one-line rules in `learnings/LESSONS.md`
+- [x] Lessons used: `reels-plan` reads LESSONS.md first; `reels captions` marks KNOWN words and proposes the learned fix; learned English terms feed loanwords and key-word emphasis (never ASR hotwords: measured to insert words); the SessionStart hook reminds of the lesson count
+- [x] Hardening: `tools.lock.yaml` + `reels lock` (FFmpeg, Node, HyperFrames, Earshot commit, GPU worker, uv.lock versions, sha256 of models, fonts and SFX recipe) and a doctor `tool lock` check; doctor `skills` check; `reels golden snapshot|check` (cuts, captions, graph, inserts, sound fingerprints); `docs/security.md`
+- [x] Security finding fixed: HyperFrames sends telemetry to PostHog by default; every call now sets its opt-outs
+- [x] Follow-ups from earlier phases: plan-time pacing counts inserts as changes; `spec-chip` and `breadcrumb` templates; `reels cover` (grid cover image)
+
+### Exit tests
+| Test | Result |
+|---|---|
+| Lessons from 3 reels show up in the next plan | Pass (unit test): fixes from 3 reels reach reel 4 as KNOWN suggestions (count 3) and as its key word; the creator's real 40 confirmed fixes are learned (39 entries) |
+| Golden clips re-render identically after a prompt change | Pass: fingerprints for preset-test and my-first-reel report "identical"; any change names the part (captions, graph, cuts...) |
+| /skill-doctor, SHA pins, security read | Doctor `skills` OK (4 skills), `tool lock` OK, review in `docs/security.md` |
+
+Found while building: the cover first picked a frame with an open mouth (faces are sampled 3x a second; the mouth now has to stay closed across neighbouring samples) and set text over the hair (now placed from the face box, above the head or below the chin, with a fade behind the words).
+Not done: your own golden clips (clean, retake-heavy, noisy) are still not recorded, so the golden set uses the test copy and your first reel.

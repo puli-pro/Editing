@@ -1,0 +1,221 @@
+{
+ "project": "my-first-reel",
+ "versions": 1,
+ "changes": [],
+ "word_fixes": [
+  {
+   "word": "w_0016",
+   "was": "చేయంచేసుకోవడం",
+   "text": "change చేసుకోవడం"
+  },
+  {
+   "word": "w_0019",
+   "was": "ఎమర్జీన్",
+   "text": "emergency"
+  },
+  {
+   "word": "w_0030",
+   "was": "మనొక్కొన్ని",
+   "text": "మనల్ని"
+  },
+  {
+   "word": "w_0032",
+   "was": "ఫాలు",
+   "text": "follow"
+  },
+  {
+   "word": "w_0033",
+   "was": "చేయసేయండి",
+   "text": "చేసేయండి"
+  },
+  {
+   "word": "w_0034",
+   "was": "అన్",
+   "text": "first setting"
+  },
+  {
+   "word": "w_0035",
+   "was": "వచ్చసి",
+   "text": "వచ్చేసి"
+  },
+  {
+   "word": "w_0050",
+   "was": "ఉన్నదారులను",
+   "text": "ఉన్న దానికంటే"
+  },
+  {
+   "word": "w_0054",
+   "was": "దంకుసుంది",
+   "text": "దానికోసం"
+  },
+  {
+   "word": "w_0055",
+   "was": "అతి",
+   "text": "అయితే"
+  },
+  {
+   "word": "w_0061",
+   "was": "షాక్టర్స్",
+   "text": "shortcuts"
+  },
+  {
+   "word": "w_0071",
+   "was": "విచ్చేసి",
+   "text": "click చేసి"
+  },
+  {
+   "word": "w_0073",
+   "was": "మూడో",
+   "text": "mono"
+  },
+  {
+   "word": "w_0078",
+   "was": "నిన్నబుల్",
+   "text": "enable"
+  },
+  {
+   "word": "w_0081",
+   "was": "నిన్నబలు",
+   "text": "enable"
+  },
+  {
+   "word": "w_0085",
+   "was": "గున్నో",
+   "text": "mono"
+  },
+  {
+   "word": "w_0087",
+   "was": "సౌన్",
+   "text": "sound"
+  },
+  {
+   "word": "w_0090",
+   "was": "ఎక్కు",
+   "text": "ఎక్కువ"
+  },
+  {
+   "word": "w_0103",
+   "was": "డ్రైనే",
+   "text": "drain"
+  },
+  {
+   "word": "w_0111",
+   "was": "సబ్",
+   "text": "search"
+  },
+  {
+   "word": "w_0113",
+   "was": "మిగ్గిత",
+   "text": "మీకైతే"
+  },
+  {
+   "word": "w_0116",
+   "was": "బ్రూత్",
+   "text": "Bluetooth"
+  },
+  {
+   "word": "w_0125",
+   "was": "బ్రూత్",
+   "text": "Bluetooth"
+  },
+  {
+   "word": "w_0130",
+   "was": "అందుకుంటుంటారు",
+   "text": "అనుకుంటూ ఉంటారు"
+  },
+  {
+   "word": "w_0131",
+   "was": "కానీనా",
+   "text": "కానీ"
+  },
+  {
+   "word": "w_0133",
+   "was": "బ్యాంక్",
+   "text": "background"
+  },
+  {
+   "word": "w_0139",
+   "was": "అంతర్",
+   "text": "third"
+  },
+  {
+   "word": "w_0142",
+   "was": "ఇవ్వడిని",
+   "text": "ఈ వీడియోని"
+  },
+  {
+   "word": "w_0143",
+   "was": "లైట్",
+   "text": "like"
+  },
+  {
+   "word": "w_0148",
+   "was": "మర్చిపోకున్నుంటారు",
+   "text": "మర్చిపోకుండా ఉంటారు"
+  },
+  {
+   "word": "w_0156",
+   "was": "క్లిగ్",
+   "text": "click"
+  },
+  {
+   "word": "w_0176",
+   "was": "స్వర్యూత్రీ",
+   "text": "సో ఈ త్రీ"
+  },
+  {
+   "word": "w_0179",
+   "was": "కచ్చటంగా",
+   "text": "కచ్చితంగా"
+  },
+  {
+   "word": "w_0180",
+   "was": "విభజిస్తుంది",
+   "text": "use అవుతుంది"
+  },
+  {
+   "word": "w_0183",
+   "was": "విటీని",
+   "text": "వీడియోని"
+  },
+  {
+   "word": "w_0185",
+   "was": "షేడ్",
+   "text": "share"
+  },
+  {
+   "word": "w_0186",
+   "was": "చేయని",
+   "text": "చేయండి"
+  },
+  {
+   "word": "w_0187",
+   "was": "వాలుగురు",
+   "text": "వాళ్ళు కూడా"
+  },
+  {
+   "word": "w_0189",
+   "was": "అవకవల్లు",
+   "text": "ఒకవేళ"
+  },
+  {
+   "word": "w_0194",
+   "was": "అంబిస్తే",
+   "text": "అనిపిస్తే"
+  }
+ ],
+ "qa_patches": [
+  {
+   "caption_backing": true,
+   "reasons": [
+    "loop 1: accent colour has low contrast on 20 of 40 sampled cards (first at 1.1 s, ratio 1.28); light background behind the captions -> {'caption_backing': True}"
+   ]
+  },
+  {
+   "caption_backing": true,
+   "reasons": [
+    "loop 1: accent colour has low contrast on 20 of 40 sampled cards (first at 1.1 s, ratio 1.28); light background behind the captions -> {'caption_backing': True}"
+   ]
+  }
+ ]
+}

@@ -288,6 +288,9 @@ def build_report(run: Runner = default_runner, which: Which = shutil.which,
     if include_claude:
         report.checks.append(check_claude_config(root))
 
+    if include_claude:
+        report.checks += [check_lock(root), check_skills(root)]
+
     if include_asr:
         asr_checks, asr_facts = check_asr_stack()
         report.checks += asr_checks
@@ -325,6 +328,52 @@ def format_text(report: Report) -> str:
     summary = ", ".join(f"{n} {s}" for s, n in counts.items() if n)
     lines += ["", f"Result: {'not ready' if report.failed else 'ready'} ({summary})"]
     return "\n".join(lines)
+
+
+def check_lock(root: Path) -> Check:
+    """Tools, packages and assets match tools.lock.yaml (Phase 8): a changed model, font or build never alters output silently."""
+    from reels.lockfile import drift
+
+    try:
+        d = drift(root)
+    except Exception as exc:                      # a broken lock must not break doctor
+        return Check("tool lock", WARN, f"could not compare: {exc}")
+    if d is None:
+        return Check("tool lock", TODO, "no tools.lock.yaml", fix="uv run reels lock")
+    if d:
+        return Check("tool lock", WARN, f"{len(d)} difference(s): " + "; ".join(d[:3]),
+                     fix="if intended, `uv run reels lock`; otherwise restore the locked version")
+    return Check("tool lock", OK, "tools, packages and assets match tools.lock.yaml")
+
+
+def check_skills(root: Path) -> Check:
+    """Each project skill: valid front matter, short description, under 500 lines, hard rules first, references exist."""
+    import re as _re
+
+    problems = []
+    skills = sorted((root / ".claude" / "skills").glob("*/SKILL.md"))
+    for path in skills:
+        text = path.read_text(encoding="utf-8")
+        m = _re.match(r"---\n(.*?)\n---\n(.*)", text, _re.S)
+        if not m:
+            problems.append(f"{path.parent.name}: no front matter")
+            continue
+        head, body = m.groups()
+        meta = dict(_re.match(r"([\w-]+): (.*)", l).groups() for l in head.splitlines() if ":" in l)
+        if meta.get("name") != path.parent.name:
+            problems.append(f"{path.parent.name}: name mismatch")
+        if len(meta.get("description", "")) >= 1024:
+            problems.append(f"{path.parent.name}: description too long")
+        if len(body.splitlines()) >= 500:
+            problems.append(f"{path.parent.name}: over 500 lines")
+        if "## Hard rules" not in body.split("## Steps")[0]:
+            problems.append(f"{path.parent.name}: hard rules not first")
+        for ref in _re.findall(r"\]\((references/[^)]+)\)", body):
+            if not (path.parent / ref).exists():
+                problems.append(f"{path.parent.name}: missing {ref}")
+    if problems:
+        return Check("skills", WARN, "; ".join(problems[:4]))
+    return Check("skills", OK, f"{len(skills)} skills: front matter, size, hard rules first, references present")
 
 
 def run_doctor(as_json: bool = False, write: bool = True) -> int:

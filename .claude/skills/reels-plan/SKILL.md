@@ -19,6 +19,8 @@ The finished look follows `docs/creative-direction.md` (reference: https://santo
 ## Steps
 0. **Guard.** Claude Code must be started in the repo folder, or the approval hook, rules and `frame-qa` do not load.
    If unsure, run `uv run reels doctor` and check the `claude guard` line.
+0b. **Lessons.** Read `learnings/LESSONS.md` (rules from the creator's past corrections) and apply every one that
+   fits this footage; name the ones you applied in plan.md. `reels captions` (step 9) marks words fixed before as KNOWN.
 1. **Project.** If `projects/<slug>/` does not exist, run `uv run reels new <slug>` and ask the user to copy the takes into `raw/`. Read `brief.yaml`. Ask only about blanks that change the cut: goal, target length, must-keep lines. Leave `speech_language` blank to let ingest detect it.
 2. **Ingest.** `uv run reels ingest <slug>`. Re-running with unchanged takes is a cache hit. Use `--force` only if the brief's language or glossary changed.
 3. **Classify and read.** Compare `analysis/probe.json`, `diagnostics.json` and the take headers in `analysis/takes_packed.md` with [references/footage-situations.md](references/footage-situations.md): language, aspect ratio and resolution, face or no face, one take or many, music bed, several speakers, length. Write the findings in plan.md's first lines. Then read `analysis/takes_packed.md`. ‹n› marks word `w_{n:04d}` (every 3rd word). ‖x is a pause. `word?` means low confidence. Read the `Audio:` and `Untranscribed speech` lines first:

@@ -18,6 +18,33 @@ def load_words(project: Project) -> list[Word]:
     return [Word(**w) for w in data["words"]]
 
 
+def drop_holds_broken_by_inserts(warnings: list[str], segments: list, inserts: list) -> list[str]:
+    """A long-hold pacing warning is moot when an insert (card, chip, behind text) appears or leaves inside it:
+    the viewer sees a change. QA's retention check measures the same thing on the render."""
+    import re
+
+    spans, t = {}, 0.0
+    for s in segments:
+        spans[s.id] = (t, t + s.duration)
+        t += s.duration
+    moments = [x for i in inserts for x in (i.start, i.end)]
+    kept = []
+    for w in warnings:
+        m = re.match(r"pacing: (\S+) holds", w)
+        if m:
+            ids = [i for i in m.group(1).split("+") if i in spans]
+            if ids:
+                a, b = spans[ids[0]][0], spans[ids[-1]][1]
+                # the longest unchanged stretch once insert moments are counted as changes
+                cuts = sorted([a, *[x for x in moments if a < x < b], b])
+                longest = max(y - x for x, y in zip(cuts, cuts[1:]))
+                limit = float(re.search(r"limit ([\d.]+) s", w).group(1)) if re.search(r"limit ([\d.]+) s", w) else 8
+                if longest <= limit:
+                    continue
+        kept.append(w)
+    return kept
+
+
 def tighten_setting(project: Project, plan: dict, preset: dict) -> tuple[int | None, str | None]:
     """Pause tightening ("cut every breath"): the plan's `tighten_pauses_ms` (a number, or false) wins; else the
     preset's `pacing.auto_tighten` with its `cut_pauses_longer_than_ms` floor. Never automatic on a music bed:
@@ -85,6 +112,7 @@ def load_and_validate(project: Project, with_patch: bool = True) -> tuple[dict, 
         file_errors, file_warnings = ins.check_files(project.root, resolved, platform.get("safe_zone"))
         result.inserts = resolved
         result.errors += errors + file_errors
+        result.warnings = drop_holds_broken_by_inserts(result.warnings, result.segments, resolved)
         result.warnings += warnings + file_warnings
     if result.segments:
         from reels.plan import music as mus

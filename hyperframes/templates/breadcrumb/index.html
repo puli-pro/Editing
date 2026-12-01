@@ -1,0 +1,35 @@
+<!doctype html>
+<!--
+  breadcrumb: a menu path revealed step by step while the creator says it ("Settings > Accessibility > Mono audio"),
+  so viewers can follow along on their own phone. Ink pill at 86%, off-white steps, purple-light chevrons, the last
+  step in full white: the destination. Each step lands on the reference's ease, 0.28 s apart. Overlay mode, off the
+  face. --text "Settings > Accessibility > Mono audio" ('>' or '›' separate steps). Pure CSS, offline.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Inter"; font-weight: 600; src: url("Inter-SemiBold.ttf"); }
+  @font-face { font-family: "Noto Sans Telugu"; font-weight: 600; src: url("NotoSansTelugu-SemiBold.ttf"); }
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: {{WIDTH}}px; height: {{HEIGHT}}px; overflow: hidden; }
+  .path { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center;
+          gap: 18px; padding: 28px 44px; border-radius: 30px; background: rgba(11, 11, 12, .86);
+          font: 600 50px/1 "Inter", "Noto Sans Telugu", sans-serif; letter-spacing: -0.01em; white-space: nowrap;
+          color: rgba(244, 244, 245, .72); opacity: 0;
+          animation: in .3s cubic-bezier(.22, 1, .36, 1) forwards, out .25s ease-in {{LEAVE_AT}}s forwards; }
+  .step { opacity: 0; transform: translateX(-14px); animation: step .32s cubic-bezier(.22, 1, .36, 1) forwards; }
+  .step:last-child { color: {{OFFWHITE}}; }
+  .chev { color: {{PURPLE_LIGHT}}; opacity: 0; animation: step .2s ease-out forwards; }
+  @keyframes in { to { opacity: 1; } }
+  @keyframes step { to { opacity: 1; transform: translateX(0); } }
+  @keyframes out { to { opacity: 0; } }
+</style>
+</head>
+<body>
+  <div id="root" data-composition-id="breadcrumb" data-start="0" data-duration="{{DURATION}}"
+       data-width="{{WIDTH}}" data-height="{{HEIGHT}}" data-no-timeline>
+    <div class="path clip" data-start="0" data-duration="{{DURATION}}" data-track-index="0">{{STEPS_HTML}}</div>
+  </div>
+</body>
+</html>
