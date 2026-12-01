@@ -1,0 +1,143 @@
+# Transitions, zoom and motion.
+
+- id: transition-seamless-continuous-speech
+  category: transition
+  name: Seamless cuts on continuous speech
+  summary: A cut inside one take changes only the picture; audio is never faded, so the reel plays as one piece.
+  signals: {any: []}
+  core: true
+  cost: 0
+  apply: {auto: "graph.contiguous(): fades only at real jumps"}
+  verify: ["no voice dips at cuts", "no clicks at real jumps (30 ms fades there)"]
+  evidence:
+    - {source: "user:2026-12-01", kind: user, confidence: 0.9, note: "felt like separate clips glued together"}
+    - {source: "measure:director-pass", kind: measured, confidence: 0.8, note: "seam dips -25.4 dB -> -17.3 dB (source -19.7)"}
+  status: proven
+
+- id: transition-eased-zoom-glide
+  category: transition
+  name: Zoom changes glide on continuous speech
+  summary: A framing change between segments of one take eases over 0.33 s instead of jumping.
+  signals: {any: []}
+  core: true
+  cost: 0
+  apply: {transition: ease}
+  verify: ["no jarring scale jumps mid-sentence"]
+  evidence:
+    - {source: "review:director-pass", kind: review, confidence: 0.7}
+  status: proven
+
+- id: transition-snap-on-punchline
+  category: transition
+  name: Hard snap on a punchline
+  summary: A deliberate cut with a zoom jump where energy should spike (a reveal, a punchline).
+  signals: {any: [secret_or_reveal, warning]}
+  cost: 0.5
+  apply: {transition: cut}
+  verify: ["used once or twice, on the payoff word"]
+  evidence:
+    - {source: "site:santosh", kind: observed, confidence: 0.5, note: "hard cut back to the face"}
+  status: built
+
+- id: transition-flash-into-chapter
+  category: transition
+  name: Theme-colour flash into a new chapter
+  summary: Three frames into the theme's deep colour and out, timing unchanged.
+  signals: {all: [list_content]}
+  cost: 0.5
+  requires: [structure-chapter-cards, structure-section-card-pip]
+  apply: {transition: flash}
+  verify: ["only at chapter starts", "the flash colour matches the theme"]
+  pairs_with: [structure-chapter-cards]
+  evidence:
+    - {source: "ref:creator-edit", kind: observed, confidence: 0.7, at: "47.6s", note: "orange flash between scenes"}
+  status: built
+
+- id: transition-blur-into-card
+  category: transition
+  name: Cards enter with a blur from the speaker
+  summary: The speaker blurs and darkens as the card arrives and comes back sharp as it leaves.
+  signals: {all: [list_content]}
+  cost: 0
+  requires: [structure-chapter-cards]
+  apply: {insert_template: chapter-card}
+  verify: ["blur in about 0.4 s, sharp again in the last 0.4 s"]
+  evidence:
+    - {source: "ref:creator-edit", kind: observed, confidence: 0.8, at: "10.5s"}
+  status: built
+
+- id: transition-whip-slide
+  category: transition
+  name: Whip or slide between scenes
+  summary: A horizontal motion-blurred slide between a card and the speaker.
+  signals: {any: [tutorial_steps, list_content]}
+  cost: 0.5
+  apply: {auto: "not built: needs overlapping shots (xfade) and would move timing"}
+  verify: ["motion blur in the direction of travel", "sync unchanged"]
+  evidence:
+    - {source: "ref:creator-edit", kind: observed, confidence: 0.6, at: "45.6s", note: "slide from card to speaker"}
+  status: candidate
+
+- id: motion-slow-push
+  category: motion
+  name: Slow push-in on long holds
+  summary: A barely-there push (104-108%) across a held shot so a talking head never sits still.
+  signals: {any: [single_take, calm_speech, story]}
+  core: true
+  cost: 0
+  apply: {preset: {punch_in.push_in: any}}
+  verify: ["push under 108% across the shot", "face stays at the same height"]
+  evidence:
+    - {source: "site:santosh", kind: observed, confidence: 0.6, note: "Zoom in 104%"}
+  status: proven
+
+- id: motion-punch-in-idea-change
+  category: motion
+  name: Punch-in on idea changes
+  summary: Alternate 1.0x / 1.06-1.12x framing at idea changes, never mid-thought.
+  signals: {any: [jump_cuts, list_content, fast_speech]}
+  core: true
+  cost: 0
+  apply: {auto: "segment zoom alternation in the plan"}
+  verify: ["punch-ins land on new ideas", "under 1.12x on 1080p sources"]
+  evidence:
+    - {source: "measure:phase5", kind: measured, confidence: 0.6, note: "1.12x on 1920 px source starts to soften"}
+  status: proven
+
+- id: motion-moment-lean-in
+  category: motion
+  name: Lean in on a secret
+  summary: The picture pushes closer, music drops out and sounds go quiet together.
+  signals: {all: [secret_or_reveal]}
+  cost: 0.5
+  apply: {moment: secret}
+  verify: ["push, music drop and quiet type start on the same word"]
+  evidence:
+    - {source: "user:2026-12-01", kind: user, confidence: 0.9, note: "Can I tell you a secret: drop the music, slow zoom"}
+  status: built
+
+- id: motion-snap-reveal
+  category: motion
+  name: Snap closer on the reveal
+  summary: A 2-frame snap to 1.12x with a hit on the payoff word, a lift sound just before.
+  signals: {all: [secret_or_reveal]}
+  cost: 0.5
+  apply: {moment: reveal}
+  verify: ["the hit lands on the word, the lift peaks just before it"]
+  evidence:
+    - {source: "user:2026-12-01", kind: user, confidence: 0.8}
+    - {source: "measure:director-pass", kind: measured, confidence: 0.7, note: "9 sfx within one frame"}
+  status: built
+
+- id: motion-speed-ramp
+  category: motion
+  name: Speed ramp into a beat
+  summary: A short speed-up into a beat or reveal, back to real time on the word.
+  signals: {any: [secret_or_reveal]}
+  avoid: [lang_telugu]
+  cost: 1
+  apply: {auto: "not built: speech must never be retimed; only for B-roll or silent moves"}
+  verify: ["no speech is ever sped up"]
+  evidence:
+    - {source: "review:backlog", kind: review, confidence: 0.3}
+  status: candidate

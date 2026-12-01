@@ -60,6 +60,34 @@ measures or scores; it does not pick a constant:
 | Where it sits | the face rule and the free space (`free_spot`), each template's natural zone (above the head, chest, caption band, full card) |
 | Transition at a jump | the beat: an eased glide on continuous speech, a hard cut on a jump, a flash of the theme colour into a new chapter |
 
+## Reference Intelligence v2: the technique library (2026-12-02)
+
+The aim: every reference makes the system's creative vocabulary bigger and better ranked, and every new reel draws
+only what it needs from it. Descriptions alone do not improve editing, so knowledge is stored as data:
+
+1. **Techniques** (`library/techniques/*.yaml`, 69 at start): one reusable decision each, with the profile signals
+   that make it relevant, what rules it out, an exclusive slot, a density cost, how the pipeline applies it, what a
+   frame review must see, what it pairs with, conflicts with or requires, and evidence. Validation refuses a
+   technique without evidence, with an unknown signal, or whose template, moment, transition or preset key does
+   not exist. Seeded from everything learned since Phase 1: the Santosh site and three reference cards, the
+   creator's own hand edit, the creator's notes, our art reviews and measurements.
+2. **Evidence that compounds**: `reels refs analyze` measures a reference (hard cuts, soft visual changes,
+   cutaway share, pacing, loudness, tempo, palette); the ref-analyst links what it sees to technique ids on the
+   card; `reels refs extract` turns both into evidence rows. One vote per source, capped, so fifty references
+   rank techniques by how widely and how strongly they are seen. Ideas that match no technique queue in
+   `library/techniques/inbox.md` to be written up.
+3. **Profile** (`reels profile`): the new video as measured signals: content (list, steps, question hook, levels
+   spoken, asks), speech (pace, pauses, music bed), footage (close-up, flat light, backdrop) and intent.
+4. **Selection** (`reels techniques select`): relevance gates (all/any/avoid), then evidence, specificity, pairs,
+   outcome history and proven status rank; one technique per slot; conflicts and requirements resolved; a density
+   budget of about one unit per 6 s keeps restraint. Core craft (seamless audio, nothing on the face, one key word)
+   is always in. On the creator's footage the recipe rebuilds the creator's own edit.
+5. **Suitability** (`reels techniques check`): does the plan carry the recipe, does the combination conflict, is it
+   too dense, one ask, a bookend that returns, accent contrast; and a visual checklist from each used technique's
+   `verify` lines that the frame review must confirm in the frames.
+6. **Outcomes** (`reels learn`): techniques the creator kept, removed or added between first and final plan update
+   `learnings/technique_stats.json`, which moves their ranking for the next reel.
+
 ## What the creator's own edit teaches (my-first-reel/raw/My_Editing_ideas_on_original_video.mp4, studied 2026-12-02)
 
 The creator edited the same footage by hand. Principles drawn from it (not a template; each became an adaptive

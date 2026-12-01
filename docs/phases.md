@@ -330,6 +330,34 @@ Not done: no reel rendered with behind text (no video this phase, as asked); the
 Found while building: the cover first picked a frame with an open mouth (faces are sampled 3x a second; the mouth now has to stay closed across neighbouring samples) and set text over the hair (now placed from the face box, above the head or below the chin, with a fade behind the words).
 Not done: your own golden clips (clean, retake-heavy, noisy) are still not recorded, so the golden set uses the test copy and your first reel.
 
+## Phase 10: Reference Intelligence v2, the technique library (2026-12-02)
+
+### Built
+- [x] `library/techniques/` (69 techniques, 11 categories: hook, structure, pacing, caption, typography, transition,
+      motion, colour, sound, graphics, composition; 25 proven, 37 built, 7 candidate) seeded from every idea since
+      Phase 1, each with evidence; `INDEX.md` generated; validation enforces accuracy (signals, templates, moments,
+      preset keys, evidence, links)
+- [x] `reels profile <slug>`: 35 measured signals (content, length, speech, footage, language, intent)
+- [x] `reels techniques select|check|search|list|show|validate|index`; recipe in analysis/techniques.md; plan check
+      and qa/visual_checklist.md (frame-qa judges it)
+- [x] `reels refs extract`: measured rules, card keywords and explicit card links -> evidence.json; unknown ideas
+      -> inbox.md; ref-analyst links technique ids; card template gains `techniques:`
+- [x] Reference measurement sees soft transitions: `visual.changes` and `visual.cutaway_share` (the creator's edit:
+      1 hard cut but 15 visual changes and 50% cutaways; the raw take: 4 and 0%)
+- [x] The creator's edit is a reference (`refs/creator-edit`, card linked to 25 techniques)
+- [x] Outcomes: `reels learn` records techniques kept/removed/added; ranking uses them
+
+### Verified
+- Unit tests (validation catches bad entries, one vote per source, relevance, slots/conflicts/requires/budget,
+  recipes differ for a list reel and a story, plan detection, check verdicts, outcomes, extraction)
+- On preset-test the recipe rebuilds the creator's hand edit (number header + bookend, chapter cards with blur and
+  flash, breadcrumb, recap, UI demo with docked captions, meters, toggles, tap actions, vignette, warm accent)
+
+### Not done
+- Retrieval is keyword and signal based (no embeddings: no new dependency); fine for hundreds of techniques.
+- Profile signals that need vision (hand gestures, props on the desk, energy) are not measured yet.
+- No video rendered (core development rules).
+
 ## Phase 9: adaptive theme and editorial devices (2026-12-02, from the creator's own edit)
 
 Principles drawn from `projects/my-first-reel/raw/My_Editing_ideas_on_original_video.mp4` (docs/creative-direction.md),

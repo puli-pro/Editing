@@ -197,6 +197,55 @@ def caption_rows(frames: np.ndarray) -> dict:
     return {"band": band, "confidence": conf}
 
 
+# --- soft changes and cutaways ---------------------------------------------------------
+
+CHANGE_FPS = 6             # small grey frames, 6 a second: enough to see a 0.4 s blur-in or a 3-frame flash
+CHANGE_LAG_S = 0.5         # compare each frame with the one half a second earlier: soft transitions add up
+CHANGE_LEVEL = 16.0        # mean absolute difference (0-255) that counts as a visual change
+CHANGE_GAP_S = 0.6         # two changes closer than this are one
+CHANGE_SPREAD = 0.45       # share of the frame's cells that must change: an edit, not a gesture
+CUTAWAY_DIST = 38.0        # mean colour distance from the reel's base look that marks a cutaway (card, board)
+
+
+def visual_changes(video: Path, duration: float) -> dict:
+    """Changes a viewer sees, hard or soft: cards blurring in, flashes, slides, screen swaps. The scene-score cut
+    detector sees hard cuts only (the creator's own edit measured 1 cut and has about 20 visual changes).
+    Also the cutaway share: the time spent on frames far from the reel's typical look (full cards, boards, demos)."""
+    w, h = 54, 96
+    out = subprocess.run([tool("ffmpeg"), "-v", "error", "-i", str(video), "-vf", f"fps={CHANGE_FPS},scale={w}:{h}",
+                          "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True)
+    n = len(out.stdout) // (w * h * 3)
+    if out.returncode or n < CHANGE_FPS * 2:
+        return {"changes": None, "changes_per_10s": None, "change_times": [], "cutaway_share": None}
+    frames = np.frombuffer(out.stdout[: n * w * h * 3], np.uint8).reshape(n, h, w, 3).astype(np.float32)
+    grey = frames.mean(axis=3)
+    lag = max(1, int(CHANGE_LAG_S * CHANGE_FPS))
+    # A gesture moves a part of the frame; an edit changes most of it. Count a change only when the difference is
+    # spread over the frame (share of cells that changed), not when one hand sweeps through (the unedited take
+    # measured 10 "changes" from gestures alone with the mean difference).
+    cell = np.abs(grey[lag:] - grey[:-lag]).reshape(-1, h // 8, 8, w // 6, 6).mean(axis=(2, 4))
+    spread = (cell > CHANGE_LEVEL).mean(axis=(1, 2))
+    diff = np.abs(grey[lag:] - grey[:-lag]).mean(axis=(1, 2)) * (spread >= CHANGE_SPREAD)
+    times = []
+    for i in range(1, len(diff) - 1):
+        if diff[i] >= CHANGE_LEVEL and diff[i] >= diff[i - 1] and diff[i] >= diff[i + 1]:
+            t = round((i + lag) / CHANGE_FPS, 2)
+            if not times or t - times[-1] >= CHANGE_GAP_S:
+                times.append(t)
+    # The base look is the largest cluster of frame colours (the speaker's footage); a median frame fails on reels
+    # that alternate two looks (it lands between them and every frame looks "far").
+    means = frames.reshape(n, -1, 3).mean(axis=1)
+    rng = np.random.default_rng(5)
+    centres = means[rng.choice(n, min(3, n), replace=False)]
+    for _ in range(12):
+        lab = np.argmin(((means[:, None] - centres[None]) ** 2).sum(-1), axis=1)
+        centres = np.array([means[lab == k].mean(0) if np.any(lab == k) else centres[k] for k in range(len(centres))])
+    base = centres[np.bincount(lab, minlength=len(centres)).argmax()]
+    dist = np.sqrt(((means - base) ** 2).sum(axis=1))
+    return {"changes": len(times), "changes_per_10s": round(len(times) / max(duration / 10, 0.1), 2),
+            "change_times": times, "cutaway_share": round(float((dist > CUTAWAY_DIST).mean()), 3)}
+
+
 # --- all -------------------------------------------------------------------------------
 
 
@@ -223,9 +272,11 @@ def analyze(ref_id: str) -> Path:
         "tempo": {"bpm": beat["bpm"], "confidence": beat["confidence"],
                   "cuts_on_beat": cuts_on_beat(cuts, beat["beats"]) if beat["confidence"] >= 3 else None},
         "palette": palette(frames),
+        "visual": visual_changes(video, duration),
         "captions": caption_rows(frames),
         "method": {"cut_score": CUT_SCORE, "min_shot_s": MIN_SHOT_S,
-                   "notes": "hard cuts only; tempo confidence < 3 means no clear beat"},
+                   "notes": "cut_times are hard cuts only; visual.changes also counts soft transitions "
+                            "(blur-ins, flashes, slides); tempo confidence < 3 means no clear beat"},
     }
     out = d / "measured.json"
     out.write_text(json.dumps(measured, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

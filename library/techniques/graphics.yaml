@@ -1,0 +1,129 @@
+# Graphics and devices: what the words earn.
+
+- id: graphics-ui-demo
+  category: graphics
+  name: Show the steps on a UI panel
+  summary: A themed surface with a UI panel; a cursor performs each spoken step on its word.
+  signals: {all: [tutorial_steps]}
+  slot: graphics.demo
+  cost: 2
+  apply: {insert_template: ui-steps}
+  verify: ["the screens match what the speaker names, in order", "each tap or toggle on its word", "3-9 s"]
+  pairs_with: [caption-dock-on-demo]
+  evidence:
+    - {source: "ref:creator-edit", kind: observed, confidence: 0.9, at: "15-26s, 31-40s, 46-52s"}
+  status: built
+
+- id: graphics-level-meter
+  category: graphics
+  name: A level that moves on its word
+  summary: "Volume fills, battery drains, brightness rises: a number the eye can watch."
+  signals: {all: [spoken_levels]}
+  slot: graphics.level
+  cost: 1
+  apply: {insert_template: prop-meter}
+  verify: ["the change starts on the word", "percent counts with the bar"]
+  evidence:
+    - {source: "ref:creator-edit", kind: observed, confidence: 0.9, at: "12-14s, 33-35s", note: "volume 75->100%, battery 80->19%"}
+  status: built
+
+- id: graphics-toggle-tiles
+  category: graphics
+  name: Switches flip on their word
+  summary: Tiles for Wi-Fi, Bluetooth, location or notifications struck through on 'off'.
+  signals: {all: [spoken_levels]}
+  cost: 1
+  apply: {insert_template: prop-toggles}
+  verify: ["two or three tiles at most", "the strike lands on 'off'"]
+  evidence:
+    - {source: "ref:creator-edit", kind: observed, confidence: 0.9, at: "40-43s"}
+  status: built
+
+- id: graphics-tap-actions
+  category: graphics
+  name: Like and save pressed by a cursor
+  summary: Action buttons fill in the theme hue as the words ask for them.
+  signals: {all: [spoken_actions]}
+  cost: 1
+  apply: {insert_template: prop-tap}
+  verify: ["press on the spoken ask", "never in the same second as a follow ask"]
+  evidence:
+    - {source: "ref:creator-edit", kind: observed, confidence: 0.9, at: "45-47s, 57-59s"}
+  status: built
+
+- id: graphics-follow-profile
+  category: graphics
+  name: Follow as the real interaction
+  summary: A profile pill with the handle; a cursor taps Follow and it becomes Following.
+  signals: {all: [follow_ask, has_handle]}
+  slot: graphics.follow
+  cost: 1
+  apply: {insert_template: follow-profile}
+  verify: ["handle correct", "tap on the word 'follow'", "clear of the face"]
+  conflicts: [graphics-follow-chip]
+  evidence:
+    - {source: "ref:creator-edit", kind: observed, confidence: 0.9, at: "7-10s, 60-63s"}
+  status: built
+
+- id: graphics-follow-chip
+  category: graphics
+  name: Compact follow chip
+  summary: A small pill that pops, taps once and leaves; for when no handle is set.
+  signals: {all: [follow_ask]}
+  slot: graphics.follow
+  cost: 0.5
+  apply: {insert_template: follow-cta}
+  verify: ["readable (not microscopic)", "clear of the face"]
+  evidence:
+    - {source: "review:phase5", kind: review, confidence: 0.6}
+  status: proven
+
+- id: graphics-spec-chip
+  category: graphics
+  name: Numbers fly in as chips
+  summary: A spoken spec or number appears as a small tile chip while talking.
+  signals: {any: [spoken_levels, number_in_hook]}
+  slot: graphics.level
+  cost: 0.5
+  apply: {insert_template: spec-chip}
+  verify: ["the number matches the speech", "chip beside, never on, the face"]
+  evidence:
+    - {source: "ref:santosh-chips", kind: observed, confidence: 0.6, note: "30fps chip, purple tile"}
+  card_match: {field: typography, any: ["chip", "chips"]}
+  status: built
+
+- id: graphics-handle-signature
+  category: graphics
+  name: Quiet handle signature
+  summary: The handle at 55% white, small, mid-right, for the whole reel.
+  signals: {all: [has_handle]}
+  cost: 0
+  apply: {insert_template: handle-mark}
+  verify: ["never over the face", "off during full cards"]
+  evidence:
+    - {source: "ref:creator-edit", kind: observed, confidence: 0.7, note: "@techsravan mid-right"}
+  status: built
+
+- id: graphics-lock-screen-demo
+  category: graphics
+  name: Phone lock-screen demo
+  summary: A phone frame showing a lock screen or notification for features that live there (edge lighting, alerts).
+  signals: {all: [tutorial_steps]}
+  cost: 1.5
+  apply: {auto: "not built: a phone-frame template"}
+  verify: ["phone looks like a phone, not a box", "effect on the spoken word"]
+  evidence:
+    - {source: "ref:creator-edit", kind: observed, confidence: 0.8, at: "50-53s", note: "10:24 lock screen with edge lighting"}
+  status: candidate
+
+- id: graphics-waveform-on-sound
+  category: graphics
+  name: Waveform when sound is heard
+  summary: An audio waveform across the chest when the words are about hearing something.
+  signals: {all: [spoken_levels]}
+  cost: 1
+  apply: {auto: "not built: a waveform template"}
+  verify: ["waveform moves with the voice", "clear of the face"]
+  evidence:
+    - {source: "ref:creator-edit", kind: observed, confidence: 0.7, at: "26-28s"}
+  status: candidate

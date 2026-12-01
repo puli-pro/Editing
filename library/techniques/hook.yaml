@@ -1,0 +1,143 @@
+# Hook: the first second decides the scroll.
+
+- id: hook-text-in-first-second
+  category: hook
+  name: Something to read inside the first second
+  summary: The first caption or a hook graphic is on screen within 1 s, stating the payoff.
+  signals: {any: []}
+  core: true
+  cost: 0
+  apply: {auto: "plan validate warns on a slow hook; QA checks first text time"}
+  verify: ["readable words on screen by 1.0 s", "they state what the viewer gets, not a greeting"]
+  evidence:
+    - {source: "site:santosh", kind: observed, confidence: 0.7, note: "graphics land on the word from frame one"}
+    - {source: "research:docs/plan.md", kind: research, confidence: 0.6, note: "first-second text lifts hold rate"}
+  status: proven
+
+- id: hook-face-by-1-5s
+  category: hook
+  name: The face by 1.5 s
+  summary: Viewers came for the person; a card longer than 1.5 s before the face loses them.
+  signals: {any: []}
+  core: true
+  cost: 0
+  apply: {auto: "creative pass rule; cards with pip keep the face visible"}
+  verify: ["the speaker's face is visible by 1.5 s (full frame or circle)"]
+  evidence:
+    - {source: "research:docs/plan.md", kind: research, confidence: 0.6, note: "face in the first 3 s lifts 10-second retention"}
+  status: proven
+
+- id: hook-number-promise-header
+  category: hook
+  name: Number promise held as a header
+  summary: The hook's number and noun ("3 SETTINGS") pinned above the head through the intro, back at the end.
+  signals: {all: [number_in_hook], any: [list_content]}
+  slot: hook.graphic
+  cost: 1
+  apply: {insert_template: title-header}
+  verify: ["number in the theme hue, noun in white caps, both clear of the hair", "returns in the last 4-6 s as a bookend"]
+  pairs_with: [structure-chapter-cards, structure-bookend]
+  conflicts: [hook-paper-card-pip]
+  evidence:
+    - {source: "ref:creator-edit", kind: observed, confidence: 0.9, at: "0.0-10.0s, 54-64s", note: "3 SETTINGS header, back at the end"}
+  status: built
+
+- id: hook-paper-card-pip
+  category: hook
+  name: Hook card with the speaker in a circle
+  summary: A paper card states the promise in one line while the speaker stays visible in a ringed circle.
+  signals: {any: [number_in_hook, question_hook, story]}
+  slot: hook.graphic
+  cost: 1
+  apply: {insert_template: hook-card, insert_pip: true}
+  verify: ["one line, one serif accent word", "circle shows head and shoulders, not a thumbnail", "card under 1.5 s or pip on"]
+  conflicts: [hook-number-promise-header]
+  evidence:
+    - {source: "ref:santosh-after", kind: observed, confidence: 0.6, note: "full-screen paper card with one accent"}
+    - {source: "user:2026-12-01", kind: user, confidence: 0.8, note: "video should shrink into a circle during cards"}
+    - {source: "review:director-pass", kind: review, confidence: 0.7, note: "circle must be big (radius 240) and centred"}
+  status: proven
+
+- id: hook-word-swap-names
+  category: hook
+  name: Names land as one swapping big word
+  summary: A small serif lead with one big word that changes on each spoken name or brand.
+  signals: {all: [brand_names]}
+  slot: hook.graphic
+  cost: 1
+  apply: {insert_template: word-swap}
+  verify: ["each word appears on its spoken name", "words are short (<= 8 letters) and above the head"]
+  evidence:
+    - {source: "ref:creator-edit", kind: observed, confidence: 0.8, at: "0.0-2.5s", note: "mee daggara VIVO / REDMI"}
+  status: built
+
+- id: hook-behind-head-headline
+  category: hook
+  name: Giant headline behind the head
+  summary: One or two giant words behind the speaker (person matte in front), last word bigger.
+  signals: {any: [number_in_hook, secret_or_reveal, story], all: []}
+  avoid: [close_up]
+  slot: hook.graphic
+  cost: 2
+  apply: {insert_template: behind-word}
+  verify: ["70%+ of the text visible", "on a 1.0x shot", "one short word"]
+  evidence:
+    - {source: "ref:santosh-claude", kind: observed, confidence: 0.6, at: "0.75-1.5s", note: "LOOK THE SAME behind the head"}
+    - {source: "site:santosh", kind: observed, confidence: 0.7, note: "most used look"}
+    - {source: "measure:phase7", kind: measured, confidence: 0.8, note: "67% visible on a 1.12x shot, 84% at 1.0x"}
+  card_match: {field: hook, any: ["behind", "headline", "behind his head", "behind the head"]}
+  status: built
+
+- id: hook-strongest-line-first
+  category: hook
+  name: Strongest line first
+  summary: If a later line promises the payoff better than the opening, move it to the top.
+  signals: {any: [story, secret_or_reveal, jump_cuts]}
+  cost: 0
+  apply: {auto: "planning judgment; reels-plan step 5"}
+  verify: ["the first sentence is the clearest promise in the take"]
+  evidence:
+    - {source: "research:docs/plan.md", kind: research, confidence: 0.5, note: "hook strength drives 3-second hold"}
+  status: built
+
+- id: hook-uncut-opening-with-word-cards
+  category: hook
+  name: One uncut opening shot carried by word cards
+  summary: The opening stays one shot; energy comes from one-word caps cards beside the face, last word larger.
+  signals: {any: [single_take, calm_speech]}
+  avoid: [fast_speech]
+  slot: hook.graphic
+  cost: 1
+  apply: {auto: "not built: a hook-words template beside the face"}
+  verify: ["no cut in the first 3 s", "hook words big, beside the face, never on it"]
+  evidence:
+    - {source: "ref:santosh-claude", kind: measured, confidence: 0.6, note: "0 cuts in 3 s, type builds in"}
+  status: candidate
+
+- id: hook-flash-word-card
+  category: hook
+  name: Half-second word card before the face
+  summary: One big word on a solid theme-colour card for about half a second, then the speaker.
+  signals: {any: [number_in_hook, secret_or_reveal, goal_views]}
+  avoid: [calm_speech]
+  slot: hook.graphic
+  cost: 1
+  apply: {insert_template: hook-card}
+  verify: ["0.4-0.7 s, then the face", "one word, readable in a glance"]
+  evidence:
+    - {source: "ref:santosh-chips", kind: observed, confidence: 0.8, at: "0.00-0.60s", note: "'expensive' on a solid card"}
+  status: built
+
+- id: hook-floating-cards-around-head
+  category: hook
+  name: Small cards floating around the head
+  summary: Phone-style thumbnails drifting beside (never over) the head while the hook words pop.
+  signals: {any: [tutorial_steps, brand_names]}
+  slot: hook.graphic
+  cost: 1.5
+  apply: {auto: "not built: a floating-cards template with face-aware paths"}
+  verify: ["cards never cross the face or hair", "they drift, not jitter"]
+  evidence:
+    - {source: "ref:santosh-after", kind: observed, confidence: 0.75, at: "0.50s, 2.75s"}
+    - {source: "ref:santosh-claude", kind: observed, confidence: 0.6, at: "0.00s", note: "fan of phone cards"}
+  status: candidate

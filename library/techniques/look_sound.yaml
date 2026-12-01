@@ -1,0 +1,195 @@
+# Colour, sound and composition.
+
+- id: colour-theme-from-footage
+  category: colour
+  name: One theme hue chosen from the footage
+  summary: Accent scored across the hue wheel against the caption band, the subject's colours and the backdrop; carried into every graphic.
+  signals: {any: []}
+  core: true
+  slot: colour.theme
+  cost: 0
+  apply: {preset: {captions.accent: auto}}
+  verify: ["numerals, chips, toggles, surfaces and the caption accent share one hue", "accent 4.5:1 behind captions"]
+  evidence:
+    - {source: "user:2026-12-01", kind: user, confidence: 0.9, note: "fonts and colours should adapt to each video"}
+    - {source: "ref:creator-edit", kind: observed, confidence: 0.9, note: "one orange through everything"}
+    - {source: "measure:look", kind: measured, confidence: 0.8, note: "engine picked #FF9F40 on the creator's footage"}
+  status: built
+
+- id: colour-complement-backdrop
+  category: colour
+  name: Warm accent on a cool wall, cool on a warm room
+  summary: The accent takes the opposite temperature of the backdrop so graphics pop without fighting skin.
+  signals: {any: [cool_backdrop, warm_backdrop]}
+  cost: 0
+  apply: {auto: "look.harmony_target()"}
+  verify: ["accent and backdrop read as complementary, not muddy"]
+  evidence:
+    - {source: "ref:creator-edit", kind: observed, confidence: 0.8, note: "orange on a grey-blue wall"}
+  status: built
+
+- id: colour-vignette-flat-light
+  category: colour
+  name: Vignette on flat light
+  summary: A bounded vignette only when the edges are as bright as the face, so the eye goes to the speaker.
+  signals: {all: [flat_light]}
+  cost: 0
+  apply: {auto: "reels look adds it only on flat light (grade: auto)"}
+  verify: ["edges darker, the face untouched", "no visible ring"]
+  evidence:
+    - {source: "ref:creator-edit", kind: observed, confidence: 0.8, note: "strong vignette, face leads"}
+  status: built
+
+- id: colour-gentle-grade
+  category: colour
+  name: Gentle, bounded correction
+  summary: Lift dark footage, calm oversaturation; never a filter look.
+  signals: {any: [dark_footage]}
+  cost: 0
+  apply: {auto: "reels look corrects only when the footage needs it (grade: auto)"}
+  verify: ["skin looks natural", "no crushed blacks"]
+  evidence:
+    - {source: "measure:look", kind: measured, confidence: 0.6}
+  status: built
+
+- id: colour-dark-ground-white-type
+  category: colour
+  name: Dark ground, white type
+  summary: Near-black backgrounds behind giant white type for maximum contrast.
+  signals: {any: [dark_footage]}
+  cost: 0
+  apply: {auto: "footage choice; behind-word reads best on dark walls"}
+  verify: ["white type 7:1 or better"]
+  evidence:
+    - {source: "ref:santosh-claude", kind: observed, confidence: 0.5}
+  card_match: {field: colour_grade, any: ["near-black", "black background", "dark background", "dark ground"]}
+  measure: {field: palette_dark_share, op: ">=", value: 0.35}
+  status: built
+
+- id: colour-real-world-semantics
+  category: colour
+  name: Real-world colours keep their meaning
+  summary: Battery red, toggle green, alert red stay; the theme hue is for what the viewer should notice or act on.
+  signals: {any: [spoken_levels, warning]}
+  core: true
+  cost: 0
+  apply: {auto: "device templates keep phone colours"}
+  verify: ["no theme-coloured battery or Wi-Fi state"]
+  evidence:
+    - {source: "ref:creator-edit", kind: observed, confidence: 0.8, note: "green 80% -> red 19% battery"}
+  status: built
+
+- id: sound-voice-first-mix
+  category: sound
+  name: Voice first
+  summary: High-pass, gentle compression and de-ess; everything else ducks under the voice.
+  signals: {any: []}
+  core: true
+  cost: 0
+  apply: {preset: {audio.voice_polish: true}}
+  verify: ["-14 LUFS", "no sound covers a key word"]
+  evidence:
+    - {source: "review:director-pass", kind: review, confidence: 0.7}
+  status: proven
+
+- id: sound-whoosh-before-card
+  category: sound
+  name: A card's whoosh peaks before the word
+  summary: The whoosh leads the card by about 0.18 s so the word itself stays clean.
+  signals: {any: [list_content, number_in_hook]}
+  cost: 0
+  requires: [hook-paper-card-pip, structure-section-card-pip, structure-chapter-cards, graphics-ui-demo]
+  apply: {preset: {sfx.auto: any}}
+  verify: ["whoosh peak before the word, never on it"]
+  evidence:
+    - {source: "review:director-pass", kind: review, confidence: 0.8, note: "whoosh landed on the key word"}
+  status: proven
+
+- id: sound-sound-on-every-move
+  category: sound
+  name: A sound on every graphic move
+  summary: Pops for chips, whooshes for cards; never on plain cuts, never two in 120 ms.
+  signals: {any: [list_content, spoken_levels, spoken_actions, tutorial_steps]}
+  cost: 0
+  apply: {preset: {sfx.kit: any}}
+  verify: ["every graphic entrance has a sound", "no sound on plain cuts"]
+  evidence:
+    - {source: "site:santosh", kind: observed, confidence: 0.6, note: "a sound on every move"}
+  status: proven
+
+- id: sound-music-drop-on-secret
+  category: sound
+  name: Music drops out for a secret
+  summary: The bed falls to silence over 0.35 s on a secret and returns after it.
+  signals: {all: [secret_or_reveal, music_bed]}
+  cost: 0
+  apply: {moment: secret}
+  verify: ["silence starts on the secret's first word"]
+  evidence:
+    - {source: "user:2026-12-01", kind: user, confidence: 0.9}
+  status: built
+
+- id: sound-music-bed-18db
+  category: sound
+  name: Music 18 dB under the voice
+  summary: A licensed bed far enough under the voice to feel, not hear over words.
+  signals: {any: [story, goal_views]}
+  avoid: [music_bed]
+  cost: 0
+  apply: {plan: [music]}
+  verify: ["bed about -18 dB under the voice", "licence row present"]
+  evidence:
+    - {source: "site:santosh", kind: observed, confidence: 0.6, note: "music 18 dB under the voice"}
+  status: built
+
+- id: composition-nothing-on-the-face
+  category: composition
+  name: Nothing on the face
+  summary: No insert, chip or caption over any part of a face or hair; placement moves to free space.
+  signals: {any: []}
+  core: true
+  cost: 0
+  apply: {auto: "render refuses inserts on faces and suggests a free spot; QA checks"}
+  verify: ["no graphic touches the face or hair at any frame"]
+  evidence:
+    - {source: "user:2026-11-30", kind: user, confidence: 1.0, note: "follow texts must never be placed on the face"}
+  status: proven
+
+- id: composition-cta-in-caption-band
+  category: composition
+  name: Call-to-action takes the caption band on close-ups
+  summary: On a tight close-up a chip moves below the chin and the captions step aside for its window.
+  signals: {all: [close_up], any: [follow_ask, spoken_actions]}
+  cost: 0
+  requires: [graphics-follow-chip, graphics-follow-profile, graphics-tap-actions]
+  apply: {plan: [inserts.band]}
+  verify: ["chip readable (about 350 px wide)", "no caption under it"]
+  evidence:
+    - {source: "review:director-pass", kind: review, confidence: 0.7, note: "follow chip microscopic beside the head"}
+  status: proven
+
+- id: composition-props-on-chest
+  category: composition
+  name: Props sit on the chest, beside the hands
+  summary: Meters, toggles and buttons live in the chest zone where gestures already point.
+  signals: {all: [spoken_levels]}
+  cost: 0
+  apply: {auto: "template zone 'chest' + free_spot"}
+  verify: ["clear of hands where possible", "inside the safe zone"]
+  evidence:
+    - {source: "ref:creator-edit", kind: observed, confidence: 0.8}
+  status: built
+
+- id: composition-circle-speaker-on-cards
+  category: composition
+  name: The speaker shrinks into a circle during cards
+  summary: The full frame shrinks into a ringed circle while a card reads, then grows back.
+  signals: {any: [list_content, number_in_hook]}
+  cost: 0
+  requires: [hook-paper-card-pip, structure-section-card-pip]
+  apply: {insert_pip: true}
+  verify: ["circle radius about 240 px, centred under the card words", "grows back to full frame seamlessly"]
+  evidence:
+    - {source: "user:2026-12-01", kind: user, confidence: 0.9}
+    - {source: "review:director-pass", kind: review, confidence: 0.7}
+  status: proven

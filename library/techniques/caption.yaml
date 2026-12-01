@@ -1,0 +1,168 @@
+# Captions and typography.
+
+- id: caption-key-word-only
+  category: caption
+  name: One key word per card
+  summary: Only the word a viewer must catch is accented (numbers, names, the tech term); karaoke tints nothing.
+  signals: {any: []}
+  core: true
+  slot: caption.highlight
+  cost: 0
+  apply: {preset: {captions.highlight: keywords}}
+  verify: ["at most one accented word per card", "the accented word is the point of the card"]
+  evidence:
+    - {source: "site:santosh", kind: observed, confidence: 0.7, note: "one tinted key word"}
+    - {source: "user:2026-12-01", kind: user, confidence: 0.8, note: "key words and names were lost"}
+  status: proven
+
+- id: caption-small-sentence-case
+  category: caption
+  name: Small sentence-case running captions
+  summary: 1-2 words a card, as spoken, a clean sans with a soft shadow, lower third.
+  signals: {any: []}
+  core: true
+  slot: caption.style
+  cost: 0
+  apply: {preset: {captions.case: as-spoken}}
+  verify: ["1-2 words a card", "readable on a phone at arm's length (size_scale >= 1.15)"]
+  evidence:
+    - {source: "site:santosh", kind: observed, confidence: 0.7}
+    - {source: "ref:santosh-claude", kind: observed, confidence: 0.55, note: "small caption separate from the headline"}
+    - {source: "review:director-pass", kind: review, confidence: 0.7, note: "captions read small: size 1.15"}
+  card_match: {field: typography, any: ["as-spoken", "lowercase", "sentence case", "small"]}
+  status: proven
+
+- id: caption-serif-accent-latin
+  category: caption
+  name: Italic serif for the key word (Latin script)
+  summary: The key word switches to an italic serif in the accent colour; Telugu script keeps a colour accent.
+  signals: {any: [lang_english, mixed_language]}
+  slot: caption.emphasis
+  cost: 0
+  apply: {preset: {captions.emphasis_style: auto}}
+  verify: ["serif word sits level with the sans (about 18% larger)", "Telugu words never forced into a Latin serif"]
+  evidence:
+    - {source: "ref:creator-edit", kind: observed, confidence: 0.9, at: "7.3s", note: "Aa *settings*"}
+    - {source: "site:santosh", kind: observed, confidence: 0.6, note: "editorial serif moments"}
+  status: built
+
+- id: caption-colour-accent
+  category: caption
+  name: Colour accent for the key word
+  summary: The key word in the measured accent colour; for scripts with no italic face, or a calmer look.
+  signals: {any: [lang_telugu]}
+  slot: caption.emphasis
+  cost: 0
+  apply: {preset: {captions.emphasis_style: colour}}
+  verify: ["accent reads as a colour, not a paler white (saturation >= 0.4)", "4.5:1 on what is behind it"]
+  conflicts: [caption-serif-accent-latin]
+  evidence:
+    - {source: "review:director-pass", kind: review, confidence: 0.8, note: "lilac too close to white"}
+  status: proven
+
+- id: caption-adaptive-halo
+  category: caption
+  name: Soft halo when white text cannot read
+  summary: A wide blurred dark outline under the words when the caption band is light (cream shirt).
+  signals: {any: [flat_light, warm_backdrop]}
+  core: true
+  cost: 0
+  apply: {preset: {captions.halo: any}}
+  verify: ["white text 4.5:1 or better", "no hard box edges"]
+  evidence:
+    - {source: "review:phase6", kind: review, confidence: 0.7, note: "box edges fought the editorial look; halo instead"}
+    - {source: "measure:look", kind: measured, confidence: 0.8, note: "white on the cream shirt measured 1.26:1"}
+  status: proven
+
+- id: caption-whisper-and-punch
+  category: caption
+  name: Type follows the voice (whisper, punch)
+  summary: A secret gets smaller lowercase type with no accent; a reveal gets 1.45x type in the accent.
+  signals: {any: [secret_or_reveal]}
+  cost: 0
+  apply: {moment: reveal}
+  verify: ["the punch card is visibly larger (1.45x)", "the whisper card is quieter, not hidden"]
+  evidence:
+    - {source: "user:2026-12-01", kind: user, confidence: 0.8, note: "can I tell you a secret: coordinate every channel"}
+    - {source: "review:director-pass", kind: review, confidence: 0.7, note: "reveal did not read until the pop bug was fixed"}
+  status: proven
+
+- id: caption-alert-tag
+  category: caption
+  name: Warning words as a red label
+  summary: A warning beat's words in caps on an alert-red box, the colour viewers already read as careful.
+  signals: {all: [warning]}
+  cost: 0.5
+  apply: {moment: warning}
+  verify: ["only on a real warning or emergency word", "label inside the safe zone, clear of the face"]
+  evidence:
+    - {source: "ref:creator-edit", kind: observed, confidence: 0.8, at: "5.0-6.5s", note: "EMERGENCY red tag"}
+  status: built
+
+- id: caption-dock-on-demo
+  category: caption
+  name: Captions dock as the card's heading
+  summary: On a UI demo card the running captions move above the panel instead of vanishing.
+  signals: {all: [tutorial_steps]}
+  cost: 0
+  requires: [graphics-ui-demo]
+  apply: {plan: [inserts.captions]}
+  verify: ["captions sit between the breadcrumb and the panel", "never over the panel"]
+  pairs_with: [graphics-ui-demo]
+  evidence:
+    - {source: "ref:creator-edit", kind: observed, confidence: 0.9, at: "15-24s", note: "spoken words as the panel heading"}
+  status: built
+
+- id: caption-suppress-on-cards
+  category: caption
+  name: No captions over a card that carries words
+  summary: Full-frame cards with their own words hide the captions; reading two lines at once loses both.
+  signals: {any: [list_content, number_in_hook]}
+  core: true
+  cost: 0
+  apply: {preset: {captions.suppress_during_inserts: true}}
+  verify: ["no caption over a title or section card"]
+  evidence:
+    - {source: "user:2026-11-30", kind: user, confidence: 0.7, note: "pulled into Phase 6 by the creator"}
+  status: proven
+
+- id: typography-type-roles
+  category: typography
+  name: Type has roles
+  summary: Heavy display for headers and numerals, clean sans for captions and UI, italic serif for one word, spaced caps for labels.
+  signals: {any: []}
+  core: true
+  cost: 0
+  apply: {auto: "templates and caption styles use these roles"}
+  verify: ["no more than three families on screen", "each family keeps its role across the reel"]
+  evidence:
+    - {source: "ref:creator-edit", kind: observed, confidence: 0.8}
+    - {source: "ref:santosh-claude", kind: observed, confidence: 0.55, note: "heavy condensed caps headline vs small caption"}
+  status: built
+
+- id: typography-condensed-display
+  category: typography
+  name: Condensed heavy display for headers
+  summary: A tall condensed face for headers and numerals so big words fit above the head.
+  signals: {any: [number_in_hook, list_content]}
+  cost: 0
+  apply: {auto: "needs an OFL condensed font in fonts/ (not installed)"}
+  verify: ["header fits in 900 px without shrinking under 120 px"]
+  evidence:
+    - {source: "ref:creator-edit", kind: observed, confidence: 0.8, note: "3 SETTINGS in a condensed face"}
+    - {source: "ref:santosh-claude", kind: observed, confidence: 0.55}
+  card_match: {field: typography, any: ["condensed"]}
+  status: candidate
+
+- id: typography-shared-weight-scripts
+  category: typography
+  name: Telugu and Latin share one weight
+  summary: Noto Sans Telugu SemiBold beside Inter SemiBold so mixed lines read as one voice.
+  signals: {any: [lang_telugu, mixed_language]}
+  core: true
+  cost: 0
+  apply: {preset: {captions.font_telugu: any}}
+  verify: ["no weight jump between Telugu and English words in one card"]
+  evidence:
+    - {source: "review:phase4", kind: review, confidence: 0.7, note: "Montserrat ExtraBold next to Noto Bold mismatched"}
+  status: proven

@@ -12,6 +12,12 @@ judged:
   colour_grade: {value: "Dark, near-black background (about half the frame), warm muted skin and beige shirt tones, white type. Contrasty and slightly warm; no purple is visible in this clip despite the note", confidence: 0.5, evidence: ["0.00s", "1.50s", "2.75s"]}
   sfx_music: {value: "can't tell from the sheet; the clip has no audio and measured tempo is null with confidence 0.0, so no clear beat", confidence: 0.1, evidence: []}
   replicability: {value: "medium: the head-occluding headline needs a person matte (planned for phase 7 cutout); the type and dark grade are easy", confidence: 0.4, evidence: ["1.25s", "1.50s", "2.00s"]}
+techniques:
+  - {id: hook-behind-head-headline, confidence: 0.6, evidence: ["0.75s", "1.25s"]}
+  - {id: caption-small-sentence-case, confidence: 0.55, evidence: ["2.25s"]}
+  - {id: colour-dark-ground-white-type, confidence: 0.5, evidence: ["0.00s", "1.50s"]}
+  - {id: typography-type-roles, confidence: 0.55, evidence: ["1.00s", "2.25s"]}
+  - {id: hook-floating-cards-around-head, confidence: 0.6, evidence: ["0.00s"]}
 ---
 
 # santosh-claude

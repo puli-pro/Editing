@@ -34,6 +34,9 @@ This repo turns raw 9:16 talking-head takes into finished Reels/Shorts.
 - Nothing creative is hard-coded when it can be measured or chosen: the theme comes from the footage (`reels look`),
   devices come from what is said (`reels devices`), placement comes from the face and the free space.
 - Full rules and the device grammar: `docs/creative-direction.md`.
+- Creative knowledge accumulates in `library/techniques/` (one structured, evidenced entry per technique). Plan from
+  the recipe `reels techniques select` gives for this video, not from memory; check the result with
+  `reels techniques check`. New references add evidence (`reels refs extract`), never free-form notes alone.
 
 ## Commands
 Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m unittest discover -s tests`.
@@ -52,6 +55,9 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 | `reels qa <slug> [--fix]` | Spec, loudness, safe zone, face cover, sync; sheet.jpg; --fix patches and re-drafts | 3 |
 | `reels refs analyze\|sheet\|aggregate\|promote` | Reference Intelligence: measure, one sheet, patterns, draft preset | 5 |
 | `reels insert <slug> <id>` | HyperFrames insert (transparent .mov), placed by word IDs, never on a face; template and data from the plan entry | 5 |
+| `reels profile <slug>` | The video as signals (list? spoken steps? close-up? flat light? language?) in analysis/profile.json | 10 |
+| `reels techniques select\|check <slug>` | Recipe of techniques this video earns (analysis/techniques.md) / does the plan's combination hold together + qa/visual_checklist.md | 10 |
+| `reels techniques search\|list\|show\|validate\|index` / `reels refs extract <ref-id>` | Search the technique library / add a reference's evidence to it | 10 |
 | `reels devices <slug>` | Suggest editorial devices the words earn (header, chapters, props, UI demo, recap, follow); library/devices.yaml | 9 |
 | `reels learn <slug>` | Record your corrections: plan changes, caption fixes into learnings/glossary.yaml; then `/reels-learn` writes LESSONS.md | 8 |
 | `reels cover <slug> --text "..."` | Reels grid cover: clearest face frame, mouth closed, hook line off the face | 8 |

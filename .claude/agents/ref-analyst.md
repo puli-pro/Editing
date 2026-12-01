@@ -22,6 +22,10 @@ Write `library/refs/<id>.md` from the template:
 - `words_per_card` is an integer 1-4; `case` is `upper` or `as-spoken`; `animation` is `pop` or `none`.
 - Below the front matter: why they picked it (one line), what to borrow (one line per idea, tied to a field),
   what not to borrow.
+- Link techniques: read `library/techniques/INDEX.md` and list in the front matter `techniques:` every technique
+  this reel clearly shows, by id, with confidence and frame evidence. Only what the sheet proves. An idea the
+  library lacks: a "What to borrow" line without an id, described so it could become a technique (what, when it
+  fits, how to see it done well).
 
 Do not render, download, or touch presets, plans or approval files. Reply in four lines: the card path, then the
 three ideas most worth borrowing with their confidence.

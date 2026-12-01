@@ -12,6 +12,12 @@ judged:
   colour_grade: {value: "Warm, dim, slightly low-key room footage (brown and dark tones) set against one saturated violet brand colour (#613CAB) and a light grey board; white text and white cards. Palette is violet plus neutral, not a grade on the footage", confidence: 0.7, evidence: ["0.32s before", "0.97s after", "2.37s CUT", "5.35s before"]}
   sfx_music: {value: "can't tell from the sheet; the clip has no audio track and no clear beat (tempo confidence 0)", confidence: 0.1, evidence: []}
   replicability: {value: "medium: the chip board and prompt box are simple flat graphics and fit an insert, but the speaker footage has to be shot to leave room for text, and the whole look depends on a fixed violet and grey brand system", confidence: 0.5, evidence: ["2.73s after", "0.97s after", "5.35s before"]}
+techniques:
+  - {id: hook-flash-word-card, confidence: 0.8, evidence: ["0.00s", "0.25s"]}
+  - {id: graphics-spec-chip, confidence: 0.75, evidence: ["2.73s after"]}
+  - {id: structure-claim-cutaway, confidence: 0.75, evidence: ["2.37s CUT", "2.73s after"]}
+  - {id: caption-small-sentence-case, confidence: 0.5, evidence: ["0.97s after"]}
+  - {id: colour-theme-from-footage, confidence: 0.5, evidence: ["2.37s CUT"]}
 ---
 
 # santosh-chips

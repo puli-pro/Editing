@@ -21,7 +21,8 @@ description: Revises, checks and finishes any reel that already has an edit_plan
 3. **Validate.** `uv run reels plan validate <slug>`. Read the printed text of every changed segment; wrong text means a wrong word ID. Repeat until `plan is valid` with no new warnings.
 4. **Draft.** `uv run reels render <slug> --draft` (always allowed).
 5. **QA.** `uv run reels qa <slug> --fix`; while iterating add `--no-drift` (skips the 2-3 min re-transcription) and run the full check once before handing over. What each failure means: [references/qa-checklist.md](references/qa-checklist.md).
-6. **Frame review.** Start `frame-qa` (if unavailable: a general-purpose subagent with `model: haiku` told to follow `.claude/agents/frame-qa.md`) on `qa/sheet.jpg`. Apply its smallest fixes to the plan, then repeat from step 3. At most 2 loops, then report what is left.
+6. **Frame review.** Run `uv run reels techniques check <slug>` first (it refreshes `qa/visual_checklist.md`, the
+   lines frame-qa judges for the techniques this plan uses). Start `frame-qa` (if unavailable: a general-purpose subagent with `model: haiku` told to follow `.claude/agents/frame-qa.md`) on `qa/sheet.jpg`. Apply its smallest fixes to the plan, then repeat from step 3. At most 2 loops, then report what is left.
 7. **Report in four lines:** what changed (segment ids and why), new length, QA result (the one number that matters), draft path.
 8. **Hand over.** Ask the user to watch the draft and either send notes or run in their own terminal `uv run reels approve <slug>` then `uv run reels render <slug> --final`. After the final: `uv run reels qa <slug>`, then `uv run reels clean <slug>`.
 

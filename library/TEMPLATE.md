@@ -15,6 +15,11 @@ judged:
   colour_grade: {value: "", confidence: 0.0, evidence: []}
   sfx_music: {value: "", confidence: 0.0, evidence: []}           # measured.json tempo: confidence < 3 = no clear beat
   replicability: {value: "high | medium | low, and why", confidence: 0.0, evidence: []}
+# Techniques this reel shows, by id from library/techniques (`uv run reels techniques search <words>`).
+# `reels refs extract <ref-id>` adds each as evidence. A technique the library lacks goes in "What to borrow"
+# without an id; extract queues it in library/techniques/inbox.md to be written up.
+techniques:
+  - {id: "", confidence: 0.0, evidence: [], note: ""}
 ---
 
 # <ref-id>

@@ -1,20 +1,20 @@
 # Patterns
 
-Built by `reels refs aggregate` from 3 reference(s): santosh-after, santosh-chips, santosh-claude.
+Built by `reels refs aggregate` from 4 reference(s): creator-edit, santosh-after, santosh-chips, santosh-claude.
 Shared = 3 or more references agree. A pattern becomes a preset only after you approve it.
 
 ## Shared
 
-- **typography.animation**: pop (3 of 3 refs)
+- **cuts_first_3s**: median 0 (range 0-2, 4 refs)
+- **typography.case**: as-spoken (3 of 4 refs)
+- **typography.animation**: pop (4 of 4 refs)
 
 ## Seen, not shared yet
 
-- shot_median_s: median 2.5 (range 1.58-3.0, 3 refs)
-- cuts_first_3s: median 0 (range 0-2, 3 refs)
-- cuts_per_10s: median 3.59 (range 0.0-4.29, 3 refs)
-- loudness_lufs: median -14.2 (range -14.2--14.2, 1 refs)
+- shot_median_s: median 3.0 (range 1.58-32.3, 4 refs)
+- cuts_per_10s: median 3.59 (range 0.0-4.29, 4 refs)
+- loudness_lufs: median -11.1 (range -14.2--11.1, 2 refs)
 - caption_top: median 0.677 (range 0.422-0.677, 2 refs)
-- typography.class: two classes: hook cards in heavy geometric sans, all caps, 1 word per card, upper area, white; running captions in small lowercase sans, 1-3 words, lower middle, white on the face footage and dark on the light graphics, one key word tinted purple (1 of 3 refs)
-- typography.case: as-spoken (2 of 3 refs)
-- typography.words_per_card: 2 (1 of 3 refs)
-- typography.position: lower third (2 of 3 refs)
+- typography.class: heavy condensed caps for headers and numerals; clean sans for captions and UI; italic serif for one key word; spaced caps for breadcrumbs (1 of 4 refs)
+- typography.words_per_card: 2 (2 of 4 refs)
+- typography.position: lower third (2 of 4 refs)

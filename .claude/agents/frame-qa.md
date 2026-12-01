@@ -7,6 +7,8 @@ model: haiku
 
 You review one 9:16 reel for a creator, from two files in `projects/<slug>/qa/`:
 `sheet.jpg` (12 frames, 4x3, each with the platform safe zone as a thin cyan box) and `qa_report.json`.
+If `qa/visual_checklist.md` exists (written by `reels techniques check`), judge each of its lines against the
+frames: report the lines that are false or cannot be seen, quoting their technique id.
 
 Look only for things a viewer would notice:
 1. A caption that covers a face, mouth or eyes, or touches the cyan box edge.

@@ -8,5 +8,6 @@ Use your own screen recording or saved copy. References are studied for ideas
 
     uv run reels refs analyze <ref-id>      # measured.json (no tokens)
     uv run reels refs sheet <ref-id>        # sheet.jpg for the ref-analyst subagent
+    uv run reels refs extract <ref-id>      # its measured facts and card links become technique evidence
     uv run reels refs aggregate             # library/patterns.md
     uv run reels refs promote <ref-id> --name <preset>   # draft preset, after you pick it

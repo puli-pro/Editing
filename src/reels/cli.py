@@ -14,7 +14,7 @@ from reels import __version__
 
 EXIT_NOT_BUILT = 2
 BUILT = {"ingest", "plan validate", "approve", "render", "qa", "sheet", "insert", "cutout",
-         "refs analyze", "refs sheet", "refs aggregate", "refs promote"}
+         "refs analyze", "refs sheet", "refs aggregate", "refs promote", "refs extract"}
 
 # command name -> (phase that builds it, one-line help)
 PLANNED: dict[str, tuple[int, str]] = {
@@ -28,6 +28,7 @@ PLANNED: dict[str, tuple[int, str]] = {
     "refs sheet": (5, "Cut-triplet contact sheet for one reference reel"),
     "refs aggregate": (5, "Combine technique cards into library/patterns.md"),
     "refs promote": (5, "Draft preset from one reference's measurements and card (you approve it)"),
+    "refs extract": (9, "Add a reference's measured and judged evidence to the technique library"),
     "insert": (5, "Render one HyperFrames insert as an alpha overlay"),
     "cutout": (7, "Windowed background matte (RVM on GPU, MediaPipe fallback)"),
 }
@@ -105,6 +106,14 @@ def _build_parser() -> argparse.ArgumentParser:
     lk.add_argument("slug")
     mom = sub.add_parser("moments", help="Suggest moments (secret, reveal, question...) from the transcript")
     mom.add_argument("slug")
+    prof = sub.add_parser("profile", help="Describe this video as signals (list? steps? close-up? flat light?)")
+    prof.add_argument("slug")
+    tq = sub.add_parser("techniques", help="Technique library: search, select a recipe for a video, check a plan")
+    tq.add_argument("action", choices=["list", "search", "show", "validate", "index", "select", "check"])
+    tq.add_argument("target", nargs="?", default="", help="search words, a technique id (show) or a slug (select, check)")
+    tq.add_argument("--category", default=None)
+    tq.add_argument("--status", default=None, choices=["proven", "built", "candidate"])
+    tq.add_argument("--for", dest="for_slug", default=None, help="search: rank for this project's profile")
     dev = sub.add_parser("devices", help="Suggest editorial devices (chapters, props, UI demo, recap...) from the words")
     dev.add_argument("slug")
     learn = sub.add_parser("learn", help="Record what you corrected: plan changes, caption fixes, QA patches")
@@ -142,6 +151,8 @@ def _build_parser() -> argparse.ArgumentParser:
         rp = refs_sub.add_parser(name, help=PLANNED["refs " + name][1])
         rp.add_argument("ref_id", help="Folder name under refs/")
     refs_sub.add_parser("aggregate", help=PLANNED["refs aggregate"][1])
+    ex = refs_sub.add_parser("extract", help=PLANNED["refs extract"][1])
+    ex.add_argument("ref_id")
     pr = refs_sub.add_parser("promote", help=PLANNED["refs promote"][1])
     pr.add_argument("ref_id")
     pr.add_argument("--name", required=True, help="New preset name (never overwrites)")
@@ -428,6 +439,127 @@ def _devices(args: argparse.Namespace) -> int:
     return 0
 
 
+def _profile(args: argparse.Namespace) -> int:
+    from reels.project import Project, ProjectError
+    from reels.refs.profile import SIGNALS, load, write
+
+    try:
+        project = Project.open(args.slug)
+        out = write(project)
+    except ProjectError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    prof = load(project)
+    print(f"{args.slug}: {prof['duration_s']} s, {len(prof['signals'])} signals")
+    for k, v in prof["signals"].items():
+        print(f"  {k:<16} {v}   ({SIGNALS[k]})")
+    print(f"Wrote {out}")
+    return 0
+
+
+def _techniques(args: argparse.Namespace) -> int:
+    import json as _json
+
+    from reels.project import Project, ProjectError
+    from reels.refs import techniques as tq
+
+    items = tq.load()
+    if args.action == "validate":
+        errors, warnings = tq.validate(items)
+        for w in warnings:
+            print(f"warn: {w}")
+        for e in errors:
+            print(f"error: {e}", file=sys.stderr)
+        print(f"{len(items)} techniques, {len(errors)} error(s), {len(warnings)} warning(s)")
+        return 1 if errors else 0
+    if args.action == "index":
+        out = tq.lib_dir() / "INDEX.md"
+        out.write_text(tq.index_markdown(items), encoding="utf-8")
+        print(f"Wrote {out}")
+        return 0
+    if args.action == "show":
+        t = next((t for t in items if t["id"] == args.target), None)
+        if not t:
+            print(f"error: no technique {args.target!r}", file=sys.stderr)
+            return 1
+        print(_json.dumps({k: v for k, v in t.items() if not k.startswith("_")}, indent=2, ensure_ascii=False))
+        if t.get("_stats"):
+            print(f"outcomes: {t['_stats']}")
+        return 0
+    if args.action in ("list", "search"):
+        signals = None
+        if args.for_slug:
+            from reels.refs.profile import load as load_profile
+            from reels.refs.profile import write as write_profile
+
+            project = Project.open(args.for_slug)
+            prof = load_profile(project) or (write_profile(project) and load_profile(project))
+            signals = prof["signals"]
+        hits = tq.search(items, args.target if args.action == "search" else "", args.category, args.status, signals,
+                         limit=200)
+        for score, t in hits:
+            print(f"{score:6.2f}  {t['id']:<38} {t['category']:<11} {t['status']:<9} {t['name']}")
+        print(f"{len(hits)} technique(s)")
+        return 0
+    try:
+        project = Project.open(args.target)
+    except ProjectError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    from reels.refs.profile import load as load_profile
+    from reels.refs.profile import write as write_profile
+
+    try:
+        write_profile(project)
+    except ProjectError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    prof = load_profile(project)
+    recipe_p = project.analysis / "techniques.json"
+    if args.action == "select":
+        recipe = tq.select(items, prof)
+        recipe_p.write_text(_json.dumps(recipe, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        lines = [f"# Technique recipe: {args.target}", "",
+                 f"{len(recipe['chosen'])} techniques for {recipe['duration_s']} s, density {recipe['spent']} of "
+                 f"{recipe['budget']} units. Only what this video's signals earn; apply each, then verify it.", ""]
+        cat = None
+        for c in recipe["chosen"]:
+            if c["category"] != cat:
+                cat = c["category"]
+                lines += ["", f"## {cat}"]
+            why = "; ".join(f"{k} ({v})" for k, v in c["because"].items()) or "baseline craft"
+            how = ", ".join(f"{k}: {v}" for k, v in c["apply"].items())
+            lines.append(f"- **{c['id']}**{' (core)' if c['core'] else ''}: {c['name']}. Because {why}. Apply {how}.")
+        lines += ["", "## Left out", ""] + [f"- {x['id']}: {x['why']}" for x in recipe["left_out"]
+                                              if not x["why"].startswith(("none of", "needs"))]
+        out = project.analysis / "techniques.md"
+        out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        print("\n".join(lines[2:]))
+        print(f"Wrote {out}")
+        return 0
+    # check
+    from reels.look import load as load_look
+    from reels.paths import find_repo_root
+    from reels.project import load_yaml
+
+    plan = _json.loads(project.plan_path.read_text(encoding="utf-8"))
+    preset_p = find_repo_root() / "presets" / f"{plan.get('preset', 'clean-punch')}.yaml"
+    preset = load_yaml(preset_p) if preset_p.exists() else {}
+    recipe = _json.loads(recipe_p.read_text(encoding="utf-8")) if recipe_p.exists() else None
+    rep = tq.check(items, plan, preset, prof, recipe, load_look(project.root), prof.get("duration_s"))
+    for lvl, msg in rep["lines"]:
+        print(f"  {lvl:<6}{msg}")
+    print(f"{rep['verdict']}: plan uses {len(rep['used'])} technique(s): {', '.join(rep['used'])}")
+    qa = project.root / "qa"
+    qa.mkdir(exist_ok=True)
+    out = qa / "visual_checklist.md"
+    out.write_text("# Visual checklist (frame review)\n\nFrom the techniques this plan uses. Each line must be "
+                   "true in the frames; note any that are not.\n\n" + "\n".join(f"- [ ] {c}" for c in rep["checklist"])
+                   + "\n", encoding="utf-8")
+    print(f"Wrote {out} ({len(rep['checklist'])} checks for the frame review)")
+    return 1 if rep["verdict"] == "FAIL" else 0
+
+
 def _learn(args: argparse.Namespace) -> int:
     import json
 
@@ -454,6 +586,26 @@ def _learn(args: argparse.Namespace) -> int:
           f"{len(c['word_fixes'])} caption fix(es), {len(c['qa_patches'])} QA patch(es)")
     for line in corr.candidate_lessons(c):
         print(f"  - {line}")
+    try:
+        # Technique outcomes: which creative choices the creator kept, removed or added between first and last plan.
+        from reels.learn.history import load as load_snap
+        from reels.learn.history import snapshots
+        from reels.project import load_yaml
+        from reels.refs import techniques as tq
+
+        snaps = snapshots(project.root)
+        if len(snaps) >= 2 and not args.dry_run:
+            def with_preset(path):
+                plan = load_snap(path)
+                plan = plan.get("plan", plan) if isinstance(plan, dict) else {}
+                pp = find_repo_root() / "presets" / f"{plan.get('preset', 'clean-punch')}.yaml"
+                return plan, (load_yaml(pp) if pp.exists() else {})
+
+            change = tq.record_outcomes(tq.load(), with_preset(snaps[0]), with_preset(snaps[-1]))
+            print(f"techniques: kept {len(change['kept'])}, removed {change['removed'] or 'none'}, "
+                  f"added {change['added'] or 'none'} (learnings/technique_stats.json)")
+    except Exception as exc:                                  # outcomes are a bonus; never block learning
+        print(f"techniques: not recorded ({exc})", file=sys.stderr)
     if not args.dry_run:
         print(f"glossary: {new} new, {updated} confirmed again ({glossary.path()})")
         print(f"corrections: {out}")
@@ -568,6 +720,15 @@ def _refs(args: argparse.Namespace) -> int:
             for s in skipped:
                 print(f"skipped {s}", file=sys.stderr)
             print(f"Wrote {out}")
+        elif args.refs_command == "extract":
+            from reels.refs.techniques import extract, load
+
+            r = extract(args.ref_id, load())
+            print(f"{args.ref_id}: {r['evidence_added']} new evidence row(s) for {len(r['matched'])} technique(s)"
+                  + (f": {', '.join(r['matched'])}" if r["matched"] else ""))
+            for line in r["inbox"]:
+                print(f"  inbox: {line}")
+            print("Evidence: library/techniques/evidence.json. Inbox lines become techniques once you write them up.")
         else:
             from reels.refs.aggregate import promote
 
@@ -609,6 +770,10 @@ def main(argv: list[str] | None = None) -> int:
         return _moments(args)
     if args.command == "devices":
         return _devices(args)
+    if args.command == "profile":
+        return _profile(args)
+    if args.command == "techniques":
+        return _techniques(args)
     if args.command == "look":
         import json as _json
 

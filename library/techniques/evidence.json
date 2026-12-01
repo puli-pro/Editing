@@ -1,0 +1,515 @@
+{
+  "caption-alert-tag": [
+    {
+      "at": "5.0s",
+      "confidence": 0.8,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:creator-edit"
+    }
+  ],
+  "caption-dock-on-demo": [
+    {
+      "at": "16.5s, 25.5s",
+      "confidence": 0.9,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:creator-edit"
+    }
+  ],
+  "caption-key-word-only": [
+    {
+      "at": "16.83s after",
+      "confidence": 0.5,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:santosh-after"
+    }
+  ],
+  "caption-serif-accent-latin": [
+    {
+      "at": "7.3s, 45.6s",
+      "confidence": 0.85,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:creator-edit"
+    }
+  ],
+  "caption-small-sentence-case": [
+    {
+      "at": "card.typography",
+      "confidence": 0.8,
+      "kind": "observed",
+      "note": "card mentions 'as-spoken'",
+      "source": "ref:creator-edit"
+    },
+    {
+      "at": "card.typography",
+      "confidence": 0.5,
+      "kind": "observed",
+      "note": "card mentions 'as-spoken'",
+      "source": "ref:santosh-after"
+    },
+    {
+      "at": "0.97s after",
+      "confidence": 0.5,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:santosh-chips"
+    },
+    {
+      "at": "card.typography",
+      "confidence": 0.5,
+      "kind": "observed",
+      "note": "card mentions 'as-spoken'",
+      "source": "ref:santosh-chips"
+    },
+    {
+      "at": "2.25s",
+      "confidence": 0.55,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:santosh-claude"
+    },
+    {
+      "at": "card.typography",
+      "confidence": 0.55,
+      "kind": "observed",
+      "note": "card mentions 'small'",
+      "source": "ref:santosh-claude"
+    }
+  ],
+  "colour-dark-ground-white-type": [
+    {
+      "at": "card.colour_grade",
+      "confidence": 0.7,
+      "kind": "observed",
+      "note": "card mentions 'near-black'",
+      "source": "ref:santosh-after"
+    },
+    {
+      "at": "0.00s, 1.50s",
+      "confidence": 0.5,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:santosh-claude"
+    },
+    {
+      "at": "palette_dark_share",
+      "confidence": 0.7,
+      "kind": "measured",
+      "note": "palette_dark_share = 0.658",
+      "source": "ref:santosh-claude"
+    },
+    {
+      "at": "card.colour_grade",
+      "confidence": 0.5,
+      "kind": "observed",
+      "note": "card mentions 'near-black'",
+      "source": "ref:santosh-claude"
+    }
+  ],
+  "colour-real-world-semantics": [
+    {
+      "at": "33.2s, 40.0s",
+      "confidence": 0.8,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:creator-edit"
+    }
+  ],
+  "colour-theme-from-footage": [
+    {
+      "at": "7.3s, 16.5s, 40.0s",
+      "confidence": 0.85,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:creator-edit"
+    },
+    {
+      "at": "card.borrow",
+      "confidence": 0.5,
+      "kind": "observed",
+      "note": "colour_grade: one hue for every graphic, chosen against the footage, with phone colours kept for real states (0.85). (technique: colour-theme-from-footage)",
+      "source": "ref:creator-edit"
+    },
+    {
+      "at": "2.37s CUT",
+      "confidence": 0.5,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:santosh-chips"
+    }
+  ],
+  "colour-vignette-flat-light": [
+    {
+      "at": "1.5s, 11.2s",
+      "confidence": 0.8,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:creator-edit"
+    }
+  ],
+  "graphics-follow-profile": [
+    {
+      "at": "7.3s, 60.0s",
+      "confidence": 0.9,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:creator-edit"
+    }
+  ],
+  "graphics-handle-signature": [
+    {
+      "at": "1.5s, 11.2s",
+      "confidence": 0.7,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:creator-edit"
+    }
+  ],
+  "graphics-level-meter": [
+    {
+      "at": "11.2s, 33.2s",
+      "confidence": 0.9,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:creator-edit"
+    }
+  ],
+  "graphics-lock-screen-demo": [
+    {
+      "at": "50.0s, 52.0s",
+      "confidence": 0.8,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:creator-edit"
+    }
+  ],
+  "graphics-spec-chip": [
+    {
+      "at": "2.73s after",
+      "confidence": 0.75,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:santosh-chips"
+    },
+    {
+      "at": "card.typography",
+      "confidence": 0.5,
+      "kind": "observed",
+      "note": "card mentions 'chip'",
+      "source": "ref:santosh-chips"
+    }
+  ],
+  "graphics-tap-actions": [
+    {
+      "at": "45.6s, 57.0s",
+      "confidence": 0.85,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:creator-edit"
+    }
+  ],
+  "graphics-toggle-tiles": [
+    {
+      "at": "40.0s, 42.0s",
+      "confidence": 0.9,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:creator-edit"
+    }
+  ],
+  "graphics-ui-demo": [
+    {
+      "at": "16.5s, 25.5s, 47.0s",
+      "confidence": 0.9,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:creator-edit"
+    }
+  ],
+  "graphics-waveform-on-sound": [
+    {
+      "at": "27.0s",
+      "confidence": 0.7,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:creator-edit"
+    }
+  ],
+  "hook-behind-head-headline": [
+    {
+      "at": "0.75s, 1.25s",
+      "confidence": 0.6,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:santosh-claude"
+    },
+    {
+      "at": "card.hook",
+      "confidence": 0.6,
+      "kind": "observed",
+      "note": "card mentions 'behind'",
+      "source": "ref:santosh-claude"
+    }
+  ],
+  "hook-flash-word-card": [
+    {
+      "at": "0.00s, 0.25s",
+      "confidence": 0.8,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:santosh-chips"
+    }
+  ],
+  "hook-floating-cards-around-head": [
+    {
+      "at": "0.50s, 2.75s",
+      "confidence": 0.75,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:santosh-after"
+    },
+    {
+      "at": "0.00s",
+      "confidence": 0.6,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:santosh-claude"
+    }
+  ],
+  "hook-number-promise-header": [
+    {
+      "at": "3.0s, 7.3s, 56.0s",
+      "confidence": 0.9,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:creator-edit"
+    }
+  ],
+  "hook-uncut-opening-with-word-cards": [
+    {
+      "at": "0.50s, 1.25s, 1.75s",
+      "confidence": 0.75,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:santosh-after"
+    }
+  ],
+  "hook-word-swap-names": [
+    {
+      "at": "0.0s, 1.5s",
+      "confidence": 0.85,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:creator-edit"
+    },
+    {
+      "at": "card.borrow",
+      "confidence": 0.5,
+      "kind": "observed",
+      "note": "hook: the screen shows the words the viewer would search for, the moment they are said (0.85). (technique: hook-word-swap-names)",
+      "source": "ref:creator-edit"
+    }
+  ],
+  "pacing-change-every-hold-limit": [
+    {
+      "at": "visual.changes_per_10s",
+      "confidence": 0.7,
+      "kind": "measured",
+      "note": "visual.changes_per_10s = 2.32",
+      "source": "ref:creator-edit"
+    },
+    {
+      "at": "3.54s CUT, 7.77s CUT",
+      "confidence": 0.7,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:santosh-after"
+    },
+    {
+      "at": "visual.changes_per_10s",
+      "confidence": 0.7,
+      "kind": "measured",
+      "note": "visual.changes_per_10s = 5.99",
+      "source": "ref:santosh-after"
+    },
+    {
+      "at": "visual.changes_per_10s",
+      "confidence": 0.7,
+      "kind": "measured",
+      "note": "visual.changes_per_10s = 4.29",
+      "source": "ref:santosh-chips"
+    }
+  ],
+  "pacing-fast-tips-cadence": [
+    {
+      "at": "pacing.cuts_per_10s",
+      "confidence": 0.7,
+      "kind": "measured",
+      "note": "pacing.cuts_per_10s = 3.59",
+      "source": "ref:santosh-after"
+    },
+    {
+      "at": "pacing.cuts_per_10s",
+      "confidence": 0.7,
+      "kind": "measured",
+      "note": "pacing.cuts_per_10s = 4.29",
+      "source": "ref:santosh-chips"
+    }
+  ],
+  "structure-bookend": [
+    {
+      "at": "55.0s, 62.0s",
+      "confidence": 0.8,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:creator-edit"
+    }
+  ],
+  "structure-breadcrumb": [
+    {
+      "at": "12.0s, 33.2s",
+      "confidence": 0.8,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:creator-edit"
+    }
+  ],
+  "structure-chapter-cards": [
+    {
+      "at": "10.0s, 30.33s, 44.0s",
+      "confidence": 0.9,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:creator-edit"
+    },
+    {
+      "at": "card.borrow",
+      "confidence": 0.5,
+      "kind": "observed",
+      "note": "structure: announce each item, then show it, then return to the speaker; orientation (pills, breadcrumb) never lost (0.85). (technique: structure-chapter-cards)",
+      "source": "ref:creator-edit"
+    }
+  ],
+  "structure-claim-cutaway": [
+    {
+      "at": "visual.cutaway_share",
+      "confidence": 0.7,
+      "kind": "measured",
+      "note": "visual.cutaway_share = 0.503",
+      "source": "ref:creator-edit"
+    },
+    {
+      "at": "3.54s CUT, 16.47s CUT",
+      "confidence": 0.7,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:santosh-after"
+    },
+    {
+      "at": "visual.cutaway_share",
+      "confidence": 0.7,
+      "kind": "measured",
+      "note": "visual.cutaway_share = 0.445",
+      "source": "ref:santosh-after"
+    },
+    {
+      "at": "2.37s CUT, 2.73s after",
+      "confidence": 0.75,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:santosh-chips"
+    },
+    {
+      "at": "visual.cutaway_share",
+      "confidence": 0.7,
+      "kind": "measured",
+      "note": "visual.cutaway_share = 0.548",
+      "source": "ref:santosh-chips"
+    }
+  ],
+  "structure-recap-checklist": [
+    {
+      "at": "54.0s, 55.0s",
+      "confidence": 0.85,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:creator-edit"
+    }
+  ],
+  "transition-blur-into-card": [
+    {
+      "at": "10.0s",
+      "confidence": 0.8,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:creator-edit"
+    },
+    {
+      "at": "card.borrow",
+      "confidence": 0.5,
+      "kind": "observed",
+      "note": "pacing_feel: carry a single take with soft transitions into graphics rather than hard cuts (0.8). (technique: transition-blur-into-card)",
+      "source": "ref:creator-edit"
+    }
+  ],
+  "transition-flash-into-chapter": [
+    {
+      "at": "47.6s",
+      "confidence": 0.6,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:creator-edit"
+    }
+  ],
+  "transition-whip-slide": [
+    {
+      "at": "45.6s",
+      "confidence": 0.6,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:creator-edit"
+    }
+  ],
+  "typography-condensed-display": [
+    {
+      "at": "3.0s, 10.0s",
+      "confidence": 0.8,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:creator-edit"
+    },
+    {
+      "at": "card.typography",
+      "confidence": 0.8,
+      "kind": "observed",
+      "note": "card mentions 'condensed'",
+      "source": "ref:creator-edit"
+    },
+    {
+      "at": "card.typography",
+      "confidence": 0.55,
+      "kind": "observed",
+      "note": "card mentions 'condensed'",
+      "source": "ref:santosh-claude"
+    }
+  ],
+  "typography-type-roles": [
+    {
+      "at": "1.5s, 16.5s, 25.5s",
+      "confidence": 0.8,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:creator-edit"
+    },
+    {
+      "at": "1.00s, 2.25s",
+      "confidence": 0.55,
+      "kind": "observed",
+      "note": "",
+      "source": "ref:santosh-claude"
+    }
+  ]
+}

@@ -33,6 +33,11 @@ The finished look follows `docs/creative-direction.md` (reference: https://santo
 6. **Pace it.** Something must change every 2.5-4 s and no frame may hold longer than the preset's limit (8 s).
    Split long passages into segments at sentence breaks and alternate `zoom` 1.0 / 1.10-1.20 on **idea changes**.
    Consecutive segments keep all audio between them, so splitting is free.
+5b. **Retrieve techniques**: `uv run reels techniques select <slug>` profiles the video (`analysis/profile.json`)
+   and writes `analysis/techniques.md`: only the techniques this video's signals earn, best evidence first, one per
+   slot, no conflicts, inside a density budget, each with how to apply it and why. Plan from this recipe. Depart
+   from it only with a reason in plan.md (the footage shows something the signals missed). Search more with
+   `uv run reels techniques search <words> --for <slug>`.
 6a. **Direct it**: `uv run reels moments <slug>` and choose the beats (`moments`), cards with `"pip": true`, and the
    look is measured by the render (`reels look`). See [references/creative-pass.md](references/creative-pass.md) 4b-4c.
 6c. **Devices**: `uv run reels devices <slug>` lists what the words earn (topic header, chapter cards, props such as a
@@ -47,7 +52,8 @@ The finished look follows `docs/creative-direction.md` (reference: https://santo
 7. **Write two files** in the project folder:
    - `edit_plan.json`, exactly as in [references/edit-plan-schema.md](references/edit-plan-schema.md).
    - `plan.md`: one line per segment with the spoken text and its reason, then the total length and anything you were unsure about.
-8. **Validate.** `uv run reels plan validate <slug>`. It prints the exact text each segment resolves to and warns about pacing and a slow hook. Wrong text means a wrong word ID. Fix and re-run until it says `plan is valid` with no pacing warnings.
+8. **Validate.** `uv run reels techniques check <slug>` (does the combination hold together: conflicts, density,
+   one ask, bookends, contrast; writes `qa/visual_checklist.md` for the frame review), then `uv run reels plan validate <slug>`. It prints the exact text each segment resolves to and warns about pacing and a slow hook. Wrong text means a wrong word ID. Fix and re-run until it says `plan is valid` with no pacing warnings.
 9. **Review captions.** `uv run reels captions <slug>` lists every caption word with its ID and flags (LOW confidence,
    LONG = stretched over missed speech, EN = shown in English). From context, find words that are misheard
    (for example English words written phonetically in Telugu script, such as ఫసరింగ్ for "first setting", or any name or brand).

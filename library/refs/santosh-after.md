@@ -12,6 +12,12 @@ judged:
   colour_grade: {value: "Face footage is warm, dark and low key (dim room, soft contrast). Graphic scenes are light paper grey, with one saturated purple (#46209D, 7 percent of frames) used for a full-screen background and for the accent word. Measured palette is mostly near-black, light grey and warm taupe.", confidence: 0.7, evidence: ["0.00s", "3.90s after", "16.47s CUT", "26.58s before"]}
   sfx_music: {value: "can't tell from the sheet. Measured tempo confidence is 2.58 (under 3), so there is no clear beat; loudness is -14.2 LUFS.", confidence: 0.1, evidence: []}
   replicability: {value: "medium. Overlay captions, hook words and a spoken-line-matched insert are easy; the polished paper-board and UI-mock graphic scenes need custom HyperFrames inserts built per video. Cards in the hook sit around the face, not on it, which fits our nothing-on-the-face rule.", confidence: 0.55, evidence: ["0.50s", "2.75s", "3.90s after", "16.47s CUT"]}
+techniques:
+  - {id: hook-uncut-opening-with-word-cards, confidence: 0.75, evidence: ["0.50s", "1.25s", "1.75s"]}
+  - {id: structure-claim-cutaway, confidence: 0.7, evidence: ["3.54s CUT", "16.47s CUT"]}
+  - {id: caption-key-word-only, confidence: 0.5, evidence: ["16.83s after"]}
+  - {id: pacing-change-every-hold-limit, confidence: 0.7, evidence: ["3.54s CUT", "7.77s CUT"]}
+  - {id: hook-floating-cards-around-head, confidence: 0.75, evidence: ["0.50s", "2.75s"]}
 ---
 
 # santosh-after
