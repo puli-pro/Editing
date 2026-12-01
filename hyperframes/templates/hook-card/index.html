@@ -38,11 +38,15 @@
   .emph::after { bottom: 0.18em; left: 0; width: 0.18em; height: 0.18em; }
   @keyframes rise { to { opacity: 1; transform: translateY(0); } }
   @keyframes spark { 0% { opacity: 0; transform: scale(.2) rotate(-30deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+  /* speaker kept in a circle (--pip): the words move up to leave the lower centre to the circle */
+  .pip .line { top: 23%; font-size: 168px; }
+{{PIP_CSS}}
 </style>
 </head>
 <body>
-  <div id="root" data-composition-id="hook-card" data-start="0" data-duration="{{DURATION}}"
+  <div id="root" class="{{PIP_CLASS}}" data-composition-id="hook-card" data-start="0" data-duration="{{DURATION}}"
        data-width="{{WIDTH}}" data-height="{{HEIGHT}}" data-no-timeline>
+    {{PIP_HTML}}
     <div class="line clip" data-start="0" data-duration="{{DURATION}}" data-track-index="0">{{WORDS_HTML}}</div>
   </div>
 </body>

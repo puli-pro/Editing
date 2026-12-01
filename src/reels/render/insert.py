@@ -93,9 +93,43 @@ def step_spans(text: str, gap: float = 0.28) -> str:
     return "".join(out)
 
 
+PIP_R = 165                 # the circle's radius on the 1080x1920 card
+PIP_CENTER = (540, 1080)    # lower centre: under the card's words, above where captions would sit
+FACE_R = 330                # the circle shows this much around the face (head and shoulders read at 330 px)
+
+
+def pip_parts(face: tuple[float, float], total: float) -> tuple[str, str]:
+    """HTML + CSS for the speaker circle: the full frame shrinks into a ringed circle in 0.45 s, holds while the card
+    reads, and grows back to full frame in the last 0.4 s, so the card hands back to the main video seamlessly."""
+    fx, fy = face
+    s = PIP_R / FACE_R
+    tx, ty = PIP_CENTER[0] - fx, PIP_CENTER[1] - fy
+    back = max(total - 0.4, 0.5)
+    css = f"""
+  .pip-wrap {{ position: absolute; inset: 0; z-index: 3; transform-origin: {fx}px {fy}px;
+              clip-path: circle(1400px at {fx}px {fy}px);
+              animation: pipin .45s cubic-bezier(.22, 1, .36, 1) .05s forwards,
+                         pipout .4s cubic-bezier(.64, 0, .78, 0) {back:.2f}s forwards; }}
+  .pip-wrap video {{ width: 1080px; height: 1920px; object-fit: cover; display: block; }}
+  .pip-ring {{ position: absolute; z-index: 4; left: {PIP_CENTER[0] - PIP_R - 6}px; top: {PIP_CENTER[1] - PIP_R - 6}px;
+              width: {2 * PIP_R}px; height: {2 * PIP_R}px; border-radius: 50%; border: 6px solid {{{{OFFWHITE}}}};
+              box-shadow: 0 14px 40px rgba(11, 11, 12, .35); opacity: 0;
+              animation: ringin .2s ease-out .42s forwards, ringout .12s ease-in {back:.2f}s forwards; }}
+  @keyframes pipin {{ to {{ clip-path: circle({FACE_R}px at {fx}px {fy}px);
+                         transform: translate({tx:.1f}px, {ty:.1f}px) scale({s:.4f}); }} }}
+  @keyframes pipout {{ from {{ clip-path: circle({FACE_R}px at {fx}px {fy}px);
+                              transform: translate({tx:.1f}px, {ty:.1f}px) scale({s:.4f}); }}
+                       to {{ clip-path: circle(1400px at {fx}px {fy}px); transform: none; }} }}
+  @keyframes ringin {{ to {{ opacity: 1; }} }}
+  @keyframes ringout {{ to {{ opacity: 0; }} }}"""
+    html_part = ('<div class="pip-wrap"><video src="pip.mp4" muted playsinline class="clip" data-start="0" '
+                 f'data-duration="{total:g}" data-track-index="1"></video></div><div class="pip-ring"></div>')
+    return html_part, css
+
+
 def build_insert(slug: str, insert_id: str, template: str = "follow-cta", text: str = "FOLLOW",
                  accent: str = "#FFD400", duration: float | None = None, compact: bool = False, log=print,
-                 number: str = "", emph: str | None = None) -> Path:
+                 number: str = "", emph: str | None = None, pip: bool = False) -> Path:
     from reels.ff import ffprobe_json, run
     from reels.plan.inserts import has_alpha
 
@@ -121,16 +155,31 @@ def build_insert(slug: str, insert_id: str, template: str = "follow-cta", text: 
         shutil.copy2(repo / "fonts" / font, work / font)
     meta = template_meta(src.parent / "template.json")
     size = meta["size"]
-    values = {**BRAND, "TEXT": html.escape(text), "ACCENT": accent, "WIDTH": str(size[0]), "HEIGHT": str(size[1]),
+    pip_html, pip_css, pip_class = "", "", ""
+    if pip:
+        if meta["mode"] != "card":
+            raise ProjectError("--pip is for full-frame cards (hook-card, section-card)")
+        from reels.render.run import card_clip
+
+        _, face = card_clip(slug, insert_id, total, work / "pip.mp4")
+        pip_html, pip_css = pip_parts(face, total)
+        pip_class = "pip"
+    from reels.look import load as load_look
+
+    look = load_look(project.root) or {}
+    brand = {**BRAND, **({"PAPER": look["paper"]} if look.get("paper") else {})}   # card paper sits with the footage
+    values = {**brand, "TEXT": html.escape(text), "ACCENT": accent, "WIDTH": str(size[0]), "HEIGHT": str(size[1]),
               "WORDS_HTML": word_spans(text, emph), "NUMBER": html.escape(number or "01"),
               "STEPS_HTML": step_spans(text),
+              "PIP_HTML": pip_html, "PIP_CLASS": pip_class,
               # behind-word: one line fitted to ~1000 px (Inter SemiBold caps average ~0.66 em per letter, tight)
               "FIT_PX": str(min(330, int(1000 / (0.66 * max(len(text), 1))))),
               "DURATION": f"{total:g}", "TAP_AT": f"{min(0.9, total * 0.45):.2f}",
               "LEAVE_AT": f"{max(total - TAIL_S, 0.5):.2f}",
               "DOT": "none" if compact else "grid",
               "PADDING": "26px 46px" if compact else "34px 70px 34px 40px"}
-    (work / "index.html").write_text(fill(src.read_text(encoding="utf-8"), values), encoding="utf-8")
+    page = src.read_text(encoding="utf-8").replace("{{PIP_CSS}}", pip_css)    # CSS first: it carries placeholders
+    (work / "index.html").write_text(fill(page, values), encoding="utf-8")
 
     card = meta["mode"] == "card"
     out = project.root / "inserts" / f"{insert_id}.{'mp4' if card else 'mov'}"   # cards are opaque: no alpha needed

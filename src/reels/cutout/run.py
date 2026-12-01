@@ -48,14 +48,15 @@ def frame_count(path: Path) -> int:
         raise CutoutError(f"could not count frames in {path.name}") from None
 
 
-def source_window(segment, crop, push: float, win_start: float, win_end: float, seg_out_start: float) -> dict:
+def source_window(segment, crop, motion: str | None, win_start: float, win_end: float, seg_out_start: float,
+                  preroll: float = PREROLL_S) -> dict:
     """Map an output-timeline window inside one segment back to the source, plus pre-roll."""
     offset = win_start - seg_out_start
     src_start = segment.start + offset
-    pre = min(PREROLL_S, src_start)                      # cannot read before the file starts
+    pre = min(preroll, src_start)                        # cannot read before the file starts
     return {"src_start": round(src_start - pre, 4), "pre_frames": round(pre * FPS),
             "frames": window_frames(win_start, win_end), "seg_offset_frames": round(offset * FPS) - round(pre * FPS),
-            "crop": crop.__dict__, "push": push, "seg_frames": segment.frames}
+            "crop": crop.__dict__, "motion": motion, "seg_frames": segment.frames}
 
 
 def build_clip(source: Path, win: dict, out: Path) -> Path:
@@ -65,14 +66,15 @@ def build_clip(source: Path, win: dict, out: Path) -> Path:
     c = win["crop"]
     total = win["pre_frames"] + win["frames"]
     vf = (f"fps={FPS},crop={c['w']}:{c['h']}:{c['x']}:{c['y']},scale={OUT_W}:{OUT_H}:flags=lanczos")
-    push = win.get("push") or 1.0
-    if push > 1.0:
-        # Same eased zoom as the render's push_chain, evaluated at the segment's own frame index so the matte
-        # lines up with the pushed picture frame by frame.
-        n = max(win["seg_frames"] - 1, 1)
+    if win.get("motion"):
+        # The render's own keyframed zoom (ramp, push, moments), shifted to this clip's first frame so the matte
+        # lines up with the moving picture frame by frame.
+        import re
+
+        from reels.render.graph import motion_chain
+
         k0 = win["seg_offset_frames"]
-        vf += (f",scale={OUT_W * 2}:{OUT_H * 2}:flags=bicubic,zoompan=z='1+{push - 1:.4f}*(1-cos(PI*(on+{k0})/{n}))/2':d=1:"
-               f"x='iw/2-(iw/zoom/2)':y='ih*0.4-(ih/zoom*0.4)':s={OUT_W}x{OUT_H}:fps={FPS}")
+        vf += motion_chain(re.sub(r"\bon\b", f"(on+{k0})", win["motion"]))
     run([tool("ffmpeg"), "-y", "-v", "error", "-ss", f"{win['src_start']:.4f}", "-i", str(source), "-an", "-vf", vf,
          "-frames:v", str(total), "-c:v", "libx264", "-crf", "12", "-preset", "veryfast", "-pix_fmt", "yuv420p",
          str(out)])

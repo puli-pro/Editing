@@ -56,7 +56,9 @@ def run_checks(slug: str, render: Path | None = None, drift: bool = True) -> dic
         starts = [s for s, _ in parse_ass_events(Path(ass))] if ass and Path(ass).exists() else []
         findings += check_retention(info, hold, starts)
         if info.get("captions_ass") and Path(info["captions_ass"]).exists():
-            accent = ((load_and_validate(project)[3].get("captions") or {}).get("accent")) or "#FFD400"
+            from reels.render.run import resolve_look
+
+            accent = ((resolve_look(project, load_and_validate(project)[3]).get("captions") or {}).get("accent")) or "#FFD400"
             findings += check_contrast(render, Path(info["captions_ass"]),
                                        fonts_dir_for(work, find_repo_root() / "fonts"), accent,
                                        bool((info.get("qa_patch") or {}).get("caption_backing")))

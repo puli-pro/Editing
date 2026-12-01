@@ -48,6 +48,7 @@ class Resolved:
     frames: int = 0
     push: float | None = None    # slow push-in: zoom multiplier reached by the segment's last frame
     tight: bool = False          # a jump cut made by pause tightening: never re-joined to its neighbour
+    transition: str = "ease"     # into this segment on continuous speech: "ease" (zoom glides) or "cut" (snap)
 
     @property
     def duration(self) -> float:
@@ -62,6 +63,7 @@ class Validation:
     segments: list[Resolved] = field(default_factory=list)
     inserts: list = field(default_factory=list)      # plan.inserts.Insert, resolved by plan/load.py
     sfx: list = field(default_factory=list)          # plan.sfx.Cue, resolved by plan/load.py
+    moments: list = field(default_factory=list)      # plan.moments.Moment, resolved by plan/load.py
     music: dict | None = None                        # licensed music bed, resolved by plan/load.py
 
     @property
@@ -247,6 +249,8 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
         zoom = float(seg.get("zoom", 1.0))
         if not 1.0 <= zoom <= max_zoom:
             v.errors.append(f"{label}: zoom {zoom} outside 1.0-{max_zoom}")
+        if seg.get("transition", "ease") not in ("ease", "cut"):
+            v.errors.append(f"{label}: transition must be ease or cut")
         push = seg.get("push")
         if push is not None and not (isinstance(push, (int, float)) and 1.0 <= push <= PUSH_MAX):
             v.errors.append(f"{label}: push {push} outside 1.0-{PUSH_MAX} (a slow push-in, not a punch-in)")
@@ -274,7 +278,8 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
         frames = max(1, round((end - start) * FPS))
         v.segments.append(Resolved(sid, wa.source, start, round(start + frames / FPS, 4), zoom, center,
                                    [w.id for w in span], " ".join(w.text for w in span), seg.get("reason", ""),
-                                   frames, float(push) if push else None, bool(seg.get("_tight"))))
+                                   frames, float(push) if push else None, bool(seg.get("_tight")),
+                                   seg.get("transition", "cut" if seg.get("_tight") else "ease")))
 
     join_contiguous(v.segments, order)
     if max_hold and v.segments:

@@ -27,7 +27,8 @@ from reels.plan.inserts import output_times
 from reels.plan.schema import Resolved
 
 GAIN_RANGE = (-24.0, 6.0)
-AUTO_MIN_START_S = 0.15     # no automatic sound for a graphic that opens the reel
+AUTO_MIN_START_S = 0.15
+CARD_LEAD_S = 0.18          # whoosh peak this long before the card's first word     # no automatic sound for a graphic that opens the reel
 MIN_GAP_S = 0.12            # two cues closer than this collapse into the first: a machine-gun of ticks reads as a glitch
 RENDER_HINT = "earshot kit render sfx/kit.json --out sfx/{kit}"
 
@@ -69,14 +70,18 @@ def _take(kit: dict, role: str, n: int) -> tuple[str, float]:
 
 
 def resolve(plan: dict, segments: list[Resolved], words: list, inserts: list, preset: dict,
-            kit: dict | None) -> tuple[list[Cue], list[str], list[str]]:
+            kit: dict | None, moments: list | None = None) -> tuple[list[Cue], list[str], list[str]]:
     """Explicit and automatic cues -> placed takes. Returns (cues, errors, warnings)."""
     errors: list[str] = []
     warnings: list[str] = []
     cfg = preset.get("sfx") if isinstance(preset.get("sfx"), dict) else {}
     raw = plan.get("sfx") or []
     auto = (cfg.get("auto") or {}) if plan.get("sfx_auto", True) else {}
-    if not raw and not any(v and v != "none" for v in auto.values()):
+    from reels.plan.moments import quiet_windows, sfx_cues
+
+    moment_cues = sfx_cues(moments or [])
+    quiet = quiet_windows(moments or [])
+    if not raw and not moment_cues and not any(v and v != "none" for v in auto.values()):
         return [], [], []
     if kit is None:
         return [], ["sfx: no kit loaded"], []
@@ -117,6 +122,12 @@ def resolve(plan: dict, segments: list[Resolved], words: list, inserts: list, pr
             continue
         wanted.append((c.get("id") or f"sfx{k}", role, when, float(gain) + level, c.get("reason", "")))
 
+    for mc in moment_cues:
+        if mc["sound"] in kit["roles"]:
+            wanted.append((mc["id"], mc["sound"], mc["at_time"], mc["gain_db"] + level, mc["reason"]))
+        else:
+            warnings.append(f"sfx {mc['id']}: {mc['sound']!r} not in the kit; skipped")
+
     def rule(name: str) -> str | None:
         role = auto.get(name)
         if not role or role == "none":
@@ -131,12 +142,17 @@ def resolve(plan: dict, segments: list[Resolved], words: list, inserts: list, pr
         if ins.id in explicit_inserts:
             continue
         role = rule("card_in" if getattr(ins, "mode", "overlay") == "card" else "insert_in")
+        if role and any(q0 <= ins.start <= q1 for q0, q1 in quiet):
+            continue                      # inside a quiet moment (a secret, a question): no automatic sound
         if role and ins.start < AUTO_MIN_START_S:
             continue                      # the reel's first frame: a whoosh would lose its lead-in, a pop reads as a glitch
         if role:
             # A pop under speech was masked (+0.7 dB over the voice in the Phase 6 demo); whooshes on cards read fine.
             boost = 3 if getattr(ins, "mode", "overlay") == "overlay" else -2
-            wanted.append((f"auto-{ins.id}", role, ins.start, level + boost, f"auto: {ins.id} appears"))
+            # A card's whoosh peaks just before the word it introduces, never on it: in the creative demo it landed
+            # on "first setting" and masked the one word the card was about.
+            at = ins.start - CARD_LEAD_S if getattr(ins, "mode", "overlay") == "card" else ins.start
+            wanted.append((f"auto-{ins.id}", role, at, level + boost, f"auto: {ins.id} appears"))
     role = rule("punch_in")
     if role:
         for a, b in zip(segments, segments[1:]):

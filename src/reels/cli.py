@@ -88,6 +88,7 @@ def _build_parser() -> argparse.ArgumentParser:
     ins.add_argument("--compact", action="store_true", help="No icon, tighter padding: bigger words in a narrow gap")
     ins.add_argument("--number", default="", help="section-chip: the number shown (01, 02 ...)")
     ins.add_argument("--emph", default=None, help="hook-card: the one word set in the serif accent")
+    ins.add_argument("--pip", action="store_true", help="cards: keep the speaker in a circle (also on when the plan sets pip)")
     cut = slug_cmd("cutout", PLANNED["cutout"][1])
     cut.add_argument("id", help="The plan's behind insert id")
     cut.add_argument("--engine", choices=["rvm", "mediapipe"], default=None, help="Override the plan's engine (compare)")
@@ -99,6 +100,10 @@ def _build_parser() -> argparse.ArgumentParser:
     gold.add_argument("action", choices=["snapshot", "check"])
     gold.add_argument("slug")
     sub.add_parser("lock", help="Write tools.lock.yaml: exact tools, packages, models and assets (doctor checks drift)")
+    lk = sub.add_parser("look", help="Measure this footage's colours: accent, halo, card paper, gentle grade")
+    lk.add_argument("slug")
+    mom = sub.add_parser("moments", help="Suggest moments (secret, reveal, question...) from the transcript")
+    mom.add_argument("slug")
     learn = sub.add_parser("learn", help="Record what you corrected: plan changes, caption fixes, QA patches")
     learn.add_argument("slug")
     learn.add_argument("--dry-run", action="store_true", help="Show the corrections without updating the glossary")
@@ -346,6 +351,34 @@ def _approve(slug: str) -> int:
     return 0
 
 
+def _moments(args: argparse.Namespace) -> int:
+    from reels.plan.load import load_and_validate, load_words
+    from reels.plan.moments import library, suggest
+    from reels.project import Project, ProjectError
+
+    try:
+        project = Project.open(args.slug)
+        _, result, _, _ = load_and_validate(project)
+    except ProjectError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    lib = library()
+    cands = suggest(load_words(project), result.segments, lib)
+    lines = [f"# Moment suggestions: {args.slug}", "",
+             "Candidates from cue words and questions. Choose the few that carry the reel (a moment a minute is plenty),",
+             "then add them to edit_plan.json `moments` with a reason. Recipes: library/moments.yaml.", ""]
+    for c in cands:
+        lines.append(f"- {c['type']:<9} {c['from_word']}..{c['to_word']}  cue '{c['cue']}': {c['text']}"
+                     f"   ({lib[c['type']].get('intent', '')})")
+    if not cands:
+        lines.append("- none found; the reel may still have moments only a listener can hear: judge from the transcript")
+    out = project.analysis / "moments_suggested.md"
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n".join(lines[4:]))
+    print(f"Written to {out}")
+    return 0
+
+
 def _learn(args: argparse.Namespace) -> int:
     import json
 
@@ -426,8 +459,16 @@ def _insert(args: argparse.Namespace) -> int:
             plan = json.loads(project.plan_path.read_text(encoding="utf-8")) if project.plan_path.exists() else {}
             preset = find_repo_root() / "presets" / f"{plan.get('preset', 'clean-punch')}.yaml"
             accent = ((load_yaml(preset).get("captions") or {}).get("accent") if preset.exists() else None) or "#FFD400"
+        plan_pip = False
+        try:
+            import json as _json
+
+            _plan = _json.loads(Project.open(args.slug).plan_path.read_text(encoding="utf-8"))
+            plan_pip = bool(next((i for i in _plan.get("inserts") or [] if i.get("id") == args.id), {}).get("pip"))
+        except (OSError, ValueError, ProjectError):
+            pass
         build_insert(args.slug, args.id, args.template, args.text, accent, args.duration, args.compact,
-                     number=args.number, emph=args.emph)
+                     number=args.number, emph=args.emph, pip=args.pip or plan_pip)
     except ProjectError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
@@ -500,6 +541,20 @@ def main(argv: list[str] | None = None) -> int:
         return _setup(args)
     if args.command == "learn":
         return _learn(args)
+    if args.command == "moments":
+        return _moments(args)
+    if args.command == "look":
+        import json as _json
+
+        from reels.look import measure
+
+        out = measure(args.slug)
+        lk = _json.loads(out.read_text(encoding="utf-8"))
+        print(f"{args.slug}: accent {lk['accent']} ({lk['accent_contrast']}:1 on the caption band), white text "
+              f"{lk['text_contrast']}:1 -> halo {'on' if lk['halo'] else 'off'}, paper {lk['tone']}, grade {lk['grade'] or 'none'}")
+        print(f"band colours: {', '.join(b['rgb'] + f' {b[chr(115) + chr(104) + chr(97) + chr(114) + chr(101)]:.0%}' for b in lk['band'])}")
+        print(f"Wrote {out}")
+        return 0
     if args.command == "cover":
         from reels.ff import FFmpegError
         from reels.project import ProjectError

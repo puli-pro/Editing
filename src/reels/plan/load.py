@@ -18,6 +18,24 @@ def load_words(project: Project) -> list[Word]:
     return [Word(**w) for w in data["words"]]
 
 
+def keep_pauses_in_moments(plan: dict, words: list) -> dict:
+    """Segments holding a moment whose recipe says `tighten: false` (a secret, a deliberate pause) keep their pauses:
+    the silence before a secret is the tension, tightening would cut it."""
+    from reels.plan.moments import library
+
+    lib = library()
+    keep = {m.get("from_word") for m in plan.get("moments") or [] if lib.get(m.get("type"), {}).get("tighten") is False}
+    if not keep:
+        return plan
+    order = {w.id: i for i, w in enumerate(words)}
+    segs = []
+    for s in plan.get("segments") or []:
+        a, b = order.get(s.get("from_word"), -1), order.get(s.get("to_word"), -1)
+        hit = any(a <= order.get(w, -2) <= b for w in keep)
+        segs.append({**s, "tighten": False} if hit and "tighten" not in s else s)
+    return {**plan, "segments": segs}
+
+
 def drop_holds_broken_by_inserts(warnings: list[str], segments: list, inserts: list) -> list[str]:
     """A long-hold pacing warning is moot when an insert (card, chip, behind text) appears or leaves inside it:
     the viewer sees a change. QA's retention check measures the same thing on the render."""
@@ -98,6 +116,7 @@ def load_and_validate(project: Project, with_patch: bool = True) -> tuple[dict, 
         if isinstance(spec, dict) and not (repo / "fonts" / str(spec.get("file", ""))).is_file():
             # libass would silently fall back to another font: fail loudly instead.
             font_errors.append(f"preset {plan.get('preset')}: captions.{key} file fonts/{spec.get('file')} is missing")
+    rendered_plan = keep_pauses_in_moments(rendered_plan, words)
     tighten_ms, tighten_note = tighten_setting(project, rendered_plan, preset)
     result = validate(rendered_plan, words, durations, platform, max_zoom, set(presets),
                       speech_language, max_hold, brief.get("caption_mode"), brief.get("target_seconds"),
@@ -114,12 +133,19 @@ def load_and_validate(project: Project, with_patch: bool = True) -> tuple[dict, 
         result.errors += errors + file_errors
         result.warnings = drop_holds_broken_by_inserts(result.warnings, result.segments, resolved)
         result.warnings += warnings + file_warnings
+    if result.segments and rendered_plan.get("moments"):
+        from reels.plan import moments as mo
+
+        result.moments, errors, warnings = mo.resolve(rendered_plan, result.segments, words)
+        result.errors += errors
+        result.warnings += warnings
     if result.segments:
         from reels.plan import music as mus
         from reels.plan import sfx
 
         cfg = preset.get("sfx") if isinstance(preset.get("sfx"), dict) else {}
-        needs_kit = bool(rendered_plan.get("sfx")) or (rendered_plan.get("sfx_auto", True) and any(
+        moment_sounds = any((m.recipe.get("sfx") or {}).get(k) for m in result.moments for k in ("before", "on"))
+        needs_kit = bool(rendered_plan.get("sfx")) or moment_sounds or (rendered_plan.get("sfx_auto", True) and any(
             v and v != "none" for v in (cfg.get("auto") or {}).values()))
         kit = None
         if needs_kit:
@@ -128,7 +154,8 @@ def load_and_validate(project: Project, with_patch: bool = True) -> tuple[dict, 
             except FileNotFoundError as exc:
                 result.errors.append(f"sfx: {exc}")
         if kit is not None:
-            cues, errors, warnings = sfx.resolve(rendered_plan, result.segments, words, result.inserts, preset, kit)
+            cues, errors, warnings = sfx.resolve(rendered_plan, result.segments, words, result.inserts, preset, kit,
+                                                 result.moments)
             result.sfx = cues
             result.errors += errors
             result.warnings += warnings

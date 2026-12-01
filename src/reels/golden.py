@@ -14,7 +14,7 @@ from pathlib import Path
 
 from reels.paths import find_repo_root
 
-PARTS = ("cuts", "captions", "graph", "inserts", "sfx", "music")
+PARTS = ("cuts", "captions", "graph", "inserts", "sfx", "music", "moments")
 
 
 def _h(text: str) -> str:
@@ -36,21 +36,25 @@ def fingerprint(slug: str) -> dict:
     rendered = apply_to_plan(plan, patch)
     probes = project.read_json(project.analysis / "probe.json")
     faces = project.read_json(project.analysis / "faces.json") if (project.analysis / "faces.json").exists() else {}
-    crops, _ = framing_for(result.segments, probes, faces)
+    from reels.render.run import _moment_factors, plan_motion
+
     default_push = float((preset.get("punch_in") or {}).get("push_in") or 1.0)
     pushes = [s.push or default_push for s in result.segments]
+    ramp_zooms, motions = plan_motion(result.segments, default_push, _moment_factors(result, result.segments))
+    crops, _ = framing_for(result.segments, probes, faces, ramp_zooms)
     ass = caption_text_for(project, rendered, result, preset, platform, patch) or ""
     mattes = {i.id: 900 + k for k, i in enumerate(result.inserts) if i.mode == "behind"}   # stable stand-in indices
     graph = filtergraph(result.segments, crops, "captions.ass" if ass else None, "fonts", "LOUDNORM",
-                        result.inserts, pushes, None, mattes)
+                        result.inserts, pushes, None, mattes, motions)
     cuts = [[s.id, s.source, s.start, s.end, s.frames, s.zoom, s.push, s.tight] for s in result.segments]
     inserts = [[i.id, i.file, i.mode, i.start, i.end, i.x, i.y, i.scale] for i in result.inserts]
     sfx = [[c.id, c.sound, c.time, c.start, c.file, c.gain_db] for c in result.sfx]
+    moments = [[m.id, m.type, m.start, m.end] for m in getattr(result, "moments", [])]
     return {
         "slug": slug,
         "duration": round(result.duration, 3),
         "cuts": _h(json.dumps(cuts)), "captions": _h(ass), "graph": _h(graph),
-        "inserts": _h(json.dumps(inserts)), "sfx": _h(json.dumps(sfx)), "music": _h(json.dumps(result.music)),
+        "inserts": _h(json.dumps(inserts)), "sfx": _h(json.dumps(sfx)), "music": _h(json.dumps(result.music)), "moments": _h(json.dumps(moments)),
         "detail": {"segments": len(cuts), "caption_events": ass.count("Dialogue:"), "inserts": len(inserts),
                    "sfx": len(sfx)},
     }

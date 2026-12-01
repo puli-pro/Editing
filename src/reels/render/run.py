@@ -69,18 +69,48 @@ def _measure_loudness(inputs: list[str], segments, work: Path, target: dict, mix
             f"offset={data['target_offset']}:linear=true")
 
 
-def framing_for(segments, probes, faces) -> tuple[list, list[str]]:
-    """The crop each segment renders with (plan centre, else the person talking), and how it was chosen."""
+def framing_for(segments, probes, faces, zooms: list | None = None) -> tuple[list, list[str]]:
+    """The crop each segment renders with (plan centre, else the person talking), and how it was chosen.
+    `zooms` overrides a segment's zoom (a ramp crops wider and zooms in inside the crop)."""
     crops, how_list = [], []
-    for s in segments:
+    for k, s in enumerate(segments):
         p = probes[s.source]
         if s.center:
             center, how = s.center, "plan"
         else:
             center, how = speaker_center(faces.get(s.source) or {}, s.start, s.end)
         how_list.append(how)
-        crops.append(crop_for(p["width"], p["height"], s.zoom, center))
+        crops.append(crop_for(p["width"], p["height"], (zooms or {}).get(k, s.zoom) if zooms else s.zoom, center))
     return crops, how_list
+
+
+def plan_motion(segments, default_push: float, extra: dict | None = None) -> tuple[dict, list]:
+    """Per segment: the zoom to crop at, and a zoompan expression (or None for a static shot).
+
+    A zoom change on continuous speech glides over RAMP_FRAMES (eased) instead of snapping: the crop is taken at the
+    wider of the two zooms and the move happens inside it. `extra[k]` adds keyframed factors (moments: a slow push
+    on a secret, a snap on a reveal). A segment with transition "cut", or after a real jump, keeps the hard cut.
+    """
+    from reels.render.graph import RAMP_FRAMES, contiguous, eased, motion_expr
+
+    zooms, motions = {}, []
+    for k, s in enumerate(segments):
+        n = s.frames or round(s.duration * 30)
+        factors = []
+        base = s.zoom
+        if (k > 0 and contiguous(segments[k - 1], s) and segments[k - 1].zoom != s.zoom
+                and getattr(s, "transition", "ease") == "ease"):
+            base = min(segments[k - 1].zoom, s.zoom)
+            zooms[k] = base
+            factors.append(motion_expr([(0, segments[k - 1].zoom / base), (min(RAMP_FRAMES, n - 1), s.zoom / base)], n))
+        elif base != s.zoom:
+            factors.append(f"{s.zoom / base:.4f}")
+        push = s.push or default_push
+        if push and push > 1.0:
+            factors.append(f"(1+{push - 1:.4f}*{eased(f'on/{max(n - 1, 1)}')})")
+        factors += (extra or {}).get(k, [])
+        motions.append("*".join(f"({f})" for f in factors) if factors else None)
+    return zooms, motions
 
 
 def matte_insert(slug: str, insert_id: str, engine: str | None = None, log=print) -> dict:
@@ -96,15 +126,37 @@ def matte_insert(slug: str, insert_id: str, engine: str | None = None, log=print
         ins.engine = engine
     probes = project.read_json(project.analysis / "probe.json")
     faces = project.read_json(project.analysis / "faces.json") if (project.analysis / "faces.json").exists() else {}
-    crops, _ = framing_for(result.segments, probes, faces)
     default_push = float((preset.get("punch_in") or {}).get("push_in") or 1.0)
-    pushes = [s.push or default_push for s in result.segments]
+    ramp_zooms, motions = plan_motion(result.segments, default_push, _moment_factors(result, result.segments))
+    crops, _ = framing_for(result.segments, probes, faces, ramp_zooms)
     sources = {name: str(project.raw / name) for name in probes}
-    _, _, report = _behind_mattes(project, [ins], result.segments, crops, pushes, sources, 0, str, log)
+    _, _, report = _behind_mattes(project, [ins], result.segments, crops, motions, sources, 0, str, log)
     return report[0]
 
 
-def _behind_mattes(project, inserts, segments, crops, pushes, sources, first_idx, short, log):
+def _moment_styles(result) -> list:
+    from reels.plan.moments import caption_styles
+
+    return caption_styles(getattr(result, "moments", []) or [])
+
+
+def _noisy_room(project) -> bool:
+    """A noise floor above -45 dB (fans, traffic) gets light denoise; clean rooms do not (it smears speech)."""
+    diag = project.analysis / "diagnostics.json"
+    if not diag.exists():
+        return False
+    sources = (project.read_json(diag).get("sources") or {}).values()
+    return any((s.get("noise_floor_db") or -99) > -45 and not s.get("music_bed") for s in sources)
+
+
+def _moment_factors(result, segments) -> dict:
+    """Zoom factors from the plan's moments, per segment (filled by plan.moments; empty when there are none)."""
+    from reels.plan.moments import zoom_factors
+
+    return zoom_factors(getattr(result, "moments", []) or [], segments)
+
+
+def _behind_mattes(project, inserts, segments, crops, motions, sources, first_idx, short, log):
     """Matte each behind-the-head window (cached), check parity and how much of the text stays visible.
     Returns (insert id -> input index, ffmpeg -i args, report). The person is matted in a separate process."""
     from reels.cutout.run import make_matte, source_window
@@ -117,7 +169,7 @@ def _behind_mattes(project, inserts, segments, crops, pushes, sources, first_idx
         t += s.duration
     for ins in behind:
         k = ins.segment
-        win = source_window(segments[k], crops[k], pushes[k], ins.start, ins.end, seg_starts[k])
+        win = source_window(segments[k], crops[k], motions[k], ins.start, ins.end, seg_starts[k])
         matte, info = make_matte(project.root, ins.id, Path(sources[segments[k].source]), win, ins.engine, log)
         from reels.cutout.run import visible_share
 
@@ -158,18 +210,46 @@ def _text_matte_pairs(text_file: Path, matte: Path, samples: int = 5) -> list:
     return pairs
 
 
+def resolve_look(project, preset: dict) -> dict:
+    """Presets may say `accent: auto`, `halo: auto`, `grade: auto`: fill them from analysis/look.json (measured on
+    this footage, `reels look`), measuring it first if needed."""
+    cap = preset.get("captions") or {}
+    wants = cap.get("accent") == "auto" or cap.get("halo") == "auto" or preset.get("grade") == "auto"
+    if not wants:
+        return preset
+    from reels.look import load, measure
+
+    look = load(project.root)
+    if look is None:
+        measure(project.slug)
+        look = load(project.root) or {}
+    cap = dict(cap)
+    if cap.get("accent") == "auto":
+        cap["accent"] = look.get("accent", "#B9A6FF")
+    if cap.get("halo") == "auto":
+        cap["halo"] = bool(look.get("halo"))
+    out = {**preset, "captions": cap}
+    if preset.get("grade") == "auto":
+        out["grade_filter"] = __import__("reels.look", fromlist=["grade_filter"]).grade_filter(look)
+    return out
+
+
 def caption_text_for(project, plan: dict, result, preset: dict, platform: dict, patch: dict) -> str | None:
     """The .ass captions exactly as the render burns them (shared with `reels golden`), or None if captions are off."""
     caps = plan.get("captions") or {}
     if not caps.get("enabled", True):
         return None
+    preset = resolve_look(project, preset)
+    look_halo = (preset.get("captions") or {}).get("halo") is True
     if caps.get("words_per_card"):
         preset = {**preset, "captions": {**(preset.get("captions") or {}), "words_per_card": caps["words_per_card"]}}
     mode = caption_mode(plan, project.brief().get("speech_language"), project.brief().get("caption_mode"))
     return build_ass(result.segments, load_words(project), overrides_map(plan), preset, platform, mode=mode,
                      y_offset=int(patch.get("caption_y_px", 0)), glossary=_glossary(project),
-                     backing=bool(patch.get("caption_backing")), quiet=_quiet_windows(caps, preset, result.inserts),
-                     emphasis=set(caps.get("emphasis") or []) or None)
+                     backing=bool(patch.get("caption_backing")) or look_halo,
+                     quiet=_quiet_windows(caps, preset, result.inserts),
+                     emphasis=set(caps.get("emphasis") or []) or None,
+                     styles=_moment_styles(result))
 
 
 def _glossary(project) -> tuple[str, ...]:
@@ -242,7 +322,10 @@ def run_render(slug: str, final: bool, log=print) -> Path:
     sources = {name: str(project.raw / name) for name in probes}
     segments = result.segments
 
-    crops, framing = framing_for(segments, probes, faces)
+    preset = resolve_look(project, preset)
+    default_push = float((preset.get("punch_in") or {}).get("push_in") or 1.0)
+    ramp_zooms, motions = plan_motion(segments, default_push, _moment_factors(result, segments))
+    crops, framing = framing_for(segments, probes, faces, ramp_zooms)
     soft = [s.id for s in segments if probes[s.source]["height"] / s.zoom < OUT_H * 0.98]
     if soft:
         zooms = sorted({s.zoom for s in segments if s.id in soft})
@@ -288,24 +371,30 @@ def run_render(slug: str, final: bool, log=print) -> Path:
         ["-stream_loop", "-1", "-i", short(str(repo / result.music["file"]))] if result.music else [])
     voice_target = float((platform.get("loudness") or {}).get("integrated_lufs", -14))
 
+    polish = bool((preset.get("audio") or {}).get("voice_polish"))
+    noisy = _noisy_room(project)
+    from reels.plan.moments import music_envelope
+
+    env = music_envelope(result.moments)
+
     def mix_for(first_extra: int) -> dict | None:
-        if not stem and not result.music:
+        if not stem and not result.music and not polish:
             return None
         music = {**result.music, "idx": first_extra + (1 if stem else 0)} if result.music else None
         return {"duration": result.duration, "sfx_idx": first_extra if stem else None, "music": music,
-                "voice_target_lufs": voice_target}
+                "voice_target_lufs": voice_target, "polish": polish, "noisy": noisy, "music_env": env}
 
     loudnorm = _measure_loudness(inputs + audio_inputs, segments, work, platform.get("loudness") or {},
                                  mix_for(len(segments)))
     if patch.get("gain_db"):
         loudnorm += f",volume={float(patch['gain_db']):+.2f}dB"
     graph = work / "graph.txt"
-    default_push = float((preset.get("punch_in") or {}).get("push_in") or 1.0)
     pushes = [s.push or default_push for s in segments]
-    mattes, matte_inputs, behind_report = _behind_mattes(project, result.inserts, segments, crops, pushes, sources,
+    mattes, matte_inputs, behind_report = _behind_mattes(project, result.inserts, segments, crops, motions, sources,
                                                          len(segments) + len(result.inserts), short, log)
     graph.write_text(filtergraph(segments, crops, ass_name, fonts_rel, loudnorm, result.inserts, pushes,
-                                 mix_for(len(segments) + len(result.inserts) + len(matte_inputs) // 2), mattes),
+                                 mix_for(len(segments) + len(result.inserts) + len(matte_inputs) // 2), mattes,
+                                 motions, preset.get("grade_filter", "")),
                      encoding="utf-8")
 
     nvenc = _nvenc_available(repo)
@@ -340,3 +429,40 @@ def run_render(slug: str, final: bool, log=print) -> Path:
         print("Draft only. Approve with `uv run reels approve "
               f"{slug}` in your own terminal, then `uv run reels render {slug} --final`.", file=sys.stderr)
     return out_path
+
+
+def card_clip(slug: str, insert_id: str, total_s: float, out: Path) -> tuple[Path, tuple[float, float]]:
+    """The speaker for a card's window, framed exactly as the render frames it (crop, ramps, push, moments), and
+    where the face sits in that frame (output px), for the card's picture-in-picture circle."""
+    from reels.cutout.run import build_clip, source_window
+
+    project = Project.open(slug)
+    plan, result, _, preset = load_and_validate(project)
+    ins = next((i for i in result.inserts if i.id == insert_id), None)
+    if ins is None:
+        raise ProjectError(f"no insert {insert_id!r} in the plan")
+    probes = project.read_json(project.analysis / "probe.json")
+    faces = project.read_json(project.analysis / "faces.json") if (project.analysis / "faces.json").exists() else {}
+    default_push = float((preset.get("punch_in") or {}).get("push_in") or 1.0)
+    zooms, motions = plan_motion(result.segments, default_push, _moment_factors(result, result.segments))
+    crops, _ = framing_for(result.segments, probes, faces, zooms)
+    t, k = 0.0, 0
+    for k, s in enumerate(result.segments):
+        if t - 1e-6 <= ins.start < t + s.duration:
+            break
+        t += s.duration
+    seg, crop = result.segments[k], crops[k]
+    end = min(ins.start + total_s, t + seg.duration)
+    win = source_window(seg, crop, motions[k], ins.start, end, t, preroll=0.0)
+    win["frames"] = round(total_s * 30)
+    build_clip(Path(project.raw / seg.source), win, out)
+    fx, fy = 540.0, 760.0
+    src_t = seg.start + (ins.start - t) + total_s / 2
+    p = probes[seg.source]
+    samples = [s for s in (faces.get(seg.source) or {}).get("samples", []) if s.get("faces")]
+    if samples:
+        near = min(samples, key=lambda s: abs(s["t"] - src_t))
+        f = max(near["faces"], key=lambda f: f["w"])
+        fx = (f["cx"] * p["width"] - crop.x) * 1080 / crop.w
+        fy = (f["cy"] * p["height"] - crop.y) * 1920 / crop.h
+    return out, (round(fx, 1), round(fy, 1))

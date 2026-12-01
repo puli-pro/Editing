@@ -23,7 +23,8 @@ captions:
   tracking_px: -1                         # tight, like the reference's display type (-0.045em at 72 px)
   colour: "#F4F4F5"                       # the reference's off-white, softer than pure white on skin and shirts
   stroke: "#0B0B0C"                       # the reference's near-black
-  accent: "#B9A6FF"                       # light purple: the reference's #7B5CFF lifted twice; #9F87FF was dim on the halo
+  accent: auto                            # measured per video (reels look): best contrast on what is behind the words
+  halo: auto                              # on from the first draft when white text would read under 4.5:1
   case: as-spoken                         # sentence case; upper case reads as 2020-era caption stickers
   punctuation: question-exclaim
   # SF Pro (the reference's font) is Apple-licensed and cannot be burned into videos; Inter is its open stand-in.
@@ -31,6 +32,7 @@ captions:
   font_telugu: {file: NotoSansTelugu-SemiBold.ttf, family: "Noto Sans Telugu SemiBold"}
   position: lower-third
   suppress_during_inserts: true           # full-frame cards carry their own words
+grade: auto                               # gentle, bounded correction from the footage (reels look); never a filter look
 brand:
   purple: "#491AB1"                       # beats, chips, title-card accents (not caption text: too dark on video)
   purple_light: "#7B5CFF"
@@ -42,5 +44,6 @@ sfx:                                      # "a sound on every move": graphics an
   level_db: -4
   auto: {insert_in: pop, card_in: whoosh.short, punch_in: none}
 audio:
+  voice_polish: true                      # high-pass 80 Hz, gentle compression, de-ess (light denoise in noisy rooms)
   music: "a licensed bed 18 dB under the voice (plan music.gain_db -18)"
 ending: loop

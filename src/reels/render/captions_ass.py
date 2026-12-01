@@ -143,6 +143,7 @@ def cards(timed: list[TimedWord], per_card: int) -> list[list[TimedWord]]:
 
 
 POP = r"{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}"   # whole card pops in from 92%; no word jitter
+CAPTION_LEAD_S = 0.05     # a card lands 1.5 frames before its first word: editors lead text so it reads as in sync
 
 
 def caption_text(raw: str, mode: str, glossary: tuple[str, ...] = ()) -> str:
@@ -186,7 +187,8 @@ def key_word(card: list[TimedWord], glossary: tuple[str, ...]) -> TimedWord | No
 def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, str], preset: dict,
               platform: dict, width: int = 1080, height: int = 1920, mode: str = "english",
               y_offset: int = 0, glossary: tuple[str, ...] = (), backing: bool = False,
-              quiet: list[tuple[float, float]] | None = None, emphasis: set[str] | None = None) -> str:
+              quiet: list[tuple[float, float]] | None = None, emphasis: set[str] | None = None,
+              styles: list[tuple[float, float, str]] | None = None) -> str:
     cap = preset.get("captions") or {}
     per_card = int(cap.get("words_per_card", [1, 3])[-1] if isinstance(cap.get("words_per_card"), list)
                    else cap.get("words_per_card", 3))
@@ -257,13 +259,31 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
         if nxt_start is not None:
             card_end = min(card_end, nxt_start) if nxt_start - card[-1].end < 0.3 else card_end
         style = "Telugu" if any(is_telugu(w.text) for w in card) else "Latin"
+        moment_style = next((st for a, b, st in styles or [] if a - 0.05 <= card[0].start < b), None)
+        if moment_style:
+            # A moment's type for this card: whisper = smaller, lower case, no accent (the voice drops, so does the
+            # type); punch = larger, every word in the accent (the payoff lands on screen too).
+            t0, t1 = max(card[0].start - CAPTION_LEAD_S, 0.0), card_end
+            if t1 <= t0 or (quiet and any(q0 < t1 and t0 < q1 for q0, q1 in quiet)):
+                continue
+            parts = []
+            for w in card:
+                raw_txt = display_text(w.text, "lower" if moment_style == "whisper" else case, punct)
+                text = _escape(raw_txt)
+                if style == "Telugu" and not is_telugu(w.text):
+                    text = f"{{\\fn{latin_font}}}{text}{{\\fn{telugu_font}}}"
+                parts.append(f"{{\\c{accent_tag}}}{text}{{\\c{white_tag}}}" if moment_style == "punch" else text)
+            size = r"{\fscx84\fscy84\alpha&H30&}" if moment_style == "whisper" else r"{\fscx118\fscy118}"
+            lead = blur + size + (pop if moment_style == "punch" else "")
+            events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{lead}{' '.join(parts)}")
+            continue
         if keywords:
             # One event per card; only its key word carries the accent (plan emphasis, else key_word()).
             if emphasis:
                 key = next((w for w in card if w.id in emphasis), None)
             else:
                 key = key_word(card, glossary)
-            t0, t1 = card[0].start, card_end
+            t0, t1 = max(card[0].start - CAPTION_LEAD_S, 0.0), card_end
             if t1 <= t0 or (quiet and any(q0 < t1 and t0 < q1 for q0, q1 in quiet)):
                 continue
             parts = []

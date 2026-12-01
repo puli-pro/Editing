@@ -34,11 +34,16 @@
   @keyframes tile { to { opacity: 1; transform: scale(1) rotate(0); } }
   @keyframes rise { to { opacity: 1; transform: translateY(0); } }
   @keyframes spark { 0% { opacity: 0; transform: scale(.2) rotate(-30deg); } 100% { opacity: 1; transform: scale(1); } }
+  /* speaker kept in a circle (--pip): the words move up to leave the lower centre to the circle */
+  .pip .stack { top: 14.5%; gap: 34px; }          /* tile at the safe-zone top; ~90 px of air above the circle */
+  .pip .title { font-size: 150px; }
+{{PIP_CSS}}
 </style>
 </head>
 <body>
-  <div id="root" data-composition-id="section-card" data-start="0" data-duration="{{DURATION}}"
+  <div id="root" class="{{PIP_CLASS}}" data-composition-id="section-card" data-start="0" data-duration="{{DURATION}}"
        data-width="{{WIDTH}}" data-height="{{HEIGHT}}" data-no-timeline>
+    {{PIP_HTML}}
     <div class="stack clip" data-start="0" data-duration="{{DURATION}}" data-track-index="0">
       <span class="num">{{NUMBER}}</span>
       <div class="title">{{WORDS_HTML}}</div>

@@ -26,6 +26,7 @@ from reels.plan.schema import Resolved
 OUT_W, OUT_H = 1080, 1920
 SCALE_RANGE = (0.1, 1.0)
 CARD_MAX_S = 2.5
+CARD_PIP_MAX_S = 4.0        # with the speaker kept in a circle the card may stay longer
 BEHIND_S = (1.0, 6.0)
 BEHIND_MAX_ZOOM = 1.05      # tighter shots leave no headroom for text behind the head       # matte windows: long enough to read, short enough for the GPU and the viewer
 FPS = 30            # longer full-frame cards lose the speaker's face for too long
@@ -127,7 +128,7 @@ def resolve(plan: dict, segments: list[Resolved], words: list[Word], total: floa
                                   mode="behind", segment=seg_idx, engine=engine))
             continue
         if mode == "card":
-            if end - start > CARD_MAX_S:
+            if end - start > (CARD_PIP_MAX_S if ins.get("pip") else CARD_MAX_S):
                 warnings.append(f"{label}: a {end - start:.1f} s card hides the speaker; cards work at {CARD_MAX_S:g} s or less")
             inserts.append(Insert(iid, f, round(start, 3), round(min(end, total), 3), 0.5, 0.5, 1.0,
                                   ins.get("reason", ""), mode="card"))

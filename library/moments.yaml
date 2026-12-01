@@ -1,0 +1,72 @@
+# Moment recipes: one beat, every channel moving together, the way an editor choreographs it.
+# A plan's `moments` entry names a type and the words it spans; the render applies the whole recipe.
+# Values are deliberate defaults; a moment in the plan may override any of them.
+#
+# zoom:     push = ease in to `to` across the moment, then ease back; snap = jump to `to` in 2 frames, hold, ease back
+# music:    duck_db relative to the bed (-60 = silence), ramps in/out over `ramp_s`
+# sfx:      before = a sound whose peak lands just before the first word; on = a sound on the first word;
+#           quiet = no automatic sounds inside the moment
+# captions: whisper = smaller, lower case, no accent; punch = larger, every word in the accent; normal = unchanged
+# cues:     words that suggest this moment (English, Telugu, Tenglish); suggestions only, Claude decides
+
+secret:
+  intent: "Lean in: the room goes quiet and the picture comes closer"
+  zoom: {kind: push, to: 1.08}
+  music: {duck_db: -60, ramp_s: 0.35}
+  sfx: {quiet: true}
+  captions: whisper
+  tighten: false                      # keep the pause before a secret; it is the tension
+  cues: ["secret", "tell you something", "between us", "nobody tells you", "nobody knows", "రహస్యం", "ఒక విషయం చెప్తా",
+         "ఎవరికీ తెలియదు", "rahasyam", "oka vishayam"]
+
+reveal:
+  intent: "The payoff lands: a lift, a hit, a snap closer"
+  zoom: {kind: snap, to: 1.12}
+  music: {duck_db: -8, ramp_s: 0.15}
+  sfx: {before: whoosh.long, on: hit}
+  captions: punch
+  cues: ["here's the thing", "the trick is", "the answer is", "it's", "turns out", "actually", "అసలు", "అంటే", "ఇదే",
+         "asalu", "idhe"]
+
+question:
+  intent: "A question hangs: hold on the face, let it breathe"
+  zoom: {kind: push, to: 1.05}
+  music: {duck_db: -4, ramp_s: 0.3}
+  sfx: {quiet: true}
+  captions: normal
+  cues: ["?", "why", "how", "what if", "did you know", "ever wondered", "ఎందుకు", "ఎలా", "తెలుసా", "enduku", "ela", "telusa"]
+
+warning:
+  intent: "Stop, this matters: a firm snap and a low hit"
+  zoom: {kind: snap, to: 1.1}
+  music: {duck_db: -10, ramp_s: 0.1}
+  sfx: {on: drop}
+  captions: punch
+  cues: ["don't", "never", "stop", "mistake", "careful", "wrong", "జాగ్రత్త", "తప్పు", "వద్దు", "చేయకండి",
+         "jagratta", "tappu", "vaddu"]
+
+number:
+  intent: "A number or list item: tick it onto the screen"
+  zoom: {kind: snap, to: 1.06}
+  music: {duck_db: 0, ramp_s: 0.1}
+  sfx: {on: pop}
+  captions: punch
+  cues: ["first", "second", "third", "number one", "number two", "step", "one", "two", "three", "మొదటి", "రెండవ",
+         "మూడవ", "first setting", "second setting", "third setting"]
+
+ask:
+  intent: "The call to action: warm, direct, music lifts back"
+  zoom: {kind: push, to: 1.04}
+  music: {duck_db: 0, ramp_s: 0.3}
+  sfx: {quiet: true}
+  captions: normal
+  cues: ["follow", "save", "share", "comment", "subscribe", "like", "ఫాలో", "సేవ్", "షేర్", "లైక్"]
+
+pause:
+  intent: "A deliberate pause: hold it, drop the music, no sound"
+  zoom: {kind: push, to: 1.03}
+  music: {duck_db: -60, ramp_s: 0.25}
+  sfx: {quiet: true}
+  captions: normal
+  tighten: false
+  cues: []

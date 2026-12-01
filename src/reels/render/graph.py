@@ -110,55 +110,116 @@ def push_chain(push: float, frames: int) -> str:
             f"y='ih*{FACE_TARGET_Y}-(ih/zoom*{FACE_TARGET_Y})':s={OUT_W}x{OUT_H}:fps={FPS}")
 
 
+def voice_chain(noisy: bool = False) -> str:
+    """What an editor does to every voice before anything else: cut rumble below 80 Hz, even out the level with
+    gentle compression, tame harsh "s" sounds; light denoise only for noisy rooms (it smears clean speech)."""
+    nr = "afftdn=nr=10:nf=-40," if noisy else ""
+    return (f"highpass=f=80,{nr}acompressor=threshold=-22dB:ratio=2.5:attack=8:release=140:makeup=2,"
+            f"deesser=i=0.4")
+
+
 def mix_chain(duration: float, sfx_idx: int | None = None, music: dict | None = None,
-              voice_target_lufs: float = -14.0) -> tuple[list[str], str]:
+              voice_target_lufs: float = -14.0, polish: bool = False, noisy: bool = False,
+              music_env: str | None = None) -> tuple[list[str], str]:
     """Voice ([acat]) + music bed + SFX stem -> one label, ready for the two-pass loudnorm.
 
-    music: {"idx": input index, "gain_db": level relative to the voice target, "duck": bool}. The bed is levelled
-    to voice target + gain_db (the reference: 18 dB under the voice), faded in and out, and ducked under speech.
-    amix normalize=0: inputs keep their levels instead of being divided by the input count.
+    Voice first: the voice is polished (polish), the SFX stem dips under speech (sidechain on the voice) so a sound
+    never masks a word, and the bed sits `gain_db` under the voice target, ducks under speech and follows the
+    moments' envelope (music_env: a volume expression over t). amix normalize=0 keeps each level as set.
     """
-    if sfx_idx is None and not music:
+    if sfx_idx is None and not music and not polish:
         return [], "acat"
     chains, mixed = [], []
-    if music and music.get("duck", True):
-        chains.append("[acat]asplit=2[vox][key]")
+    voice = "acat"
+    if polish:
+        chains.append(f"[acat]{voice_chain(noisy)}[vpol]")
+        voice = "vpol"
+    keys = (1 if music and music.get("duck", True) else 0) + (1 if sfx_idx is not None else 0)
+    if keys:
+        outs = "[vox]" + "".join(f"[key{i}]" for i in range(keys))
+        chains.append(f"[{voice}]asplit={keys + 1}{outs}")
     else:
-        chains.append("[acat]anull[vox]")
+        chains.append(f"[{voice}]anull[vox]")
     mixed.append("[vox]")
+    k = 0
     if music:
         target = voice_target_lufs + music["gain_db"]
+        env = f",volume='{music_env}':eval=frame" if music_env else ""
         chains.append(f"[{music['idx']}:a]aformat=sample_rates=48000:channel_layouts=stereo,atrim=duration={duration:.4f},"
-                      f"asetpts=PTS-STARTPTS,loudnorm=I={target:.1f}:TP={min(target + 12, -2):.1f}:LRA=11,"
-                      f"aresample=48000,afade=t=in:d=0.6,afade=t=out:st={max(duration - 1.2, 0):.4f}:d=1.2[mus]")
+                      f"asetpts=PTS-STARTPTS,loudnorm=I={target:.1f}:TP=-2:LRA=11,"   # TP must be -9..0 (was -20: any music render failed)
+                      f"aresample=48000{env},afade=t=in:d=0.6,afade=t=out:st={max(duration - 1.2, 0):.4f}:d=1.2[mus]")
         if music.get("duck", True):
-            chains.append("[mus][key]sidechaincompress=threshold=0.03:ratio=4:attack=20:release=350[musd]")
+            chains.append(f"[mus][key{k}]sidechaincompress=threshold=0.03:ratio=4:attack=20:release=350[musd]")
+            k += 1
             mixed.append("[musd]")
         else:
             mixed.append("[mus]")
     if sfx_idx is not None:
         chains.append(f"[{sfx_idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,atrim=duration={duration:.4f},"
-                      f"asetpts=PTS-STARTPTS[sfxa]")
+                      f"asetpts=PTS-STARTPTS[sfxr]")
+        # Sounds give way to words: 6:1 above a low threshold, fast attack, so a whoosh never covers a key name.
+        chains.append(f"[sfxr][key{k}]sidechaincompress=threshold=0.02:ratio=6:attack=4:release=180[sfxa]")
         mixed.append("[sfxa]")
     chains.append(f"{''.join(mixed)}amix=inputs={len(mixed)}:normalize=0:duration=first[amix]")
     return chains, "amix"
 
 
+RAMP_FRAMES = 10                 # an eased zoom move between framings on continuous speech: 0.33 s
+
+
+def contiguous(a: Resolved, b: Resolved) -> bool:
+    """b starts exactly where a ends in the same take: a picture-only cut, the audio must not be touched."""
+    return a.source == b.source and abs(b.start - a.end) < 0.002
+
+
+def eased(x: str) -> str:
+    return f"(1-cos(PI*({x})))/2"
+
+
+def motion_expr(keys: list[tuple[int, float]], frames: int) -> str:
+    """zoompan z(on): eased interpolation through (frame, zoom) keyframes, held after the last one."""
+    keys = sorted(keys)
+    expr = f"{keys[-1][1]:.4f}"
+    for (f0, z0), (f1, z1) in reversed(list(zip(keys, keys[1:]))):
+        span = max(f1 - f0, 1)
+        seg = f"{z0:.4f}+{z1 - z0:.4f}*{eased(f'(on-{f0})/{span}')}"
+        expr = f"if(lt(on,{f1}),{seg},{expr})"
+    return expr
+
+
+def motion_chain(z_expr: str) -> str:
+    """Keyframed zoom on a 2x canvas (zoompan steps in whole pixels; 2x halves each step), faces held 40% down."""
+    return (f",scale={OUT_W * 2}:{OUT_H * 2}:flags=bicubic,"
+            f"zoompan=z='{z_expr}':d=1:x='iw/2-(iw/zoom/2)':"
+            f"y='ih*{FACE_TARGET_Y}-(ih/zoom*{FACE_TARGET_Y})':s={OUT_W}x{OUT_H}:fps={FPS}")
+
+
 def filtergraph(segments: list[Resolved], crops: list[Crop], ass_name: str | None, fonts_dir: str | None,
                 loudnorm: str, inserts: list | None = None, pushes: list[float] | None = None,
-                mix: dict | None = None, mattes: dict | None = None) -> str:
+                mix: dict | None = None, mattes: dict | None = None, motions: list | None = None,
+                grade: str = "") -> str:
     chains = []
     for k, (s, c) in enumerate(zip(segments, crops)):
         d = s.duration
         push = (pushes or [1.0] * len(segments))[k]
-        motion = push_chain(push, s.frames or round(d * FPS)) if push and push > 1.0 else ""
+        m = (motions or [None] * len(segments))[k]
+        if m:
+            motion = motion_chain(m)               # keyframed: zoom ramp from the previous framing, push, beats
+        else:
+            motion = push_chain(push, s.frames or round(d * FPS)) if push and push > 1.0 else ""
+        # Fades only where the audio really jumps; a picture-only cut keeps the speech untouched (the demo's
+        # 15 contiguous cuts each dipped the voice for 60 ms: "separate clips glued together").
+        fade_in = k == 0 or not contiguous(segments[k - 1], s)
+        fade_out = k == len(segments) - 1 or not contiguous(s, segments[k + 1])
+        fades = (f",afade=t=in:d={FADE_S}" if fade_in else "") + (
+            f",afade=t=out:st={max(d - FADE_S, 0):.4f}:d={FADE_S}" if fade_out else "")
         chains.append(
             f"[{k}:v]fps={FPS},tpad=stop_mode=clone:stop_duration=0.5,trim=duration={d:.4f},setpts=PTS-STARTPTS,"
-            f"crop={c.w}:{c.h}:{c.x}:{c.y},scale={OUT_W}:{OUT_H}:flags=lanczos{motion},setsar=1,format=yuv420p[v{k}]"
+            f"crop={c.w}:{c.h}:{c.x}:{c.y},scale={OUT_W}:{OUT_H}:flags=lanczos{grade}{motion},setsar=1,format=yuv420p[v{k}]"
         )
         chains.append(
             f"[{k}:a]aformat=sample_rates=48000:channel_layouts=stereo,apad,atrim=duration={d:.4f},"
-            f"asetpts=PTS-STARTPTS,afade=t=in:d={FADE_S},afade=t=out:st={max(d - FADE_S, 0):.4f}:d={FADE_S}[a{k}]"
+            f"asetpts=PTS-STARTPTS{fades}[a{k}]"
         )
     pairs = "".join(f"[v{k}][a{k}]" for k in range(len(segments)))
     chains.append(f"{pairs}concat=n={len(segments)}:v=1:a=1[vcat][acat]")
