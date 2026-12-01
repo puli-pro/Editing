@@ -35,7 +35,7 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 | `reels qa <slug> [--fix]` | Spec, loudness, safe zone, face cover, sync; sheet.jpg; --fix patches and re-drafts | 3 |
 | `reels refs analyze\|sheet\|aggregate\|promote` | Reference Intelligence: measure, one sheet, patterns, draft preset | 5 |
 | `reels insert <slug> <id>` | HyperFrames insert (transparent .mov), placed by word IDs, never on a face | 5 |
-| `reels cutout` | Windowed matte | 7 |
+| `reels setup --cutout` / `reels cutout <slug> <id>` | Matting models into models/ (RVM GPL-3.0, never committed) / matte one behind-the-head window | 7 |
 
 A command from a later phase prints which phase builds it and exits with code 2.
 

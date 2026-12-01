@@ -110,6 +110,8 @@ def build_insert(slug: str, insert_id: str, template: str = "follow-cta", text: 
     size = meta["size"]
     values = {**BRAND, "TEXT": html.escape(text), "ACCENT": accent, "WIDTH": str(size[0]), "HEIGHT": str(size[1]),
               "WORDS_HTML": word_spans(text, emph), "NUMBER": html.escape(number or "01"),
+              # behind-word: one line fitted to ~1000 px (Inter SemiBold caps average ~0.66 em per letter, tight)
+              "FIT_PX": str(min(330, int(1000 / (0.66 * max(len(text), 1))))),
               "DURATION": f"{total:g}", "TAP_AT": f"{min(0.9, total * 0.45):.2f}",
               "LEAVE_AT": f"{max(total - TAIL_S, 0.5):.2f}",
               "DOT": "none" if compact else "grid",

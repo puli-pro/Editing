@@ -69,6 +69,95 @@ def _measure_loudness(inputs: list[str], segments, work: Path, target: dict, mix
             f"offset={data['target_offset']}:linear=true")
 
 
+def framing_for(segments, probes, faces) -> tuple[list, list[str]]:
+    """The crop each segment renders with (plan centre, else the person talking), and how it was chosen."""
+    crops, how_list = [], []
+    for s in segments:
+        p = probes[s.source]
+        if s.center:
+            center, how = s.center, "plan"
+        else:
+            center, how = speaker_center(faces.get(s.source) or {}, s.start, s.end)
+        how_list.append(how)
+        crops.append(crop_for(p["width"], p["height"], s.zoom, center))
+    return crops, how_list
+
+
+def matte_insert(slug: str, insert_id: str, engine: str | None = None, log=print) -> dict:
+    """`reels cutout <slug> <id>`: matte one behind-the-head window without rendering the reel."""
+    project = Project.open(slug)
+    plan, result, platform, preset = load_and_validate(project)
+    if not result.ok:
+        raise ProjectError("edit_plan.json has errors; run `uv run reels plan validate`:\n  " + "\n  ".join(result.errors))
+    ins = next((i for i in result.inserts if i.id == insert_id and i.mode == "behind"), None)
+    if ins is None:
+        raise ProjectError(f"no behind insert {insert_id!r} in the plan")
+    if engine:
+        ins.engine = engine
+    probes = project.read_json(project.analysis / "probe.json")
+    faces = project.read_json(project.analysis / "faces.json") if (project.analysis / "faces.json").exists() else {}
+    crops, _ = framing_for(result.segments, probes, faces)
+    default_push = float((preset.get("punch_in") or {}).get("push_in") or 1.0)
+    pushes = [s.push or default_push for s in result.segments]
+    sources = {name: str(project.raw / name) for name in probes}
+    _, _, report = _behind_mattes(project, [ins], result.segments, crops, pushes, sources, 0, str, log)
+    return report[0]
+
+
+def _behind_mattes(project, inserts, segments, crops, pushes, sources, first_idx, short, log):
+    """Matte each behind-the-head window (cached), check parity and how much of the text stays visible.
+    Returns (insert id -> input index, ffmpeg -i args, report). The person is matted in a separate process."""
+    from reels.cutout.run import make_matte, source_window
+
+    mattes, args, report = {}, [], []
+    behind = [i for i in inserts if getattr(i, "mode", "overlay") == "behind"]
+    seg_starts, t = [], 0.0
+    for s in segments:
+        seg_starts.append(t)
+        t += s.duration
+    for ins in behind:
+        k = ins.segment
+        win = source_window(segments[k], crops[k], pushes[k], ins.start, ins.end, seg_starts[k])
+        matte, info = make_matte(project.root, ins.id, Path(sources[segments[k].source]), win, ins.engine, log)
+        from reels.cutout.run import visible_share
+
+        pairs = _text_matte_pairs(project.root / ins.file, matte)
+        visible = sum(visible_share(a, m) for a, m in pairs) / len(pairs) if pairs else 0.0
+        mattes[ins.id] = first_idx + len(args) // 2
+        args += ["-i", short(str(matte))]
+        report.append({"id": ins.id, "start": ins.start, "end": ins.end, "matte": str(matte), "visible": round(visible, 3),
+                       **{k2: info.get(k2) for k2 in ("provider", "fps", "seconds", "parity", "cached",
+                                                      "fallback_reason", "gpu_free_mib_min")}})
+        log(f"behind {ins.id}: {info.get('provider')} matte, {info.get('parity')} frames"
+            f"{' (cached)' if info.get('cached') else ''}, text {visible:.0%} visible")
+    return mattes, args, report
+
+
+def _text_matte_pairs(text_file: Path, matte: Path, samples: int = 5) -> list:
+    """(text alpha, matte) arrays for a few frames across the window, for visibility and fitting."""
+    import subprocess as sp
+
+    import numpy as np
+
+    from reels.cutout.run import frame_count
+
+    n = frame_count(matte)
+    w, h = 1080, 1920
+    pairs = []
+    for j in range(samples):
+        i = int((j + 0.5) * n / samples)
+        t = i / 30
+        a = sp.run([tool("ffmpeg"), "-v", "error", "-ss", f"{t:.3f}", "-i", str(text_file), "-frames:v", "1", "-vf",
+                    f"alphaextract,scale={w}:{h}", "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True).stdout
+        m = sp.run([tool("ffmpeg"), "-v", "error", "-i", str(matte), "-vf", f"select=eq(n\\,{i})", "-frames:v", "1",
+                    "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True).stdout
+        if len(a) >= w * h and len(m) >= w * h:
+            ta = np.frombuffer(a[:w * h], np.uint8).reshape(h, w)
+            if ta.sum():
+                pairs.append((ta, np.frombuffer(m[:w * h], np.uint8).reshape(h, w)))
+    return pairs
+
+
 def _quiet_windows(caps: dict, preset: dict, inserts: list) -> list[tuple[float, float]]:
     """Caption-free windows: full-frame cards while `suppress_during_inserts` is on (plan, else preset; default on)."""
     pc = preset.get("captions") or {}
@@ -129,17 +218,8 @@ def run_render(slug: str, final: bool, log=print) -> Path:
     sources = {name: str(project.raw / name) for name in probes}
     segments = result.segments
 
-    crops, soft, framing = [], [], []
-    for s in segments:
-        p = probes[s.source]
-        if s.center:
-            center, how = s.center, "plan"
-        else:
-            center, how = speaker_center(faces.get(s.source) or {}, s.start, s.end)
-        framing.append(how)
-        crops.append(crop_for(p["width"], p["height"], s.zoom, center))
-        if p["height"] / s.zoom < OUT_H * 0.98:
-            soft.append(s.id)
+    crops, framing = framing_for(segments, probes, faces)
+    soft = [s.id for s in segments if probes[s.source]["height"] / s.zoom < OUT_H * 0.98]
     if soft:
         zooms = sorted({s.zoom for s in segments if s.id in soft})
         heights = sorted({probes[s.source]["height"] for s in segments if s.id in soft})
@@ -207,13 +287,16 @@ def run_render(slug: str, final: bool, log=print) -> Path:
     graph = work / "graph.txt"
     default_push = float((preset.get("punch_in") or {}).get("push_in") or 1.0)
     pushes = [s.push or default_push for s in segments]
+    mattes, matte_inputs, behind_report = _behind_mattes(project, result.inserts, segments, crops, pushes, sources,
+                                                         len(segments) + len(result.inserts), short, log)
     graph.write_text(filtergraph(segments, crops, ass_name, fonts_rel, loudnorm, result.inserts, pushes,
-                                 mix_for(len(segments) + len(result.inserts))), encoding="utf-8")
+                                 mix_for(len(segments) + len(result.inserts) + len(matte_inputs) // 2), mattes),
+                     encoding="utf-8")
 
     nvenc = _nvenc_available(repo)
     max_mbps = int(((platform.get("output") or {}).get("bitrate_mbps") or [8, 16])[-1])
     tmp_out = work / "out.mp4"
-    run([tool("ffmpeg"), "-y", "-hide_banner", "-nostats", "-v", "error", *inputs, *insert_inputs, *audio_inputs,
+    run([tool("ffmpeg"), "-y", "-hide_banner", "-nostats", "-v", "error", *inputs, *insert_inputs, *matte_inputs, *audio_inputs,
          "-/filter_complex", graph.name,
          "-map", "[vout]", "-map", "[aout]", *encoder_args(final, nvenc, max_mbps), tmp_out.name], cwd=work)
     shutil.move(str(tmp_out), out_path)
@@ -228,6 +311,7 @@ def run_render(slug: str, final: bool, log=print) -> Path:
                  "align": c.align}
                 for c in result.sfx],
         "sfx_stem": str(stem) if stem else None,
+        "behind": behind_report,
         "music": result.music,
         "inserts": [{"id": i.id, "file": i.file, "start": i.start, "end": i.end, "box": list(box(i)), "mode": getattr(i, "mode", "overlay"),
                      "painted": list(painted_rect(i))}

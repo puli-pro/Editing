@@ -1,0 +1,35 @@
+<!doctype html>
+<!--
+  behind-word: giant words that sit BEHIND the speaker (mode: behind; a person matte puts them in front).
+  The creative reference's most-used look ("LOOK THE SAME."): heavy white caps set tight in the upper frame, built
+  one word at a time, the last word larger. One line, auto-fitted to the frame width (FIT_PX), placed high: in a close-up a second line
+  always lands behind the face, so one short word keeps at least ~70% of the ink readable (QA measures it). Transparent page; pure CSS; renders offline.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Inter"; font-weight: 600; src: url("Inter-SemiBold.ttf"); }
+  @font-face { font-family: "Noto Sans Telugu"; font-weight: 600; src: url("NotoSansTelugu-SemiBold.ttf"); }
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: {{WIDTH}}px; height: {{HEIGHT}}px; overflow: hidden; }
+  .stack {
+    position: absolute; left: 40px; right: 40px; top: 14.5%;
+    font: 600 {{FIT_PX}}px/0.86 "Inter", "Noto Sans Telugu", sans-serif; letter-spacing: -0.055em; color: {{OFFWHITE}};
+    text-transform: uppercase; text-align: center; white-space: nowrap;   /* one line: a second line lands behind the face */
+    text-shadow: 0 8px 40px rgba(11, 11, 12, .25);       /* lifts white type off a pale wall without an outline */
+  }
+  .w { display: inline-block; opacity: 0; transform: translateY(40px) scale(.96);
+       animation: rise .5s cubic-bezier(.22, 1, .36, 1) forwards; }
+  .w + .w { margin-left: .18em; }
+  .emph { color: {{PURPLE_LIGHT}}; }
+  @keyframes rise { to { opacity: 1; transform: translateY(0) scale(1); } }
+</style>
+</head>
+<body>
+  <div id="root" data-composition-id="behind-word" data-start="0" data-duration="{{DURATION}}"
+       data-width="{{WIDTH}}" data-height="{{HEIGHT}}" data-no-timeline>
+    <div class="stack clip" data-start="0" data-duration="{{DURATION}}" data-track-index="0">{{WORDS_HTML}}</div>
+  </div>
+</body>
+</html>

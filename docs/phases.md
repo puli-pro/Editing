@@ -12,7 +12,7 @@ Durations are estimates. Full detail: [plan.md](plan.md), "Phased build plan".
 | 4 | Three core skills complete, with trigger tests | **Built; trigger rate not yet measured** (see Phase 4) |
 | 5 | Styles, motion graphics, Reference Intelligence v1 | **Built; awaiting your review** |
 | 6 | Sound effects and advanced effects | **Built; awaiting your review** |
-| 7 | Background removal (GPU matting) | Not started |
+| 7 | Background removal (GPU matting) | **Built; awaiting your review** (no demo video, as asked) |
 | 8 | `/reels-learn` and hardening | Not started |
 
 ## Phase 0
@@ -280,3 +280,31 @@ QA PASS: -14.0 LUFS, caption sync +0 ms (full check), 177 cards in the safe zone
 
 Found and fixed: QA counted full-frame cards as "on the face" (cards hide the speaker); overlay section chips had no room beside a tight close-up (became section cards, as in the reference); hook type and sparkles too small; section card was a small caps pill in empty space; hard caption box fought the paper look (now a blurred halo); FOLLOW chip colourless (now purple); pop masked by the voice (+5 dB; peak now level with the voice, needs your ears).
 Second pass: sparkles collided with letters (space now reserved), section cards drifted vertically (anchored from the top), halo too faint and highlight dim (halo 69% opaque, accent `#B9A6FF`). Checked on frames after the fix.
+
+## Phase 7
+
+### Built
+- [x] `reels setup --cutout`: RVM MobileNetV3 fp16 (7.5 MB, GPL-3.0) and MediaPipe multiclass selfie segmenter (16 MB, Apache-2.0) into gitignored `models/` with sizes checked and a hash record
+- [x] Isolated GPU worker (`uv run --isolated` with onnxruntime-gpu 1.23.2 + CUDA/cuDNN wheels): never shares a process or environment with faster-whisper; refuses to start without 1.5 GB free VRAM and names whoever holds it
+- [x] Window clip framed exactly like the render (crop, scale, the same eased push-in), up to 1 s of pre-roll, trimmed off; exact frame-count parity checked on the clip and on the matte; mattes cached by content hash in `cutout/`
+- [x] MediaPipe fallback when RVM is missing or fails (said in the log and the render report)
+- [x] Plan `mode: behind` inserts (1-6 s, inside one shot, frame-aligned); graph: picture -> text -> speaker (picture masked by the matte), before overlays and captions; template `behind-word`
+- [x] QA `behind text` (pass >= 70% of the text visible); validation warns on shots tighter than 1.05x; `reels cutout <slug> <id> [--engine]`
+
+### Exit tests
+| Test | Result |
+|---|---|
+| A 4 s window finishes in under 60 s with no OOM after Whisper is unloaded | Pass: 4.1 s window (122 frames + 30 pre-roll) in 6.0 s at 25.4 fps on CUDA; Whisper cannot be loaded in that process by design. nvidia-smi reported only ~170 MiB in use (Windows WDDM accounting may under-report) |
+| Behind-head text keeps at least ~70% visible | Pass on a 1.0x shot: RVM 84%, MediaPipe 84% (after the levels fix). Fails on a 1.12x close-up (67%): the validator now warns |
+| You pick RVM or MediaPipe on side-by-side frames | Matte comparison image provided: RVM is clean with hair strands, 3x faster; MediaPipe softer edges. Waiting for your pick (RVM recommended, MediaPipe stays the fallback) |
+| Frame parity | 118 == 118 and 122 == 122 on real footage; synthetic composite keeps all 90 frames |
+
+### Found and fixed while building (all caught by measurement or tests)
+- CUDA silently fell back to the CPU: cuDNN 9 loads `cudnn_engines_*` DLLs through PATH; the worker now adds the NVIDIA wheel folders and preloads
+- 3.4 fps: CPU conversion was the bottleneck; matting at 720x1280 (matte upscaled), fetching only the matte, and a reader thread -> 25 fps
+- Visibility read 0%: `scale` before `alphaextract` broke 12-bit ProRes alpha
+- MediaPipe matte never reached 0/1 (8% / 95%): text would ghost across the face; levels remap
+- Two-line behind text always lands behind the face in a close-up: one auto-fitted line
+- A "shrink until visible" fitter was tried and removed: shrinking pulls the outer letters over the head (worse, proven in a test)
+
+Not done: no reel rendered with behind text (no video this phase, as asked); the composite is proven on synthetic layers.

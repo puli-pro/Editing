@@ -356,8 +356,8 @@ def check_insert_faces(render_info: dict, face_boxes: list) -> list[Finding]:
 
     found = []
     for ins in render_info.get("inserts") or []:
-        if ins.get("mode") == "card":
-            continue                      # a full-frame card replaces the picture: no face is visible under it
+        if ins.get("mode") in ("card", "behind"):
+            continue                      # a card replaces the picture; behind text sits under the matted speaker
         x, y, w, h = ins["box"]
         rect = tuple(ins.get("painted") or (x, y, x + w, y + h))
         near = [(t, f) for t, f in face_boxes if ins["start"] <= t <= ins["end"]]
@@ -468,4 +468,25 @@ def check_retention(render_info: dict, max_hold: float, caption_starts: list[flo
         found.append(Finding("retention", "pass", f"visual change at least every {max_hold:g} s "
                              f"(longest hold {longest:.1f} s, {len(ch) - 2} changes)",
                              {"longest_s": round(longest, 1), "changes": len(ch) - 2}))
+    return found
+
+
+# --- text behind the head ------------------------------------------------------------------------
+
+BEHIND_MIN_VISIBLE = 0.70       # Phase 7 exit bar: at least ~70% of each letter stays visible behind the speaker
+
+
+def check_behind(render_info: dict) -> list[Finding]:
+    found = []
+    for b in render_info.get("behind") or []:
+        v = b.get("visible") or 0.0
+        engine = b.get("provider") or "?"
+        note = f" (fell back: {b['fallback_reason']})" if b.get("fallback_reason") else ""
+        if v < BEHIND_MIN_VISIBLE:
+            found.append(Finding("behind text", "fail", f"{b['id']}: only {v:.0%} of the text is visible behind the "
+                                 f"speaker (need {BEHIND_MIN_VISIBLE:.0%}); move it higher or use a shorter word{note}",
+                                 {"visible": v}))
+        else:
+            found.append(Finding("behind text", "pass", f"{b['id']}: {v:.0%} of the text visible, {engine} matte, "
+                                 f"frames {b.get('parity')}{note}", {"visible": v}))
     return found

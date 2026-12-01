@@ -13,7 +13,7 @@ Read this before choosing a look, writing a preset, building an insert template 
 |---|---|---|
 | Captions | SF Pro, 2 words at a time, small, white, sentence case, no heavy outline | `editorial` preset: Inter SemiBold (SF Pro is Apple-licensed), 1-2 words, `as-spoken`, soft shadow, `#F4F4F5` |
 | Accent | one purple beat when the point lands; brand `#491AB1`, light `#7B5CFF` | caption accent `#9F87FF` (lifted for contrast on video); `#491AB1` for chips, cards and beats, never caption text |
-| Big type | giant bold words and numbers behind the speaker's head ("Claude Editing", most used look) | needs a matte: Phase 7 (windowed cutout). Until then, big type only on full-screen cards, never over the face |
+| Big type | giant bold words and numbers behind the speaker's head ("Claude Editing", most used look) | built (Phase 7): `behind` inserts with the `behind-word` template, matted with RVM; one short word, on a 1.0x shot |
 | Full-screen cards | light grey paper, black bold lowercase word, small purple sparkles; "editorial serif moments" | insert templates (follow-up): paper `#E6E6E3`, ink `#0B0B0C`, Instrument Serif italic for one emphasised word |
 | Spec chips | numbers flying in as chips while talking ("30fps", purple tile) | insert template `spec-chip` (follow-up) |
 | Pacing | "cut every pause and breath", "graphics land on the word" | word-ID cuts and inserts already land on words; `editorial` pause cuts at 120-200 ms |
@@ -42,5 +42,4 @@ Read this before choosing a look, writing a preset, building an insert template 
 
 - Insert templates: hook title card, numbered section chip (`01 · MONO AUDIO`), UI breadcrumb / spec chip.
 - `suppress_during_inserts`: hide captions while a full-width card is on screen.
-- Text behind the head: Phase 7 matte.
 - Music bed at -18 dB and a sound on every move: Phase 6.

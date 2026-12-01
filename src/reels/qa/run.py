@@ -17,7 +17,7 @@ from reels.paths import find_repo_root
 from reels.plan.load import load_and_validate
 from reels.plan.qa_patch import LIMITS, load_patch, save_patch
 from reels.project import Project
-from reels.qa.checks import (Finding, check_captions, check_contrast, check_loudness, check_retention,
+from reels.qa.checks import (Finding, check_captions, check_contrast, check_loudness, check_behind, check_retention,
                              check_sfx_timing, check_spec, check_uncaptioned, parse_ass_events)
 from reels.qa.drift import check_drift, latest_render
 from reels.qa.sheet import build_sheet
@@ -49,6 +49,7 @@ def run_checks(slug: str, render: Path | None = None, drift: bool = True) -> dic
         timed = timeline_words(result.segments, load_words(project), overrides_map(plan))
         findings += check_uncaptioned(render, timed, work)
         findings += check_sfx_timing(info)
+        findings += check_behind(info)
         preset = load_and_validate(project)[3]
         hold = float((preset.get("pacing") or {}).get("allow_hold_up_to_s", 8))
         ass = info.get("captions_ass")

@@ -22,6 +22,7 @@ description: Defines and applies the look of a 9:16 reel for any language or foo
 - **Backing box** for low contrast comes from `reels qa --fix`, never by hand.
 - **Slow push-in**: segment `push` (1.0-1.15) or the preset's `punch_in.push_in`.
 - **Inserts** on word IDs (`inserts/` folder, plan `inserts`): `overlay` graphics (alpha, never on a face; the render prints a free spot) or full-frame `card`s (captions hidden during them). Make one with `uv run reels insert <slug> <id> --template <name>` (HyperFrames, about 25 s) or the `insert-builder` subagent. Templates in `hyperframes/templates/`: `hook-card` (paper card, `--emph` word in Instrument Serif), `section-chip` (`--number 01 --text "MONO AUDIO"`), `follow-cta` (`--compact` beside a close-up).
+- **Text behind the head** (Phase 7): plan insert `mode: behind` with the `behind-word` template (one short word in caps, auto-fitted to one line; `--emph` tints it). Put it on a 1.0x shot with headroom, 1-6 s: on the creator's close-up it kept 84% visible at 1.0x and 67% at 1.12x (QA needs 70%). The render mattes the window (RVM on the GPU, MediaPipe fallback); `uv run reels cutout <slug> <id> [--engine]` mattes one window to check it first. Needs `uv run reels setup --cutout` once.
 - **Sound**: the preset's `sfx` block (kit `crisp`; `auto`: pop on graphics, whoosh on cards, nothing on plain cuts) plus plan `sfx` cues on words; QA `sfx timing` must pass. Music only from `music/` with a licence row, 18 dB under the voice.
 - **Match a reel the user likes**: Reference Intelligence, [references/reference-analysis.md](references/reference-analysis.md) (`reels refs analyze | sheet | aggregate | promote`, `ref-analyst` subagent).
 
@@ -33,7 +34,7 @@ description: Defines and applies the look of a 9:16 reel for any language or foo
 | Devanagari (Hindi) and any other script | **No bundled font, so not supported.** Needs an OFL font, its licence text, a `LICENSES.csv` row, a preset font entry and a golden shaping test |
 
 ## Not built yet (say so, do not fake it)
-Speed ramps and transitions (later); spec chip and UI breadcrumb templates (follow-up); text behind the head and background cutout (Phase 7 matte). Those commands exit with code 2 and name their phase.
+Speed ramps and transitions (later); spec chip and UI breadcrumb templates (follow-up); full background replacement (only windowed mattes for text behind the head are built). Those commands exit with code 2 and name their phase.
 
 ## Steps
 1. Read the brief (`tone`, `goal`) and `presets/`. Ask only what changes the look.

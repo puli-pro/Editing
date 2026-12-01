@@ -166,12 +166,12 @@ class TemplateTests(unittest.TestCase):
             meta = template_meta(d / "template.json")
             values = {**BRAND, "TEXT": "MONO AUDIO", "ACCENT": "#9F87FF", "WIDTH": str(meta["size"][0]),
                       "HEIGHT": str(meta["size"][1]), "WORDS_HTML": word_spans("look the same", "same"),
-                      "NUMBER": "01", "DURATION": "2", "TAP_AT": "0.9", "LEAVE_AT": "1.7", "DOT": "grid",
+                      "NUMBER": "01", "FIT_PX": "300", "DURATION": "2", "TAP_AT": "0.9", "LEAVE_AT": "1.7", "DOT": "grid",
                       "PADDING": "0"}
             html = fill((d / "index.html").read_text(encoding="utf-8"), values)
             import re
             self.assertEqual(re.findall(r"\{\{[A-Z_]+\}\}", html), [], d.name)
-            self.assertIn(meta["mode"], ("overlay", "card"))
+            self.assertIn(meta["mode"], ("overlay", "card", "behind"))
 
     def test_emphasis_word_gets_the_serif(self):
         from reels.render.insert import word_spans

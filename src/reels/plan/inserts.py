@@ -25,7 +25,10 @@ from reels.plan.schema import Resolved
 
 OUT_W, OUT_H = 1080, 1920
 SCALE_RANGE = (0.1, 1.0)
-CARD_MAX_S = 2.5            # longer full-frame cards lose the speaker's face for too long
+CARD_MAX_S = 2.5
+BEHIND_S = (1.0, 6.0)
+BEHIND_MAX_ZOOM = 1.05      # tighter shots leave no headroom for text behind the head       # matte windows: long enough to read, short enough for the GPU and the viewer
+FPS = 30            # longer full-frame cards lose the speaker's face for too long
 ALPHA_HINTS = ("yuva", "rgba", "bgra", "argb", "abgr", "gbrap", "ya8", "ya16")
 
 
@@ -47,6 +50,8 @@ class Insert:
     # "overlay": a graphic over the video (alpha, never on a face). "card": a full-frame cutaway that replaces the
     # picture (title card, paper card); the speaker is not visible under it, so the face rule does not apply.
     mode: str = "overlay"
+    segment: int = -1        # behind: index of the one segment (shot) the window sits in
+    engine: str = "rvm"      # behind: matte engine (rvm on the GPU, mediapipe on the CPU)
 
 
 def output_times(segments: list[Resolved], words: list[Word]) -> dict[str, tuple[float, float]]:
@@ -92,8 +97,34 @@ def resolve(plan: dict, segments: list[Resolved], words: list[Word], total: floa
             errors.append(f"{label}: to_word plays before from_word")
             continue
         mode = ins.get("mode", "overlay")
-        if mode not in ("overlay", "card"):
-            errors.append(f"{label}: mode must be overlay or card")
+        if mode not in ("overlay", "card", "behind"):
+            errors.append(f"{label}: mode must be overlay, card or behind")
+            continue
+        if mode == "behind":
+            # Text behind the speaker's head: a person matte puts them in front of it. Frame-aligned so matte and
+            # picture pair exactly; one shot only, so the matte follows one framing.
+            s0, s1 = round(start * FPS) / FPS, round(min(end, total) * FPS) / FPS
+            if not BEHIND_S[0] <= s1 - s0 <= BEHIND_S[1]:
+                errors.append(f"{label}: behind text lasts {s1 - s0:.1f} s; keep it {BEHIND_S[0]:g}-{BEHIND_S[1]:g} s")
+                continue
+            seg_idx, t = -1, 0.0
+            for k, sg in enumerate(segments):
+                if t - 1e-6 <= s0 and s1 <= t + sg.duration + 1e-6:
+                    seg_idx = k
+                t += sg.duration
+            if seg_idx < 0:
+                errors.append(f"{label}: behind text must stay inside one shot (its words cross a cut)")
+                continue
+            engine = ins.get("engine", "rvm")
+            if engine not in ("rvm", "mediapipe"):
+                errors.append(f"{label}: engine must be rvm or mediapipe")
+                continue
+            if segments[seg_idx].zoom > BEHIND_MAX_ZOOM:
+                # Measured on the creator's close-up: 67% of the text visible on a 1.12x shot, 84% at 1.0x.
+                warnings.append(f"{label}: on a {segments[seg_idx].zoom:g}x shot the head fills the top of the frame; "
+                                f"behind text reads best on a 1.0x shot (QA needs 70% of it visible)")
+            inserts.append(Insert(iid, f, round(s0, 4), round(s1, 4), 0.5, 0.5, 1.0, ins.get("reason", ""),
+                                  mode="behind", segment=seg_idx, engine=engine))
             continue
         if mode == "card":
             if end - start > CARD_MAX_S:
@@ -139,9 +170,11 @@ def check_files(project_root: Path, inserts: list[Insert], safe_zone: dict | Non
             errors.append(f"insert {ins.id}: {ins.file} has no readable video stream")
             continue
         ins.width, ins.height = int(v["width"]), int(v["height"])
-        if ins.mode == "card":
+        if ins.mode in ("card", "behind"):
             if abs(ins.width / ins.height - OUT_W / OUT_H) > 0.01:
-                errors.append(f"insert {ins.id}: a card must be 9:16 (got {ins.width}x{ins.height})")
+                errors.append(f"insert {ins.id}: a {ins.mode} insert must be a 9:16 canvas (got {ins.width}x{ins.height})")
+            if ins.mode == "behind" and not has_alpha(v.get("pix_fmt")):
+                errors.append(f"insert {ins.id}: behind text needs an alpha channel (ProRes 4444 .mov)")
             continue
         if not has_alpha(v.get("pix_fmt")) and v.get("codec_name") != "vp9":
             errors.append(f"insert {ins.id}: {ins.file} has no alpha channel (pix_fmt {v.get('pix_fmt')}); it "
@@ -200,8 +233,8 @@ def face_hits(inserts: list[Insert], faces_out: list[tuple[float, tuple]]) -> li
     """
     out = []
     for ins in inserts:
-        if ins.mode == "card":
-            continue
+        if ins.mode in ("card", "behind"):
+            continue             # a card hides the speaker; behind text sits under the matted speaker
         rect = painted_rect(ins)
         for t, f in faces_out:
             if ins.start <= t <= ins.end and touches_face(rect, f):

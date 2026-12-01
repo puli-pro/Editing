@@ -51,13 +51,40 @@ def segment_inputs(segments: list[Resolved], sources: dict[str, str]) -> list[st
     return args
 
 
-def insert_chains(inserts: list, first_input: int, base: str = "vcat") -> tuple[list[str], str]:
+def behind_chains(k: int, label: str, text_idx: int, matte_idx: int, start: float, end: float) -> tuple[list[str], str]:
+    """Text behind the speaker: base -> text over it -> the speaker (base masked by the matte) over that.
+
+    The matte covers only the window and is frame-aligned to it; the speaker layer is the base trimmed to the
+    same window, so alphamerge pairs frame i of the picture with frame i of the matte.
+    """
+    s, e = f"{start:.4f}", f"{end:.4f}"
+    out = f"vbh{k}"
+    return [
+        f"[{label}]split=2[bb{k}][bf{k}]",
+        f"[{text_idx}:v]format=yuva420p,scale={OUT_W}:{OUT_H},setpts=PTS-STARTPTS+{s}/TB[bt{k}]",
+        f"[bb{k}][bt{k}]overlay=x=0:y=0:eof_action=pass:enable='between(t,{s},{e})'[bwt{k}]",
+        f"[{matte_idx}:v]format=gray,setpts=PTS-STARTPTS+{s}/TB[bm{k}]",
+        f"[bf{k}]trim=start={s}:end={e},format=yuv420p[bfw{k}]",
+        f"[bfw{k}][bm{k}]alphamerge[bp{k}]",
+        f"[bwt{k}][bp{k}]overlay=x=0:y=0:eof_action=pass:enable='between(t,{s},{e})'[{out}]",
+    ], out
+
+
+def insert_chains(inserts: list, first_input: int, base: str = "vcat",
+                  mattes: dict | None = None) -> tuple[list[str], str]:
     """Overlay each alpha insert (one input each, starting at `first_input`) on `base`, on its word-timed
     window. The insert's own clock starts at its window, so its animation plays from frame 1."""
     from reels.plan.inserts import box
 
     chains, label = [], base
+    # Behind-the-head text goes first, straight on the picture; overlays and cards sit above it, captions above all.
     for k, ins in enumerate(inserts):
+        if getattr(ins, "mode", "overlay") == "behind":
+            c, label = behind_chains(k, label, first_input + k, (mattes or {})[ins.id], ins.start, ins.end)
+            chains += c
+    for k, ins in enumerate(inserts):
+        if getattr(ins, "mode", "overlay") == "behind":
+            continue
         x, y, w, h = box(ins)
         out = f"vins{k}"
         if getattr(ins, "mode", "overlay") == "card":
@@ -119,7 +146,7 @@ def mix_chain(duration: float, sfx_idx: int | None = None, music: dict | None = 
 
 def filtergraph(segments: list[Resolved], crops: list[Crop], ass_name: str | None, fonts_dir: str | None,
                 loudnorm: str, inserts: list | None = None, pushes: list[float] | None = None,
-                mix: dict | None = None) -> str:
+                mix: dict | None = None, mattes: dict | None = None) -> str:
     chains = []
     for k, (s, c) in enumerate(zip(segments, crops)):
         d = s.duration
@@ -135,7 +162,7 @@ def filtergraph(segments: list[Resolved], crops: list[Crop], ass_name: str | Non
         )
     pairs = "".join(f"[v{k}][a{k}]" for k in range(len(segments)))
     chains.append(f"{pairs}concat=n={len(segments)}:v=1:a=1[vcat][acat]")
-    ins_chains, video = insert_chains(inserts or [], len(segments))   # inserts under the captions
+    ins_chains, video = insert_chains(inserts or [], len(segments), mattes=mattes)   # inserts under the captions
     chains += ins_chains
     if ass_name:
         fonts = f":fontsdir={fonts_dir}" if fonts_dir else ""

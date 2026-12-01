@@ -13,7 +13,7 @@ import sys
 from reels import __version__
 
 EXIT_NOT_BUILT = 2
-BUILT = {"ingest", "plan validate", "approve", "render", "qa", "sheet", "insert",
+BUILT = {"ingest", "plan validate", "approve", "render", "qa", "sheet", "insert", "cutout",
          "refs analyze", "refs sheet", "refs aggregate", "refs promote"}
 
 # command name -> (phase that builds it, one-line help)
@@ -88,7 +88,11 @@ def _build_parser() -> argparse.ArgumentParser:
     ins.add_argument("--compact", action="store_true", help="No icon, tighter padding: bigger words in a narrow gap")
     ins.add_argument("--number", default="", help="section-chip: the number shown (01, 02 ...)")
     ins.add_argument("--emph", default=None, help="hook-card: the one word set in the serif accent")
-    slug_cmd("cutout", PLANNED["cutout"][1])
+    cut = slug_cmd("cutout", PLANNED["cutout"][1])
+    cut.add_argument("id", help="The plan's behind insert id")
+    cut.add_argument("--engine", choices=["rvm", "mediapipe"], default=None, help="Override the plan's engine (compare)")
+    setup = sub.add_parser("setup", help="Fetch optional models into models/ (gitignored)")
+    setup.add_argument("--cutout", action="store_true", help="RVM (GPL-3.0, models/ only) + MediaPipe segmenter")
 
     plan = sub.add_parser("plan", help="Edit plan tools")
     plan_sub = plan.add_subparsers(dest="plan_command", metavar="<plan command>", required=True)
@@ -218,7 +222,7 @@ def _qa(args: argparse.Namespace) -> int:
         return 1
     marks = {"pass": "ok  ", "warn": "WARN", "fail": "FAIL"}
     for f in report["findings"]:
-        if f["level"] != "pass" or f["check"] in ("loudness", "caption sync", "safe zone", "face overlap", "insert on face", "sfx timing", "retention"):
+        if f["level"] != "pass" or f["check"] in ("loudness", "caption sync", "safe zone", "face overlap", "insert on face", "sfx timing", "retention", "behind text"):
             print(f"  {marks[f['level']]}  {f['check']:<13} {f['message']}")
     if report.get("qa_patch"):
         print(f"  patch in effect: { {k: v for k, v in report['qa_patch'].items() if k not in ('reasons', 'plan_sha256')} }")
@@ -327,6 +331,37 @@ def _approve(slug: str) -> int:
     return 0
 
 
+def _setup(args: argparse.Namespace) -> int:
+    if not args.cutout:
+        print("Nothing to set up. Use --cutout for the background-matting models.", file=sys.stderr)
+        return 1
+    from reels.cutout.setup import WORKER_DEPS, setup_cutout
+
+    try:
+        setup_cutout()
+    except (OSError, RuntimeError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    print("The GPU worker builds its own isolated environment on first use (" + ", ".join(WORKER_DEPS) + ").")
+    return 0
+
+
+def _cutout(args: argparse.Namespace) -> int:
+    from reels.cutout.run import CutoutError
+    from reels.ff import FFmpegError
+    from reels.project import ProjectError
+    from reels.render.run import matte_insert
+
+    try:
+        r = matte_insert(args.slug, args.id, args.engine)
+    except (ProjectError, CutoutError, FFmpegError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    print(f"{r['id']}: {r.get('provider')}, {r.get('fps')} fps, {r.get('seconds')} s, frames {r.get('parity')}, "
+          f"text {r['visible']:.0%} visible{' (cached matte)' if r.get('cached') else ''}\n  matte: {r['matte']}")
+    return 0
+
+
 def _insert(args: argparse.Namespace) -> int:
     from reels.project import Project, ProjectError
     from reels.render.insert import build_insert
@@ -413,6 +448,10 @@ def main(argv: list[str] | None = None) -> int:
         return _sheet(args.slug)
     if args.command == "insert":
         return _insert(args)
+    if args.command == "setup":
+        return _setup(args)
+    if args.command == "cutout":
+        return _cutout(args)
     if args.command in ("captions", "clean", "reference"):
         return _maintain(args)
     if args.command in ("new", "ingest", "plan", "approve", "render"):
