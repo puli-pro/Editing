@@ -60,6 +60,8 @@ class Validation:
     warnings: list[str] = field(default_factory=list)
     segments: list[Resolved] = field(default_factory=list)
     inserts: list = field(default_factory=list)      # plan.inserts.Insert, resolved by plan/load.py
+    sfx: list = field(default_factory=list)          # plan.sfx.Cue, resolved by plan/load.py
+    music: dict | None = None                        # licensed music bed, resolved by plan/load.py
 
     @property
     def ok(self) -> bool:

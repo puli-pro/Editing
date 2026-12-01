@@ -62,4 +62,25 @@ def load_and_validate(project: Project, with_patch: bool = True) -> tuple[dict, 
         result.inserts = resolved
         result.errors += errors + file_errors
         result.warnings += warnings + file_warnings
+    if result.segments:
+        from reels.plan import music as mus
+        from reels.plan import sfx
+
+        cfg = preset.get("sfx") if isinstance(preset.get("sfx"), dict) else {}
+        needs_kit = bool(rendered_plan.get("sfx")) or (rendered_plan.get("sfx_auto", True) and any(
+            v and v != "none" for v in (cfg.get("auto") or {}).values()))
+        kit = None
+        if needs_kit:
+            try:
+                kit = sfx.load_kit(str(cfg.get("kit", "crisp")), repo)
+            except FileNotFoundError as exc:
+                result.errors.append(f"sfx: {exc}")
+        if kit is not None:
+            cues, errors, warnings = sfx.resolve(rendered_plan, result.segments, words, result.inserts, preset, kit)
+            result.sfx = cues
+            result.errors += errors
+            result.warnings += warnings
+        result.music, errors, warnings = mus.resolve(rendered_plan, platform, result.duration, repo)
+        result.errors += errors
+        result.warnings += warnings
     return plan, result, platform, preset

@@ -25,6 +25,7 @@ from reels.plan.schema import Resolved
 
 OUT_W, OUT_H = 1080, 1920
 SCALE_RANGE = (0.1, 1.0)
+CARD_MAX_S = 2.5            # longer full-frame cards lose the speaker's face for too long
 ALPHA_HINTS = ("yuva", "rgba", "bgra", "argb", "abgr", "gbrap", "ya8", "ya16")
 
 
@@ -43,6 +44,9 @@ class Insert:
     # Painted part of the insert as fractions of its canvas (x0, y0, x1, y1), measured from alpha.
     # A 1200x300 canvas may hold a 1050x150 pill; face and caption checks use the paint, not the canvas.
     content: tuple = (0.0, 0.0, 1.0, 1.0)
+    # "overlay": a graphic over the video (alpha, never on a face). "card": a full-frame cutaway that replaces the
+    # picture (title card, paper card); the speaker is not visible under it, so the face rule does not apply.
+    mode: str = "overlay"
 
 
 def output_times(segments: list[Resolved], words: list[Word]) -> dict[str, tuple[float, float]]:
@@ -87,6 +91,16 @@ def resolve(plan: dict, segments: list[Resolved], words: list[Word], total: floa
         if end <= start:
             errors.append(f"{label}: to_word plays before from_word")
             continue
+        mode = ins.get("mode", "overlay")
+        if mode not in ("overlay", "card"):
+            errors.append(f"{label}: mode must be overlay or card")
+            continue
+        if mode == "card":
+            if end - start > CARD_MAX_S:
+                warnings.append(f"{label}: a {end - start:.1f} s card hides the speaker; cards work at {CARD_MAX_S:g} s or less")
+            inserts.append(Insert(iid, f, round(start, 3), round(min(end, total), 3), 0.5, 0.5, 1.0,
+                                  ins.get("reason", ""), mode="card"))
+            continue
         x, y = ins.get("x", 0.5), ins.get("y", 0.5)
         scale = ins.get("scale", 1.0)
         if not (isinstance(x, (int, float)) and isinstance(y, (int, float)) and 0 <= x <= 1 and 0 <= y <= 1):
@@ -125,6 +139,10 @@ def check_files(project_root: Path, inserts: list[Insert], safe_zone: dict | Non
             errors.append(f"insert {ins.id}: {ins.file} has no readable video stream")
             continue
         ins.width, ins.height = int(v["width"]), int(v["height"])
+        if ins.mode == "card":
+            if abs(ins.width / ins.height - OUT_W / OUT_H) > 0.01:
+                errors.append(f"insert {ins.id}: a card must be 9:16 (got {ins.width}x{ins.height})")
+            continue
         if not has_alpha(v.get("pix_fmt")) and v.get("codec_name") != "vp9":
             errors.append(f"insert {ins.id}: {ins.file} has no alpha channel (pix_fmt {v.get('pix_fmt')}); it "
                           "would cover the video with a solid box. Render it as ProRes 4444 .mov")
@@ -182,6 +200,8 @@ def face_hits(inserts: list[Insert], faces_out: list[tuple[float, tuple]]) -> li
     """
     out = []
     for ins in inserts:
+        if ins.mode == "card":
+            continue
         rect = painted_rect(ins)
         for t, f in faces_out:
             if ins.start <= t <= ins.end and touches_face(rect, f):

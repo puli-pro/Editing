@@ -1,0 +1,44 @@
+<!doctype html>
+<!--
+  section-chip: "01 · MONO AUDIO", the numbered label that opens each tip (mode: overlay, placed off the face).
+  A purple number tile docked to an off-white label, set in Inter with wide caps tracking for the label (it reads
+  as a heading, not a caption). Slides 24 px in on the reference's ease, holds, and fades. Pure CSS, offline.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Inter"; font-weight: 600; src: url("Inter-SemiBold.ttf"); }
+  @font-face { font-family: "Noto Sans Telugu"; font-weight: 600; src: url("NotoSansTelugu-SemiBold.ttf"); }
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: {{WIDTH}}px; height: {{HEIGHT}}px; overflow: hidden; }
+  .chip {
+    position: absolute; left: 50%; top: 50%; display: flex; align-items: stretch; gap: 0;
+    transform: translate(calc(-50% - 24px), -50%); opacity: 0;
+    filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .32));
+    animation: in .45s cubic-bezier(.22, 1, .36, 1) .02s forwards, out .25s ease-in {{LEAVE_AT}}s forwards;
+  }
+  .num {
+    display: grid; place-items: center; min-width: 132px; padding: 0 26px;
+    background: {{PURPLE}}; color: {{OFFWHITE}}; border-radius: 30px 0 0 30px;
+    font: 600 78px/1 "Inter", sans-serif; letter-spacing: -0.04em; font-variant-numeric: tabular-nums;
+  }
+  .label {
+    display: flex; align-items: center; padding: 34px 46px 34px 36px;
+    background: {{OFFWHITE}}; color: {{INK}}; border-radius: 0 30px 30px 0;
+    font: 600 62px/1 "Inter", "Noto Sans Telugu", sans-serif; letter-spacing: 0.06em; text-transform: uppercase;
+    white-space: nowrap;
+  }
+  @keyframes in { to { opacity: 1; transform: translate(-50%, -50%); } }
+  @keyframes out { to { opacity: 0; transform: translate(-50%, -50%) scale(.97); } }
+</style>
+</head>
+<body>
+  <div id="root" data-composition-id="section-chip" data-start="0" data-duration="{{DURATION}}"
+       data-width="{{WIDTH}}" data-height="{{HEIGHT}}" data-no-timeline>
+    <div class="chip clip" data-start="0" data-duration="{{DURATION}}" data-track-index="0">
+      <span class="num">{{NUMBER}}</span><span class="label">{{TEXT}}</span>
+    </div>
+  </div>
+</body>
+</html>

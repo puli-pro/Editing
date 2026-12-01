@@ -22,7 +22,10 @@ from pathlib import Path
 from reels.paths import find_repo_root
 from reels.project import Project, ProjectError
 
-FONTS = ("Montserrat-ExtraBold.ttf", "NotoSansTelugu-Bold.ttf")
+FONTS = ("Montserrat-ExtraBold.ttf", "NotoSansTelugu-Bold.ttf", "Inter-SemiBold.ttf", "NotoSansTelugu-SemiBold.ttf",
+         "InstrumentSerif-Italic.ttf")
+# Brand tokens from the creative reference (docs/creative-direction.md), filled into every template.
+BRAND = {"PAPER": "#E6E6E3", "INK": "#0B0B0C", "PURPLE": "#491AB1", "PURPLE_LIGHT": "#7B5CFF", "OFFWHITE": "#F4F4F5"}
 SIZE = (1200, 300)            # rendered size; the plan's `scale` sets its size in the reel
 TAIL_S = 0.25                 # the leave animation finishes just after the last word
 
@@ -58,8 +61,28 @@ def fill(template: str, values: dict[str, str]) -> str:
     return out
 
 
+def template_meta(path: Path) -> dict:
+    """hyperframes/templates/<name>/template.json: size, mode (overlay | card). Defaults: the follow chip."""
+    import json
+
+    meta = {"size": list(SIZE), "mode": "overlay"}
+    if path.exists():
+        meta.update(json.loads(path.read_text(encoding="utf-8")))
+    return meta
+
+
+def word_spans(text: str, emph: str | None, stagger: float = 0.12) -> str:
+    """Each word its own span with a staggered entrance; the emphasised word in the serif accent."""
+    out = []
+    for k, word in enumerate(text.split()):
+        cls = "w emph" if emph and word.strip(".,!?").lower() == emph.lower() else "w"
+        out.append(f'<span class="{cls}" style="animation-delay:{0.08 + k * stagger:.2f}s">{html.escape(word)}</span>')
+    return " ".join(out)
+
+
 def build_insert(slug: str, insert_id: str, template: str = "follow-cta", text: str = "FOLLOW",
-                 accent: str = "#FFD400", duration: float | None = None, compact: bool = False, log=print) -> Path:
+                 accent: str = "#FFD400", duration: float | None = None, compact: bool = False, log=print,
+                 number: str = "", emph: str | None = None) -> Path:
     from reels.ff import ffprobe_json, run
     from reels.plan.inserts import has_alpha
 
@@ -83,22 +106,26 @@ def build_insert(slug: str, insert_id: str, template: str = "follow-cta", text: 
     work.mkdir(parents=True, exist_ok=True)
     for font in FONTS:
         shutil.copy2(repo / "fonts" / font, work / font)
-    values = {"TEXT": html.escape(text), "ACCENT": accent, "WIDTH": str(SIZE[0]), "HEIGHT": str(SIZE[1]),
+    meta = template_meta(src.parent / "template.json")
+    size = meta["size"]
+    values = {**BRAND, "TEXT": html.escape(text), "ACCENT": accent, "WIDTH": str(size[0]), "HEIGHT": str(size[1]),
+              "WORDS_HTML": word_spans(text, emph), "NUMBER": html.escape(number or "01"),
               "DURATION": f"{total:g}", "TAP_AT": f"{min(0.9, total * 0.45):.2f}",
               "LEAVE_AT": f"{max(total - TAIL_S, 0.5):.2f}",
               "DOT": "none" if compact else "grid",
               "PADDING": "26px 46px" if compact else "34px 70px 34px 40px"}
     (work / "index.html").write_text(fill(src.read_text(encoding="utf-8"), values), encoding="utf-8")
 
-    out = project.root / "inserts" / f"{insert_id}.mov"
+    card = meta["mode"] == "card"
+    out = project.root / "inserts" / f"{insert_id}.{'mp4' if card else 'mov'}"   # cards are opaque: no alpha needed
     log(f"insert {insert_id}: {template}, {total:g} s, rendering with HyperFrames")
-    proc = subprocess.run([str(bin_path), "render", "--format", "mov", "--fps", "30", "--output", str(out)],
+    proc = subprocess.run([str(bin_path), "render", "--format", "mp4" if card else "mov", "--fps", "30", "--output", str(out)],
                           cwd=work, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if proc.returncode != 0 or not out.exists():
         tail = "\n".join((proc.stdout + proc.stderr).strip().splitlines()[-12:])
         raise ProjectError(f"HyperFrames render failed:\n{tail}")
     v = next(s for s in ffprobe_json(out)["streams"] if s.get("codec_type") == "video")
-    if not has_alpha(v.get("pix_fmt")):
+    if not card and not has_alpha(v.get("pix_fmt")):
         raise ProjectError(f"{out.name} has no alpha (pix_fmt {v.get('pix_fmt')}); the page background must stay unpainted")
     log(f"insert {insert_id}: {out} ({v['width']}x{v['height']}, {v.get('pix_fmt')})")
     return out

@@ -4,7 +4,7 @@
   Filled by `reels insert` ({{...}} placeholders). Pure CSS animation, so HyperFrames renders it
   offline (no GSAP download). Transparent page: only the button is painted.
   Why these choices:
-  - white pill + dark text reads on any footage without a backing box; one accent dot carries the brand colour
+  - off-white pill + ink text (the creative reference's tokens) reads on any footage; the purple plus carries the brand
   - pop from 86% with a small overshoot, then one "tap" at ~45%: says "press this" without looping
   - no platform logo or icon: the creator's own words do the asking
   - compact mode (no dot, tighter padding) gives the words most of a narrow gap beside a close-up face
@@ -13,16 +13,16 @@
 <head>
 <meta charset="utf-8">
 <style>
-  @font-face { font-family: "Montserrat"; font-weight: 800; src: url("Montserrat-ExtraBold.ttf"); }
-  @font-face { font-family: "Noto Sans Telugu"; font-weight: 700; src: url("NotoSansTelugu-Bold.ttf"); }
+  @font-face { font-family: "Inter"; font-weight: 600; src: url("Inter-SemiBold.ttf"); }
+  @font-face { font-family: "Noto Sans Telugu"; font-weight: 600; src: url("NotoSansTelugu-SemiBold.ttf"); }
   html, body { margin: 0; background: transparent; }
   #root { position: relative; width: {{WIDTH}}px; height: {{HEIGHT}}px; overflow: hidden; }
   .pill {
     position: absolute; left: 50%; top: 50%;
     display: flex; align-items: center; gap: 34px;
     padding: {{PADDING}};
-    background: #FFFFFF; color: #111111; border-radius: 999px;
-    font: 800 76px/1 "Montserrat", "Noto Sans Telugu", sans-serif; letter-spacing: 0.02em;
+    background: {{OFFWHITE}}; color: {{INK}}; border-radius: 999px;
+    font: 600 76px/1 "Inter", "Noto Sans Telugu", sans-serif; letter-spacing: -0.02em;
     white-space: nowrap;
     border: 3px solid rgba(0, 0, 0, 0.12);          /* keeps the white edge on pale walls */
     box-shadow: 0 8px 0 rgba(0, 0, 0, 0.22), 0 14px 36px rgba(0, 0, 0, 0.38);
@@ -33,10 +33,10 @@
       leave 0.25s ease-in {{LEAVE_AT}}s forwards;
   }
   .dot {
-    width: 78px; height: 78px; border-radius: 50%; background: {{ACCENT}}; flex: none;
+    width: 78px; height: 78px; border-radius: 50%; background: {{PURPLE}}; flex: none;
     display: {{DOT}}; place-items: center;
   }
-  .dot::before, .dot::after { content: ""; position: absolute; background: #111111; border-radius: 4px; }
+  .dot::before, .dot::after { content: ""; position: absolute; background: {{OFFWHITE}}; border-radius: 4px; }
   .dot::before { width: 36px; height: 9px; }
   .dot::after { width: 9px; height: 36px; }
   .dot { position: relative; }

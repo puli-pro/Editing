@@ -28,13 +28,17 @@ captions:
   font_latin: {file: Inter-SemiBold.ttf, family: "Inter SemiBold"}
   font_telugu: {file: NotoSansTelugu-SemiBold.ttf, family: "Noto Sans Telugu SemiBold"}
   position: lower-third
+  suppress_during_inserts: true           # full-frame cards carry their own words
 brand:
   purple: "#491AB1"                       # beats, chips, title-card accents (not caption text: too dark on video)
   purple_light: "#7B5CFF"
   paper: "#E6E6E3"                        # full-screen cards: light grey paper, black type
   ink: "#0B0B0C"
   serif_moments: {file: InstrumentSerif-Italic.ttf, family: "Instrument Serif"}   # title cards, one word of emphasis
+sfx:                                      # "a sound on every move": graphics and cards, not every cut
+  kit: crisp                              # sfx/crisp, an Earshot render (MIT, outputs free for any use)
+  level_db: -4
+  auto: {insert_in: pop, card_in: whoosh.short, punch_in: none}
 audio:
-  music: "-18 dB under the voice (Phase 6 mix)"
-  sfx: "a sound on every move (Phase 6)"
+  music: "a licensed bed 18 dB under the voice (plan music.gain_db -18)"
 ending: loop

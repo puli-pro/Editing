@@ -367,3 +367,58 @@ def check_insert_faces(render_info: dict, face_boxes: list) -> list[Finding]:
             found.append(Finding("insert on face", "pass",
                                  f"insert {ins['id']} clear of faces ({len(near)} face samples in its window)"))
     return found
+
+
+# --- sound effects -----------------------------------------------------------------------------
+
+SFX_TOLERANCE_S = 1 / 30        # Phase 6 exit test: every cue within one frame of its word, cut or insert
+
+
+def sfx_landing(samples, rate: int, cue: dict) -> float | None:
+    """Where a cue's sound actually lands in the stem: its onset (first rise above 10% of its local peak) or,
+    for peak-aligned sounds (whooshes), its loudest point. None if the window is silent."""
+    import numpy as np
+
+    lo = max(int((cue["start"] - 0.02) * rate), 0)
+    hi = min(int((cue["time"] + (0.6 if cue.get("align") == "peak" else 0.15)) * rate), len(samples))
+    if hi - lo < 16:
+        return None
+    win = np.abs(samples[lo:hi])
+    env = np.convolve(win, np.ones(48) / 48, mode="same")          # 1 ms at 48 kHz: tracks the attack, not the cycles
+    if env.max() <= 1e-4:
+        return None
+    if cue.get("align") == "peak":
+        return (lo + int(np.argmax(env))) / rate
+    return (lo + int(np.argmax(env > 0.1 * env.max()))) / rate
+
+
+def check_sfx_timing(render_info: dict) -> list[Finding]:
+    """Re-measure every cue in the SFX stem the render mixed, against the moment it was meant to land on."""
+    import wave
+
+    import numpy as np
+
+    cues = render_info.get("sfx") or []
+    stem = render_info.get("sfx_stem")
+    if not cues:
+        return []
+    if not stem or not Path(stem).exists():
+        return [Finding("sfx timing", "warn", "render recorded SFX cues but its stem is gone; timing not checked")]
+    with wave.open(stem) as w:
+        rate, ch = w.getframerate(), w.getnchannels()
+        x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
+    x = x.reshape(-1, ch).mean(axis=1) if ch > 1 else x
+    errors = []
+    for c in cues:
+        got = sfx_landing(x, rate, c)
+        if got is None or c["start"] < 0:                           # a sound cut by the reel's start is not measured
+            continue
+        errors.append((abs(got - c["time"]), c["id"], got))
+    late = [e for e in errors if e[0] > SFX_TOLERANCE_S]
+    worst = max((e[0] for e in errors), default=0.0)
+    if late:
+        e = max(late)
+        return [Finding("sfx timing", "fail", f"{len(late)} of {len(errors)} sound(s) miss their moment by more than one "
+                        f"frame (worst {e[1]}: {e[0] * 1000:.0f} ms)", {"worst_ms": round(worst * 1000, 1)})]
+    return [Finding("sfx timing", "pass", f"all {len(errors)} sound(s) land within one frame "
+                    f"(worst {worst * 1000:.0f} ms)", {"worst_ms": round(worst * 1000, 1)})]

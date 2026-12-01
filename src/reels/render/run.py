@@ -51,12 +51,13 @@ def _nvenc_available(repo: Path) -> bool:
     return bool(json.loads(platform_file.read_text(encoding="utf-8")).get("nvenc"))
 
 
-def _measure_loudness(inputs: list[str], segments, work: Path, target: dict) -> str:
-    """Two-pass loudnorm: measure the cut's audio, then normalise linearly to the target."""
+def _measure_loudness(inputs: list[str], segments, work: Path, target: dict, mix: dict | None = None) -> str:
+    """Two-pass loudnorm: measure the finished mix (voice, music, SFX), then normalise linearly to the target."""
     i, tp = target.get("integrated_lufs", -14), target.get("true_peak_dbtp", -1)
     graph = work / "loudness_pass1.txt"
-    graph.write_text(audio_only_graph(segments).rstrip("\n") +
-                     f";\n[acat]loudnorm=I={i}:TP={tp}:LRA=11:print_format=json[aout]\n", encoding="utf-8")
+    audio_graph, label = audio_only_graph(segments, mix)
+    graph.write_text(audio_graph.rstrip("\n") +
+                     f";\n[{label}]loudnorm=I={i}:TP={tp}:LRA=11:print_format=json[aout]\n", encoding="utf-8")
     log = run([tool("ffmpeg"), "-hide_banner", "-nostats", *inputs, "-/filter_complex", graph.name,
                "-map", "[aout]", "-f", "null", "-"], cwd=work)
     m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", log, re.DOTALL)
@@ -66,6 +67,13 @@ def _measure_loudness(inputs: list[str], segments, work: Path, target: dict) -> 
     return (f"loudnorm=I={i}:TP={tp}:LRA=11:measured_I={data['input_i']}:measured_TP={data['input_tp']}:"
             f"measured_LRA={data['input_lra']}:measured_thresh={data['input_thresh']}:"
             f"offset={data['target_offset']}:linear=true")
+
+
+def _quiet_windows(caps: dict, preset: dict, inserts: list) -> list[tuple[float, float]]:
+    """Caption-free windows: full-frame cards while `suppress_during_inserts` is on (plan, else preset; default on)."""
+    pc = preset.get("captions") or {}
+    on = caps.get("suppress_during_inserts", pc.get("suppress_during_inserts", True))
+    return [(i.start, i.end) for i in inserts if on and getattr(i, "mode", "overlay") == "card"]
 
 
 def _refuse_inserts_on_faces(inserts, segments, crops, faces, probes, platform) -> None:
@@ -160,7 +168,8 @@ def run_render(slug: str, final: bool, log=print) -> Path:
         ass = build_ass(segments, load_words(project), overrides_map(plan), preset, platform, mode=mode,
                         y_offset=int(patch.get("caption_y_px", 0)),
                         glossary=tuple(str(g) for g in project.brief().get("glossary") or []),
-                        backing=bool(patch.get("caption_backing")))
+                        backing=bool(patch.get("caption_backing")),
+                        quiet=_quiet_windows(caps, preset, result.inserts))
         ass_name = "captions.ass"
         (work / ass_name).write_text(ass, encoding="utf-8")
     # Relative, forward-slash paths keep Windows drive colons out of the filter string.
@@ -174,20 +183,36 @@ def run_render(slug: str, final: bool, log=print) -> Path:
         except ValueError:            # another drive
             return path
     inputs = segment_inputs(segments, {name: short(path) for name, path in sources.items()})
-    loudnorm = _measure_loudness(inputs, segments, work, platform.get("loudness") or {})
+    insert_inputs = [arg for ins in result.inserts for arg in ("-i", short(str(project.root / ins.file)))]
+    # Audio extras go after the inserts: the SFX stem (all cues pre-mixed) and the licensed music bed (looped).
+    from reels.plan.sfx import build_stem
+
+    stem = build_stem(result.sfx, result.duration, work)
+    audio_inputs = (["-i", stem.name] if stem else []) + (
+        ["-stream_loop", "-1", "-i", short(str(repo / result.music["file"]))] if result.music else [])
+    voice_target = float((platform.get("loudness") or {}).get("integrated_lufs", -14))
+
+    def mix_for(first_extra: int) -> dict | None:
+        if not stem and not result.music:
+            return None
+        music = {**result.music, "idx": first_extra + (1 if stem else 0)} if result.music else None
+        return {"duration": result.duration, "sfx_idx": first_extra if stem else None, "music": music,
+                "voice_target_lufs": voice_target}
+
+    loudnorm = _measure_loudness(inputs + audio_inputs, segments, work, platform.get("loudness") or {},
+                                 mix_for(len(segments)))
     if patch.get("gain_db"):
         loudnorm += f",volume={float(patch['gain_db']):+.2f}dB"
     graph = work / "graph.txt"
     default_push = float((preset.get("punch_in") or {}).get("push_in") or 1.0)
     pushes = [s.push or default_push for s in segments]
-    graph.write_text(filtergraph(segments, crops, ass_name, fonts_rel, loudnorm, result.inserts, pushes),
-                     encoding="utf-8")
-    insert_inputs = [arg for ins in result.inserts for arg in ("-i", short(str(project.root / ins.file)))]
+    graph.write_text(filtergraph(segments, crops, ass_name, fonts_rel, loudnorm, result.inserts, pushes,
+                                 mix_for(len(segments) + len(result.inserts))), encoding="utf-8")
 
     nvenc = _nvenc_available(repo)
     max_mbps = int(((platform.get("output") or {}).get("bitrate_mbps") or [8, 16])[-1])
     tmp_out = work / "out.mp4"
-    run([tool("ffmpeg"), "-y", "-hide_banner", "-nostats", "-v", "error", *inputs, *insert_inputs,
+    run([tool("ffmpeg"), "-y", "-hide_banner", "-nostats", "-v", "error", *inputs, *insert_inputs, *audio_inputs,
          "-/filter_complex", graph.name,
          "-map", "[vout]", "-map", "[aout]", *encoder_args(final, nvenc, max_mbps), tmp_out.name], cwd=work)
     shutil.move(str(tmp_out), out_path)
@@ -198,6 +223,11 @@ def run_render(slug: str, final: bool, log=print) -> Path:
         "duration": round(result.duration, 3), "loudnorm": loudnorm, "platform": plan.get("platform"),
         "work_dir": str(work), "captions_ass": str(work / ass_name) if ass_name else None,
         "qa_patch": patch or None,
+        "sfx": [{"id": c.id, "sound": c.sound, "time": c.time, "start": c.start, "file": c.file, "gain_db": c.gain_db,
+                 "align": c.align}
+                for c in result.sfx],
+        "sfx_stem": str(stem) if stem else None,
+        "music": result.music,
         "inserts": [{"id": i.id, "file": i.file, "start": i.start, "end": i.end, "box": list(box(i)),
                      "painted": list(painted_rect(i))}
                     for i in result.inserts],

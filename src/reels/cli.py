@@ -86,6 +86,8 @@ def _build_parser() -> argparse.ArgumentParser:
     ins.add_argument("--accent", default=None, help="Hex colour (default: the plan preset's accent)")
     ins.add_argument("--duration", type=float, default=None, help="Seconds (default: the plan's word window)")
     ins.add_argument("--compact", action="store_true", help="No icon, tighter padding: bigger words in a narrow gap")
+    ins.add_argument("--number", default="", help="section-chip: the number shown (01, 02 ...)")
+    ins.add_argument("--emph", default=None, help="hook-card: the one word set in the serif accent")
     slug_cmd("cutout", PLANNED["cutout"][1])
 
     plan = sub.add_parser("plan", help="Edit plan tools")
@@ -216,7 +218,7 @@ def _qa(args: argparse.Namespace) -> int:
         return 1
     marks = {"pass": "ok  ", "warn": "WARN", "fail": "FAIL"}
     for f in report["findings"]:
-        if f["level"] != "pass" or f["check"] in ("loudness", "caption sync", "safe zone", "face overlap", "insert on face"):
+        if f["level"] != "pass" or f["check"] in ("loudness", "caption sync", "safe zone", "face overlap", "insert on face", "sfx timing"):
             print(f"  {marks[f['level']]}  {f['check']:<13} {f['message']}")
     if report.get("qa_patch"):
         print(f"  patch in effect: { {k: v for k, v in report['qa_patch'].items() if k not in ('reasons', 'plan_sha256')} }")
@@ -341,7 +343,8 @@ def _insert(args: argparse.Namespace) -> int:
             plan = json.loads(project.plan_path.read_text(encoding="utf-8")) if project.plan_path.exists() else {}
             preset = find_repo_root() / "presets" / f"{plan.get('preset', 'clean-punch')}.yaml"
             accent = ((load_yaml(preset).get("captions") or {}).get("accent") if preset.exists() else None) or "#FFD400"
-        build_insert(args.slug, args.id, args.template, args.text, accent, args.duration, args.compact)
+        build_insert(args.slug, args.id, args.template, args.text, accent, args.duration, args.compact,
+                     number=args.number, emph=args.emph)
     except ProjectError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

@@ -53,3 +53,7 @@ audio:
   sfx: a sound on every move (Phase 6)
 ending: loop
 source: 'refs/santosh-after (measured: 12 cuts, median shot 2.5 s)'
+sfx:
+  kit: crisp
+  level_db: -4
+  auto: {insert_in: pop, card_in: whoosh.short, punch_in: none}

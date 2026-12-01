@@ -1,1 +1,2 @@
 file,source_url,licence,commercial_use,attribution_required,added
+crisp/*.wav (64 takes; rendered from sfx/kit.json, lock in crisp/kit.lock.json),https://github.com/Leonxlnx/earshot (earshot 1.0.0),Earshot output: free for any use incl. commercial; tool MIT; source recordings public domain / CC0,yes,no,2026-12-01

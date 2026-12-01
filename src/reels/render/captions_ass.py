@@ -157,7 +157,8 @@ def caption_text(raw: str, mode: str, glossary: tuple[str, ...] = ()) -> str:
 
 def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, str], preset: dict,
               platform: dict, width: int = 1080, height: int = 1920, mode: str = "english",
-              y_offset: int = 0, glossary: tuple[str, ...] = (), backing: bool = False) -> str:
+              y_offset: int = 0, glossary: tuple[str, ...] = (), backing: bool = False,
+              quiet: list[tuple[float, float]] | None = None) -> str:
     cap = preset.get("captions") or {}
     per_card = int(cap.get("words_per_card", [1, 3])[-1] if isinstance(cap.get("words_per_card"), list)
                    else cap.get("words_per_card", 3))
@@ -231,6 +232,9 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
                 if style == "Telugu" and not is_telugu(w.text):
                     text = f"{{\\fn{latin_font}}}{text}{{\\fn{telugu_font}}}"
                 parts.append(f"{{\\c{accent_tag}}}{text}{{\\c{white_tag}}}" if w is active else text)
+            if quiet and any(q0 < t1 and t0 < q1 for q0, q1 in quiet):
+                # suppress_during_inserts: a full-frame card carries the words itself; captions on top read twice.
+                continue
             lead = pop if wi == 0 else ""
             events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{lead}{' '.join(parts)}")
     return "\n".join(head + events) + "\n"

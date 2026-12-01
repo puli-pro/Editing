@@ -60,6 +60,8 @@ def insert_chains(inserts: list, first_input: int, base: str = "vcat") -> tuple[
     for k, ins in enumerate(inserts):
         x, y, w, h = box(ins)
         out = f"vins{k}"
+        if getattr(ins, "mode", "overlay") == "card":
+            x, y, w, h = 0, 0, OUT_W, OUT_H
         chains.append(f"[{first_input + k}:v]format=yuva420p,scale={w}:{h}:flags=lanczos,"
                       f"setpts=PTS-STARTPTS+{ins.start:.4f}/TB[ins{k}]")
         chains.append(f"[{label}][ins{k}]overlay=x={x}:y={y}:eof_action=pass:"
@@ -81,8 +83,43 @@ def push_chain(push: float, frames: int) -> str:
             f"y='ih*{FACE_TARGET_Y}-(ih/zoom*{FACE_TARGET_Y})':s={OUT_W}x{OUT_H}:fps={FPS}")
 
 
+def mix_chain(duration: float, sfx_idx: int | None = None, music: dict | None = None,
+              voice_target_lufs: float = -14.0) -> tuple[list[str], str]:
+    """Voice ([acat]) + music bed + SFX stem -> one label, ready for the two-pass loudnorm.
+
+    music: {"idx": input index, "gain_db": level relative to the voice target, "duck": bool}. The bed is levelled
+    to voice target + gain_db (the reference: 18 dB under the voice), faded in and out, and ducked under speech.
+    amix normalize=0: inputs keep their levels instead of being divided by the input count.
+    """
+    if sfx_idx is None and not music:
+        return [], "acat"
+    chains, mixed = [], []
+    if music and music.get("duck", True):
+        chains.append("[acat]asplit=2[vox][key]")
+    else:
+        chains.append("[acat]anull[vox]")
+    mixed.append("[vox]")
+    if music:
+        target = voice_target_lufs + music["gain_db"]
+        chains.append(f"[{music['idx']}:a]aformat=sample_rates=48000:channel_layouts=stereo,atrim=duration={duration:.4f},"
+                      f"asetpts=PTS-STARTPTS,loudnorm=I={target:.1f}:TP={min(target + 12, -2):.1f}:LRA=11,"
+                      f"aresample=48000,afade=t=in:d=0.6,afade=t=out:st={max(duration - 1.2, 0):.4f}:d=1.2[mus]")
+        if music.get("duck", True):
+            chains.append("[mus][key]sidechaincompress=threshold=0.03:ratio=4:attack=20:release=350[musd]")
+            mixed.append("[musd]")
+        else:
+            mixed.append("[mus]")
+    if sfx_idx is not None:
+        chains.append(f"[{sfx_idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,atrim=duration={duration:.4f},"
+                      f"asetpts=PTS-STARTPTS[sfxa]")
+        mixed.append("[sfxa]")
+    chains.append(f"{''.join(mixed)}amix=inputs={len(mixed)}:normalize=0:duration=first[amix]")
+    return chains, "amix"
+
+
 def filtergraph(segments: list[Resolved], crops: list[Crop], ass_name: str | None, fonts_dir: str | None,
-                loudnorm: str, inserts: list | None = None, pushes: list[float] | None = None) -> str:
+                loudnorm: str, inserts: list | None = None, pushes: list[float] | None = None,
+                mix: dict | None = None) -> str:
     chains = []
     for k, (s, c) in enumerate(zip(segments, crops)):
         d = s.duration
@@ -105,11 +142,20 @@ def filtergraph(segments: list[Resolved], crops: list[Crop], ass_name: str | Non
         chains.append(f"[{video}]ass=filename={ass_name}{fonts}:shaping=complex[vout]")
     else:
         chains.append(f"[{video}]null[vout]")
-    chains.append(f"[acat]{loudnorm},aresample=48000[aout]")
+    audio_chains, audio = mix_chain(**(mix or {"duration": 0}))
+    chains += audio_chains
+    chains.append(f"[{audio}]{loudnorm},aresample=48000[aout]")
     return ";\n".join(chains) + "\n"
 
 
-def audio_only_graph(segments: list[Resolved]) -> str:
+def audio_only_graph(segments: list[Resolved], mix: dict | None = None) -> tuple[str, str]:
+    """Returns (graph, label of the audio to measure)."""
+    graph = _audio_concat(segments)
+    audio_chains, audio = mix_chain(**(mix or {"duration": 0}))
+    return ";\n".join([graph.rstrip("\n"), *audio_chains]) + "\n", audio
+
+
+def _audio_concat(segments: list[Resolved]) -> str:
     """Pass 1 of two-pass loudnorm: the same audio chain, measured, no video."""
     chains = []
     for k, s in enumerate(segments):
