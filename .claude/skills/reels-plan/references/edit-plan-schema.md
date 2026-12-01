@@ -29,6 +29,9 @@
 | `captions.words_per_card` | 1-4 |
 | `captions.mode` | `te-mixed` (te-en default), `tenglish` (tenglish default: Telugu in Latin letters, English words spelled as English), `te-script`, or `english` (English speech only). Plan beats the brief's `caption_mode`, which beats the language default |
 | `inserts` | optional list of animated overlays: `{"id", "file": "inserts/<name>.mov", "from_word", "to_word", "x", "y", "scale", "reason"}`. Words must be kept in the reel; the insert plays from the first word's start to the last word's end. `x`, `y` = centre as a share of the frame (0-1); `scale` = width as a share of the frame (0.1-1.0). The file needs an alpha channel (ProRes 4444 .mov). Inserts sit under the captions |
+| `inserts[].mode` | `overlay` (default: a graphic over the video, never on a face) or `card` (a full-frame cutaway such as the hook card; x/y/scale ignored; keep it ≤ 2.5 s). Captions are hidden during cards while `captions.suppress_during_inserts` is on (editorial default) |
+| `sfx` | optional list `{"id", "sound": "<kit role>", "at_word" \| "at_cut" \| "at_insert": ..., "gain_db": -24..6, "reason"}`. Roles: tick, tick.crisp, tock, hit, land, land.light, pop, whoosh.short, whoosh.long, drop, key, click, click.confirm, snap, bell, text. The preset's `sfx.auto` already sounds every insert (pop) and card (whoosh); add explicit cues only for words that earn one. `"sfx_auto": false` turns the rules off |
+| `music` | optional `{"file": "music/<name>", "gain_db": -18, "duck": true, "reason"}`. Needs a row in `music/LICENSES.csv` (commercial use, this platform) or validation fails |
 | `word_overrides` | `{word_id: {"text": ..., "was": ...}}` or a plain string: caption spelling fixes. `"text": ""` hides the word (e.g. two misheard words become one: "background" + ""). Never edit words.json |
 
 Validation errors: unknown word ID, words from two takes in one segment, reversed range, zoom out of range,

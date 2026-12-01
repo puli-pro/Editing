@@ -16,21 +16,24 @@ description: Defines and applies the look of a 9:16 reel for any language or foo
 7. **Inserts never cover a face or hair, on any video.** The render refuses an insert on a face and prints a free spot (x, y and, if needed, a smaller scale); QA re-checks it (`insert on face`). Never override this: if nothing fits, use shorter text, other words (a wider shot), or no insert.
 
 ## What exists now
-- **Presets** (`presets/README.md` has the table): `clean-punch` (default: 1-3 upper-case words, pop, `#FFD400`), `high-energy` (1-2 larger words, hold ≤ 5 s, zoom 1.15-1.30, `#B6FF00`), `calm-story` (3-4 smaller words as spoken, no pop, hold ≤ 10 s, eased 8% push-in, `#FFB547`). All drafts.
-- **Switching preset** = set the plan's `preset`. The look changes at once; the cut rhythm does not. Run `plan validate`: pacing warnings against the new hold limit mean the plan needs re-cutting (reels-edit) before the new preset really fits.
+- **Presets** (table in `presets/README.md`): `editorial` (default: Inter SemiBold + Noto Sans Telugu SemiBold, 1-2 words, sentence case, soft shadow, `#9F87FF`, zoom 1.04-1.08), `santosh-inspired` (draft, rhythm measured from the reference), `calm-story` (3-4 words, eased 8% push-in, `#B4A0FF`), `high-energy`, `clean-punch` (classic upper case + yellow; dated, keep for old projects).
+- **Switching preset** = set the plan's `preset`. The look changes at once; the cut rhythm does not: pacing warnings against the new hold limit mean a re-cut (reels-edit).
 - **Caption modes** (plan `captions.mode`): `te-mixed`, `tenglish`, `te-script`, `english`. Parameters: [references/captions.md](references/captions.md).
 - **Backing box** for low contrast comes from `reels qa --fix`, never by hand.
-- **Inserts** (titles, follow buttons, app screens): any transparent video in the project's `inserts/` folder, placed with the plan's `inserts` list on word IDs (schema: reels-plan's `references/edit-plan-schema.md`). Validation checks the file exists, has alpha, is not invisible, and fits the frame; it warns outside the safe zone. Make one with `uv run reels insert <slug> <id> --template follow-cta --text "FOLLOW"` (HyperFrames, about 25 s) (add `--compact` beside a tight close-up: no icon, bigger words in a narrow gap) or delegate to the `insert-builder` subagent (one insert per spawn). Placement is measured on the painted pixels, not the transparent canvas.
+- **Slow push-in**: segment `push` (1.0-1.15) or the preset's `punch_in.push_in`.
+- **Inserts** on word IDs (`inserts/` folder, plan `inserts`): `overlay` graphics (alpha, never on a face; the render prints a free spot) or full-frame `card`s (captions hidden during them). Make one with `uv run reels insert <slug> <id> --template <name>` (HyperFrames, about 25 s) or the `insert-builder` subagent. Templates in `hyperframes/templates/`: `hook-card` (paper card, `--emph` word in Instrument Serif), `section-chip` (`--number 01 --text "MONO AUDIO"`), `follow-cta` (`--compact` beside a close-up).
+- **Sound**: the preset's `sfx` block (kit `crisp`; `auto`: pop on graphics, whoosh on cards, nothing on plain cuts) plus plan `sfx` cues on words; QA `sfx timing` must pass. Music only from `music/` with a licence row, 18 dB under the voice.
+- **Match a reel the user likes**: Reference Intelligence, [references/reference-analysis.md](references/reference-analysis.md) (`reels refs analyze | sheet | aggregate | promote`, `ref-analyst` subagent).
 
 ## Script and language limits (check before promising a look)
 | Captions in | Status |
 |---|---|
-| Latin (English, Tenglish) | Montserrat ExtraBold: works |
-| Telugu script | Noto Sans Telugu Bold with the complex shaper: works |
-| Devanagari (Hindi) and any other script | **No bundled font, so not supported.** Adding one needs an OFL font file, its licence text, a `LICENSES.csv` row, a style in `captions_ass.py` and a golden shaping test: a Phase 5 task, not a quick tweak |
+| Latin (English, Tenglish) | Inter SemiBold (editorial) or Montserrat ExtraBold (classic): works |
+| Telugu script | Noto Sans Telugu SemiBold / Bold with the complex shaper: works |
+| Devanagari (Hindi) and any other script | **No bundled font, so not supported.** Needs an OFL font, its licence text, a `LICENSES.csv` row, a preset font entry and a golden shaping test |
 
 ## Not built yet (say so, do not fake it)
-Slow push-in motion (Phase 5, later step), SFX (Phase 6); `reels refs` reference analysis (Phase 5); background cutout (Phase 7). Those commands exit with code 2 and name their phase.
+Speed ramps and transitions (later); spec chip and UI breadcrumb templates (follow-up); text behind the head and background cutout (Phase 7 matte). Those commands exit with code 2 and name their phase.
 
 ## Steps
 1. Read the brief (`tone`, `goal`) and `presets/`. Ask only what changes the look.

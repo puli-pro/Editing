@@ -11,7 +11,7 @@ Durations are estimates. Full detail: [plan.md](plan.md), "Phased build plan".
 | 3 | Editing checks, QA loop, approval hooks | **Done** |
 | 4 | Three core skills complete, with trigger tests | **Built; trigger rate not yet measured** (see Phase 4) |
 | 5 | Styles, motion graphics, Reference Intelligence v1 | **Built; awaiting your review** |
-| 6 | Sound effects and advanced effects | Not started |
+| 6 | Sound effects and advanced effects | **In progress**: built, demo pending |
 | 7 | Background removal (GPU matting) | Not started |
 | 8 | `/reels-learn` and hardening | Not started |
 
