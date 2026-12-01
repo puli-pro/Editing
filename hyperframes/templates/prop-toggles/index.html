@@ -1,0 +1,58 @@
+<!doctype html>
+<!--
+  prop-toggles: tiles for settings or states (Wi-Fi, Bluetooth, location, notifications) switching on their word.
+  Why: "turn off Wi-Fi scanning and Bluetooth scanning" is a physical act; a red strike and an OFF badge on the word
+  makes it one. Red/green are kept: they are what a phone shows.
+  Filled by `reels insert` (builder "toggles" in src/reels/render/devices_html.py writes BODY_HTML and the word-timed
+  DEVICE_CSS). Theme tokens come from `reels look`: THEME_ACCENT (light), DEEP / DEEP_2 (the hue's deep tones),
+  ON_DEEP (ink that reads on DEEP), PANEL (UI white tinted to the footage), INK. Pure CSS animation: renders offline.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Inter"; font-weight: 600; src: url("Inter-SemiBold.ttf"); }
+  @font-face { font-family: "Display"; font-weight: 800; src: url("Montserrat-ExtraBold.ttf"); }
+  @font-face { font-family: "Serif"; font-style: italic; src: url("InstrumentSerif-Italic.ttf"); }
+  @font-face { font-family: "Noto Sans Telugu"; font-weight: 600; src: url("NotoSansTelugu-SemiBold.ttf"); }
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: {{WIDTH}}px; height: {{HEIGHT}}px; overflow: hidden;
+          font-family: "Inter", "Noto Sans Telugu", sans-serif; -webkit-font-smoothing: antialiased; }
+  .layer { position: absolute; inset: 0; }
+  .ic { display: block; }
+  /* the cursor: white arrow, ink outline, tip at the element's origin */
+  .cur { position: absolute; left: 0; top: 0; width: 88px; height: 88px; margin: -11px 0 0 -18px; opacity: 0; z-index: 9;
+         color: #FFFFFF; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .45)); }
+  .cur .ic { width: 100%; height: 100%; }
+  .cur .ic path { stroke: #0B0B0C; stroke-width: 1.3; }
+  @keyframes gone { to { opacity: 0; } }
+  @keyframes come { to { opacity: 1; transform: none; } }
+  .row { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; gap: 72px; }
+  .tl { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .face { position: relative; width: 196px; height: 196px; border-radius: 54px; display: grid; place-items: center;
+          background: {{PANEL}}; color: {{INK}}; box-shadow: 0 18px 40px rgba(0, 0, 0, .35), inset 0 -6px 0 rgba(0, 0, 0, .06); }
+  .face .ic { width: 100px; height: 100px; }
+  .slash { position: absolute; left: 36px; right: 36px; top: 50%; height: 13px; margin-top: -6px; border-radius: 7px;
+           background: #FF3B30; box-shadow: 0 0 0 6px {{PANEL}}; transform-origin: 0 50%; transform: rotate(-45deg) scaleX(0); }
+  .badge { position: relative; height: 42px; min-width: 96px; border-radius: 21px; overflow: hidden;
+           font: 600 26px/42px "Inter"; letter-spacing: .1em; color: #FFFFFF; text-align: center; }
+  .tl.on .badge { background: #34C759; }
+  .tl.off .badge { background: rgba(255, 255, 255, .3); }
+  .b0, .b1 { position: absolute; inset: 0; }
+  .b1 { opacity: 0; transform: translateY(10px); }
+  @keyframes slash { to { transform: rotate(-45deg) scaleX(1); } }
+  @keyframes unslash { to { transform: rotate(-45deg) scaleX(0); } }
+  @keyframes dim { to { opacity: .45; } }
+  @keyframes lit { to { opacity: 1; } }
+  @keyframes badge-off { to { background: #FF3B30; } }
+  @keyframes badge-on { to { background: #34C759; } }
+{{DEVICE_CSS}}
+</style>
+</head>
+<body>
+  <div id="root" data-composition-id="prop-toggles" data-start="0" data-duration="{{DURATION}}"
+       data-width="{{WIDTH}}" data-height="{{HEIGHT}}" data-no-timeline>
+    <div class="layer clip" data-start="0" data-duration="{{DURATION}}" data-track-index="0">{{BODY_HTML}}</div>
+  </div>
+</body>
+</html>

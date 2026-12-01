@@ -156,12 +156,44 @@ class LookTests(unittest.TestCase):
     def test_brand_purple_when_it_reads_off_brand_only_when_it_cannot(self):
         from reels.look import BRAND_FAMILY, decide
 
-        cream = decide([((228, 218, 194), 0.5), ((153, 100, 77), 0.3)], self.frame)
+        cream = decide([((228, 218, 194), 0.5), ((153, 100, 77), 0.3)], self.frame, brand=BRAND_FAMILY)
         self.assertTrue(cream["halo"])                                  # white text on a cream shirt needs it
-        self.assertIn(cream["accent"], BRAND_FAMILY)
+        from reels.look import _hue, _hue_dist, hexrgb
+
+        self.assertLess(min(_hue_dist(_hue(hexrgb(cream["accent"])), _hue(hexrgb(b))) for b in BRAND_FAMILY), 0.03)
         self.assertGreaterEqual(cream["accent_contrast"], 4.5)
-        purple_shirt = decide([((110, 60, 170), 0.6), ((150, 100, 80), 0.4)], self.frame)
-        self.assertNotIn(purple_shirt["accent"], BRAND_FAMILY)          # a purple highlight would vanish
+        purple_shirt = decide([((110, 60, 170), 0.6), ((150, 100, 80), 0.4)], self.frame, brand=BRAND_FAMILY)
+        self.assertGreater(_hue_dist(_hue(hexrgb(purple_shirt["accent"])), _hue(hexrgb("#9F87FF"))), 0.03)
+
+    def test_accent_harmonises_with_the_backdrop_when_no_brand_is_asked(self):
+        from reels.look import _hue, hexrgb, decide
+
+        band = [((228, 218, 194), 0.5), ((153, 100, 77), 0.3)]          # cream shirt, skin
+        grey_wall = decide(band, self.frame, backdrop=(118, 122, 128))   # cool grey wall (the creator's room)
+        h = _hue(hexrgb(grey_wall["accent"])) * 360
+        self.assertTrue(h <= 60 or h >= 345, grey_wall["accent"])       # warm accent against a cool wall
+        self.assertGreaterEqual(grey_wall["accent_contrast"], 4.5)
+        warm_room = decide(band, self.frame, backdrop=(190, 150, 110))
+        h2 = _hue(hexrgb(warm_room["accent"])) * 360
+        self.assertTrue(150 <= h2 <= 280, warm_room["accent"])          # cool accent in a warm room
+
+    def test_theme_carries_one_hue_and_readable_ink(self):
+        from reels.look import _hue, contrast, hexrgb, theme_for
+
+        t = theme_for("#FFB27A", "cool")
+        self.assertLess(abs(_hue(hexrgb(t["deep"])) - _hue(hexrgb("#FFB27A"))), 0.03)
+        self.assertGreaterEqual(contrast(hexrgb(t["on_deep"]), hexrgb(t["deep"])), 3.0)
+
+    def test_vignette_only_on_flat_light(self):
+        import numpy as np
+
+        from reels.look import decide, finish_filter
+
+        flat = np.full((40, 30, 3), 140, np.uint8)
+        self.assertTrue(finish_filter(decide([((30, 30, 30), 1.0)], flat)).startswith(",vignette="))
+        lit = np.full((40, 30, 3), 40, np.uint8)
+        lit[12:28, 9:21] = 200                                          # a lit subject, dark edges
+        self.assertEqual(finish_filter(decide([((30, 30, 30), 1.0)], lit)), "")
 
     def test_grade_is_gentle_and_only_when_needed(self):
         import numpy as np

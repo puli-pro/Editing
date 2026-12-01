@@ -57,6 +57,26 @@ class Insert:
     # room above the band for a readable call-to-action chip; the band below the chin is free (director review:
     # a follow chip squeezed beside the head came out "microscopic").
     band: bool = False
+    # card: captions dock at this y as the card's heading instead of hiding ("captions": "dock"); 0 = hide them.
+    dock_y: int = 0
+
+
+DOCK_Y_DEFAULT = 430          # docked captions: top of the safe zone plus room for a breadcrumb above
+
+
+def template_dock_y(template: str | None) -> int:
+    """A card template's own heading position (template.json dock_y), so captions sit where its design expects."""
+    if not template:
+        return 0
+    import json
+
+    from reels.paths import find_repo_root
+
+    meta = find_repo_root() / "hyperframes" / "templates" / str(template) / "template.json"
+    try:
+        return int(json.loads(meta.read_text(encoding="utf-8")).get("dock_y") or 0)
+    except (OSError, ValueError):
+        return 0
 
 
 def output_times(segments: list[Resolved], words: list[Word]) -> dict[str, tuple[float, float]]:
@@ -134,8 +154,14 @@ def resolve(plan: dict, segments: list[Resolved], words: list[Word], total: floa
         if mode == "card":
             if end - start > (CARD_PIP_MAX_S if ins.get("pip") else CARD_MAX_S):
                 warnings.append(f"{label}: a {end - start:.1f} s card hides the speaker; cards work at {CARD_MAX_S:g} s or less")
+            dock_y = 0
+            if ins.get("captions") == "dock":
+                dock_y = int(ins.get("dock_y") or template_dock_y(ins.get("template")) or DOCK_Y_DEFAULT)
+            elif ins.get("captions") not in (None, "hide"):
+                errors.append(f"{label}: captions must be dock or hide")
+                continue
             inserts.append(Insert(iid, f, round(start, 3), round(min(end, total), 3), 0.5, 0.5, 1.0,
-                                  ins.get("reason", ""), mode="card"))
+                                  ins.get("reason", ""), mode="card", dock_y=dock_y))
             continue
         x, y = ins.get("x", 0.5), ins.get("y", 0.5)
         scale = ins.get("scale", 1.0)

@@ -17,6 +17,8 @@ from reels.render.translit import is_telugu, to_tenglish
 # Family names exactly as stored in the font files (see fonts/README.md).
 LATIN_FONT = "Montserrat Thin ExtraBold"
 TELUGU_FONT = "Noto Sans Telugu"
+SERIF_FONT = "Instrument Serif"          # italic serif for one Latin key word (emphasis_style auto|serif)
+TAG_RED = "#E5322D"                       # warning labels: alert red, the colour viewers already read as "careful"
 BREAK_PAUSE_S = 0.35
 HOLD_AFTER_S = 0.15
 SENTENCE_END = (".", "?", "!", "।", "…")
@@ -188,7 +190,8 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
               platform: dict, width: int = 1080, height: int = 1920, mode: str = "english",
               y_offset: int = 0, glossary: tuple[str, ...] = (), backing: bool = False,
               quiet: list[tuple[float, float]] | None = None, emphasis: set[str] | None = None,
-              styles: list[tuple[float, float, str]] | None = None) -> str:
+              styles: list[tuple[float, float, str]] | None = None,
+              docks: list[tuple[float, float, int]] | None = None) -> str:
     cap = preset.get("captions") or {}
     per_card = int(cap.get("words_per_card", [1, 3])[-1] if isinstance(cap.get("words_per_card"), list)
                    else cap.get("words_per_card", 3))
@@ -203,6 +206,12 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
     # Calm presets use longer cards in smaller type; 1.0 keeps Clean Punch exactly as measured.
     scale = float(cap.get("size_scale", 1.0))
     latin_size, telugu_size = round(86 * scale), round(82 * scale)
+    # Key-word treatment, chosen per word (docs/creative-direction.md): "auto" sets a Latin-script key word in the
+    # italic serif (the creator's edit: "Aa *settings*") and a Telugu-script one in the accent colour, because no
+    # italic Telugu face exists; "colour" and "serif" force one treatment.
+    emphasis_style = str(cap.get("emphasis_style", "colour"))
+    serif_font = ((cap.get("font_serif") or {}).get("family") if isinstance(cap.get("font_serif"), dict) else None) \
+        or SERIF_FONT
     zone = platform.get("safe_zone") or {"x": [65, 1015], "y": [270, 1250]}
     margin_l, margin_r = zone["x"][0], width - zone["x"][1]
     margin_v = height - zone["y"][1] - y_offset   # bottom on the safe zone's lower edge; qa_patch may nudge
@@ -244,6 +253,10 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
         f"{margin_l},{margin_r},{margin_v},1",
         f"Style: Telugu,{telugu_font},{telugu_size},{white},{white},{outline},{back},{bold},0,0,0,100,100,0,0,{border},{edge},{shadow},2,"
         f"{margin_l},{margin_r},{margin_v},1",
+        # A warning beat as a label: an opaque box (BorderStyle 3 draws it in OutlineColour) in alert red, the colour
+        # every viewer reads as "careful" (the creator's EMERGENCY tag). Used by moments with captions: tag.
+        f"Style: Tag,{latin_font},{latin_size},{white},{white},{_ass_colour(TAG_RED)},&H00000000,0,0,0,0,100,100,2,0,3,16,0,2,"
+        f"{margin_l},{margin_r},{margin_v},1",
         "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
     ]
     events = []
@@ -253,6 +266,27 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
     groups = cards(timed, per_card)
     pop = POP if cap.get("animation", "pop") == "pop" else ""
     keywords = cap.get("highlight", "active") == "keywords"
+
+    def dock(t0: float) -> str:
+        """Captions over a docked card move up to be the card's heading instead of vanishing."""
+        for a, b, y in docks or []:
+            if a - 0.05 <= t0 < b:
+                return f"{{\\an8\\pos({width // 2},{y})}}"
+        return ""
+
+    def in_quiet(t0: float, t1: float) -> bool:
+        return bool(quiet and any(q0 < t1 and t0 < q1 for q0, q1 in quiet)) and not dock(t0)
+
+    def accented(w, text: str, style: str) -> str:
+        """The key word: italic serif for Latin script under "auto"/"serif", the accent colour otherwise."""
+        serif = emphasis_style == "serif" or (emphasis_style == "auto" and not is_telugu(w.text))
+        if not serif:
+            return f"{{\\c{accent_tag}}}{text}{{\\c{white_tag}}}"
+        base_font, base_size = (telugu_font, telugu_size) if style == "Telugu" else (latin_font, latin_size)
+        # The serif's small x-height needs ~18% more size to sit level with the sans beside it.
+        return (f"{{\\fn{serif_font}\\i1\\b0\\fs{round(base_size * 1.18)}\\c{accent_tag}}}{text}"
+                f"{{\\fn{base_font}\\i0\\fs{base_size}\\c{white_tag}}}")
+
     for gi, card in enumerate(groups):
         nxt_start = groups[gi + 1][0].start if gi + 1 < len(groups) else None
         card_end = card[-1].end + HOLD_AFTER_S
@@ -264,7 +298,13 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
             # A moment's type for this card: whisper = smaller, lower case, no accent (the voice drops, so does the
             # type); punch = larger, every word in the accent (the payoff lands on screen too).
             t0, t1 = max(card[0].start - CAPTION_LEAD_S, 0.0), card_end
-            if t1 <= t0 or (quiet and any(q0 < t1 and t0 < q1 for q0, q1 in quiet)):
+            if t1 <= t0 or in_quiet(t0, t1):
+                continue
+            if moment_style == "tag":
+                # The label carries the words in caps on the alert box; no accent inside it (the box is the accent).
+                words_up = " ".join(_escape(display_text(w.text, "upper", punct)) for w in card)
+                tag_style = "Telugu" if style == "Telugu" else "Tag"
+                events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{tag_style},,0,0,0,,{dock(t0)}{pop}{words_up}")
                 continue
             parts = []
             for w in card:
@@ -278,7 +318,7 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
                 # The pop must land on the punch size: POP's own transform to 100% reset it, so the 1.45x never
                 # showed (found in frame review).
                 size = r"{\fscx128\fscy128\t(0,110,\fscx145\fscy145)}"
-            lead = blur + size
+            lead = dock(t0) + blur + size
             events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{lead}{' '.join(parts)}")
             continue
         if keywords:
@@ -288,15 +328,18 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
             else:
                 key = key_word(card, glossary)
             t0, t1 = max(card[0].start - CAPTION_LEAD_S, 0.0), card_end
-            if t1 <= t0 or (quiet and any(q0 < t1 and t0 < q1 for q0, q1 in quiet)):
+            if t1 <= t0 or in_quiet(t0, t1):
                 continue
             parts = []
             for w in card:
                 text = _escape(display_text(w.text, case, punct))
+                if w is key:
+                    parts.append(accented(w, text, style))
+                    continue
                 if style == "Telugu" and not is_telugu(w.text):
                     text = f"{{\\fn{latin_font}}}{text}{{\\fn{telugu_font}}}"
-                parts.append(f"{{\\c{accent_tag}}}{text}{{\\c{white_tag}}}" if w is key else text)
-            events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{blur}{pop}{' '.join(parts)}")
+                parts.append(text)
+            events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{dock(t0)}{blur}{pop}{' '.join(parts)}")
             continue
         for wi, active in enumerate(card):
             t0 = active.start
@@ -309,9 +352,9 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
                 if style == "Telugu" and not is_telugu(w.text):
                     text = f"{{\\fn{latin_font}}}{text}{{\\fn{telugu_font}}}"
                 parts.append(f"{{\\c{accent_tag}}}{text}{{\\c{white_tag}}}" if w is active else text)
-            if quiet and any(q0 < t1 and t0 < q1 for q0, q1 in quiet):
+            if in_quiet(t0, t1):
                 # suppress_during_inserts: a full-frame card carries the words itself; captions on top read twice.
                 continue
-            lead = blur + (pop if wi == 0 else "")
+            lead = dock(t0) + blur + (pop if wi == 0 else "")
             events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{lead}{' '.join(parts)}")
     return "\n".join(head + events) + "\n"

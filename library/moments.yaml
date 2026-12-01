@@ -6,7 +6,8 @@
 # music:    duck_db relative to the bed (-60 = silence), ramps in/out over `ramp_s`
 # sfx:      before = a sound whose peak lands just before the first word; land = a sound on the first word (not "on": YAML reads it as true);
 #           quiet = no automatic sounds inside the moment
-# captions: whisper = smaller, lower case, no accent; punch = larger, every word in the accent; normal = unchanged
+# captions: whisper = smaller, lower case, no accent; punch = larger, every word in the accent; tag = caps on an
+#           alert-red label (warnings only: red means careful); normal = unchanged
 # cues:     words that suggest this moment (English, Telugu, Tenglish); suggestions only, Claude decides
 
 secret:
@@ -41,7 +42,7 @@ warning:
   zoom: {kind: snap, to: 1.1}
   music: {duck_db: -10, ramp_s: 0.1}
   sfx: {land: drop}
-  captions: punch
+  captions: tag                       # a boxed label in alert red: the creator's EMERGENCY tag
   cues: ["don't", "never", "stop", "mistake", "careful", "wrong", "జాగ్రత్త", "తప్పు", "వద్దు", "చేయకండి",
          "jagratta", "tappu", "vaddu"]
 

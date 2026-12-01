@@ -215,9 +215,14 @@ def resolve_look(project, preset: dict) -> dict:
     this footage, `reels look`), measuring it first if needed."""
     cap = preset.get("captions") or {}
     wants = cap.get("accent") == "auto" or cap.get("halo") == "auto" or preset.get("grade") == "auto"
-    if not wants:
-        return preset
     from reels.look import load, measure
+
+    if not wants:
+        # A fixed-colour preset still gets a theme for cards and chapter flashes, derived from its own accent.
+        from reels.look import theme_for
+
+        tone = (load(project.root) or {}).get("tone") or "neutral"
+        return {**preset, "theme": theme_for(cap.get("accent") or "#AE95FF", tone)}
 
     look = load(project.root)
     if look is None:
@@ -229,8 +234,12 @@ def resolve_look(project, preset: dict) -> dict:
     if cap.get("halo") == "auto":
         cap["halo"] = bool(look.get("halo"))
     out = {**preset, "captions": cap}
+    from reels.look import finish_filter, grade_filter, theme
+
     if preset.get("grade") == "auto":
-        out["grade_filter"] = __import__("reels.look", fromlist=["grade_filter"]).grade_filter(look)
+        out["grade_filter"] = grade_filter(look)
+        out["finish_filter"] = finish_filter(look)
+    out["theme"] = theme(look, cap.get("accent") or "#AE95FF")
     return out
 
 
@@ -249,7 +258,8 @@ def caption_text_for(project, plan: dict, result, preset: dict, platform: dict, 
                      backing=bool(patch.get("caption_backing")) or look_halo,
                      quiet=_quiet_windows(caps, preset, result.inserts),
                      emphasis=set(caps.get("emphasis") or []) or None,
-                     styles=_moment_styles(result))
+                     styles=_moment_styles(result),
+                     docks=[(i.start, i.end, i.dock_y) for i in result.inserts if getattr(i, "dock_y", 0)])
 
 
 def _glossary(project) -> tuple[str, ...]:
@@ -397,7 +407,8 @@ def run_render(slug: str, final: bool, log=print) -> Path:
                                                          len(segments) + len(result.inserts), short, log)
     graph.write_text(filtergraph(segments, crops, ass_name, fonts_rel, loudnorm, result.inserts, pushes,
                                  mix_for(len(segments) + len(result.inserts) + len(matte_inputs) // 2), mattes,
-                                 motions, preset.get("grade_filter", "")),
+                                 motions, preset.get("grade_filter", ""), preset.get("finish_filter", ""),
+                                 (preset.get("theme") or {}).get("deep")),
                      encoding="utf-8")
 
     nvenc = _nvenc_available(repo)

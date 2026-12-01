@@ -1,0 +1,146 @@
+# Editorial devices: the graphic vocabulary an editor reaches for, each tied to what is SAID, never a fixed menu.
+# `reels devices <slug>` scans the kept transcript (as the viewer reads it) for each device's cues and suggests
+# word windows; Claude decides which to use, fills `data`, and writes them as plan inserts (template + data).
+# Learned from the creator's own edit of my-first-reel (docs/creative-direction.md) and generalised.
+#
+# family:   header | chapter | prop | demo | recap | social | signature
+# template: hyperframes/templates/<name> (theme colours come from `reels look`; timing from word IDs in data)
+# zone:     where it naturally sits: above-head | chest | band | full | side (the face rule moves it if needed)
+# cues:     words that suggest it (English, Telugu script, Tenglish); suggestions only
+# data:     what the plan entry's `data` needs (word IDs in `at` fields time each move)
+# rules:    the judgment that keeps it from becoming decoration
+#
+# Global rules (every device):
+# - one device on screen at a time beside the captions; never two props in the same 2.5 s
+# - a device appears only when a word earns it, lands on that word, and leaves before the next idea
+# - the theme hue is for what the viewer should notice or act on; real-world semantics keep their colours
+#   (battery red, Wi-Fi off struck through, alert red) because viewers already read them
+# - in a 30-60 s reel: at most one header, one prop per idea, one demo per chapter, one social ask, one recap
+
+title_header:
+  family: header
+  template: title-header
+  zone: above-head
+  intent: "Hold the hook's promise (a number and a noun) above the head; bring it back at the end as a bookend"
+  cues: ["settings", "tips", "tricks", "ways", "steps", "mistakes", "reasons", "apps", "features", "things",
+         "సెట్టింగ్స్", "టిప్స్", "ట్రిక్స్"]
+  needs_number: true                     # only when a number sits beside the cue in the hook ("3 settings")
+  hook_only: true
+  data: {text: "the number and the noun, e.g. '3 settings'"}
+  rules: "Only for list reels. Hold through the intro, hide during chapters, return in the last 4-6 s."
+
+word_swap:
+  family: header
+  template: word-swap
+  zone: above-head
+  intent: "Names and brands land on screen the moment they are said, one big word replacing the last"
+  cues: ["vivo", "redmi", "samsung", "iphone", "oppo", "realme", "oneplus", "pixel", "motorola", "nokia", "poco",
+         "android", "ios", "instagram", "youtube", "whatsapp", "chatgpt", "claude", "gemini",
+         "వీవో", "రెడ్మీ", "సామ్సంగ్", "ఐఫోన్", "ఒప్పో", "రియల్మీ", "వన్ప్లస్", "పోకో", "బ్రాండ్"]
+  min_hits: 2                            # a swap needs at least two names close together
+  window_s: 5
+  data: {lead: "the words before the names (small serif)", words: "[{text, at: w_id}] one per spoken name"}
+  rules: "Hook or a comparison only. Short words (<= 8 letters). Drop it if the names are not the point."
+
+chapter_card:
+  family: chapter
+  template: chapter-card
+  zone: full
+  intent: "Announce a new chapter over the blurred speaker: lead word, big numeral, progress pills, label"
+  cues: ["first", "second", "third", "fourth", "fifth", "step", "number one", "number two", "number three",
+         "మొదటి", "రెండవ", "మూడవ", "ఫస్ట్", "సెకండ్", "థర్డ్", "next"]
+  min_hits: 2                            # chapters only exist when there are at least two
+  data: {number: "1..n", total: "n", label: "two or three words naming the chapter", lead: "Step | Part | Day | Tip"}
+  rules: "1.5-2.2 s on the ordinal word. Pair with a flash transition into the chapter and a breadcrumb after."
+
+breadcrumb:
+  family: chapter
+  template: breadcrumb
+  zone: above-head
+  intent: "A quiet '01 // LOUDER SOUND' that keeps the viewer oriented for the rest of the chapter"
+  cues: []                               # follows a chapter_card, never on its own
+  data: {text: "01 > LABEL"}
+  rules: "Small, top of the safe zone, held across the chapter; hidden when a full card is up."
+
+meter_volume:
+  family: prop
+  template: prop-meter
+  zone: chest
+  intent: "Make 'volume full' visible: a bar fills to the number that was said"
+  cues: ["volume", "loud", "louder", "sound full", "వాల్యూమ్", "సౌండ్", "full"]
+  data: {kind: volume, from: "start level", to: "end level", at: "the word where it changes"}
+  rules: "Only when a level changes in the speech. Chest, beside the hands; never over the face."
+
+meter_battery:
+  family: prop
+  template: prop-meter
+  zone: chest
+  intent: "A battery that drains (or charges) on the word: the problem becomes visible"
+  cues: ["battery", "charge", "charging", "drain", "drains", "బ్యాటరీ", "ఛార్జ్", "డ్రైన్"]
+  data: {kind: battery, from: 80, to: 19, at: "the drain/charge word"}
+  rules: "Phone colours stay (green, amber, red). One battery per reel."
+
+toggles:
+  family: prop
+  template: prop-toggles
+  zone: chest
+  intent: "Switches flipping on or off as the speaker says them (Wi-Fi, Bluetooth, location, notifications)"
+  cues: ["wifi", "wi-fi", "bluetooth", "location", "gps", "notification", "notifications", "airplane", "hotspot",
+         "scanning", "వైఫై", "బ్లూటూత్", "లొకేషన్", "నోటిఫికేషన్"]
+  data: {items: "[{icon: wifi|bluetooth|location|bell|airplane|moon, to: on|off, at: w_id}]"}
+  rules: "Two or three tiles at most. The strike lands on the word 'off'."
+
+tap_actions:
+  family: social
+  template: prop-tap
+  zone: chest
+  intent: "Like, save, share pressed by a cursor on the words that ask for them"
+  cues: ["like", "save", "share", "comment", "లైక్", "సేవ్", "షేర్", "కామెంట్"]
+  data: {items: "[{icon: heart|bookmark|share|message, label, at: w_id}]"}
+  rules: "Only on the spoken ask. Never with a follow ask in the same second."
+
+follow_profile:
+  family: social
+  template: follow-profile
+  zone: chest
+  intent: "The follow ask as the real interaction: a cursor taps Follow, it becomes Following"
+  cues: ["follow", "subscribe", "ఫాలో", "సబ్స్క్రైబ్"]
+  needs_brief: handle
+  data: {handle: "from brief.handle", at: "the word 'follow'"}
+  rules: "Once early (after the hook) or once at the end, not both unless the reel is long."
+
+ui_demo:
+  family: demo
+  template: ui-steps
+  zone: full
+  intent: "Show the steps instead of saying them: a UI panel on the theme surface, a cursor doing each step"
+  cues: ["settings", "open", "click", "tap", "search", "enable", "disable", "toggle", "turn on", "turn off",
+         "accessibility", "menu", "option", "సెట్టింగ్స్", "ఓపెన్", "క్లిక్", "సెర్చ్", "ఎనేబుల్", "ఆన్", "ఆఫ్"]
+  min_hits: 3                            # a demo needs a sequence of steps close together
+  window_s: 9
+  captions: dock                         # the running captions become the panel's heading
+  data: {label: "01 // CHAPTER", screens: "[{title, search?, rows: [label | {label, toggle}]}]",
+         steps: "[{do: type|tap|toggle, text|row, open?: screen, at: w_id}]"}
+  rules: "Rebuild the real path the speaker names, in their order. 3-9 s. Speaker returns right after."
+
+recap_checklist:
+  family: recap
+  template: checklist
+  zone: chest
+  intent: "Close the list: each item ticked on the word that names it again"
+  cues: ["so", "remember", "recap", "these three", "all three", "అంతే", "ఈ మూడు", "ఇవే"]
+  needs_chapters: 2
+  tail_share: 0.25                       # only in the last quarter of the reel
+  data: {items: "[{text: chapter label, at: w_id}]"}
+  rules: "Only after two or more chapters. Items use the chapter labels word for word."
+
+handle_mark:
+  family: signature
+  template: handle-mark
+  zone: side
+  intent: "A quiet signature that travels with reposts"
+  cues: []
+  needs_brief: handle
+  whole_reel: true
+  data: {handle: "from brief.handle"}
+  rules: "55% white, small, mid-right; off during full cards."

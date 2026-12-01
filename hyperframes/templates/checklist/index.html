@@ -1,0 +1,50 @@
+<!doctype html>
+<!--
+  checklist: the recap; each item slides in and gets its tick on the word that names it.
+  Why: the creator closed the list with ticked items stacking up: the viewer leaves with the whole list in mind.
+  Filled by `reels insert` (builder "checklist" in src/reels/render/devices_html.py writes BODY_HTML and the word-timed
+  DEVICE_CSS). Theme tokens come from `reels look`: THEME_ACCENT (light), DEEP / DEEP_2 (the hue's deep tones),
+  ON_DEEP (ink that reads on DEEP), PANEL (UI white tinted to the footage), INK. Pure CSS animation: renders offline.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Inter"; font-weight: 600; src: url("Inter-SemiBold.ttf"); }
+  @font-face { font-family: "Display"; font-weight: 800; src: url("Montserrat-ExtraBold.ttf"); }
+  @font-face { font-family: "Serif"; font-style: italic; src: url("InstrumentSerif-Italic.ttf"); }
+  @font-face { font-family: "Noto Sans Telugu"; font-weight: 600; src: url("NotoSansTelugu-SemiBold.ttf"); }
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: {{WIDTH}}px; height: {{HEIGHT}}px; overflow: hidden;
+          font-family: "Inter", "Noto Sans Telugu", sans-serif; -webkit-font-smoothing: antialiased; }
+  .layer { position: absolute; inset: 0; }
+  .ic { display: block; }
+  /* the cursor: white arrow, ink outline, tip at the element's origin */
+  .cur { position: absolute; left: 0; top: 0; width: 88px; height: 88px; margin: -11px 0 0 -18px; opacity: 0; z-index: 9;
+         color: #FFFFFF; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .45)); }
+  .cur .ic { width: 100%; height: 100%; }
+  .cur .ic path { stroke: #0B0B0C; stroke-width: 1.3; }
+  @keyframes gone { to { opacity: 0; } }
+  @keyframes come { to { opacity: 1; transform: none; } }
+  .list { position: absolute; left: 0; right: 0; top: 0; display: flex; flex-direction: column; align-items: flex-start;
+          gap: 22px; padding: 30px 50px; }
+  .it { display: flex; align-items: center; gap: 22px; padding: 16px 40px 16px 18px; border-radius: 999px;
+        background: rgba(255, 255, 255, .96); color: {{INK}}; font: 600 54px/1 "Inter", "Noto Sans Telugu";
+        letter-spacing: -.01em; box-shadow: 0 14px 34px rgba(0, 0, 0, .32); opacity: 0; transform: translateX(-34px) scale(.96); }
+  .tick { flex: none; width: 66px; height: 66px; border-radius: 50%; display: grid; place-items: center;
+          background: rgba(11, 11, 12, .08); color: {{ON_DEEP}}; }
+  .tick .ic { width: 40px; height: 40px; stroke-width: 3; }
+  .tick path { stroke-dasharray: 24; stroke-dashoffset: 24; }
+  @keyframes item-in { to { opacity: 1; transform: none; } }
+  @keyframes tick { to { background: {{DEEP}}; } }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+{{DEVICE_CSS}}
+</style>
+</head>
+<body>
+  <div id="root" data-composition-id="checklist" data-start="0" data-duration="{{DURATION}}"
+       data-width="{{WIDTH}}" data-height="{{HEIGHT}}" data-no-timeline>
+    <div class="layer clip" data-start="0" data-duration="{{DURATION}}" data-track-index="0">{{BODY_HTML}}</div>
+  </div>
+</body>
+</html>

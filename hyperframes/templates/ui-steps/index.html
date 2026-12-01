@@ -1,0 +1,81 @@
+<!doctype html>
+<!--
+  ui-steps: show the steps instead of saying them. A themed surface (the deep hue, fluted like ribbed glass) holds a
+  UI panel; a cursor performs each spoken step on its word: typing in search, tapping a row, switching a toggle.
+  The running captions dock above the panel as its heading (plan: "captions": "dock") instead of vanishing.
+  Why: the creator's edit turned "open settings, search accessibility, enable mono audio" into a demo you can follow.
+  Filled by `reels insert` (builder "ui-steps" in src/reels/render/devices_html.py writes BODY_HTML and the word-timed
+  DEVICE_CSS). Theme tokens come from `reels look`: THEME_ACCENT (light), DEEP / DEEP_2 (the hue's deep tones),
+  ON_DEEP (ink that reads on DEEP), PANEL (UI white tinted to the footage), INK. Pure CSS animation: renders offline.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Inter"; font-weight: 600; src: url("Inter-SemiBold.ttf"); }
+  @font-face { font-family: "Display"; font-weight: 800; src: url("Montserrat-ExtraBold.ttf"); }
+  @font-face { font-family: "Serif"; font-style: italic; src: url("InstrumentSerif-Italic.ttf"); }
+  @font-face { font-family: "Noto Sans Telugu"; font-weight: 600; src: url("NotoSansTelugu-SemiBold.ttf"); }
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: {{WIDTH}}px; height: {{HEIGHT}}px; overflow: hidden;
+          font-family: "Inter", "Noto Sans Telugu", sans-serif; -webkit-font-smoothing: antialiased; }
+  .layer { position: absolute; inset: 0; }
+  .ic { display: block; }
+  /* the cursor: white arrow, ink outline, tip at the element's origin */
+  .cur { position: absolute; left: 0; top: 0; width: 88px; height: 88px; margin: -11px 0 0 -18px; opacity: 0; z-index: 9;
+         color: #FFFFFF; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .45)); }
+  .cur .ic { width: 100%; height: 100%; }
+  .cur .ic path { stroke: #0B0B0C; stroke-width: 1.3; }
+  @keyframes gone { to { opacity: 0; } }
+  @keyframes come { to { opacity: 1; transform: none; } }
+  #root { background: linear-gradient(165deg, {{DEEP}} 0%, {{DEEP_2}} 100%); }
+  #root::before { content: ""; position: absolute; inset: 0;
+                  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .09) 0 3px, rgba(255, 255, 255, 0) 3px 30px,
+                                                        rgba(0, 0, 0, .1) 30px 33px, rgba(0, 0, 0, 0) 33px 64px); }
+  #root::after { content: ""; position: absolute; inset: 0;
+                 background: radial-gradient(110% 55% at 50% 32%, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 62%); }
+  .layer { z-index: 1; }
+  .crumb { position: absolute; left: 0; right: 0; top: 300px; padding-left: .5em; text-align: center;
+           font: 600 30px/1 "Inter"; letter-spacing: .5em; color: {{ON_DEEP}}; opacity: .72; }
+  .panel { position: absolute; left: 150px; width: 780px; opacity: 0; transform: translateY(60px) scale(.96); filter: blur(8px); }
+  .scr { position: absolute; left: 0; top: 0; width: 780px; border-radius: 42px; overflow: hidden; background: {{PANEL}};
+         box-shadow: 0 34px 80px rgba(0, 0, 0, .3), inset 0 2px 0 rgba(255, 255, 255, .7); }
+  .dots { position: absolute; left: 36px; top: 34px; display: flex; gap: 12px; }
+  .dots i { width: 18px; height: 18px; border-radius: 50%; background: #FF5F57; }
+  .dots i:nth-child(2) { background: #FEBC2E; } .dots i:nth-child(3) { background: #28C840; }
+  .scr h3 { position: absolute; left: 44px; top: 84px; margin: 0; font: 600 62px/1 "Inter", "Noto Sans Telugu";
+            letter-spacing: -.02em; color: {{INK}}; }
+  .search { position: absolute; left: 36px; right: 36px; top: 176px; height: 66px; box-sizing: border-box; padding: 0 22px;
+            border-radius: 20px; display: flex; align-items: center; gap: 14px; background: rgba(11, 11, 12, .06);
+            font: 600 32px/1 "Inter"; color: rgba(11, 11, 12, .42); }
+  .search .ic { width: 32px; height: 32px; flex: none; }
+  .search .ph { position: absolute; left: 76px; }
+  .typed { display: inline-block; overflow: hidden; white-space: nowrap; color: {{INK}}; }
+  .r { position: absolute; left: 24px; right: 24px; height: 92px; box-sizing: border-box; padding: 0 22px; border-radius: 24px;
+       display: flex; align-items: center; gap: 24px; font: 600 38px/1 "Inter", "Noto Sans Telugu"; color: {{INK}}; }
+  .r .tile { flex: none; width: 60px; height: 60px; border-radius: 17px; display: grid; place-items: center; color: #FFFFFF; }
+  .r .tile .ic { width: 34px; height: 34px; }
+  .r span { flex: 1; }
+  .chev { font-style: normal; font-size: 46px; color: rgba(11, 11, 12, .3); }
+  .sw { position: relative; flex: none; width: 92px; height: 54px; border-radius: 27px; background: rgba(11, 11, 12, .16); }
+  .sw b { position: absolute; left: 5px; top: 5px; width: 44px; height: 44px; border-radius: 50%; background: #FFFFFF;
+          box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
+  .r.on .sw { background: {{DEEP}}; } .r.on .sw b { left: 43px; }
+  .layer > .cur { width: 100px; height: 100px; margin: -12px 0 0 -21px; }
+  @keyframes panel-in { to { opacity: 1; transform: none; filter: none; } }
+  @keyframes panel-out { from { opacity: 1; transform: none; filter: none; } to { opacity: 0; transform: translateY(-30px) scale(.97); } }
+  @keyframes scr-in { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+  @keyframes scr-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(-40px); } }
+  @keyframes sw-on { to { background: {{DEEP}}; } }
+  @keyframes knob { to { left: 43px; } }
+  @keyframes hl { to { background: color-mix(in srgb, {{DEEP}} 12%, transparent); box-shadow: inset 0 0 0 3px {{DEEP}}; } }
+{{DEVICE_CSS}}
+</style>
+</head>
+<body>
+  <div id="root" data-composition-id="ui-steps" data-start="0" data-duration="{{DURATION}}"
+       data-width="{{WIDTH}}" data-height="{{HEIGHT}}" data-no-timeline>
+    <div class="layer clip" data-start="0" data-duration="{{DURATION}}" data-track-index="0">{{BODY_HTML}}</div>
+  </div>
+</body>
+</html>

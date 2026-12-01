@@ -1,0 +1,56 @@
+<!doctype html>
+<!--
+  prop-meter: a level that moves on its word: volume filling to 100%, a battery draining, brightness, progress.
+  Why: the creator's edit made "volume full" and "battery drains" visible; a number the eye can watch beats a claim.
+  Battery keeps phone colours (green, amber, red) because every viewer already reads them; other bars stay white on
+  dark glass so the theme hue is saved for what the viewer should act on.
+  Filled by `reels insert` (builder "meter" in src/reels/render/devices_html.py writes BODY_HTML and the word-timed
+  DEVICE_CSS). Theme tokens come from `reels look`: THEME_ACCENT (light), DEEP / DEEP_2 (the hue's deep tones),
+  ON_DEEP (ink that reads on DEEP), PANEL (UI white tinted to the footage), INK. Pure CSS animation: renders offline.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Inter"; font-weight: 600; src: url("Inter-SemiBold.ttf"); }
+  @font-face { font-family: "Display"; font-weight: 800; src: url("Montserrat-ExtraBold.ttf"); }
+  @font-face { font-family: "Serif"; font-style: italic; src: url("InstrumentSerif-Italic.ttf"); }
+  @font-face { font-family: "Noto Sans Telugu"; font-weight: 600; src: url("NotoSansTelugu-SemiBold.ttf"); }
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: {{WIDTH}}px; height: {{HEIGHT}}px; overflow: hidden;
+          font-family: "Inter", "Noto Sans Telugu", sans-serif; -webkit-font-smoothing: antialiased; }
+  .layer { position: absolute; inset: 0; }
+  .ic { display: block; }
+  /* the cursor: white arrow, ink outline, tip at the element's origin */
+  .cur { position: absolute; left: 0; top: 0; width: 88px; height: 88px; margin: -11px 0 0 -18px; opacity: 0; z-index: 9;
+         color: #FFFFFF; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .45)); }
+  .cur .ic { width: 100%; height: 100%; }
+  .cur .ic path { stroke: #0B0B0C; stroke-width: 1.3; }
+  @keyframes gone { to { opacity: 0; } }
+  @keyframes come { to { opacity: 1; transform: none; } }
+  .bar { position: absolute; left: 40px; right: 40px; top: 50%; height: 140px; margin-top: -70px;
+         display: flex; align-items: center; gap: 30px; }
+  .tile { flex: none; width: 124px; height: 124px; border-radius: 34px; display: grid; place-items: center; color: #FFFFFF;
+          background: rgba(14, 14, 16, .48); border: 2px solid rgba(255, 255, 255, .2); box-shadow: 0 12px 30px rgba(0, 0, 0, .3); }
+  .tile .ic { width: 64px; height: 64px; }
+  .track { flex: 1; height: 36px; border-radius: 999px; overflow: hidden; background: rgba(255, 255, 255, .22);
+           box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .14), 0 10px 26px rgba(0, 0, 0, .28); }
+  .bar .fill { height: 100%; border-radius: 999px; background: {{OFFWHITE}}; box-shadow: 0 0 22px rgba(255, 255, 255, .4); }
+  .num { flex: none; min-width: 230px; text-align: right; font: 800 96px/1 "Display"; letter-spacing: -.03em; color: #FFFFFF;
+         font-variant-numeric: tabular-nums; text-shadow: 0 6px 24px rgba(0, 0, 0, .45); }
+  .battery { position: absolute; left: 50%; top: 50%; margin: -92px 0 0 -246px; display: flex; align-items: center; gap: 12px; }
+  .shell { position: relative; width: 450px; height: 184px; box-sizing: border-box; padding: 13px; border-radius: 48px;
+           border: 10px solid #FFFFFF; background: rgba(10, 10, 12, .38); box-shadow: 0 14px 40px rgba(0, 0, 0, .4); }
+  .shell .fill { height: 100%; border-radius: 28px; }
+  .shell .num { position: absolute; inset: 0; min-width: 0; display: grid; place-items: center; text-align: center; font-size: 100px; }
+  .nub { width: 22px; height: 64px; border-radius: 0 14px 14px 0; background: #FFFFFF; }
+{{DEVICE_CSS}}
+</style>
+</head>
+<body>
+  <div id="root" data-composition-id="prop-meter" data-start="0" data-duration="{{DURATION}}"
+       data-width="{{WIDTH}}" data-height="{{HEIGHT}}" data-no-timeline>
+    <div class="layer clip" data-start="0" data-duration="{{DURATION}}" data-track-index="0">{{BODY_HTML}}</div>
+  </div>
+</body>
+</html>

@@ -329,3 +329,36 @@ Not done: no reel rendered with behind text (no video this phase, as asked); the
 
 Found while building: the cover first picked a frame with an open mouth (faces are sampled 3x a second; the mouth now has to stay closed across neighbouring samples) and set text over the hair (now placed from the face box, above the head or below the chin, with a fade behind the words).
 Not done: your own golden clips (clean, retake-heavy, noisy) are still not recorded, so the golden set uses the test copy and your first reel.
+
+## Phase 9: adaptive theme and editorial devices (2026-12-02, from the creator's own edit)
+
+Principles drawn from `projects/my-first-reel/raw/My_Editing_ideas_on_original_video.mp4` (docs/creative-direction.md),
+built as adaptive rules, not copies. No video rendered while building (CLAUDE.md core development rules).
+
+### Built
+- [x] Theme from the footage (`reels look`): accent chosen from hues around the whole wheel (contrast on the caption
+      band and halo, distance from the subject's own colours, harmony with the backdrop's temperature or hue, rich not
+      neon); one hue carried into deep, two-stop surface, on-deep ink and panel white; vignette only on flat light;
+      brand colours are a brief preference (`brand_colors`). On the creator's footage it picks orange (#FF9F40), the
+      colour family the creator chose by hand.
+- [x] Every template takes the theme (older purple tokens map onto it).
+- [x] Device library (`library/devices.yaml`) and `reels devices <slug>`: title header, word swap, chapter card,
+      breadcrumb, volume/battery meter, toggles, tap actions, follow profile, UI demo, recap checklist, handle mark;
+      cues in English, Telugu script and Tenglish; clusters never cross a chapter. On the creator's reel it suggests
+      the same devices the creator placed by hand (3 chapter cards, volume, settings demo, battery, Wi-Fi/Bluetooth,
+      like/save, ambient-light demo, share, "3 settings" header).
+- [x] Data-driven device templates (prop-meter, prop-toggles, prop-tap, checklist, follow-profile, word-swap,
+      title-header, chapter-card, ui-steps, handle-mark) with hand-drawn icons; moves timed by word IDs in `data`;
+      plan inserts carry `template` / `data` / `text` for `reels insert`.
+- [x] Captions: `emphasis_style: auto` (italic serif key word for Latin script, colour for Telugu); `captions: dock`
+      on cards moves captions to the card's heading; warning moments become an alert-red label.
+- [x] `transition: flash`: a 3-frame fade through the theme's deep colour into a new chapter (timing unchanged).
+
+### Verified
+- Unit tests (all templates fill, timing lands on words, resolver clamps, caption treatments, docking, flash,
+  suggestions); templates checked as still pages in the browser at chosen moments (no render).
+
+### Not done
+- A condensed display face for headers (Montserrat ExtraBold stands in; an OFL condensed face needs a download).
+- Whip/slide transitions (need overlapping shots; flash keeps timing exact), lock-screen and phone-frame demos.
+- No test video: render one only when the creator asks.

@@ -127,9 +127,51 @@ def pip_parts(face: tuple[float, float], total: float) -> tuple[str, str]:
     return html_part, css
 
 
-def build_insert(slug: str, insert_id: str, template: str = "follow-cta", text: str = "FOLLOW",
+def plan_entry(project: Project, insert_id: str) -> dict:
+    """The plan's inserts[] entry for this id (template, text, data, pip live there), or {}."""
+    import json
+
+    try:
+        plan = json.loads(project.plan_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return next((i for i in plan.get("inserts") or [] if i.get("id") == insert_id), {})
+
+
+def word_offsets(project: Project, insert_id: str, ids: list[str]) -> dict[str, float]:
+    """Seconds from the insert's start to each referenced word's start, as the reel plays."""
+    if not ids:
+        return {}
+    from reels.plan.inserts import output_times
+    from reels.plan.load import load_and_validate, load_words
+
+    _, result, _, _ = load_and_validate(project)
+    found = next((i for i in result.inserts if i.id == insert_id), None)
+    if found is None:
+        raise ProjectError(f"insert {insert_id!r} is not in a valid plan; word-timed data needs its window")
+    times = output_times(result.segments, load_words(project))
+    missing = [w for w in ids if w not in times]
+    if missing:
+        raise ProjectError(f"insert {insert_id}: data refers to words not kept in the reel: {', '.join(missing)}")
+    return {w: round(times[w][0] - found.start, 3) for w in ids}
+
+
+def theme_tokens(project: Project, accent: str) -> dict[str, str]:
+    """Template colours from the measured look: one hue through every device. The older purple tokens map onto
+    the theme too, so every template follows the footage instead of a fixed brand colour."""
+    from reels.look import load as load_look
+    from reels.look import theme as look_theme
+
+    look = load_look(project.root) or {}
+    th = look_theme(look, accent)
+    return {"THEME_ACCENT": th["accent"], "DEEP": th["deep"], "DEEP_2": th["deep_2"], "ON_DEEP": th["on_deep"],
+            "PANEL": th["panel"], "INK": th["ink"], "PURPLE": th["deep"], "PURPLE_LIGHT": th["accent"],
+            **({"PAPER": look["paper"]} if look.get("paper") else {})}
+
+
+def build_insert(slug: str, insert_id: str, template: str | None = None, text: str | None = None,
                  accent: str = "#FFD400", duration: float | None = None, compact: bool = False, log=print,
-                 number: str = "", emph: str | None = None, pip: bool = False) -> Path:
+                 number: str = "", emph: str | None = None, pip: bool = False, data: dict | None = None) -> Path:
     from reels.ff import ffprobe_json, run
     from reels.plan.inserts import has_alpha
 
@@ -139,6 +181,10 @@ def build_insert(slug: str, insert_id: str, template: str = "follow-cta", text: 
         raise ProjectError("accent must be a hex colour like #FFD400")
     repo = find_repo_root()
     project = Project.open(slug)
+    entry = plan_entry(project, insert_id)
+    template = template or entry.get("template") or "follow-cta"
+    text = text if text is not None else str(entry.get("text") or "FOLLOW")
+    data = {**(entry.get("data") or {}), **(data or {})}
     src = repo / "hyperframes" / "templates" / template / "index.html"
     if not src.exists():
         have = sorted(p.name for p in (repo / "hyperframes" / "templates").iterdir() if p.is_dir())
@@ -164,11 +210,26 @@ def build_insert(slug: str, insert_id: str, template: str = "follow-cta", text: 
         _, face = card_clip(slug, insert_id, total, work / "pip.mp4")
         pip_html, pip_css = pip_parts(face, total)
         pip_class = "pip"
-    from reels.look import load as load_look
+    device: dict = {}
+    if meta.get("builder"):
+        # A data-driven device: the builder writes the body and the word-timed motion (devices_html.py).
+        from reels.render.devices_html import BUILDERS, make_resolver, word_refs
 
-    look = load_look(project.root) or {}
-    brand = {**BRAND, **({"PAPER": look["paper"]} if look.get("paper") else {})}   # card paper sits with the footage
-    values = {**brand, "TEXT": html.escape(text), "ACCENT": accent, "WIDTH": str(size[0]), "HEIGHT": str(size[1]),
+        brief = project.brief()
+        data.setdefault("handle", brief.get("handle") or "")
+        if meta["builder"] == "title-header":
+            data.setdefault("text", text)
+        offsets = word_offsets(project, insert_id, word_refs(data))
+        try:
+            device = BUILDERS[meta["builder"]](data, make_resolver(offsets, total), total,
+                                               theme_tokens(project, accent))
+        except (ValueError, KeyError) as exc:
+            raise ProjectError(f"insert {insert_id} ({template}): {exc}") from None
+        if device.pop("NEEDS_CLIP", False):
+            from reels.render.run import card_clip
+
+            card_clip(slug, insert_id, total, work / "pip.mp4")      # the speaker, blurred behind the card
+    values = {**BRAND, **theme_tokens(project, accent), **device, "TEXT": html.escape(text), "ACCENT": accent, "WIDTH": str(size[0]), "HEIGHT": str(size[1]),
               "WORDS_HTML": word_spans(text, emph), "NUMBER": html.escape(number or "01"),
               "STEPS_HTML": step_spans(text),
               "PIP_HTML": pip_html, "PIP_CLASS": pip_class,

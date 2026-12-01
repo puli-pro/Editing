@@ -48,7 +48,7 @@ class Resolved:
     frames: int = 0
     push: float | None = None    # slow push-in: zoom multiplier reached by the segment's last frame
     tight: bool = False          # a jump cut made by pause tightening: never re-joined to its neighbour
-    transition: str = "ease"     # into this segment on continuous speech: "ease" (zoom glides) or "cut" (snap)
+    transition: str = "ease"     # into this segment: "ease" (zoom glides), "cut" (snap) or "flash" (theme colour: a chapter change)
 
     @property
     def duration(self) -> float:
@@ -249,8 +249,8 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
         zoom = float(seg.get("zoom", 1.0))
         if not 1.0 <= zoom <= max_zoom:
             v.errors.append(f"{label}: zoom {zoom} outside 1.0-{max_zoom}")
-        if seg.get("transition", "ease") not in ("ease", "cut"):
-            v.errors.append(f"{label}: transition must be ease or cut")
+        if seg.get("transition", "ease") not in ("ease", "cut", "flash"):
+            v.errors.append(f"{label}: transition must be ease, cut or flash")
         push = seg.get("push")
         if push is not None and not (isinstance(push, (int, float)) and 1.0 <= push <= PUSH_MAX):
             v.errors.append(f"{label}: push {push} outside 1.0-{PUSH_MAX} (a slow push-in, not a punch-in)")

@@ -168,7 +168,8 @@ class TemplateTests(unittest.TestCase):
                       "HEIGHT": str(meta["size"][1]), "WORDS_HTML": word_spans("look the same", "same"), "STEPS_HTML": "x", "FRAME": "f.png", "TOP_PX": "300",
                       "FADE": "top: 0;", "PIP_HTML": "", "PIP_CLASS": "",
                       "NUMBER": "01", "FIT_PX": "300", "DURATION": "2", "TAP_AT": "0.9", "LEAVE_AT": "1.7", "DOT": "grid",
-                      "PADDING": "0"}
+                      "PADDING": "0", "BODY_HTML": "", "DEVICE_CSS": "", "THEME_ACCENT": "#FF9F40", "DEEP": "#E0750B",
+                      "DEEP_2": "#B26900", "ON_DEEP": "#FFFFFF", "PANEL": "#FBF8F3"}
             html = fill((d / "index.html").read_text(encoding="utf-8").replace("{{PIP_CSS}}", ""), values)
             import re
             self.assertEqual(re.findall(r"\{\{[A-Z_]+\}\}", html), [], d.name)

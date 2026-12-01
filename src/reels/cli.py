@@ -81,8 +81,9 @@ def _build_parser() -> argparse.ArgumentParser:
     slug_cmd("sheet", PLANNED["sheet"][1])
     ins = slug_cmd("insert", PLANNED["insert"][1])
     ins.add_argument("id", help="Insert id (the plan's inserts[].id); output inserts/<id>.mov")
-    ins.add_argument("--template", default="follow-cta", help="hyperframes/templates/<name>")
-    ins.add_argument("--text", default="FOLLOW", help="Text on the insert")
+    ins.add_argument("--template", default=None, help="hyperframes/templates/<name> (default: the plan entry's template, else follow-cta)")
+    ins.add_argument("--text", default=None, help="Text on the insert (default: the plan entry's text)")
+    ins.add_argument("--data", default=None, help="device data as JSON, or @file.json (default: the plan entry's data)")
     ins.add_argument("--accent", default=None, help="Hex colour (default: the plan preset's accent)")
     ins.add_argument("--duration", type=float, default=None, help="Seconds (default: the plan's word window)")
     ins.add_argument("--compact", action="store_true", help="No icon, tighter padding: bigger words in a narrow gap")
@@ -104,6 +105,8 @@ def _build_parser() -> argparse.ArgumentParser:
     lk.add_argument("slug")
     mom = sub.add_parser("moments", help="Suggest moments (secret, reveal, question...) from the transcript")
     mom.add_argument("slug")
+    dev = sub.add_parser("devices", help="Suggest editorial devices (chapters, props, UI demo, recap...) from the words")
+    dev.add_argument("slug")
     learn = sub.add_parser("learn", help="Record what you corrected: plan changes, caption fixes, QA patches")
     learn.add_argument("slug")
     learn.add_argument("--dry-run", action="store_true", help="Show the corrections without updating the glossary")
@@ -385,6 +388,46 @@ def _moments(args: argparse.Namespace) -> int:
     return 0
 
 
+def _devices(args: argparse.Namespace) -> int:
+    import json as _json
+
+    from reels.plan.devices import library, suggest
+    from reels.plan.load import load_and_validate, load_words
+    from reels.plan.schema import overrides_map
+    from reels.project import Project, ProjectError
+    from reels.render.run import _glossary
+
+    try:
+        project = Project.open(args.slug)
+        _, result, _, _ = load_and_validate(project)
+    except ProjectError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    lib = library()
+    plan = _json.loads(project.plan_path.read_text(encoding="utf-8"))
+    cands = suggest(load_words(project), result.segments, lib, overrides_map(plan), _glossary(project),
+                    project.brief())
+    lines = [f"# Device suggestions: {args.slug}", "",
+             "What the words earn. Choose few (one device on screen at a time, one per idea), fill `data` with word IDs,",
+             "and add them to edit_plan.json `inserts` as {id, template, data, from_word, to_word, reason}.",
+             "Library and rules: library/devices.yaml. Colours come from `reels look`; placement from the face rule.", ""]
+    for c in cands:
+        span = f"{c['from_word']}..{c['to_word']}" if c["from_word"] else "-"
+        cue = f" cue {', '.join(c['cues'])}" if c["cues"] else ""
+        lines.append(f"- {c['device']:<16} {span:<15} [{c['template']}, {c['zone']}]{cue}: {c['text']}")
+        if c.get("note"):
+            lines.append(f"    {c['note']}")
+    if not cands:
+        lines.append("- none found: a talking-head reel can carry itself; add a device only where a word earns it")
+    out = project.analysis / "devices_suggested.md"
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (project.analysis / "devices_suggested.json").write_text(_json.dumps(cands, indent=2, ensure_ascii=False) + "\n",
+                                                             encoding="utf-8")
+    print("\n".join(lines[5:]))
+    print(f"Written to {out}")
+    return 0
+
+
 def _learn(args: argparse.Namespace) -> int:
     import json
 
@@ -478,8 +521,18 @@ def _insert(args: argparse.Namespace) -> int:
             plan_pip = bool(next((i for i in _plan.get("inserts") or [] if i.get("id") == args.id), {}).get("pip"))
         except (OSError, ValueError, ProjectError):
             pass
+        data = None
+        if args.data:
+            import json as _j
+            from pathlib import Path as _P
+
+            raw = _P(args.data[1:]).read_text(encoding="utf-8") if args.data.startswith("@") else args.data
+            try:
+                data = _j.loads(raw)
+            except ValueError as exc:
+                raise ProjectError(f"--data is not valid JSON: {exc}") from None
         build_insert(args.slug, args.id, args.template, args.text, accent, args.duration, args.compact,
-                     number=args.number, emph=args.emph, pip=args.pip or plan_pip)
+                     number=args.number, emph=args.emph, pip=args.pip or plan_pip, data=data)
     except ProjectError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
@@ -554,6 +607,8 @@ def main(argv: list[str] | None = None) -> int:
         return _learn(args)
     if args.command == "moments":
         return _moments(args)
+    if args.command == "devices":
+        return _devices(args)
     if args.command == "look":
         import json as _json
 

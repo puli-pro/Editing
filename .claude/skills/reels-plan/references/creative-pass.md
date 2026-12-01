@@ -46,6 +46,23 @@ tightening off for its segment.
 - The look adapts: `editorial` measures the footage (`uv run reels look <slug>`): accent against what is behind the
   captions, halo when white text would not read, card paper to the footage's temperature, a gentle grade.
 
+## 4d. Devices: graphics the words earn (library/devices.yaml, `reels devices`)
+
+Principles from the creator's own edit, generalised (docs/creative-direction.md). Treat every example as a principle:
+- **Promise, then orientation.** A list reel can hold its promise as a `title-header` ("3 SETTINGS") above the head
+  in the intro and bring it back at the end; each item gets a `chapter-card` (speaker blurred behind, lead word,
+  numeral, progress pills, label), entered with `"transition": "flash"` on that segment, then a quiet breadcrumb.
+- **Props make words visible** (`prop-meter`, `prop-toggles`, `prop-tap`): only when a level, a switch or an action
+  is spoken, on the chest, moving on the word. Real-world colours stay (battery red, Wi-Fi struck through).
+- **Show the steps** (`ui-steps`): when the speaker walks through a path in an app, rebuild the screens they name and
+  time each step to its word; set `"captions": "dock"` so the running captions become the panel's heading.
+- **One hue.** Never pick colours in the plan: the theme (accent, deep, surface, ink) comes from `reels look`.
+  Ask for a brand colour only through the brief's `brand_colors`.
+- **Restraint.** One device at a time; a 45 s reel rarely needs more than one header, one card per chapter, two or
+  three props, one demo per chapter and one ask. If two devices compete for a second, keep the one the words need.
+- Key words: `emphasis_style: auto` sets a Latin key word in the italic serif and a Telugu one in the accent colour;
+  a warning moment (`moments` type `warning`) becomes an alert-red label.
+
 ## 5. Sound
 - The voice comes first: it is cleaned (high-pass, compression, de-ess), sounds duck under it, and a card's whoosh
   peaks before the word it introduces, never on it. Moments add their own sounds (a lift into a reveal, a hit on it)

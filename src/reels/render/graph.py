@@ -194,10 +194,28 @@ def motion_chain(z_expr: str) -> str:
             f"y='ih*{FACE_TARGET_Y}-(ih/zoom*{FACE_TARGET_Y})':s={OUT_W}x{OUT_H}:fps={FPS}")
 
 
+FLASH_S = 0.1                    # each side of a chapter flash: 3 frames into the theme colour, 3 frames out
+
+
+def flash_chain(segments: list[Resolved], k: int, colour: str | None) -> str:
+    """A flash of the theme colour across a chapter change: the outgoing shot fades into the colour, the incoming
+    shot fades out of it. Same frame count, so timing and sync never move (a whip or xfade would overlap shots)."""
+    if not colour:
+        return ""
+    c = "0x" + colour.lstrip("#")
+    out = ""
+    if getattr(segments[k], "transition", "ease") == "flash" and k > 0:
+        out += f",fade=t=in:st=0:d={FLASH_S}:color={c}"
+    if k + 1 < len(segments) and getattr(segments[k + 1], "transition", "ease") == "flash":
+        d = segments[k].duration
+        out += f",fade=t=out:st={max(d - FLASH_S, 0):.4f}:d={FLASH_S}:color={c}"
+    return out
+
+
 def filtergraph(segments: list[Resolved], crops: list[Crop], ass_name: str | None, fonts_dir: str | None,
                 loudnorm: str, inserts: list | None = None, pushes: list[float] | None = None,
                 mix: dict | None = None, mattes: dict | None = None, motions: list | None = None,
-                grade: str = "") -> str:
+                grade: str = "", finish: str = "", flash: str | None = None) -> str:
     chains = []
     for k, (s, c) in enumerate(zip(segments, crops)):
         d = s.duration
@@ -215,7 +233,8 @@ def filtergraph(segments: list[Resolved], crops: list[Crop], ass_name: str | Non
             f",afade=t=out:st={max(d - FADE_S, 0):.4f}:d={FADE_S}" if fade_out else "")
         chains.append(
             f"[{k}:v]fps={FPS},tpad=stop_mode=clone:stop_duration=0.5,trim=duration={d:.4f},setpts=PTS-STARTPTS,"
-            f"crop={c.w}:{c.h}:{c.x}:{c.y},scale={OUT_W}:{OUT_H}:flags=lanczos{grade}{motion},setsar=1,format=yuv420p[v{k}]"
+            f"crop={c.w}:{c.h}:{c.x}:{c.y},scale={OUT_W}:{OUT_H}:flags=lanczos{grade}{motion}{finish}"
+            f"{flash_chain(segments, k, flash)},setsar=1,format=yuv420p[v{k}]"
         )
         chains.append(
             f"[{k}:a]aformat=sample_rates=48000:channel_layouts=stereo,apad,atrim=duration={d:.4f},"

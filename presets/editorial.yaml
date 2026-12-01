@@ -31,10 +31,12 @@ captions:
   font_latin: {file: Inter-SemiBold.ttf, family: "Inter SemiBold"}
   font_telugu: {file: NotoSansTelugu-SemiBold.ttf, family: "Noto Sans Telugu SemiBold"}
   position: lower-third
+  emphasis_style: auto                    # Latin key word in the italic serif, Telugu in the accent colour (no italic Telugu)
+  font_serif: {file: InstrumentSerif-Italic.ttf, family: "Instrument Serif"}
   suppress_during_inserts: true           # full-frame cards carry their own words
 grade: auto                               # gentle, bounded correction from the footage (reels look); never a filter look
-brand:
-  purple: "#491AB1"                       # beats, chips, title-card accents (not caption text: too dark on video)
+brand:                                    # fallback tokens only: templates take the theme measured from the footage
+  purple: "#491AB1"                       # (reels look); set a brand preference in the brief's brand_colors instead
   purple_light: "#7B5CFF"
   paper: "#E6E6E3"                        # full-screen cards: light grey paper, black type
   ink: "#0B0B0C"

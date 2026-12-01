@@ -1,15 +1,23 @@
 """`reels look <slug>`: an adaptive look measured from the footage (analysis/look.json), so colours suit this video.
 
-A fixed accent fails somewhere: yellow vanished on the creator's cream shirt, cream vanished beside white text. An
-editor picks colours against what is actually behind the words. Measured on frames sampled across the reel:
+A fixed palette fails somewhere: yellow vanished on the creator's cream shirt, cream vanished beside white text, a
+brand purple fought a warm room. An editor picks the theme against what is actually in the frame. Measured on frames
+sampled across the reel, exactly as framed:
 - the caption band (lower third of the frame as rendered): its colours and brightness
-- the whole frame: brightness, saturation, warmth (red vs blue balance)
-Decided from that:
-- accent: the candidate with the best contrast against every caption-band colour, kept away from the band's own hue
-  (a shirt-coloured highlight disappears), preferring the brand purple family when it reads
+- the backdrop (the wall beside and above the head): its hue, saturation and temperature
+- the whole frame: brightness, saturation, warmth, and how much brighter the subject is than the edges
+Decided from that (nothing here is a constant colour; every choice is scored):
+- accent: hues around the whole wheel, scored for contrast on what is behind the captions, distance from the band's
+  own hue (a shirt-coloured highlight disappears) and harmony with the backdrop (cool grey wall -> warm accent, warm
+  room -> cool accent, a saturated wall -> its complement). Brand colours from the brief are a preference, never an
+  override
+- theme: the accent's hue carried through a deep tone (numerals, chips, toggles), a two-stop card surface, the ink
+  that reads on it, and a panel white tinted to the footage temperature: one hue across everything (the creator's
+  own edit carried one orange through header, chips, toggles and the card surface)
 - halo: on from the first draft when white text would fall under 4.5:1 against the band (no QA round trip)
 - paper: card paper warm, cool or neutral to sit with the footage's temperature
 - grade: a gentle, bounded correction (lift dark footage, calm oversaturation); never a "look" filter
+- vignette: only when the frame edges are about as bright as the subject (flat light leads the eye nowhere)
 """
 
 from __future__ import annotations
@@ -20,11 +28,18 @@ from pathlib import Path
 
 import numpy as np
 
-BRAND_FAMILY = ("#AE95FF", "#B9A6FF", "#9F87FF", "#C7B8FF")   # #AE95FF: saturated enough (0.42) to read as a colour beside white, light enough for 4.5:1 on the halo
-CANDIDATES = (*BRAND_FAMILY, "#FFD400", "#B6FF00", "#7FE7E0", "#FF9B71", "#FFC2D6")
+# The creative reference's purple family: used as a preference only when a project asks for it (brief brand_colors:
+# purple, or these hexes), and by the tests that pin the scoring.
+BRAND_FAMILY = ("#AE95FF", "#B9A6FF", "#9F87FF", "#C7B8FF")
 OFFWHITE = (244, 244, 245)
-HALO_OPACITY = 0.75          # the soft caption halo (&H50 outline): how dark the band gets behind the words
+INK = "#0B0B0C"
+HALO_OPACITY = 0.75          # the soft caption halo (&H40 outline): how dark the band gets behind the words
 PAPERS = {"warm": "#ECE6DC", "neutral": "#E6E6E3", "cool": "#E2E6EA"}
+PANELS = {"warm": "#FBF8F3", "neutral": "#F8F8F7", "cool": "#F5F8FB"}    # UI panels on themed cards: near white
+HUE_STEP = 15                # degrees between candidate hues
+SATURATIONS = (0.45, 0.6, 0.75, 0.9)
+VALUES = (1.0, 0.94)
+VIGNETTE_EDGE_RATIO = 0.8    # edges brighter than this share of the centre: add a vignette
 
 
 def _lum(rgb) -> float:
@@ -45,8 +60,31 @@ def hexrgb(h: str) -> tuple[int, int, int]:
     return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
 
 
+def rgbhex(rgb) -> str:
+    return "#%02X%02X%02X" % tuple(int(round(v)) for v in rgb)
+
+
+def hsv_hex(h: float, s: float, v: float) -> str:
+    return rgbhex(c * 255 for c in colorsys.hsv_to_rgb(h % 1.0, s, v))
+
+
+def _hsv(rgb) -> tuple[float, float, float]:
+    return colorsys.rgb_to_hsv(*(c / 255 for c in rgb))
+
+
 def _hue(rgb) -> float:
-    return colorsys.rgb_to_hsv(*(c / 255 for c in rgb))[0]
+    return _hsv(rgb)[0]
+
+
+def _hue_dist(a: float, b: float) -> float:
+    d = abs(a - b) % 1.0
+    return min(d, 1 - d)
+
+
+def candidates() -> list[str]:
+    """Every hue around the wheel at caption-friendly saturations and values: the accent is chosen, not listed."""
+    out = [hsv_hex(h / 360, s, v) for h in range(0, 360, HUE_STEP) for s in SATURATIONS for v in VALUES]
+    return list(dict.fromkeys([*out, *BRAND_FAMILY]))
 
 
 def _kmeans(px: np.ndarray, k: int = 3, seed: int = 3) -> list[tuple[tuple[int, int, int], float]]:
@@ -59,34 +97,83 @@ def _kmeans(px: np.ndarray, k: int = 3, seed: int = 3) -> list[tuple[tuple[int, 
     return [(tuple(int(v) for v in c[i]), float(share[i])) for i in np.argsort(-share)]
 
 
-def decide(band: list[tuple[tuple[int, int, int], float]], frame: np.ndarray) -> dict:
+def harmony_target(backdrop: tuple[int, int, int] | None) -> tuple[float, float]:
+    """(target hue, weight) for the accent from the backdrop: a neutral wall asks for the opposite temperature, a
+    saturated wall for its complement. Weight is how strongly the backdrop speaks (0 when unknown)."""
+    if backdrop is None:
+        return 0.0, 0.0
+    h, s, v = _hsv(backdrop)
+    if s >= 0.18:
+        return (h + 0.5) % 1.0, 1.8                       # a coloured wall: the complement sings against it
+    warmth = (backdrop[0] - backdrop[2]) / 255
+    return (210 / 360, 1.5) if warmth > 0.03 else (24 / 360, 1.5)   # warm room -> cool accent; grey/cool -> warm
+
+
+def theme_for(accent: str, tone: str) -> dict:
+    """One hue through every graphic: deep tone for numerals and chips, a two-stop surface for full cards, the ink
+    that reads on it, a panel white for UI mock-ups, the light accent for captions."""
+    h, s, _ = _hsv(hexrgb(accent))
+    ds = max(0.78, min(0.95, s + 0.3))
+    # White type on the theme reads warmer and more editorial than black: darken the deep tone just enough for
+    # 3:1 (large type), but never past 0.72 value, where the hue turns muddy; light hues (yellow, lime) keep ink.
+    dv = next((v / 100 for v in range(92, 71, -2) if contrast((255, 255, 255), hexrgb(hsv_hex(h, ds, v / 100))) >= 3.0),
+              0.92)
+    deep = hsv_hex(h, ds, dv)
+    deep_2 = hsv_hex(h + 0.015, min(1.0, ds + 0.05), max(0.5, dv - 0.18))   # the surface's darker stop: depth
+    on_deep = "#FFFFFF" if contrast((255, 255, 255), hexrgb(deep)) >= 3.0 else INK
+    return {"hue": round(h * 360), "accent": accent, "deep": deep, "deep_2": deep_2, "on_deep": on_deep,
+            "panel": PANELS[tone], "ink": INK}
+
+
+def _vignette(frame: np.ndarray) -> float | None:
+    """Edge-to-centre brightness ratio; None when the frames are too small to tell."""
+    f = frame if frame.ndim == 4 else frame[None]
+    _, h, w, _ = f.shape
+    if h < 8 or w < 8:
+        return None
+    luma = (0.2126 * f[..., 0] + 0.7152 * f[..., 1] + 0.0722 * f[..., 2]).astype(np.float32)
+    cy, cx = slice(int(h * 0.3), int(h * 0.7)), slice(int(w * 0.3), int(w * 0.7))
+    centre = float(luma[:, cy, cx].mean())
+    eh, ew = max(1, h // 8), max(1, w // 8)
+    edges = np.concatenate([luma[:, :eh, :].ravel(), luma[:, -eh:, :].ravel(),
+                            luma[:, :, :ew].ravel(), luma[:, :, -ew:].ravel()])
+    return round(float(edges.mean()) / max(centre, 1.0), 3)
+
+
+def decide(band: list[tuple[tuple[int, int, int], float]], frame: np.ndarray, brand: tuple[str, ...] = (),
+           backdrop: tuple[int, int, int] | None = None) -> dict:
     """Pure decision from measured colours (testable without footage)."""
     colours = [c for c, share in band if share >= 0.08] or [band[0][0]]
-    main_hue = _hue(band[0][0])
-    sat_band = colorsys.rgb_to_hsv(*(v / 255 for v in band[0][0]))[1]
+    # Every big band colour counts, pale ones too: a yellow highlight vanished on a cream shirt only 15% saturated.
+    tints = [_hue(c) for c, share in band if share >= 0.2 and _hsv(c)[1] > 0.08]
     text_contrast = min(contrast(OFFWHITE, c) for c in colours)
     halo = text_contrast < 4.5
-    # With the halo on, the accent sits on the dark halo (about 69% black over the band), not on the shirt.
+    # With the halo on, the accent sits on the dark halo (about 75% black over the band), not on the shirt.
     behind = [tuple(int(v * (1 - HALO_OPACITY)) for v in c) for c in colours] if halo else colours
+    target, weight = harmony_target(backdrop)
+    brand_hues = [_hue(hexrgb(b)) for b in brand]
     scored = []
-    for cand in CANDIDATES:
+    for cand in candidates():
         rgb = hexrgb(cand)
         worst = min(contrast(rgb, c) for c in behind)
-        sat = colorsys.rgb_to_hsv(*(v / 255 for v in rgb))[1]
-        dh = abs(_hue(rgb) - main_hue)
-        dh = min(dh, 1 - dh)
-        same_hue = sat_band > 0.15 and dh < 0.08                      # a highlight in the shirt's own colour vanishes
-        # Readability is a bar (4.5:1), not a race: above it contrast only breaks ties. Saturation keeps the accent
-        # distinct from the white words; the brand purple wins whenever it reads, off-brand only when it cannot
-        # (first version: lime won everywhere because raw contrast and saturation outweighed the brand).
-        readable = min(worst, 4.5) + 0.1 * max(0.0, worst - 4.5)
-        brand = 3.0 if cand in BRAND_FAMILY and worst >= 4.5 else 0.0
-        # The tint must read as a different colour from the white words, not a paler white: saturation below 0.4
-        # failed that in review (#B9A6FF "barely distinguishable from white").
+        h, sat, _ = _hsv(rgb)
+        same_hue = any(_hue_dist(h, th) < 0.08 for th in tints)             # a highlight in the shirt's colour vanishes
+        # Readability is a bar (4.5:1), not a race: above it contrast only breaks ties, and stops counting at 7:1.
+        readable = min(worst, 4.5) + 0.05 * max(0.0, min(worst, 7.0) - 4.5)
+        # The tint must read as a colour beside the white words, not a paler white (review: #B9A6FF at 0.35
+        # saturation was "barely distinguishable from white").
         distinct = -2.0 if sat < 0.4 else 0.0
-        score = readable + 1.5 * sat + brand + distinct - (3.0 if same_hue else 0.0)
-        scored.append((score, worst, cand))
-    scored.sort(reverse=True)
+        harmony = weight * max(0.0, 1 - _hue_dist(h, target) / 0.12)
+        prefer = 2.5 if worst >= 4.5 and any(_hue_dist(h, bh) < 0.03 for bh in brand_hues) else 0.0
+        if cand in BRAND_FAMILY and cand not in brand:
+            prefer -= 0.01                                                  # family members only win when asked
+        # On the halo the accent sits on near-black, so sharing the shirt's hue costs little; without it, it vanishes.
+        clash = (0.6 if halo else 3.0) if same_hue else 0.0
+        # Rich, not neon: saturation reads best around 0.7 (0.9 at full value looked like a highlighter).
+        richness = 1.0 - abs(sat - 0.7) * 1.5
+        score = readable + richness + distinct + harmony + prefer - clash
+        scored.append((round(score, 6), worst, cand))
+    scored.sort(key=lambda t: (-t[0], t[2]))
     _, accent_contrast, accent = scored[0]
     px = frame.reshape(-1, 3).astype(np.float32) / 255
     luma = float((0.2126 * px[:, 0] + 0.7152 * px[:, 1] + 0.0722 * px[:, 2]).mean())
@@ -102,10 +189,24 @@ def decide(band: list[tuple[tuple[int, int, int], float]], frame: np.ndarray) ->
         grade["saturation"] = round(max(0.85, 1 - (sat - 0.42)), 3)
     elif sat < 0.12:
         grade["saturation"] = 1.08
+    edge_ratio = _vignette(frame)
+    # Flat light (edges as bright as the face) gets a gentle vignette so the eye goes to the speaker; footage that
+    # already falls off at the edges is left alone. Strength scales with how flat it is, capped (PI/6 ... PI/4).
+    vignette = None
+    if edge_ratio is not None and edge_ratio >= VIGNETTE_EDGE_RATIO:
+        vignette = round(min(0.785, 0.524 + (edge_ratio - VIGNETTE_EDGE_RATIO) * 1.3), 3)
     return {"accent": accent, "accent_contrast": round(accent_contrast, 2), "text_contrast": round(text_contrast, 2),
             "halo": halo, "paper": PAPERS[tone], "tone": tone, "luma": round(luma, 3),
             "saturation": round(sat, 3), "warmth": round(warmth, 3), "grade": grade,
-            "band": [{"rgb": "#%02X%02X%02X" % c, "share": round(s, 3)} for c, s in band]}
+            "vignette": vignette, "edge_ratio": edge_ratio, "theme": theme_for(accent, tone),
+            "backdrop": rgbhex(backdrop) if backdrop else None, "brand": list(brand),
+            "band": [{"rgb": rgbhex(c), "share": round(s, 3)} for c, s in band]}
+
+
+def brand_preference(project) -> tuple[str, ...]:
+    """Brand colours a project asks for: brief `brand_colors` (hex list). Empty = fully adaptive."""
+    raw = project.brief().get("brand_colors") or []
+    return tuple(str(c).upper() for c in raw if isinstance(c, str) and len(c) == 7 and c.startswith("#"))
 
 
 def measure(slug: str, samples: int = 10) -> Path:
@@ -123,7 +224,7 @@ def measure(slug: str, samples: int = 10) -> Path:
     faces = project.read_json(project.analysis / "faces.json") if (project.analysis / "faces.json").exists() else {}
     crops, _ = framing_for(result.segments, probes, faces)
     zone = platform.get("safe_zone") or {"y": [270, 1250]}
-    frames, bands = [], []
+    frames, bands, walls = [], [], []
     picks = np.linspace(0, len(result.segments) - 1, min(samples, len(result.segments))).round().astype(int)
     for k in picks:
         s, c = result.segments[k], crops[k]
@@ -137,7 +238,12 @@ def measure(slug: str, samples: int = 10) -> Path:
         frames.append(img)
         y1 = int(zone["y"][1] / 10)
         bands.append(img[max(0, y1 - 22):y1, 10:98].reshape(-1, 3))     # the caption band: ~220 px above the zone floor
-    look = decide(_kmeans(np.concatenate(bands).astype(np.float32)), np.stack(frames))
+        # The backdrop: the top strip and the outer columns beside the head (the wall, not the speaker).
+        walls.append(np.concatenate([img[:24, :, :].reshape(-1, 3), img[24:110, :16].reshape(-1, 3),
+                                     img[24:110, -16:].reshape(-1, 3)]))
+    wall = tuple(int(v) for v in np.median(np.concatenate(walls), axis=0))
+    look = decide(_kmeans(np.concatenate(bands).astype(np.float32)), np.stack(frames),
+                  brand=brand_preference(project), backdrop=wall)
     look["measured_on"] = len(frames)
     out = project.analysis / "look.json"
     out.write_text(json.dumps(look, indent=2) + "\n", encoding="utf-8")
@@ -150,8 +256,21 @@ def load(project_root: Path) -> dict | None:
 
 
 def grade_filter(look: dict | None) -> str:
+    """Colour correction, applied before the zoom (it is part of the picture)."""
     g = (look or {}).get("grade") or {}
     if not g:
         return ""
     parts = [f"{k}={v}" for k, v in g.items()]
     return ",eq=" + ":".join(parts)
+
+
+def finish_filter(look: dict | None) -> str:
+    """Lens finish, applied after the zoom so the falloff stays at the frame edges whatever the framing."""
+    v = (look or {}).get("vignette")
+    return f",vignette=angle={v}" if v else ""
+
+
+def theme(look: dict | None, fallback_accent: str = "#AE95FF") -> dict:
+    """The look's theme, or one derived from a fallback accent for projects measured before themes existed."""
+    t = (look or {}).get("theme")
+    return t or theme_for((look or {}).get("accent") or fallback_accent, (look or {}).get("tone") or "neutral")

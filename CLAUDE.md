@@ -18,6 +18,23 @@ This repo turns raw 9:16 talking-head takes into finished Reels/Shorts.
 7. Open files with `encoding="utf-8"`. Call FFmpeg with argument lists, never shell strings.
 8. Never read, print, copy or commit `.env`. Tokens reach code only through environment variables (`reels` loads `.env` itself). If a token is needed, ask the user to add it to `.env`.
 
+## Core development rules (set by the creator, 2026-12-02)
+1. **No automatic video generation during development.** No build step, test, hook or script renders a video.
+2. **No re-render after every change.** Code, style or config changes never trigger `reels render` or `reels insert`.
+3. **Build a universal pipeline.** Improve the architecture, logic and creative judgment so it adapts to any video,
+   style, format and language, not to one example.
+4. **Separate pipeline work from video work.** Render only when the user explicitly asks for a test or validation
+   video. Verify templates as still pages in the browser and logic with unit tests instead.
+
+## Creative principles
+- Think like an expert editor, not a developer following fixed instructions. The user's examples are principles to
+  generalise, never templates to copy.
+- Everything that touches the speaker's video (shapes, layout, proportion, motion, transitions, colour, type,
+  timing) must read as one composition and be **decided from the content**: subject, motion, words, footage colour.
+- Nothing creative is hard-coded when it can be measured or chosen: the theme comes from the footage (`reels look`),
+  devices come from what is said (`reels devices`), placement comes from the face and the free space.
+- Full rules and the device grammar: `docs/creative-direction.md`.
+
 ## Commands
 Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m unittest discover -s tests`.
 
@@ -34,7 +51,8 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 | `reels clean <slug>` / `reels reference init\|score <slug>` | Remove old drafts / score the transcript against a corrected one | 3+ |
 | `reels qa <slug> [--fix]` | Spec, loudness, safe zone, face cover, sync; sheet.jpg; --fix patches and re-drafts | 3 |
 | `reels refs analyze\|sheet\|aggregate\|promote` | Reference Intelligence: measure, one sheet, patterns, draft preset | 5 |
-| `reels insert <slug> <id>` | HyperFrames insert (transparent .mov), placed by word IDs, never on a face | 5 |
+| `reels insert <slug> <id>` | HyperFrames insert (transparent .mov), placed by word IDs, never on a face; template and data from the plan entry | 5 |
+| `reels devices <slug>` | Suggest editorial devices the words earn (header, chapters, props, UI demo, recap, follow); library/devices.yaml | 9 |
 | `reels learn <slug>` | Record your corrections: plan changes, caption fixes into learnings/glossary.yaml; then `/reels-learn` writes LESSONS.md | 8 |
 | `reels cover <slug> --text "..."` | Reels grid cover: clearest face frame, mouth closed, hook line off the face | 8 |
 | `reels lock` / `reels golden snapshot\|check <slug>` | Pin tools and asset hashes (doctor checks drift) / prove a reel renders identically | 8 |
