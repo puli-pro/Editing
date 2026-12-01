@@ -23,7 +23,9 @@ Write `library/refs/<id>.md` from the template:
 - Below the front matter: why they picked it (one line), what to borrow (one line per idea, tied to a field),
   what not to borrow.
 - Link techniques: read `library/techniques/INDEX.md` and list in the front matter `techniques:` every technique
-  this reel clearly shows, by id, with confidence and frame evidence. Only what the sheet proves. An idea the
+  this reel clearly shows, by id, with `at` (time range), frame evidence, confidence, `reason` (why the editor
+  did it there), `with` (ids composed with it on screen) and `applies_when` (profile signals of footage it suits).
+  Only what the sheet proves. An idea the
   library lacks: a "What to borrow" line without an id, described so it could become a technique (what, when it
   fits, how to see it done well).
 

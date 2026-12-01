@@ -3,6 +3,9 @@
     {
       "at": "5.0s",
       "confidence": 0.8,
+      "frames": [
+        "5.0s"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:creator-edit"
@@ -12,6 +15,10 @@
     {
       "at": "16.5s, 25.5s",
       "confidence": 0.9,
+      "frames": [
+        "16.5s",
+        "25.5s"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:creator-edit"
@@ -21,6 +28,9 @@
     {
       "at": "16.83s after",
       "confidence": 0.5,
+      "frames": [
+        "16.83s after"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:santosh-after"
@@ -30,6 +40,10 @@
     {
       "at": "7.3s, 45.6s",
       "confidence": 0.85,
+      "frames": [
+        "7.3s",
+        "45.6s"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:creator-edit"
@@ -53,6 +67,9 @@
     {
       "at": "0.97s after",
       "confidence": 0.5,
+      "frames": [
+        "0.97s after"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:santosh-chips"
@@ -67,6 +84,9 @@
     {
       "at": "2.25s",
       "confidence": 0.55,
+      "frames": [
+        "2.25s"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:santosh-claude"
@@ -90,6 +110,10 @@
     {
       "at": "0.00s, 1.50s",
       "confidence": 0.5,
+      "frames": [
+        "0.00s",
+        "1.50s"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:santosh-claude"
@@ -113,6 +137,10 @@
     {
       "at": "33.2s, 40.0s",
       "confidence": 0.8,
+      "frames": [
+        "33.2s",
+        "40.0s"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:creator-edit"
@@ -122,6 +150,11 @@
     {
       "at": "7.3s, 16.5s, 40.0s",
       "confidence": 0.85,
+      "frames": [
+        "7.3s",
+        "16.5s",
+        "40.0s"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:creator-edit"
@@ -136,6 +169,9 @@
     {
       "at": "2.37s CUT",
       "confidence": 0.5,
+      "frames": [
+        "2.37s CUT"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:santosh-chips"
@@ -145,6 +181,10 @@
     {
       "at": "1.5s, 11.2s",
       "confidence": 0.8,
+      "frames": [
+        "1.5s",
+        "11.2s"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:creator-edit"
@@ -154,6 +194,10 @@
     {
       "at": "7.3s, 60.0s",
       "confidence": 0.9,
+      "frames": [
+        "7.3s",
+        "60.0s"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:creator-edit"
@@ -163,6 +207,10 @@
     {
       "at": "1.5s, 11.2s",
       "confidence": 0.7,
+      "frames": [
+        "1.5s",
+        "11.2s"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:creator-edit"
@@ -170,10 +218,17 @@
   ],
   "graphics-level-meter": [
     {
-      "at": "11.2s, 33.2s",
+      "applies_when": [
+        "spoken_levels"
+      ],
+      "at": "11-14s, 33-35s",
       "confidence": 0.9,
+      "frames": [
+        "11.2s",
+        "33.2s"
+      ],
       "kind": "observed",
-      "note": "",
+      "note": "volume full and battery drain are levels; a moving number proves the claim",
       "source": "ref:creator-edit"
     }
   ],
@@ -181,6 +236,10 @@
     {
       "at": "50.0s, 52.0s",
       "confidence": 0.8,
+      "frames": [
+        "50.0s",
+        "52.0s"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:creator-edit"
@@ -190,6 +249,9 @@
     {
       "at": "2.73s after",
       "confidence": 0.75,
+      "frames": [
+        "2.73s after"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:santosh-chips"
@@ -206,6 +268,10 @@
     {
       "at": "45.6s, 57.0s",
       "confidence": 0.85,
+      "frames": [
+        "45.6s",
+        "57.0s"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:creator-edit"
@@ -215,6 +281,10 @@
     {
       "at": "40.0s, 42.0s",
       "confidence": 0.9,
+      "frames": [
+        "40.0s",
+        "42.0s"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:creator-edit"
@@ -222,10 +292,18 @@
   ],
   "graphics-ui-demo": [
     {
-      "at": "16.5s, 25.5s, 47.0s",
+      "applies_when": [
+        "tutorial_steps"
+      ],
+      "at": "16-28s, 33-40s, 47-53s",
       "confidence": 0.9,
+      "frames": [
+        "16.5s",
+        "25.5s",
+        "47.0s"
+      ],
       "kind": "observed",
-      "note": "",
+      "note": "the speaker names a path in Settings; showing it lets the viewer copy it",
       "source": "ref:creator-edit"
     }
   ],
@@ -233,6 +311,9 @@
     {
       "at": "27.0s",
       "confidence": 0.7,
+      "frames": [
+        "27.0s"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:creator-edit"
@@ -242,6 +323,10 @@
     {
       "at": "0.75s, 1.25s",
       "confidence": 0.6,
+      "frames": [
+        "0.75s",
+        "1.25s"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:santosh-claude"
@@ -258,6 +343,10 @@
     {
       "at": "0.00s, 0.25s",
       "confidence": 0.8,
+      "frames": [
+        "0.00s",
+        "0.25s"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:santosh-chips"
@@ -267,6 +356,10 @@
     {
       "at": "0.50s, 2.75s",
       "confidence": 0.75,
+      "frames": [
+        "0.50s",
+        "2.75s"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:santosh-after"
@@ -274,6 +367,9 @@
     {
       "at": "0.00s",
       "confidence": 0.6,
+      "frames": [
+        "0.00s"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:santosh-claude"
@@ -281,10 +377,19 @@
   ],
   "hook-number-promise-header": [
     {
-      "at": "3.0s, 7.3s, 56.0s",
+      "applies_when": [
+        "number_in_hook",
+        "list_content"
+      ],
+      "at": "2.5-10s, 55-64s",
       "confidence": 0.9,
+      "frames": [
+        "3.0s",
+        "7.3s",
+        "56.0s"
+      ],
       "kind": "observed",
-      "note": "",
+      "note": "the number is the promise; holding it keeps the viewer counting",
       "source": "ref:creator-edit"
     }
   ],
@@ -292,6 +397,11 @@
     {
       "at": "0.50s, 1.25s, 1.75s",
       "confidence": 0.75,
+      "frames": [
+        "0.50s",
+        "1.25s",
+        "1.75s"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:santosh-after"
@@ -301,6 +411,10 @@
     {
       "at": "0.0s, 1.5s",
       "confidence": 0.85,
+      "frames": [
+        "0.0s",
+        "1.5s"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:creator-edit"
@@ -324,6 +438,10 @@
     {
       "at": "3.54s CUT, 7.77s CUT",
       "confidence": 0.7,
+      "frames": [
+        "3.54s CUT",
+        "7.77s CUT"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:santosh-after"
@@ -363,6 +481,10 @@
     {
       "at": "55.0s, 62.0s",
       "confidence": 0.8,
+      "frames": [
+        "55.0s",
+        "62.0s"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:creator-edit"
@@ -372,6 +494,10 @@
     {
       "at": "12.0s, 33.2s",
       "confidence": 0.8,
+      "frames": [
+        "12.0s",
+        "33.2s"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:creator-edit"
@@ -379,10 +505,18 @@
   ],
   "structure-chapter-cards": [
     {
-      "at": "10.0s, 30.33s, 44.0s",
+      "applies_when": [
+        "list_content"
+      ],
+      "at": "10-11.3s, 30.3-31.3s, 44-45.3s",
       "confidence": 0.9,
+      "frames": [
+        "10.0s",
+        "30.33s",
+        "44.0s"
+      ],
       "kind": "observed",
-      "note": "",
+      "note": "announce each setting so the viewer knows where they are in the list",
       "source": "ref:creator-edit"
     },
     {
@@ -404,6 +538,10 @@
     {
       "at": "3.54s CUT, 16.47s CUT",
       "confidence": 0.7,
+      "frames": [
+        "3.54s CUT",
+        "16.47s CUT"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:santosh-after"
@@ -418,6 +556,10 @@
     {
       "at": "2.37s CUT, 2.73s after",
       "confidence": 0.75,
+      "frames": [
+        "2.37s CUT",
+        "2.73s after"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:santosh-chips"
@@ -434,6 +576,10 @@
     {
       "at": "54.0s, 55.0s",
       "confidence": 0.85,
+      "frames": [
+        "54.0s",
+        "55.0s"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:creator-edit"
@@ -443,6 +589,9 @@
     {
       "at": "10.0s",
       "confidence": 0.8,
+      "frames": [
+        "10.0s"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:creator-edit"
@@ -459,6 +608,9 @@
     {
       "at": "47.6s",
       "confidence": 0.6,
+      "frames": [
+        "47.6s"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:creator-edit"
@@ -468,6 +620,9 @@
     {
       "at": "45.6s",
       "confidence": 0.6,
+      "frames": [
+        "45.6s"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:creator-edit"
@@ -477,6 +632,10 @@
     {
       "at": "3.0s, 10.0s",
       "confidence": 0.8,
+      "frames": [
+        "3.0s",
+        "10.0s"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:creator-edit"
@@ -500,6 +659,11 @@
     {
       "at": "1.5s, 16.5s, 25.5s",
       "confidence": 0.8,
+      "frames": [
+        "1.5s",
+        "16.5s",
+        "25.5s"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:creator-edit"
@@ -507,6 +671,10 @@
     {
       "at": "1.00s, 2.25s",
       "confidence": 0.55,
+      "frames": [
+        "1.00s",
+        "2.25s"
+      ],
       "kind": "observed",
       "note": "",
       "source": "ref:santosh-claude"

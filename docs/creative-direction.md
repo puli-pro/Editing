@@ -86,8 +86,31 @@ only what it needs from it. Descriptions alone do not improve editing, so knowle
 5. **Suitability** (`reels techniques check`): does the plan carry the recipe, does the combination conflict, is it
    too dense, one ask, a bookend that returns, accent contrast; and a visual checklist from each used technique's
    `verify` lines that the frame review must confirm in the frames.
-6. **Outcomes** (`reels learn`): techniques the creator kept, removed or added between first and final plan update
-   `learnings/technique_stats.json`, which moves their ranking for the next reel.
+6. **Outcomes** (`reels learn`, `reels techniques rate`): manual corrections and explicit ratings (the creator's or
+   the frame review's) move the ranking, shrunk for few outcomes and capped at +-25%; "kept" alone is not success.
+
+### The Creative Compatibility Engine (2026-12-02)
+
+Retrieving five popular effects is not editing. Selection judges the combination against the input video, not the
+reference's style: each technique has a character (energy, attention, register); the profile gives the video's
+target energy and registers (from speech pace, footage motion, picture-led or faceless video, content). Techniques
+too loud or too quiet for the footage are filtered; one attention-taker per role and a cap for the length keep the
+hierarchy clear; camera moves must agree in energy; combinations seen together in references or rated coherent are
+preferred, ones rated as clashing are blocked; what the video demands outranks what is merely popular. Every choice
+and rejection is logged with its stage and reason.
+
+Generalisation check (unseen clips, before merging): the NASA story (fast, wide shot) and the calm Telugu story get
+no number header, chapter cards, recap or UI demo; the same "reveal" cue gets a snap on the energetic clip and a slow
+lean-in on the calm one; a cinematic, faceless profile gets the cinematic techniques and no talking-head rules; the
+creator's list reel still gets its hand-edit recipe. Pinned by a unit test.
+
+### References store decisions, not tags
+
+A card links techniques with when (`at`), the frames that show it, why the editor did it there (`reason`), what it
+was composed with (`with`) and the footage it suits (`applies_when`). `reels refs extract` keeps all of it: evidence
+rows carry time, frames, reason and conditions; relations (used together, same moment) go to `combinations.json`.
+The creator's described "Reference Reel #001" (20 s luxury real estate) seeded seven cinematic techniques
+(`cinematic.yaml`); adding its media to `refs/` will measure them.
 
 ## What the creator's own edit teaches (my-first-reel/raw/My_Editing_ideas_on_original_video.mp4, studied 2026-12-02)
 

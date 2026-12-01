@@ -16,10 +16,13 @@ judged:
   sfx_music: {value: "", confidence: 0.0, evidence: []}           # measured.json tempo: confidence < 3 = no clear beat
   replicability: {value: "high | medium | low, and why", confidence: 0.0, evidence: []}
 # Techniques this reel shows, by id from library/techniques (`uv run reels techniques search <words>`).
-# `reels refs extract <ref-id>` adds each as evidence. A technique the library lacks goes in "What to borrow"
+# Store the decision, not a tag: WHEN (at: time range), the visual EVIDENCE (frame labels), WHY the editor did it
+# there (reason), WHAT it was composed with (with: technique ids used together on screen) and WHEN it applies
+# (applies_when: profile signals, src/reels/refs/profile.py). `reels refs extract <ref-id>` turns each into evidence
+# and relations (library/techniques/combinations.json). A technique the library lacks goes in "What to borrow"
 # without an id; extract queues it in library/techniques/inbox.md to be written up.
 techniques:
-  - {id: "", confidence: 0.0, evidence: [], note: ""}
+  - {id: "", at: "0-3s", evidence: [], confidence: 0.0, reason: "", with: [], applies_when: []}
 ---
 
 # <ref-id>

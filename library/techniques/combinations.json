@@ -1,0 +1,1184 @@
+{
+ "caption-dock-on-demo|colour-theme-from-footage": {
+  "observed": [
+   {
+    "at": "16.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-dock-on-demo|graphics-ui-demo": {
+  "observed": [
+   {
+    "at": "16-28s, 33-40s, 47-53s",
+    "reason": "the speaker names a path in Settings; showing it lets the viewer copy it",
+    "relation": "used together",
+    "source": "ref:creator-edit"
+   },
+   {
+    "at": "16s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-dock-on-demo|graphics-waveform-on-sound": {
+  "observed": [
+   {
+    "at": "25.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-dock-on-demo|typography-type-roles": {
+  "observed": [
+   {
+    "at": "16.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-key-word-only|structure-claim-cutaway": {
+  "observed": [
+   {
+    "at": "16.47s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-after"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-serif-accent-latin|colour-theme-from-footage": {
+  "observed": [
+   {
+    "at": "7.3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-serif-accent-latin|graphics-follow-profile": {
+  "observed": [
+   {
+    "at": "7.3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-serif-accent-latin|graphics-tap-actions": {
+  "observed": [
+   {
+    "at": "45.6s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-serif-accent-latin|graphics-ui-demo": {
+  "observed": [
+   {
+    "at": "47s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-serif-accent-latin|hook-number-promise-header": {
+  "observed": [
+   {
+    "at": "7.3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-serif-accent-latin|structure-chapter-cards": {
+  "observed": [
+   {
+    "at": "45.3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-serif-accent-latin|transition-whip-slide": {
+  "observed": [
+   {
+    "at": "45.6s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-small-sentence-case|colour-dark-ground-white-type": {
+  "observed": [
+   {
+    "at": "2.25s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-claude"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-small-sentence-case|colour-theme-from-footage": {
+  "observed": [
+   {
+    "at": "0.97s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-chips"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-small-sentence-case|hook-behind-head-headline": {
+  "observed": [
+   {
+    "at": "0.75s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-claude"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-small-sentence-case|hook-flash-word-card": {
+  "observed": [
+   {
+    "at": "0s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-chips"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-small-sentence-case|structure-claim-cutaway": {
+  "observed": [
+   {
+    "at": "2.37s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-chips"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-small-sentence-case|typography-type-roles": {
+  "observed": [
+   {
+    "at": "2.25s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-claude"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-dark-ground-white-type|hook-behind-head-headline": {
+  "observed": [
+   {
+    "at": "0.75s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-claude"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-dark-ground-white-type|hook-floating-cards-around-head": {
+  "observed": [
+   {
+    "at": "0s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-claude"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-dark-ground-white-type|typography-type-roles": {
+  "observed": [
+   {
+    "at": "0s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-claude"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-real-world-semantics|colour-theme-from-footage": {
+  "observed": [
+   {
+    "at": "40s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-real-world-semantics|graphics-level-meter": {
+  "observed": [
+   {
+    "at": "11-14s, 33-35s",
+    "reason": "volume full and battery drain are levels; a moving number proves the claim",
+    "relation": "used together",
+    "source": "ref:creator-edit"
+   },
+   {
+    "at": "33s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-real-world-semantics|graphics-toggle-tiles": {
+  "observed": [
+   {
+    "at": "40s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-real-world-semantics|graphics-ui-demo": {
+  "observed": [
+   {
+    "at": "33s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-real-world-semantics|structure-breadcrumb": {
+  "observed": [
+   {
+    "at": "33.2s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-theme-from-footage|graphics-follow-profile": {
+  "observed": [
+   {
+    "at": "7.3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-theme-from-footage|graphics-spec-chip": {
+  "observed": [
+   {
+    "at": "2.73s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-chips"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-theme-from-footage|graphics-toggle-tiles": {
+  "observed": [
+   {
+    "at": "40s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-theme-from-footage|graphics-ui-demo": {
+  "observed": [
+   {
+    "at": "16-28s, 33-40s, 47-53s",
+    "reason": "the speaker names a path in Settings; showing it lets the viewer copy it",
+    "relation": "used together",
+    "source": "ref:creator-edit"
+   },
+   {
+    "at": "16s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-theme-from-footage|hook-number-promise-header": {
+  "observed": [
+   {
+    "at": "7.3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-theme-from-footage|structure-claim-cutaway": {
+  "observed": [
+   {
+    "at": "2.37s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-chips"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-theme-from-footage|typography-type-roles": {
+  "observed": [
+   {
+    "at": "16.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-vignette-flat-light|graphics-handle-signature": {
+  "observed": [
+   {
+    "at": "1.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-vignette-flat-light|graphics-level-meter": {
+  "observed": [
+   {
+    "at": "11s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-vignette-flat-light|hook-number-promise-header": {
+  "observed": [
+   {
+    "at": "2.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-vignette-flat-light|hook-word-swap-names": {
+  "observed": [
+   {
+    "at": "0s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-vignette-flat-light|structure-breadcrumb": {
+  "observed": [
+   {
+    "at": "12s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-vignette-flat-light|structure-chapter-cards": {
+  "observed": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-vignette-flat-light|transition-blur-into-card": {
+  "observed": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-vignette-flat-light|typography-condensed-display": {
+  "observed": [
+   {
+    "at": "1.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-vignette-flat-light|typography-type-roles": {
+  "observed": [
+   {
+    "at": "1.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "composition-props-on-chest|graphics-level-meter": {
+  "observed": [
+   {
+    "at": "11-14s, 33-35s",
+    "reason": "volume full and battery drain are levels; a moving number proves the claim",
+    "relation": "used together",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-follow-profile|hook-number-promise-header": {
+  "observed": [
+   {
+    "at": "7.3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-handle-signature|graphics-level-meter": {
+  "observed": [
+   {
+    "at": "11s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-handle-signature|hook-number-promise-header": {
+  "observed": [
+   {
+    "at": "2.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-handle-signature|hook-word-swap-names": {
+  "observed": [
+   {
+    "at": "0s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-handle-signature|structure-breadcrumb": {
+  "observed": [
+   {
+    "at": "12s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-handle-signature|structure-chapter-cards": {
+  "observed": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-handle-signature|transition-blur-into-card": {
+  "observed": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-handle-signature|typography-condensed-display": {
+  "observed": [
+   {
+    "at": "1.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-handle-signature|typography-type-roles": {
+  "observed": [
+   {
+    "at": "1.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-level-meter|graphics-ui-demo": {
+  "observed": [
+   {
+    "at": "33s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-level-meter|hook-number-promise-header": {
+  "observed": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-level-meter|structure-breadcrumb": {
+  "observed": [
+   {
+    "at": "12s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-level-meter|structure-chapter-cards": {
+  "observed": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-level-meter|transition-blur-into-card": {
+  "observed": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-level-meter|typography-condensed-display": {
+  "observed": [
+   {
+    "at": "11s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-lock-screen-demo|graphics-ui-demo": {
+  "observed": [
+   {
+    "at": "53s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-spec-chip|structure-claim-cutaway": {
+  "observed": [
+   {
+    "at": "2.73s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-chips"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-tap-actions|graphics-ui-demo": {
+  "observed": [
+   {
+    "at": "47s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-tap-actions|hook-number-promise-header": {
+  "observed": [
+   {
+    "at": "56s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-tap-actions|structure-chapter-cards": {
+  "observed": [
+   {
+    "at": "45.3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-tap-actions|transition-whip-slide": {
+  "observed": [
+   {
+    "at": "45.6s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-toggle-tiles|graphics-ui-demo": {
+  "observed": [
+   {
+    "at": "40s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-ui-demo|graphics-waveform-on-sound": {
+  "observed": [
+   {
+    "at": "25.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-ui-demo|structure-breadcrumb": {
+  "observed": [
+   {
+    "at": "33.2s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-ui-demo|structure-recap-checklist": {
+  "observed": [
+   {
+    "at": "53s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-ui-demo|transition-flash-into-chapter": {
+  "observed": [
+   {
+    "at": "47s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-ui-demo|transition-whip-slide": {
+  "observed": [
+   {
+    "at": "47s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-ui-demo|typography-type-roles": {
+  "observed": [
+   {
+    "at": "16s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-waveform-on-sound|typography-type-roles": {
+  "observed": [
+   {
+    "at": "27s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "hook-behind-head-headline|hook-floating-cards-around-head": {
+  "observed": [
+   {
+    "at": "0.75s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-claude"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "hook-behind-head-headline|typography-type-roles": {
+  "observed": [
+   {
+    "at": "0.75s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-claude"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "hook-floating-cards-around-head|hook-uncut-opening-with-word-cards": {
+  "observed": [
+   {
+    "at": "0.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-after"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "hook-floating-cards-around-head|pacing-change-every-hold-limit": {
+  "observed": [
+   {
+    "at": "3.54s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-after"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "hook-floating-cards-around-head|structure-claim-cutaway": {
+  "observed": [
+   {
+    "at": "3.54s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-after"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "hook-floating-cards-around-head|typography-type-roles": {
+  "observed": [
+   {
+    "at": "1s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-claude"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "hook-number-promise-header|hook-word-swap-names": {
+  "observed": [
+   {
+    "at": "2.5-10s, 55-64s",
+    "reason": "the number is the promise; holding it keeps the viewer counting",
+    "relation": "used together",
+    "source": "ref:creator-edit"
+   },
+   {
+    "at": "1.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "hook-number-promise-header|structure-bookend": {
+  "observed": [
+   {
+    "at": "2.5-10s, 55-64s",
+    "reason": "the number is the promise; holding it keeps the viewer counting",
+    "relation": "used together",
+    "source": "ref:creator-edit"
+   },
+   {
+    "at": "55s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "hook-number-promise-header|structure-chapter-cards": {
+  "observed": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "hook-number-promise-header|structure-recap-checklist": {
+  "observed": [
+   {
+    "at": "55s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "hook-number-promise-header|transition-blur-into-card": {
+  "observed": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "hook-number-promise-header|typography-condensed-display": {
+  "observed": [
+   {
+    "at": "2.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "hook-number-promise-header|typography-type-roles": {
+  "observed": [
+   {
+    "at": "2.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "hook-word-swap-names|typography-condensed-display": {
+  "observed": [
+   {
+    "at": "1.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "hook-word-swap-names|typography-type-roles": {
+  "observed": [
+   {
+    "at": "0s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "pacing-change-every-hold-limit|structure-claim-cutaway": {
+  "observed": [
+   {
+    "at": "3.54s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-after"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "structure-bookend|structure-recap-checklist": {
+  "observed": [
+   {
+    "at": "54s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "structure-breadcrumb|structure-chapter-cards": {
+  "observed": [
+   {
+    "at": "10-11.3s, 30.3-31.3s, 44-45.3s",
+    "reason": "announce each setting so the viewer knows where they are in the list",
+    "relation": "used together",
+    "source": "ref:creator-edit"
+   },
+   {
+    "at": "11.3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "structure-chapter-cards|transition-blur-into-card": {
+  "observed": [
+   {
+    "at": "10-11.3s, 30.3-31.3s, 44-45.3s",
+    "reason": "announce each setting so the viewer knows where they are in the list",
+    "relation": "used together",
+    "source": "ref:creator-edit"
+   },
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "structure-chapter-cards|transition-whip-slide": {
+  "observed": [
+   {
+    "at": "45.3s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "structure-chapter-cards|typography-condensed-display": {
+  "observed": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "transition-blur-into-card|typography-condensed-display": {
+  "observed": [
+   {
+    "at": "10s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "typography-condensed-display|typography-type-roles": {
+  "observed": [
+   {
+    "at": "1.5s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ }
+}

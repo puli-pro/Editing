@@ -13,6 +13,7 @@ REPO = Path(__file__).resolve().parents[1]
 
 def tech(tid, **kw):
     base = {"id": tid, "category": "graphics", "name": tid, "summary": "s", "status": "built", "cost": 1,
+            "character": {"energy": 2, "attention": "secondary", "register": []},
             "signals": {"any": ["list_content"]}, "apply": {"insert_template": "checklist"},
             "verify": ["v"], "evidence": [{"source": "ref:x", "kind": "observed", "confidence": 0.6}]}
     base.update(kw)
@@ -101,6 +102,72 @@ class SelectTests(unittest.TestCase):
         self.assertNotIn("caption-dock-on-demo", b)                         # needs the demo it leans on
 
 
+class CompatibilityTests(unittest.TestCase):
+    """The Creative Compatibility Engine: footage character, attention, motion consistency, combinations."""
+
+    def test_candidates_excluded_unless_asked(self):
+        items = [tech("built"), tech("idea", status="candidate")]
+        prof = {"duration_s": 30, "signals": {"list_content": "x"}}
+        self.assertNotIn("idea", {c["id"] for c in tq.select(items, prof)["chosen"]})
+        self.assertIn("idea", {c["id"] for c in tq.select(items, prof, include_candidates=True)["chosen"]})
+
+    def test_energy_filter_and_motion_consistency(self):
+        loud = tech("snap", category="motion", character={"energy": 3, "attention": "secondary", "register": []})
+        soft = tech("lean", category="motion", character={"energy": 1, "attention": "ambient", "register": []})
+        calm = {"duration_s": 40, "signals": {"list_content": "x", "calm_speech": "x"},
+                "direction": {"energy": 1, "registers": ["editorial"]}}
+        r = tq.select([loud, soft], calm)
+        self.assertEqual([c["id"] for c in r["chosen"]], ["lean"])
+        self.assertIn("too loud", {x["id"]: x["why"] for x in r["left_out"]}["snap"])
+        loud2 = tech("snap", category="motion", signals={"all": ["list_content"]},
+                     character={"energy": 3, "attention": "secondary", "register": []})
+        r2 = tq.select([loud2, soft], {"duration_s": 40, "signals": {"list_content": "x"},
+                                       "direction": {"energy": 2, "registers": []}})
+        self.assertEqual(len(r2["chosen"]), 1)                          # a snap and a lean-in never share a reel
+
+    def test_primary_attention_is_capped_by_length(self):
+        items = [tech(f"p{k}", character={"energy": 2, "attention": "primary", "register": []}, cost=0.1)
+                 for k in range(5)]
+        r = tq.select(items, {"duration_s": 24, "signals": {"list_content": "x"}})
+        self.assertEqual(len(r["chosen"]), 2)
+        self.assertTrue(any("compete for attention" in x["why"] for x in r["left_out"]))
+
+    def test_demanded_beats_generic_in_a_slot(self):
+        generic = tech("board", slot="demo", evidence=[{"source": f"ref:{k}", "kind": "observed", "confidence": 0.9}
+                                                       for k in range(4)])
+        demanded = tech("demo", slot="demo", signals={"all": ["list_content"]})
+        r = tq.select([generic, demanded], {"duration_s": 40, "signals": {"list_content": "x"}})
+        self.assertIn("demo", {c["id"] for c in r["chosen"]})
+
+    def test_rated_clash_blocks_a_combination(self):
+        a, b = tech("a", cost=0.1), tech("b", cost=0.1)
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d)
+            (repo / "library" / "techniques").mkdir(parents=True)
+            (repo / "library" / "techniques" / "combinations.json").write_text(json.dumps(
+                {"a|b": {"observed": [], "rated_good": 0, "rated_bad": 2}}), encoding="utf-8")
+            r = tq.select([a, b], {"duration_s": 40, "signals": {"list_content": "x"}}, repo=repo)
+        self.assertEqual(len(r["chosen"]), 1)
+        self.assertEqual(r["left_out"][0]["stage"], "complement")
+
+    def test_generalises_beyond_the_training_reel(self):
+        """The creator's list reel is in the evidence; an unseen story or cinematic clip must not get its recipe."""
+        items = tq.load(REPO)
+        listicle = {"hook-number-promise-header", "structure-chapter-cards", "structure-recap-checklist",
+                    "graphics-ui-demo", "transition-flash-into-chapter"}
+        story = {"duration_s": 23, "signals": {s: "x" for s in ("story", "secret_or_reveal", "fast_speech",
+                                                                "wide_shot", "lang_english", "short_reel")}}
+        cinematic = {"duration_s": 20, "signals": {s: "x" for s in ("visual_led", "no_face", "calm_footage",
+                                                                    "short_reel")}}
+        a = {c["id"] for c in tq.select(items, story)["chosen"]}
+        b = {c["id"] for c in tq.select(items, cinematic, include_candidates=True)["chosen"]}
+        self.assertFalse(a & listicle)
+        self.assertFalse(b & listicle)
+        self.assertIn("motion-snap-reveal", a)                          # energetic footage: snap, not lean-in
+        self.assertNotIn("hook-text-in-first-second", b)                # the picture leads a cinematic reel
+        self.assertTrue(b & {"hook-slow-cinematic-reveal", "typography-elegant-serif-minimal", "motion-parallax-push"})
+
+
 class PlanCheckTests(unittest.TestCase):
     PRESET = {"captions": {"highlight": "keywords", "emphasis_style": "auto"}}
 
@@ -139,13 +206,49 @@ class OutcomeAndExtractTests(unittest.TestCase):
         first = ({"inserts": [{"template": "checklist"}, {"template": "prop-meter"}]}, {})
         last = ({"inserts": [{"template": "checklist"}, {"template": "prop-tap"}]}, {})
         with tempfile.TemporaryDirectory() as d:
-            change = tq.record_outcomes(items, first, last, Path(d))
+            change = tq.record_outcomes(items, first, last, Path(d), slug="r1")
             stats = json.loads((Path(d) / "learnings" / "technique_stats.json").read_text(encoding="utf-8"))
         self.assertEqual(change, {"kept": ["keep"], "removed": ["drop"], "added": ["add"]})
-        self.assertEqual(stats["drop"]["removed"], 1)
+        self.assertEqual(stats["drop"]["observed"]["removed"], 1)
+        self.assertEqual(stats["keep"]["rated"], {})                      # surviving is not a rating
+
+    def test_kept_alone_is_not_success_and_learning_is_capped(self):
+        kept = tech("k")
+        kept["_stats"] = {"observed": {"used": 9, "kept": 9}, "rated": {}}
+        self.assertEqual(tq.learning_modifier(kept), 0.0)
         loved = tech("x")
-        loved["_stats"] = {"used": 2, "kept": 1, "added": 1, "removed": 0}
-        self.assertGreater(tq.outcome_score(loved), 1.0)
+        loved["_stats"] = {"observed": {"used": 40}, "rated": {"good": 40}}
+        hated = tech("y")
+        hated["_stats"] = {"observed": {"removed": 40}, "rated": {"bad": 40}}
+        self.assertLessEqual(tq.outcome_score(loved, 4.0), 4.0 * tq.LEARN_CAP + 1e-9)
+        self.assertGreaterEqual(tq.outcome_score(hated, 4.0), -4.0 * tq.LEARN_CAP - 1e-9)
+        early = tech("e")
+        early["_stats"] = {"observed": {}, "rated": {"good": 1}}
+        self.assertLess(tq.learning_modifier(early), 0.3)               # one early rating barely moves it
+
+    def test_rating_and_promotion_need_explicit_evaluations(self):
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d)
+            (repo / "library" / "techniques").mkdir(parents=True)
+            known = {"a", "b", "c"}
+            tq.rate("r1", ["a"], [], "good", "clean", ["a", "b"], known, repo=repo)
+            tq.rate("r2", ["a"], ["c"], "bad", "busy", ["a", "c"], known, source="review", repo=repo)
+            stats = json.loads((repo / "learnings" / "technique_stats.json").read_text(encoding="utf-8"))
+            combos = json.loads((repo / "library" / "techniques" / "combinations.json").read_text(encoding="utf-8"))
+            log = (repo / "learnings" / "ratings.jsonl").read_text(encoding="utf-8").splitlines()
+            with self.assertRaises(ValueError):
+                tq.rate("r3", ["ghost"], [], None, "", [], known, repo=repo)
+        self.assertEqual(stats["a"]["rated"]["good"], 2)
+        self.assertEqual(sorted(stats["a"]["reels"]), ["r1", "r2"])
+        self.assertEqual(combos["a|b"]["rated_good"], 1)
+        self.assertEqual(combos["a|c"]["rated_bad"], 1)
+        self.assertEqual(len(log), 2)
+        t = tech("a")
+        t["_stats"] = stats["a"]
+        self.assertEqual(tq.promotions([t])[0]["advice"], "promote to proven")
+        c = tech("c")
+        c["_stats"] = {"observed": {"removed": 2}, "rated": {"bad": 1}, "reels": ["r2"]}
+        self.assertTrue(tq.promotions([c])[0]["advice"].startswith("review"))
 
     def test_extract_links_measured_carded_and_queues_unknown_ideas(self):
         with tempfile.TemporaryDirectory() as d:
@@ -157,18 +260,27 @@ class OutcomeAndExtractTests(unittest.TestCase):
                 {"pacing": {"cuts_per_10s": 4.0}, "visual": {"cutaway_share": 0.3}, "palette": []}), encoding="utf-8")
             (repo / "library" / "refs" / "r1.md").write_text(
                 "---\nref_id: r1\njudged:\n  typography: {value: {class: condensed caps}, confidence: 0.6, evidence: []}\n"
-                "techniques:\n  - {id: linked, confidence: 0.8, evidence: [\"1.0s\"]}\n---\n\n# r1\n\n"
+                "techniques:\n  - {id: linked, at: \"1-2s\", confidence: 0.8, evidence: [\"1.0s\"], reason: \"lands the claim\","
+                " with: [partner], applies_when: [list_content, bogus_signal]}\n"
+                "  - {id: partner, at: \"1.5s\", confidence: 0.6, evidence: [\"1.5s\"]}\n---\n\n# r1\n\n"
                 "What to borrow (one line each, each tied to a field above):\n"
                 "- a spinning globe behind the speaker on travel facts\n- tie (technique: linked)\n\nWhat not to borrow:\n- x\n",
                 encoding="utf-8")
             items = [tech("measured", measure={"field": "pacing.cuts_per_10s", "op": ">=", "value": 3}),
+                     tech("partner"),
                      tech("carded", card_match={"field": "typography", "any": ["condensed"]}),
                      tech("linked"), tech("other", measure={"field": "visual.cutaway_share", "op": ">=", "value": 0.5})]
             r = tq.extract("r1", items, repo)
             ev = json.loads((repo / "library" / "techniques" / "evidence.json").read_text(encoding="utf-8"))
             inbox = (repo / "library" / "techniques" / "inbox.md").read_text(encoding="utf-8")
-        self.assertEqual(sorted(r["matched"]), ["carded", "linked", "measured"])
+            combos = json.loads((repo / "library" / "techniques" / "combinations.json").read_text(encoding="utf-8"))
+        self.assertEqual(sorted(r["matched"]), ["carded", "linked", "measured", "partner"])
         self.assertEqual(ev["linked"][0]["confidence"], 0.8)
+        self.assertEqual(ev["linked"][0]["note"], "lands the claim")
+        self.assertEqual(ev["linked"][0]["applies_when"], ["list_content"])
+        self.assertTrue(any("bogus_signal" in w for w in r["warnings"]))
+        rel = {o["relation"] for o in combos["linked|partner"]["observed"]}
+        self.assertEqual(rel, {"used together", "same moment"})
         self.assertIn("spinning globe", inbox)
         self.assertNotIn("tie (technique", inbox)
 

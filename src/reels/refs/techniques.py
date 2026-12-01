@@ -124,6 +124,22 @@ def validate(items: list[dict], repo: Path | None = None) -> tuple[list[str], li
                 errors.append(f"{where}: measure needs field, op ({' '.join(OPS)}) and value")
         if not t.get("verify"):
             warnings.append(f"{where}: no verify lines (the frame review has nothing to check)")
+        ch = t.get("character")
+        if not isinstance(ch, dict):
+            errors.append(f"{where}: missing character {{energy, attention, register}}")
+        else:
+            if ch.get("energy") not in (0, 1, 2, 3):
+                errors.append(f"{where}: character.energy must be 0 (neutral), 1 calm, 2 medium or 3 high")
+            if ch.get("attention") not in ATTENTION:
+                errors.append(f"{where}: character.attention must be one of {', '.join(ATTENTION)}")
+            for r in ch.get("register") or []:
+                if r not in REGISTERS:
+                    errors.append(f"{where}: register {r!r} must be one of {', '.join(REGISTERS)}")
+        if t.get("status") != "candidate":
+            only_candidates = t.get("requires") and all(
+                next((x.get("status") for x in items if x.get("id") == r), None) == "candidate" for r in t["requires"])
+            if only_candidates:
+                errors.append(f"{where}: requires only candidates, so it can never be selected")
     return errors, warnings
 
 
@@ -192,74 +208,197 @@ def relevant(t: dict, signals: dict) -> tuple[bool, list[str], str]:
     return True, list(dict.fromkeys(hits)), ""
 
 
-def outcome_score(t: dict) -> float:
+LEARN_CAP = 0.25            # learning moves a technique's score by at most +-25% of its evidence-and-signal score
+LEARN_PRIOR = 3             # outcomes count fully only after a few reels: weight = n / (n + LEARN_PRIOR)
+REGISTERS = ("informational", "editorial", "cinematic", "playful")
+ATTENTION = ("invisible", "ambient", "secondary", "primary")
+
+
+def _stats(t: dict) -> dict:
+    """Usage stats in the evaluated shape: observed (what happened to the plan) and rated (explicit evaluations).
+    Older flat stats ({used, kept, removed, added}) read as observed."""
     s = t.get("_stats") or {}
-    used = s.get("used", 0)
-    if not used:
+    if "observed" in s or "rated" in s:
+        return {"observed": s.get("observed") or {}, "rated": s.get("rated") or {}}
+    return {"observed": s, "rated": {}}
+
+
+def learning_modifier(t: dict) -> float:
+    """-1..1 before the cap. Only explicit evidence moves it: ratings (human or the frame-review checklist) and
+    manual corrections (the creator removed or added the technique). A technique that merely survived to the final
+    plan is NOT counted as a success: generated is not the same as good."""
+    st = _stats(t)
+    good, bad = st["rated"].get("good", 0), st["rated"].get("bad", 0)
+    added, removed = st["observed"].get("added", 0), st["observed"].get("removed", 0)
+    n = good + bad + added + removed
+    if not n:
         return 0.0
-    return round((s.get("kept", 0) + 2 * s.get("added", 0) - 1.5 * s.get("removed", 0)) / used, 3)
+    raw = (good - bad + 0.5 * (added - removed)) / n
+    return round(raw * n / (n + LEARN_PRIOR), 3)
 
 
-def select(items: list[dict], profile: dict) -> dict:
-    """The recipe for one video: what to use, why, how to apply it, how to verify it; and what was left out."""
+def outcome_score(t: dict, base: float = 1.0) -> float:
+    """The learning term in score units, clamped to +-LEARN_CAP of the base score so a handful of early reels can
+    nudge the ranking but never override what the current video's signals ask for (no style lock-in)."""
+    return round(max(-LEARN_CAP, min(LEARN_CAP, learning_modifier(t) * LEARN_CAP * 4)) * max(base, 0.0), 3)
+
+
+def character(t: dict) -> dict:
+    c = t.get("character") or {}
+    return {"energy": int(c.get("energy", 0)), "attention": c.get("attention", "ambient"),
+            "register": list(c.get("register") or [])}
+
+
+def combinations(repo: Path | None = None) -> dict:
+    p = lib_dir(repo) / "combinations.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+
+
+def pair_key(a: str, b: str) -> str:
+    return "|".join(sorted((a, b)))
+
+
+def combination_score(tid: str, chosen_ids: list[str], combos: dict) -> tuple[float, list[str]]:
+    """How well a technique goes with what is already chosen, from what references and evaluations showed:
+    seen together in references (+), rated coherent together (+), rated clashing together (-)."""
+    score, notes = 0.0, []
+    for other in chosen_ids:
+        c = combos.get(pair_key(tid, other))
+        if not c:
+            continue
+        seen = len({o.get("source") for o in c.get("observed") or []})
+        good, bad = c.get("rated_good", 0), c.get("rated_bad", 0)
+        s = 0.15 * min(seen, 3) + 0.3 * good - 0.5 * bad
+        if s:
+            score += s
+            notes.append(f"{other} ({'+' if s > 0 else ''}{s:.2f}: seen in {seen} ref(s), rated {good}/{bad})")
+    return round(max(-1.0, min(1.0, score)), 3), notes
+
+
+def select(items: list[dict], profile: dict, include_candidates: bool = False, repo: Path | None = None) -> dict:
+    """The Creative Compatibility Engine: the recipe for one video.
+
+    1 retrieve   techniques whose signals the video has (relevance gates: all / any / avoid)
+    2 filter     against the footage's character: energy two steps away from the video's is rejected, a register
+                 the video does not speak is ranked down; candidates (not buildable) only when asked
+    3 complement pairs and combinations seen or rated together raise a technique; clashes lower it
+    4 evaluate   one primary attention-taker per hook and per structural role, a cap on primaries for the length,
+                 motion energies within one step of each other, one colour theme
+    5 declutter  slots, conflicts, requirements and a density budget (about one unit per 6 s)
+    6 necessary  core craft always; everything else only when a signal earns it
+    7 record     every choice and every rejection with its reason (written by the CLI to learnings/decisions/)
+    """
     signals = profile.get("signals") or {}
     duration = float(profile.get("duration_s") or 45)
-    budget = max(3.0, round(duration / SECONDS_PER_UNIT, 1))
-    by_id = {t["id"]: t for t in items}
-    fits = {}
-    for t in items:
-        ok, hits, why = relevant(t, signals)
-        fits[t["id"]] = (ok, hits, why)
+    direction = profile.get("direction") or {}
+    if not direction:
+        from reels.refs.profile import direction as derive
+
+        direction = derive(signals)
+    target_energy = int(direction.get("energy", 2))
+    video_registers = set(direction.get("registers") or [])
+    budget = max(1.0, round(duration / SECONDS_PER_UNIT, 1))
+    max_primary = max(1, int(duration // 12))
+    combos = combinations(repo)
+    fits = {t["id"]: relevant(t, signals) for t in items}
+    left: list[dict] = []
     scored = []
     for t in items:
-        ok, hits, _ = fits[t["id"]]
-        if not ok or t.get("status") == "candidate":
+        ok, hits, why = fits[t["id"]]
+        if not ok:
+            left.append({"id": t["id"], "stage": "retrieve", "why": why})
             continue
+        if t.get("status") == "candidate" and not include_candidates:
+            left.append({"id": t["id"], "stage": "filter", "why": "candidate: not buildable yet (use --include-candidates)"})
+            continue
+        ch = character(t)
+        demanded = bool((t.get("signals") or {}).get("all"))
+        if ch["energy"] and abs(ch["energy"] - target_energy) >= 2 and not demanded and not t.get("core"):
+            left.append({"id": t["id"], "stage": "filter",
+                         "why": f"energy {ch['energy']} against the video's {target_energy}: "
+                                + ("too loud for this footage" if ch["energy"] > target_energy else "too quiet for this footage")})
+            continue
+        register_fit = (not ch["register"]) or bool(set(ch["register"]) & video_registers)
         pair_bonus = 0.5 * sum(1 for p in t.get("pairs_with") or [] if fits.get(p, (False,))[0])
-        # Specific beats generic: a signal the technique demands (`all`) says more than one it merely accepts.
-        specific = 0.4 * len((t.get("signals") or {}).get("all") or [])
-        score = (evidence_weight(t) + 0.6 * len(hits) + specific + outcome_score(t) + pair_bonus
-                 + (0.5 if t.get("status") == "proven" else 0.0))
-        scored.append((round(score, 3), t, hits))
-    scored.sort(key=lambda p: (not p[1].get("core"), -p[0], p[1]["id"]))
-    chosen, left, slots, spent = [], [], {}, 0.0
-    # Dependent techniques (`requires`: any of these ids) are decided after the ones they lean on.
-    scored.sort(key=lambda p: bool(p[1].get("requires")))
-    for score, t, hits in scored:
+        # What THIS video demands outranks how often a technique was seen elsewhere: a signal the technique requires
+        # (`all`) weighs more than one it merely accepts, and evidence is capped (a generic board with three
+        # references lost to the UI demo the tutorial actually needed only after this weighting).
+        specific = 0.8 * len((t.get("signals") or {}).get("all") or [])
+        base = evidence_weight(t) + 0.6 * len(hits) + specific + pair_bonus + (0.5 if t.get("status") == "proven" else 0.0)
+        base -= 0.0 if register_fit else 0.8
+        energy_fit = -0.3 * abs(ch["energy"] - target_energy) if ch["energy"] else 0.0
+        score = base + energy_fit + outcome_score(t, base)
+        scored.append({"score": round(score, 3), "t": t, "hits": hits, "register_fit": register_fit})
+    # Tiers before scores: core craft, then techniques this video DEMANDS (their `all` signals are present), then
+    # generic ones. Evidence breadth and learning only order techniques inside a tier, so a technique seen in many
+    # references never takes the place of the one this footage specifically calls for. Dependents come last.
+    scored.sort(key=lambda p: (not p["t"].get("core"), not (p["t"].get("signals") or {}).get("all"),
+                               -p["score"], p["t"]["id"]))
+    scored.sort(key=lambda p: bool(p["t"].get("requires")))
+    chosen, slots, spent, primaries = [], {}, 0.0, 0
+    motion_energies: list[int] = []
+    for p in scored:
+        t, hits = p["t"], p["hits"]
+        ch = character(t)
         req = t.get("requires") or []
         if req and not any(c["id"] in req for c in chosen):
-            left.append({"id": t["id"], "why": f"needs one of {', '.join(req)} in the recipe"})
+            left.append({"id": t["id"], "stage": "declutter", "why": f"needs one of {', '.join(req)} in the recipe"})
             continue
-        cost = 0.0 if t.get("core") else float(t.get("cost", 1))
+        combo, combo_notes = combination_score(t["id"], [c["id"] for c in chosen], combos)
+        if combo <= -0.5:
+            left.append({"id": t["id"], "stage": "complement", "why": "rated as clashing with " + "; ".join(combo_notes)})
+            continue
         slot = t.get("slot")
+        if slot and slot in slots:
+            left.append({"id": t["id"], "stage": "declutter", "why": f"slot {slot} taken by {slots[slot]}"})
+            continue
         clash = next((c["id"] for c in chosen if t["id"] in (c.get("conflicts") or [])
                       or c["id"] in (t.get("conflicts") or [])), None)
-        if slot and slot in slots:
-            left.append({"id": t["id"], "why": f"slot {slot} taken by {slots[slot]}"})
-            continue
         if clash:
-            left.append({"id": t["id"], "why": f"conflicts with {clash}"})
+            left.append({"id": t["id"], "stage": "declutter", "why": f"conflicts with {clash}"})
             continue
+        if ch["attention"] == "primary" and not t.get("core"):
+            if primaries >= max_primary:
+                left.append({"id": t["id"], "stage": "evaluate",
+                             "why": f"a {max_primary}-primary limit for {duration:g} s: it would compete for attention"})
+                continue
+        # Camera moves must agree with each other (a lean-in and a snap pull the same reel two ways); always-on craft
+        # (push, punch-ins) and transitions are judged by the energy filter instead.
+        if t["category"] == "motion" and ch["energy"] and not t.get("core"):
+            if motion_energies and (max(motion_energies + [ch["energy"]]) - min(motion_energies + [ch["energy"]])) > 1:
+                left.append({"id": t["id"], "stage": "evaluate",
+                             "why": f"motion energy {ch['energy']} breaks the consistency of {sorted(set(motion_energies))}"})
+                continue
+        cost = 0.0 if t.get("core") else float(t.get("cost", 1))
         if spent + cost > budget:
-            left.append({"id": t["id"], "why": f"over the density budget ({budget:g} units for {duration:g} s)"})
+            left.append({"id": t["id"], "stage": "declutter", "why": f"over the density budget ({budget:g} units for {duration:g} s)"})
             continue
         spent += cost
         if slot:
             slots[slot] = t["id"]
-        chosen.append({"id": t["id"], "category": t["category"], "name": t["name"], "score": score,
-                       "core": bool(t.get("core")), "cost": cost, "status": t["status"],
-                       "because": {s: signals[s] for s in hits}, "apply": t.get("apply") or {},
-                       "verify": t.get("verify") or [], "conflicts": t.get("conflicts") or [],
+        if ch["attention"] == "primary" and not t.get("core"):
+            primaries += 1
+        if t["category"] == "motion" and ch["energy"] and not t.get("core"):
+            motion_energies.append(ch["energy"])
+        chosen.append({"id": t["id"], "category": t["category"], "name": t["name"], "score": round(p["score"] + combo, 3),
+                       "core": bool(t.get("core")), "cost": cost, "status": t["status"], "character": ch,
+                       "because": {s: signals[s] for s in hits}, "goes_with": combo_notes,
+                       "register_fit": p["register_fit"], "learning": learning_modifier(t),
+                       "apply": t.get("apply") or {}, "verify": t.get("verify") or [],
+                       "conflicts": t.get("conflicts") or [],
                        "sources": sorted({e["source"] for e in t.get("evidence") or []})})
-    for t in items:
-        ok, _, why = fits[t["id"]]
-        if not ok:
-            left.append({"id": t["id"], "why": why})
-        elif t.get("status") == "candidate":
-            left.append({"id": t["id"], "why": "idea not built yet (candidate)"})
     order = {c: k for k, c in enumerate(CATEGORIES)}
     chosen.sort(key=lambda c: (order.get(c["category"], 99), not c["core"], -c["score"]))
+    checks = {
+        "energy": f"target {target_energy}; chosen {sorted({c['character']['energy'] for c in chosen if c['character']['energy']})}",
+        "registers": sorted(video_registers),
+        "primary_attention": f"{primaries} of at most {max_primary}",
+        "motion_energy": sorted(set(motion_energies)),
+        "colour": [c["id"] for c in chosen if c["category"] == "colour"],
+        "density": f"{round(spent, 2)} of {budget} units",
+    }
     return {"slug": profile.get("slug"), "duration_s": duration, "budget": budget, "spent": round(spent, 2),
+            "direction": {"energy": target_energy, "registers": sorted(video_registers)}, "checks": checks,
             "signals": signals, "chosen": chosen, "left_out": sorted(left, key=lambda x: x["id"])}
 
 
@@ -379,24 +518,124 @@ def check(items: list[dict], plan: dict, preset: dict, profile: dict, recipe: di
 
 # --- outcomes ----------------------------------------------------------------------------------------------------
 
+def _load_stats(repo: Path | None) -> dict:
+    p = stats_path(repo)
+    raw = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    out = {}
+    for tid, s in raw.items():
+        if "observed" in s or "rated" in s:
+            out[tid] = {"observed": dict(s.get("observed") or {}), "rated": dict(s.get("rated") or {}),
+                        "reels": list(s.get("reels") or [])}
+        else:                                              # older flat shape
+            out[tid] = {"observed": dict(s), "rated": {}, "reels": []}
+    return out
+
+
+def _save_stats(stats: dict, repo: Path | None) -> None:
+    p = stats_path(repo)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(stats, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
 def record_outcomes(items: list[dict], first: tuple[dict, dict], last: tuple[dict, dict],
-                    repo: Path | None = None) -> dict:
-    """Compare the first plan with the final one: techniques kept, removed by the creator, or added later.
-    `first` and `last` are (plan, preset). Updates learnings/technique_stats.json; returns this reel's changes."""
+                    repo: Path | None = None, slug: str = "") -> dict:
+    """What happened between the first plan and the final one: kept, removed by the creator, added by the creator.
+    Recorded as OBSERVED facts. Removals and additions are manual corrections (human feedback) and move the
+    ranking; "kept" alone does not, because a generated choice that survived is not proof it was good."""
     a = {t["id"] for t in items if realised(t, *first)}
     b = {t["id"] for t in items if realised(t, *last)}
     change = {"kept": sorted(a & b), "removed": sorted(a - b), "added": sorted(b - a)}
-    p = stats_path(repo)
-    stats = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    stats = _load_stats(repo)
     for tid in a | b:
-        s = stats.setdefault(tid, {"used": 0, "kept": 0, "removed": 0, "added": 0})
-        s["used"] += 1
+        s = stats.setdefault(tid, {"observed": {}, "rated": {}, "reels": []})
+        s["observed"]["used"] = s["observed"].get("used", 0) + 1
+        if slug and slug not in s["reels"]:
+            s["reels"].append(slug)
     for k in ("kept", "removed", "added"):
         for tid in change[k]:
-            stats[tid][k] += 1
-    p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(stats, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            stats[tid]["observed"][k] = stats[tid]["observed"].get(k, 0) + 1
+    _save_stats(stats, repo)
     return change
+
+
+def rate(slug: str, good: list[str], bad: list[str], recipe: str | None, note: str, used: list[str],
+         known: set[str], source: str = "human", repo: Path | None = None) -> dict:
+    """An explicit evaluation: the creator's verdict, or the frame review's checklist result (source "review").
+    Ratings are what promote a technique or a combination into trusted knowledge.
+    `recipe` good|bad rates the combination: every pair of techniques the plan used together."""
+    import datetime
+
+    unknown = [t for t in good + bad if t not in known]
+    if unknown:
+        raise ValueError(f"unknown technique(s): {', '.join(unknown)}")
+    stats = _load_stats(repo)
+    for tid in good:
+        s = stats.setdefault(tid, {"observed": {}, "rated": {}, "reels": []})
+        s["rated"]["good"] = s["rated"].get("good", 0) + 1
+    for tid in bad:
+        s = stats.setdefault(tid, {"observed": {}, "rated": {}, "reels": []})
+        s["rated"]["bad"] = s["rated"].get("bad", 0) + 1
+    for tid in good + bad:
+        if slug not in stats[tid]["reels"]:
+            stats[tid]["reels"].append(slug)
+    _save_stats(stats, repo)
+    pairs = 0
+    if recipe in ("good", "bad"):
+        cp = lib_dir(repo) / "combinations.json"
+        combos = json.loads(cp.read_text(encoding="utf-8")) if cp.exists() else {}
+        ids = sorted(set(used))
+        for i, x in enumerate(ids):
+            for y in ids[i + 1:]:
+                c = combos.setdefault(pair_key(x, y), {"observed": [], "rated_good": 0, "rated_bad": 0})
+                c["rated_good" if recipe == "good" else "rated_bad"] += 1
+                pairs += 1
+        cp.write_text(json.dumps(combos, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+    log = (repo or find_repo_root()) / "learnings" / "ratings.jsonl"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    entry = {"at": datetime.datetime.now().isoformat(timespec="seconds"), "slug": slug, "source": source,
+             "good": good, "bad": bad, "recipe": recipe, "note": note, "pairs_rated": pairs}
+    with log.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    return entry
+
+
+PROMOTE_MIN_GOOD = 2        # at least two good ratings ...
+PROMOTE_MIN_REELS = 2       # ... across at least two different reels, and no bad rating
+
+
+def promotions(items: list[dict]) -> list[dict]:
+    """Which techniques the evidence says should change status. Advice only: the creator decides, then the YAML
+    status is edited. built -> proven needs explicit good ratings on 2+ reels and none bad; proven or built -> review
+    when ratings or manual removals keep going against it."""
+    out = []
+    for t in items:
+        st = _stats(t)
+        good, bad = st["rated"].get("good", 0), st["rated"].get("bad", 0)
+        removed = st["observed"].get("removed", 0)
+        reels = len((t.get("_stats") or {}).get("reels") or [])
+        if t["status"] == "built" and good >= PROMOTE_MIN_GOOD and bad == 0 and reels >= PROMOTE_MIN_REELS:
+            out.append({"id": t["id"], "advice": "promote to proven", "why": f"{good} good ratings on {reels} reels, none bad"})
+        elif t["status"] in ("built", "proven") and (bad >= 2 or removed >= 2) and bad + removed > good:
+            out.append({"id": t["id"], "advice": "review: rework, narrow its signals or demote",
+                        "why": f"{bad} bad ratings, {removed} manual removals, {good} good"})
+    return out
+
+
+def write_decisions(recipe: dict, repo: Path | None = None) -> Path:
+    """The decision log for one selection: what was chosen and why, what was rejected and at which stage."""
+    import datetime
+
+    d = (repo or find_repo_root()) / "learnings" / "decisions"
+    d.mkdir(parents=True, exist_ok=True)
+    out = d / f"{recipe.get('slug') or 'unknown'}.json"
+    log = json.loads(out.read_text(encoding="utf-8")) if out.exists() else []
+    log.append({"at": datetime.datetime.now().isoformat(timespec="seconds"), "direction": recipe.get("direction"),
+                "signals": sorted((recipe.get("signals") or {}).keys()), "checks": recipe.get("checks"),
+                "chosen": [{"id": c["id"], "score": c["score"], "because": sorted(c["because"]),
+                            "goes_with": c.get("goes_with") or []} for c in recipe.get("chosen") or []],
+                "rejected": [x for x in recipe.get("left_out") or [] if x.get("stage") != "retrieve"]})
+    out.write_text(json.dumps(log[-20:], indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    return out
 
 
 # --- extraction from references ----------------------------------------------------------------------------------
@@ -440,11 +679,23 @@ def extract(ref_id: str, items: list[dict], repo: Path | None = None) -> dict:
     known = {t["id"] for t in items}
     # Explicit links first: the analyst names technique ids on the card (front matter `techniques:` or an inline
     # "(technique: id)" in a borrow line). The most accurate evidence: a person saw it and said which technique.
-    for link in card.get("techniques") or []:
-        if isinstance(link, dict) and link.get("id") in known:
-            found.setdefault(link["id"], []).append({
-                "source": source, "kind": "observed", "confidence": round(float(link.get("confidence", 0.5)), 2),
-                "at": ", ".join(link.get("evidence") or []) or "card", "note": str(link.get("note", ""))[:160]})
+    from reels.refs.profile import SIGNALS
+
+    links = [l for l in card.get("techniques") or [] if isinstance(l, dict) and l.get("id") in known]
+    warnings = [f"card links unknown technique {l.get('id')!r}" for l in card.get("techniques") or []
+                if isinstance(l, dict) and l.get("id") and l.get("id") not in known]
+    for link in links:
+        cond = [c for c in link.get("applies_when") or [] if c in SIGNALS]
+        warnings += [f"{link['id']}: applies_when {c!r} is not a profile signal" for c in link.get("applies_when") or []
+                     if c not in SIGNALS]
+        row = {"source": source, "kind": "observed", "confidence": round(float(link.get("confidence", 0.5)), 2),
+               "at": str(link.get("at") or ", ".join(link.get("evidence") or []) or "card"),
+               "note": str(link.get("reason") or link.get("note") or "")[:200]}
+        if cond:
+            row["applies_when"] = cond
+        if link.get("evidence"):
+            row["frames"] = list(link["evidence"])
+        found.setdefault(link["id"], []).append(row)
     for line in card["borrow"]:
         for tid in re.findall(r"\(technique:\s*([a-z0-9-]+)\)", line):
             if tid in known:
@@ -476,6 +727,7 @@ def extract(ref_id: str, items: list[dict], repo: Path | None = None) -> dict:
                 ev.setdefault(tid, []).append(r)
                 added += 1
     ev_p.write_text(json.dumps(ev, indent=2, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+    pairs = record_relations(ref_id, links, known, repo)
     # Borrow lines that name no technique's words become inbox items for a new technique.
     vocab = {tok for t in items for tok in _tokens(f"{t['name']} {t['summary']}") if len(tok) > 4}
     inbox = [b for b in card["borrow"] if "(technique:" not in b and len(set(_tokens(b)) & vocab) < 3]
@@ -487,7 +739,51 @@ def extract(ref_id: str, items: list[dict], repo: Path | None = None) -> dict:
         new = [f"- [{ref_id}] {b}" for b in inbox if f"[{ref_id}] {b}" not in prev]
         if new:
             ib.write_text(prev.rstrip("\n") + "\n" + "\n".join(new) + "\n", encoding="utf-8")
-    return {"ref": ref_id, "evidence_added": added, "matched": sorted(found), "inbox": inbox}
+    return {"ref": ref_id, "evidence_added": added, "matched": sorted(found), "inbox": inbox,
+            "relations": pairs, "warnings": warnings}
+
+
+def _times(link: dict) -> list[float]:
+    """Seconds named in a card link (`at` ranges like "10-12s" and frame labels like "16.47s CUT")."""
+    text = " ".join([str(link.get("at") or ""), *[str(e) for e in link.get("evidence") or []]])
+    out = []
+    for a, b in re.findall(r"(\d+(?:\.\d+)?)\s*(?:-\s*(\d+(?:\.\d+)?))?\s*s", text):
+        out.append(float(a))
+        if b:
+            out.append(float(b))
+    return out
+
+
+def record_relations(ref_id: str, links: list[dict], known: set[str], repo: Path | None = None) -> int:
+    """Store how techniques were used TOGETHER in a reference, not as disconnected tags: an explicit `with` on the
+    card (the analyst saw them composed together) or the same moments on screen (timestamps within 1.5 s).
+    Each relation keeps its source, time and reason, so the combination engine can cite it."""
+    cp = lib_dir(repo) / "combinations.json"
+    combos = json.loads(cp.read_text(encoding="utf-8")) if cp.exists() else {}
+    source = f"ref:{ref_id}"
+    added = 0
+
+    def add(a: str, b: str, relation: str, at: str, reason: str) -> None:
+        nonlocal added
+        if a == b or a not in known or b not in known:
+            return
+        c = combos.setdefault(pair_key(a, b), {"observed": [], "rated_good": 0, "rated_bad": 0})
+        if any(o.get("source") == source and o.get("relation") == relation for o in c["observed"]):
+            return
+        c["observed"].append({"source": source, "relation": relation, "at": at, "reason": reason[:200]})
+        added += 1
+
+    for link in links:
+        for other in link.get("with") or []:
+            add(link["id"], other, "used together", str(link.get("at") or ""), str(link.get("reason") or ""))
+    timed = [(l, _times(l)) for l in links]
+    for i, (a, ta) in enumerate(timed):
+        for b, tb in timed[i + 1:]:
+            near = [x for x in ta for y in tb if abs(x - y) <= 1.5]
+            if near:
+                add(a["id"], b["id"], "same moment", f"{min(near):g}s", "on screen at the same moment")
+    cp.write_text(json.dumps(combos, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+    return added
 
 
 def index_markdown(items: list[dict]) -> str:

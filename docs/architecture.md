@@ -16,7 +16,8 @@ raw takes (9:16)
   │  reels ingest                 words.json, silences, faces, diagnostics, takes_packed.md (no tokens)
   │  reels look                   theme from the footage: accent, deep, surface, halo, paper, grade, vignette
   │  reels profile                the video as measured signals (list? steps? close-up? flat light? language?)
-  │  reels techniques select      recipe: techniques this video earns, ranked by evidence and outcomes
+  │  reels techniques select      Creative Compatibility Engine: retrieve, filter by footage, complement,
+  │                               evaluate (attention, motion, colour), declutter, decision log
   │  reels moments / devices      beats and graphics the words earn, as word windows
   ▼
 reels-plan skill                  Claude writes plan.md + edit_plan.json (word IDs) from the recipe
@@ -31,7 +32,8 @@ reels render --draft              always allowed
   ▼
 YOU: reels approve                approved.json with the plan's (and preset's) hash
 reels render --final              refused unless the hashes match
-reels learn                       corrections → glossary and lessons; technique outcomes → ranking
+reels techniques rate             explicit verdicts (frame review, creator) per technique and per combination
+reels learn                       corrections → glossary and lessons; manual corrections → ranking (capped)
 ```
 
 ## Files that carry state (per project)
@@ -52,10 +54,11 @@ reels learn                       corrections → glossary and lessons; techniqu
 | Where | What |
 |---|---|
 | `library/techniques/*.yaml` | the technique library: evidenced, validated, searchable; `INDEX.md` generated |
-| `library/techniques/evidence.json`, `inbox.md` | evidence from references (`reels refs extract`); ideas waiting to become techniques |
+| `library/techniques/evidence.json`, `inbox.md` | evidence from references (`reels refs extract`): time, frames, reason, conditions; ideas waiting to become techniques |
+| `library/techniques/combinations.json` | how techniques were used together (relation, source, time, reason) and how combinations were rated |
 | `library/refs/<id>.md` | one card per reference (judged fields + technique links) |
 | `library/devices.yaml`, `library/moments.yaml` | device vocabulary and beat recipes |
-| `learnings/` | LESSONS.md, glossary.yaml, corrections/, technique_stats.json |
+| `learnings/` | LESSONS.md, glossary.yaml, corrections/, technique_stats.json (observed + rated), ratings.jsonl, decisions/ |
 
 ## Skills, subagents, hooks
 

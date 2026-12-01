@@ -2,6 +2,7 @@
 
 - id: structure-chapter-cards
   category: structure
+  character: {energy: 2, attention: primary, register: [informational]}
   name: Chapter card per item, speaker blurred behind
   summary: Each numbered item opens with a card over the blurred speaker (lead word, numeral, progress pills, label).
   signals: {all: [list_content]}
@@ -17,6 +18,7 @@
 
 - id: structure-section-card-pip
   category: structure
+  character: {energy: 2, attention: primary, register: [editorial, informational]}
   name: Paper section card with the speaker circle
   summary: A paper card with the item number and name, the speaker kept in a ringed circle below.
   signals: {all: [list_content]}
@@ -32,6 +34,7 @@
 
 - id: structure-breadcrumb
   category: structure
+  character: {energy: 1, attention: ambient, register: [informational]}
   name: Breadcrumb keeps the viewer oriented
   summary: A quiet '01 // LABEL' at the top of the safe zone for the rest of each chapter.
   signals: {all: [list_content]}
@@ -45,6 +48,7 @@
 
 - id: structure-recap-checklist
   category: structure
+  character: {energy: 2, attention: primary, register: [informational]}
   name: Recap checklist closes the list
   summary: The items stack with ticks at the end, each on the word that names it again.
   signals: {all: [list_content]}
@@ -60,6 +64,7 @@
 
 - id: structure-bookend
   category: structure
+  character: {energy: 2, attention: secondary, register: [informational, editorial]}
   name: Bookend the promise
   summary: The opening header or hook line returns in the last seconds, closing the loop.
   signals: {any: [number_in_hook, list_content]}
@@ -74,6 +79,7 @@
 
 - id: structure-one-ask-at-end
   category: structure
+  character: {energy: 0, attention: invisible, register: []}
   name: One ask, after the payoff
   summary: A single follow or save ask at the end; a mid-reel "follow first" is where people leave.
   signals: {any: [follow_ask, spoken_actions, goal_followers]}
@@ -87,6 +93,7 @@
 
 - id: pacing-cut-every-breath
   category: pacing
+  character: {energy: 0, attention: invisible, register: []}
   name: Cut every pause and breath
   summary: Pauses over 220 ms are tightened to about 90 ms on continuous speech, picture-only so audio never dips.
   signals: {any: [many_pauses, calm_speech, jump_cuts, single_take]}
@@ -102,6 +109,7 @@
 
 - id: pacing-change-every-hold-limit
   category: pacing
+  character: {energy: 0, attention: invisible, register: []}
   name: Something changes every 2.5-6 s
   summary: A punch-in, card or cut on idea changes so no frame holds longer than the preset's limit.
   signals: {any: []}
@@ -117,6 +125,7 @@
 
 - id: pacing-fast-tips-cadence
   category: pacing
+  character: {energy: 3, attention: ambient, register: [informational, playful]}
   name: Fast tips cadence (3-4 cuts per 10 s)
   summary: Explainers and tips move at about 3-4 changes per 10 s.
   signals: {any: [list_content, tutorial_steps]}
@@ -131,6 +140,7 @@
 
 - id: pacing-length-30-45-tips
   category: pacing
+  character: {energy: 0, attention: invisible, register: [informational]}
   name: Tips land in 30-45 s
   summary: Cut repeats and warm-ups so a tips reel lands between 30 and 45 s.
   signals: {any: [list_content, tutorial_steps]}
@@ -143,9 +153,11 @@
 
 - id: structure-claim-cutaway
   category: structure
+  character: {energy: 2, attention: primary, register: [informational, editorial]}
   name: A designed board backs each key claim
   summary: A full-screen board illustrates the line being spoken, then a hard cut back to the speaker.
   signals: {any: [tutorial_steps, list_content, story]}
+  slot: graphics.demo                  # one cutaway family per reel: a UI demo wins when steps are spoken
   cost: 1.5
   apply: {insert_template: section-card}
   verify: ["the board shows what the line says, not decoration", "back to the face within 2.5 s"]

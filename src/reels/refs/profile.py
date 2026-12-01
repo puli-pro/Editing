@@ -48,6 +48,10 @@ SIGNALS: dict[str, str] = {
     "single_take": "one continuous take (one source, few jumps)",
     "jump_cuts": "many jumps between takes or trimmed pauses",
     "low_resolution": "source under 1080 px wide or punch-ins upscale it",
+    "visual_led": "the picture carries it: speech under 40% of the running time (B-roll, cinematic, walkthroughs)",
+    "no_face": "a face in under 20% of the sampled frames",
+    "calm_footage": "slow, steady picture (little frame-to-frame change)",
+    "dynamic_footage": "fast picture: camera moves, action, quick changes",
     # language and intent
     "lang_telugu": "Telugu speech (captions may use Telugu script)",
     "lang_english": "English speech",
@@ -66,6 +70,48 @@ def _faces_width(faces: dict) -> float | None:
         return None
     widths.sort()
     return widths[len(widths) // 2]
+
+
+CALM_MOTION = 0.018        # mean grey change per frame at 4 fps (0-1): a seated talking head measures ~0.01-0.02
+DYNAMIC_MOTION = 0.06      # handheld walks, action and fast camera moves measure well above this
+
+
+def motion_energy(video: Path, seconds: float = 90.0) -> float | None:
+    """How much the picture moves: mean absolute grey change between frames 0.25 s apart (0-1)."""
+    import subprocess
+
+    import numpy as np
+
+    from reels.ff import tool
+
+    w, h = 54, 96
+    out = subprocess.run([tool("ffmpeg"), "-v", "error", "-t", f"{seconds:.0f}", "-i", str(video),
+                          "-vf", f"fps=4,scale={w}:{h}", "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True)
+    n = len(out.stdout) // (w * h)
+    if out.returncode or n < 3:
+        return None
+    f = np.frombuffer(out.stdout[: n * w * h], np.uint8).reshape(n, h, w).astype(np.float32) / 255
+    return round(float(np.abs(f[1:] - f[:-1]).mean()), 4)
+
+
+def direction(signals: dict) -> dict:
+    """The video's target character for the compatibility engine: energy 1-3 and the registers it speaks in.
+    Measured signals only; a technique far from this is filtered or ranked down."""
+    energy = 2
+    if "fast_speech" in signals or "dynamic_footage" in signals or "jump_cuts" in signals:
+        energy = 3
+    if "calm_speech" in signals or "calm_footage" in signals or "visual_led" in signals:
+        energy = 1 if "fast_speech" not in signals and "dynamic_footage" not in signals else 2
+    registers = []
+    if signals.keys() & {"list_content", "tutorial_steps", "spoken_levels"}:
+        registers.append("informational")
+    if signals.keys() & {"visual_led", "no_face"}:            # calm footage alone is still a talking head
+        registers.append("cinematic")
+    if "story" in signals or "secret_or_reveal" in signals or not registers:
+        registers.append("editorial")
+    if signals.keys() & {"spoken_actions", "brand_names"} or ("goal_views" in signals and energy == 3):
+        registers.append("playful")
+    return {"energy": energy, "registers": registers}
 
 
 def compute(project) -> dict:
@@ -144,6 +190,8 @@ def compute(project) -> dict:
         gaps += sum(1 for a, b in zip(ws, ws[1:]) if b.start - a.end > 0.5)
     if gaps / max(total / 10, 1) > 1:
         on("many_pauses", f"{gaps} pauses over 0.5 s")
+    if speech_s / max(total, 1.0) < 0.4:
+        on("visual_led", f"speech {speech_s / max(total, 1.0):.0%} of the time")
     diag_p = project.analysis / "diagnostics.json"
     diag = project.read_json(diag_p) if diag_p.exists() else {}
     if any(s.get("music_bed") for s in (diag.get("sources") or {}).values()):
@@ -153,6 +201,19 @@ def compute(project) -> dict:
     # footage
     faces_p = project.analysis / "faces.json"
     width = _faces_width(project.read_json(faces_p)) if faces_p.exists() else None
+    if faces_p.exists():
+        fj = project.read_json(faces_p)
+        samples = [s for src in fj.values() if isinstance(src, dict) for s in src.get("samples") or []]
+        if samples and sum(1 for s in samples if s.get("faces")) / len(samples) < 0.2:
+            on("no_face", f"faces in {sum(1 for s in samples if s.get('faces'))} of {len(samples)} samples")
+    energies = [e for e in (motion_energy(project.raw / src) for src in sorted({s.source for s in segments}))
+                if e is not None]
+    if energies:
+        e = sum(energies) / len(energies)
+        if e < CALM_MOTION:
+            on("calm_footage", f"picture change {e:.3f}")
+        elif e > DYNAMIC_MOTION:
+            on("dynamic_footage", f"picture change {e:.3f}")
     if width is not None:
         if width > 0.28:
             on("close_up", f"face {width:.0%} of the frame width")
@@ -196,7 +257,7 @@ def compute(project) -> dict:
         on(f"goal_{goal}", goal)
     if brief.get("handle"):
         on("has_handle", str(brief["handle"]))
-    return {"slug": project.slug, "duration_s": round(total, 1), "signals": sig}
+    return {"slug": project.slug, "duration_s": round(total, 1), "signals": sig, "direction": direction(sig)}
 
 
 def write(project) -> Path:

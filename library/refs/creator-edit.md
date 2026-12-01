@@ -14,14 +14,14 @@ judged:
   replicability: {value: "high for header, chapter cards, props, UI demo and recap (templates exist); medium for the slide transition and lock-screen demo (not built)", confidence: 0.7, evidence: ["10.0s", "16.5s", "50.0s"]}
 techniques:
   - {id: hook-word-swap-names, confidence: 0.85, evidence: ["0.0s", "1.5s"]}
-  - {id: hook-number-promise-header, confidence: 0.9, evidence: ["3.0s", "7.3s", "56.0s"]}
+  - {id: hook-number-promise-header, at: "2.5-10s, 55-64s", confidence: 0.9, evidence: ["3.0s", "7.3s", "56.0s"], reason: "the number is the promise; holding it keeps the viewer counting", with: [structure-bookend, hook-word-swap-names], applies_when: [number_in_hook, list_content]}
   - {id: caption-alert-tag, confidence: 0.8, evidence: ["5.0s"]}
   - {id: graphics-follow-profile, confidence: 0.9, evidence: ["7.3s", "60.0s"]}
-  - {id: structure-chapter-cards, confidence: 0.9, evidence: ["10.0s", "30.33s", "44.0s"]}
+  - {id: structure-chapter-cards, at: "10-11.3s, 30.3-31.3s, 44-45.3s", confidence: 0.9, evidence: ["10.0s", "30.33s", "44.0s"], reason: "announce each setting so the viewer knows where they are in the list", with: [transition-blur-into-card, structure-breadcrumb], applies_when: [list_content]}
   - {id: transition-blur-into-card, confidence: 0.8, evidence: ["10.0s"]}
   - {id: structure-breadcrumb, confidence: 0.8, evidence: ["12.0s", "33.2s"]}
-  - {id: graphics-level-meter, confidence: 0.9, evidence: ["11.2s", "33.2s"]}
-  - {id: graphics-ui-demo, confidence: 0.9, evidence: ["16.5s", "25.5s", "47.0s"]}
+  - {id: graphics-level-meter, at: "11-14s, 33-35s", confidence: 0.9, evidence: ["11.2s", "33.2s"], reason: "volume full and battery drain are levels; a moving number proves the claim", with: [composition-props-on-chest, colour-real-world-semantics], applies_when: [spoken_levels]}
+  - {id: graphics-ui-demo, at: "16-28s, 33-40s, 47-53s", confidence: 0.9, evidence: ["16.5s", "25.5s", "47.0s"], reason: "the speaker names a path in Settings; showing it lets the viewer copy it", with: [caption-dock-on-demo, colour-theme-from-footage], applies_when: [tutorial_steps]}
   - {id: caption-dock-on-demo, confidence: 0.9, evidence: ["16.5s", "25.5s"]}
   - {id: graphics-waveform-on-sound, confidence: 0.7, evidence: ["27.0s"]}
   - {id: graphics-toggle-tiles, confidence: 0.9, evidence: ["40.0s", "42.0s"]}

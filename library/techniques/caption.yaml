@@ -2,6 +2,7 @@
 
 - id: caption-key-word-only
   category: caption
+  character: {energy: 0, attention: invisible, register: []}
   name: One key word per card
   summary: Only the word a viewer must catch is accented (numbers, names, the tech term); karaoke tints nothing.
   signals: {any: []}
@@ -17,6 +18,7 @@
 
 - id: caption-small-sentence-case
   category: caption
+  character: {energy: 0, attention: invisible, register: []}
   name: Small sentence-case running captions
   summary: 1-2 words a card, as spoken, a clean sans with a soft shadow, lower third.
   signals: {any: []}
@@ -34,6 +36,7 @@
 
 - id: caption-serif-accent-latin
   category: caption
+  character: {energy: 0, attention: secondary, register: [editorial, cinematic]}
   name: Italic serif for the key word (Latin script)
   summary: The key word switches to an italic serif in the accent colour; Telugu script keeps a colour accent.
   signals: {any: [lang_english, mixed_language]}
@@ -48,9 +51,11 @@
 
 - id: caption-colour-accent
   category: caption
+  character: {energy: 0, attention: secondary, register: []}
   name: Colour accent for the key word
   summary: The key word in the measured accent colour; for scripts with no italic face, or a calmer look.
   signals: {any: [lang_telugu]}
+  avoid: [mixed_language]               # mixed lines: auto sets Latin words in the serif, Telugu in colour
   slot: caption.emphasis
   cost: 0
   apply: {preset: {captions.emphasis_style: colour}}
@@ -62,6 +67,7 @@
 
 - id: caption-adaptive-halo
   category: caption
+  character: {energy: 0, attention: invisible, register: []}
   name: Soft halo when white text cannot read
   summary: A wide blurred dark outline under the words when the caption band is light (cream shirt).
   signals: {any: [flat_light, warm_backdrop]}
@@ -76,6 +82,7 @@
 
 - id: caption-whisper-and-punch
   category: caption
+  character: {energy: 2, attention: secondary, register: [editorial, playful]}
   name: Type follows the voice (whisper, punch)
   summary: A secret gets smaller lowercase type with no accent; a reveal gets 1.45x type in the accent.
   signals: {any: [secret_or_reveal]}
@@ -89,6 +96,7 @@
 
 - id: caption-alert-tag
   category: caption
+  character: {energy: 3, attention: secondary, register: [informational, playful]}
   name: Warning words as a red label
   summary: A warning beat's words in caps on an alert-red box, the colour viewers already read as careful.
   signals: {all: [warning]}
@@ -101,6 +109,7 @@
 
 - id: caption-dock-on-demo
   category: caption
+  character: {energy: 0, attention: ambient, register: [informational]}
   name: Captions dock as the card's heading
   summary: On a UI demo card the running captions move above the panel instead of vanishing.
   signals: {all: [tutorial_steps]}
@@ -115,6 +124,7 @@
 
 - id: caption-suppress-on-cards
   category: caption
+  character: {energy: 0, attention: invisible, register: []}
   name: No captions over a card that carries words
   summary: Full-frame cards with their own words hide the captions; reading two lines at once loses both.
   signals: {any: [list_content, number_in_hook]}
@@ -128,6 +138,7 @@
 
 - id: typography-type-roles
   category: typography
+  character: {energy: 0, attention: invisible, register: []}
   name: Type has roles
   summary: Heavy display for headers and numerals, clean sans for captions and UI, italic serif for one word, spaced caps for labels.
   signals: {any: []}
@@ -142,6 +153,7 @@
 
 - id: typography-condensed-display
   category: typography
+  character: {energy: 2, attention: ambient, register: [informational, editorial, playful]}
   name: Condensed heavy display for headers
   summary: A tall condensed face for headers and numerals so big words fit above the head.
   signals: {any: [number_in_hook, list_content]}
@@ -156,6 +168,7 @@
 
 - id: typography-shared-weight-scripts
   category: typography
+  character: {energy: 0, attention: invisible, register: []}
   name: Telugu and Latin share one weight
   summary: Noto Sans Telugu SemiBold beside Inter SemiBold so mixed lines read as one voice.
   signals: {any: [lang_telugu, mixed_language]}

@@ -37,6 +37,7 @@ This repo turns raw 9:16 talking-head takes into finished Reels/Shorts.
 - Creative knowledge accumulates in `library/techniques/` (one structured, evidenced entry per technique). Plan from
   the recipe `reels techniques select` gives for this video, not from memory; check the result with
   `reels techniques check`. New references add evidence (`reels refs extract`), never free-form notes alone.
+  Learn only from explicit evaluations (`reels techniques rate`), never from "it was generated, so it worked".
 
 ## Commands
 Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m unittest discover -s tests`.
@@ -57,7 +58,8 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 | `reels insert <slug> <id>` | HyperFrames insert (transparent .mov), placed by word IDs, never on a face; template and data from the plan entry | 5 |
 | `reels profile <slug>` | The video as signals (list? spoken steps? close-up? flat light? language?) in analysis/profile.json | 10 |
 | `reels techniques select\|check <slug>` | Recipe of techniques this video earns (analysis/techniques.md) / does the plan's combination hold together + qa/visual_checklist.md | 10 |
-| `reels techniques search\|list\|show\|validate\|index` / `reels refs extract <ref-id>` | Search the technique library / add a reference's evidence to it | 10 |
+| `reels techniques search\|list\|show\|validate\|index\|promote` / `reels refs extract <ref-id>` | Search the technique library, status advice / add a reference's evidence and relations | 10-11 |
+| `reels techniques rate <slug> --good --bad --recipe` | Explicit evaluation (creator or frame review) that the ranking learns from | 11 |
 | `reels devices <slug>` | Suggest editorial devices the words earn (header, chapters, props, UI demo, recap, follow); library/devices.yaml | 9 |
 | `reels learn <slug>` | Record your corrections: plan changes, caption fixes into learnings/glossary.yaml; then `/reels-learn` writes LESSONS.md | 8 |
 | `reels cover <slug> --text "..."` | Reels grid cover: clearest face frame, mouth closed, hook line off the face | 8 |

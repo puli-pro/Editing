@@ -109,11 +109,20 @@ def _build_parser() -> argparse.ArgumentParser:
     prof = sub.add_parser("profile", help="Describe this video as signals (list? steps? close-up? flat light?)")
     prof.add_argument("slug")
     tq = sub.add_parser("techniques", help="Technique library: search, select a recipe for a video, check a plan")
-    tq.add_argument("action", choices=["list", "search", "show", "validate", "index", "select", "check"])
+    tq.add_argument("action", choices=["list", "search", "show", "validate", "index", "select", "check", "rate",
+                                       "promote"])
     tq.add_argument("target", nargs="?", default="", help="search words, a technique id (show) or a slug (select, check)")
     tq.add_argument("--category", default=None)
     tq.add_argument("--status", default=None, choices=["proven", "built", "candidate"])
     tq.add_argument("--for", dest="for_slug", default=None, help="search: rank for this project's profile")
+    tq.add_argument("--include-candidates", action="store_true", help="select: also consider unbuildable candidates")
+    tq.add_argument("--good", default="", help="rate: technique ids that worked (comma-separated)")
+    tq.add_argument("--bad", default="", help="rate: technique ids that did not")
+    tq.add_argument("--recipe", choices=["good", "bad"], default=None,
+                    help="rate: the combination as a whole looked coherent (good) or cluttered/clashing (bad)")
+    tq.add_argument("--source", choices=["human", "review"], default="human",
+                    help="rate: the creator's verdict or the frame review's checklist result")
+    tq.add_argument("--note", default="", help="rate: why")
     dev = sub.add_parser("devices", help="Suggest editorial devices (chapters, props, UI demo, recap...) from the words")
     dev.add_argument("slug")
     learn = sub.add_parser("learn", help="Record what you corrected: plan changes, caption fixes, QA patches")
@@ -486,6 +495,13 @@ def _techniques(args: argparse.Namespace) -> int:
         if t.get("_stats"):
             print(f"outcomes: {t['_stats']}")
         return 0
+    if args.action == "promote":
+        advice = tq.promotions(items)
+        for a in advice:
+            print(f"  {a['id']:<38} {a['advice']}: {a['why']}")
+        print(f"{len(advice)} suggestion(s). Advice only: change a status in library/techniques/*.yaml after you agree."
+              if advice else "No technique has enough explicit evaluations to change status yet.")
+        return 0
     if args.action in ("list", "search"):
         signals = None
         if args.for_slug:
@@ -516,12 +532,40 @@ def _techniques(args: argparse.Namespace) -> int:
         return 1
     prof = load_profile(project)
     recipe_p = project.analysis / "techniques.json"
+    if args.action == "rate":
+        from reels.look import load as _ll  # noqa: F401
+        from reels.paths import find_repo_root
+        from reels.project import load_yaml
+
+        plan = _json.loads(project.plan_path.read_text(encoding="utf-8"))
+        pp = find_repo_root() / "presets" / f"{plan.get('preset', 'clean-punch')}.yaml"
+        preset = load_yaml(pp) if pp.exists() else {}
+        used = [t["id"] for t in items if tq.realised(t, plan, preset)]
+        good = [x for x in args.good.split(",") if x]
+        bad = [x for x in args.bad.split(",") if x]
+        if not (good or bad or args.recipe):
+            print("error: give --good, --bad and/or --recipe", file=sys.stderr)
+            return 1
+        try:
+            entry = tq.rate(args.target, good, bad, args.recipe, args.note, used, {t["id"] for t in items}, args.source)
+        except ValueError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+        print(f"rated ({entry['source']}): good {good or '-'}, bad {bad or '-'}"
+              + (f", recipe {args.recipe} ({entry['pairs_rated']} pairs)" if args.recipe else "")
+              + ". Logged in learnings/ratings.jsonl; stats in learnings/technique_stats.json.")
+        return 0
     if args.action == "select":
-        recipe = tq.select(items, prof)
+        recipe = tq.select(items, prof, include_candidates=args.include_candidates)
         recipe_p.write_text(_json.dumps(recipe, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        dec = tq.write_decisions(recipe)
+        d, ck = recipe["direction"], recipe["checks"]
         lines = [f"# Technique recipe: {args.target}", "",
                  f"{len(recipe['chosen'])} techniques for {recipe['duration_s']} s, density {recipe['spent']} of "
-                 f"{recipe['budget']} units. Only what this video's signals earn; apply each, then verify it.", ""]
+                 f"{recipe['budget']} units. Only what this video's signals earn; apply each, then verify it.", "",
+                 f"Compatibility: target energy {d['energy']} (1 calm - 3 high), registers {', '.join(d['registers'])}; "
+                 f"primary attention {ck['primary_attention']}; motion energies {ck['motion_energy'] or '-'}; "
+                 f"chosen energies {ck['energy']}.", ""]
         cat = None
         for c in recipe["chosen"]:
             if c["category"] != cat:
@@ -530,12 +574,12 @@ def _techniques(args: argparse.Namespace) -> int:
             why = "; ".join(f"{k} ({v})" for k, v in c["because"].items()) or "baseline craft"
             how = ", ".join(f"{k}: {v}" for k, v in c["apply"].items())
             lines.append(f"- **{c['id']}**{' (core)' if c['core'] else ''}: {c['name']}. Because {why}. Apply {how}.")
-        lines += ["", "## Left out", ""] + [f"- {x['id']}: {x['why']}" for x in recipe["left_out"]
-                                              if not x["why"].startswith(("none of", "needs"))]
+        lines += ["", "## Rejected by the compatibility engine", ""] + [
+            f"- {x['id']} ({x.get('stage', '?')}): {x['why']}" for x in recipe["left_out"] if x.get("stage") != "retrieve"]
         out = project.analysis / "techniques.md"
         out.write_text("\n".join(lines) + "\n", encoding="utf-8")
         print("\n".join(lines[2:]))
-        print(f"Wrote {out}")
+        print(f"Wrote {out}; decision log {dec}")
         return 0
     # check
     from reels.look import load as load_look
@@ -601,9 +645,10 @@ def _learn(args: argparse.Namespace) -> int:
                 pp = find_repo_root() / "presets" / f"{plan.get('preset', 'clean-punch')}.yaml"
                 return plan, (load_yaml(pp) if pp.exists() else {})
 
-            change = tq.record_outcomes(tq.load(), with_preset(snaps[0]), with_preset(snaps[-1]))
+            change = tq.record_outcomes(tq.load(), with_preset(snaps[0]), with_preset(snaps[-1]), slug=args.slug)
             print(f"techniques: kept {len(change['kept'])}, removed {change['removed'] or 'none'}, "
-                  f"added {change['added'] or 'none'} (learnings/technique_stats.json)")
+                  f"added {change['added'] or 'none'} (manual corrections count; 'kept' alone is not success). "
+                  f"Rate what worked: uv run reels techniques rate {args.slug} --good ... --bad ... --recipe good|bad")
     except Exception as exc:                                  # outcomes are a bonus; never block learning
         print(f"techniques: not recorded ({exc})", file=sys.stderr)
     if not args.dry_run:
@@ -726,8 +771,11 @@ def _refs(args: argparse.Namespace) -> int:
             r = extract(args.ref_id, load())
             print(f"{args.ref_id}: {r['evidence_added']} new evidence row(s) for {len(r['matched'])} technique(s)"
                   + (f": {', '.join(r['matched'])}" if r["matched"] else ""))
+            print(f"  {r['relations']} new relation(s) between techniques (library/techniques/combinations.json)")
             for line in r["inbox"]:
                 print(f"  inbox: {line}")
+            for w in r["warnings"]:
+                print(f"  warn: {w}")
             print("Evidence: library/techniques/evidence.json. Inbox lines become techniques once you write them up.")
         else:
             from reels.refs.aggregate import promote

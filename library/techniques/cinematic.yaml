@@ -1,0 +1,106 @@
+# Cinematic, picture-led techniques (luxury real estate, walkthroughs, aerials, B-roll).
+# First source: the creator's description of "Reference Reel #001" (20 s, luxury real estate, cinematic), 2026-12-02.
+# Not yet measured: add the reel to refs/ (refs analyze, sheet, card with technique links, extract) to turn these
+# user-described rows into measured evidence and raise their confidence.
+
+- id: hook-slow-cinematic-reveal
+  category: hook
+  character: {energy: 1, attention: primary, register: [cinematic]}
+  name: Slow cinematic opening reveal
+  summary: The first 2-3 s reveal the subject slowly (pull back, rise or drift) with no text until the picture has landed.
+  signals: {any: [visual_led, no_face, calm_footage]}
+  avoid: [fast_speech, list_content]
+  slot: hook.graphic
+  cost: 1
+  apply: {auto: "not built: a reveal move (pull-back or drift) on the opening shot"}
+  verify: ["the subject is revealed, not shown flat", "no text over the reveal before it lands"]
+  pairs_with: [typography-elegant-serif-minimal, sound-atmospheric-riser]
+  evidence:
+    - {source: "user:2026-12-02 reference-001", kind: user, confidence: 0.4, at: "0-3s", note: "slow cinematic opening reveal: the space sells itself before any word"}
+  status: candidate
+
+- id: typography-elegant-serif-minimal
+  category: typography
+  character: {energy: 1, attention: secondary, register: [cinematic, editorial]}
+  name: Elegant serif, minimal text
+  summary: A few words in a refined serif, generous spacing, small; type that whispers so the picture leads.
+  signals: {any: [visual_led, no_face]}
+  avoid: [fast_speech]
+  cost: 0.5
+  apply: {auto: "not built: a minimal serif title/lower-third template"}
+  verify: ["three to five words at most on screen", "serif, light, never over the subject"]
+  pairs_with: [hook-slow-cinematic-reveal, colour-warm-neutral-luxury]
+  evidence:
+    - {source: "user:2026-12-02 reference-001", kind: user, confidence: 0.4, at: "2-20s", note: "elegant serif with minimal text: luxury reads as restraint"}
+  status: candidate
+
+- id: motion-parallax-push
+  category: motion
+  character: {energy: 1, attention: ambient, register: [cinematic]}
+  name: Gradual push-in with subtle parallax
+  summary: A slow push where foreground and background move at slightly different rates, adding depth to still shots.
+  signals: {any: [visual_led, no_face, calm_footage]}
+  avoid: [fast_speech, dynamic_footage]
+  cost: 0.5
+  apply: {auto: "not built: depth-separated layers (matte) moving at two speeds; motion-slow-push covers the push"}
+  verify: ["depth reads, no edge tearing", "push under 108%"]
+  pairs_with: [motion-slow-push, hook-slow-cinematic-reveal]
+  evidence:
+    - {source: "user:2026-12-02 reference-001", kind: user, confidence: 0.4, at: "0-20s", note: "gradual push-in with subtle parallax gives depth to architecture"}
+  status: candidate
+
+- id: transition-directional-reveal
+  category: transition
+  character: {energy: 1, attention: secondary, register: [cinematic]}
+  name: Directional cinematic reveal between shots
+  summary: The next shot is revealed in the direction of camera travel (a wipe or mask following the motion).
+  signals: {any: [visual_led, no_face]}
+  avoid: [fast_speech]
+  cost: 0.5
+  apply: {auto: "not built: motion-matched wipe/mask transition (needs overlapping shots)"}
+  verify: ["the reveal follows the camera's direction", "no jump in brightness or timing"]
+  evidence:
+    - {source: "user:2026-12-02 reference-001", kind: user, confidence: 0.4, at: "between property shots", note: "directional reveal keeps the walkthrough feeling like one movement"}
+  status: candidate
+
+- id: colour-warm-neutral-luxury
+  category: colour
+  character: {energy: 1, attention: ambient, register: [cinematic, editorial]}
+  name: Warm neutral luxury palette
+  summary: Grade toward warm neutrals (cream, stone, soft gold), gentle contrast, no saturated accents.
+  signals: {any: [visual_led, no_face, warm_backdrop]}
+  avoid: [list_content]
+  cost: 0
+  apply: {auto: "not built: a grade intent in reels look (warm-neutral target) instead of a corrective grade"}
+  verify: ["whites stay clean, skin and wood warm", "no accent colour louder than the space"]
+  pairs_with: [typography-elegant-serif-minimal]
+  evidence:
+    - {source: "user:2026-12-02 reference-001", kind: user, confidence: 0.4, note: "warm neutral palette signals luxury"}
+  status: candidate
+
+- id: sound-atmospheric-riser
+  category: sound
+  character: {energy: 1, attention: ambient, register: [cinematic]}
+  name: Soft atmospheric riser
+  summary: A slow airy rise under the opening reveal that resolves as the first highlight lands.
+  signals: {any: [visual_led, no_face, calm_footage]}
+  cost: 0
+  apply: {auto: "not built: a riser sound in the SFX kit (Earshot render)"}
+  verify: ["the rise peaks as the reveal lands", "never louder than the music or voice"]
+  pairs_with: [hook-slow-cinematic-reveal]
+  evidence:
+    - {source: "user:2026-12-02 reference-001", kind: user, confidence: 0.4, at: "0-3s", note: "soft atmospheric riser carries the reveal"}
+  status: candidate
+
+- id: pacing-slow-open-fast-highlights
+  category: pacing
+  character: {energy: 2, attention: invisible, register: [cinematic, editorial]}
+  name: Slow opening, faster highlights
+  summary: Hold the opening shots long, then quicken the cut rate through the highlights; the contrast creates momentum.
+  signals: {any: [visual_led, no_face]}
+  cost: 0
+  apply: {auto: "planning: longer first segments, shorter highlight segments"}
+  verify: ["first shots noticeably longer than the highlight shots", "cuts land on beats when there is music"]
+  evidence:
+    - {source: "user:2026-12-02 reference-001", kind: user, confidence: 0.4, at: "0-5s slow, 5-20s faster", note: "slow opening, faster property highlights"}
+  status: built

@@ -2,6 +2,7 @@
 
 - id: transition-seamless-continuous-speech
   category: transition
+  character: {energy: 0, attention: invisible, register: []}
   name: Seamless cuts on continuous speech
   summary: A cut inside one take changes only the picture; audio is never faded, so the reel plays as one piece.
   signals: {any: []}
@@ -16,6 +17,7 @@
 
 - id: transition-eased-zoom-glide
   category: transition
+  character: {energy: 0, attention: invisible, register: []}
   name: Zoom changes glide on continuous speech
   summary: A framing change between segments of one take eases over 0.33 s instead of jumping.
   signals: {any: []}
@@ -29,6 +31,7 @@
 
 - id: transition-snap-on-punchline
   category: transition
+  character: {energy: 3, attention: secondary, register: [playful, editorial]}
   name: Hard snap on a punchline
   summary: A deliberate cut with a zoom jump where energy should spike (a reveal, a punchline).
   signals: {any: [secret_or_reveal, warning]}
@@ -41,6 +44,7 @@
 
 - id: transition-flash-into-chapter
   category: transition
+  character: {energy: 3, attention: secondary, register: [informational, playful]}
   name: Theme-colour flash into a new chapter
   summary: Three frames into the theme's deep colour and out, timing unchanged.
   signals: {all: [list_content]}
@@ -55,6 +59,7 @@
 
 - id: transition-blur-into-card
   category: transition
+  character: {energy: 1, attention: ambient, register: [informational, editorial, cinematic]}
   name: Cards enter with a blur from the speaker
   summary: The speaker blurs and darkens as the card arrives and comes back sharp as it leaves.
   signals: {all: [list_content]}
@@ -68,6 +73,7 @@
 
 - id: transition-whip-slide
   category: transition
+  character: {energy: 3, attention: secondary, register: [playful, informational]}
   name: Whip or slide between scenes
   summary: A horizontal motion-blurred slide between a card and the speaker.
   signals: {any: [tutorial_steps, list_content]}
@@ -80,6 +86,7 @@
 
 - id: motion-slow-push
   category: motion
+  character: {energy: 1, attention: ambient, register: []}
   name: Slow push-in on long holds
   summary: A barely-there push (104-108%) across a held shot so a talking head never sits still.
   signals: {any: [single_take, calm_speech, story]}
@@ -93,6 +100,7 @@
 
 - id: motion-punch-in-idea-change
   category: motion
+  character: {energy: 2, attention: ambient, register: [informational, editorial, playful]}
   name: Punch-in on idea changes
   summary: Alternate 1.0x / 1.06-1.12x framing at idea changes, never mid-thought.
   signals: {any: [jump_cuts, list_content, fast_speech]}
@@ -106,6 +114,7 @@
 
 - id: motion-moment-lean-in
   category: motion
+  character: {energy: 1, attention: ambient, register: [editorial, cinematic]}
   name: Lean in on a secret
   summary: The picture pushes closer, music drops out and sounds go quiet together.
   signals: {all: [secret_or_reveal]}
@@ -118,6 +127,7 @@
 
 - id: motion-snap-reveal
   category: motion
+  character: {energy: 3, attention: secondary, register: [playful, editorial]}
   name: Snap closer on the reveal
   summary: A 2-frame snap to 1.12x with a hit on the payoff word, a lift sound just before.
   signals: {all: [secret_or_reveal]}
@@ -131,6 +141,7 @@
 
 - id: motion-speed-ramp
   category: motion
+  character: {energy: 3, attention: secondary, register: [playful]}
   name: Speed ramp into a beat
   summary: A short speed-up into a beat or reveal, back to real time on the word.
   signals: {any: [secret_or_reveal]}

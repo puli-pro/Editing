@@ -8,9 +8,9 @@ measurements, retrieves the editing techniques this video earns from a growing t
 edit plan. **You approve the plan.** Then FFmpeg renders it, the program checks its own work, and Claude reviews a
 single contact sheet before you see the result.
 
-> **Status: Phases 0-10 built** (Telugu/English captions, approval gate, render and QA, presets, word-timed
-> graphics, sound design, text behind the head, learning loop, adaptive theme, editorial devices, and Reference
-> Intelligence v2). Phases 8-10 await your review on branch `phase-9-devices`. See [docs/phases.md](docs/phases.md).
+> **Status: Phases 0-11 on `main`** (Telugu/English captions, approval gate, render and QA, presets, word-timed
+> graphics, sound design, text behind the head, learning loop, adaptive theme, editorial devices, Reference
+> Intelligence v2 and the Creative Compatibility Engine). See [docs/phases.md](docs/phases.md).
 
 ## Make a reel
 
@@ -36,12 +36,12 @@ uv run reels render morning-routine --final
 |---|---|
 | Takes, cuts, story | Claude, from the transcript (`takes_packed.md`) |
 | Colour theme, halo, vignette, grade | `reels look`: measured from this footage |
-| Which techniques to use | `reels techniques select`: the video's measured profile matched against `library/techniques/` |
+| Which techniques to use | `reels techniques select`: the video's measured profile matched against `library/techniques/`, judged as a combination against this footage (energy, attention, register, motion) |
 | Beats (secret, reveal, warning...) | `reels moments`: one beat drives zoom, music, sound and caption style |
 | Graphics (chapter cards, props, UI demo, recap, follow) | `reels devices`: what is said, timed on its words |
 | Placement | the face rule: nothing ever sits on a face or hair |
 | Whether it holds together | `reels techniques check` + `reels qa` + the frame review |
-| What to do better next time | `reels learn`: your corrections and which techniques you kept |
+| What to do better next time | `reels learn` (your corrections) and `reels techniques rate` (explicit verdicts), capped so early reels never lock the style |
 
 ## How it is built
 

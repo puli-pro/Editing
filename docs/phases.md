@@ -13,10 +13,11 @@ Durations are estimates. Full detail: [plan.md](plan.md), "Phased build plan".
 | 5 | Styles, motion graphics, Reference Intelligence v1 | **Done** (on `main`) |
 | 6 | Sound effects and advanced effects | **Done** (on `main`) |
 | 7 | Background removal (GPU matting) | **Done** (on `main`) |
-| 8 | `/reels-learn` and hardening | **Built; awaiting merge** (branch `phase-9-devices`) |
-| Director pass | Seamless audio, eased motion, moments, speaker circle, adaptive look, art-review fixes | **Built; awaiting merge** |
-| 9 | Adaptive theme and editorial devices (from the creator's own edit) | **Built; awaiting merge** (no video, as asked) |
-| 10 | Reference Intelligence v2: the technique library | **Built; awaiting merge** (no video, as asked) |
+| 8 | `/reels-learn` and hardening | **Done** (merged 2026-12-02) |
+| Director pass | Seamless audio, eased motion, moments, speaker circle, adaptive look, art-review fixes | **Done** (merged 2026-12-02) |
+| 9 | Adaptive theme and editorial devices (from the creator's own edit) | **Done** (merged 2026-12-02) |
+| 10 | Reference Intelligence v2: the technique library | **Done** (merged 2026-12-02) |
+| 11 | Creative Compatibility Engine and evaluated learning | **Done** (merged 2026-12-02) |
 
 ## Phase 0
 
@@ -332,6 +333,31 @@ Not done: no reel rendered with behind text (no video this phase, as asked); the
 
 Found while building: the cover first picked a frame with an open mouth (faces are sampled 3x a second; the mouth now has to stay closed across neighbouring samples) and set text over the hair (now placed from the face box, above the head or below the chin, with a fade behind the words).
 Not done: your own golden clips (clean, retake-heavy, noisy) are still not recorded, so the golden set uses the test copy and your first reel.
+
+## Phase 11: Creative Compatibility Engine and evaluated learning (2026-12-02)
+
+### Built
+- [x] Technique `character` (energy, attention, register) on all 76 techniques; validation enforces it
+- [x] Profile: `visual_led`, `no_face`, `calm_footage`, `dynamic_footage` (picture motion measured) and a derived
+      direction (target energy, registers)
+- [x] Compatibility engine in `reels techniques select`: energy filter, register fit, combination memory,
+      primary-attention cap, motion consistency, tiers (core > demanded > generic), decision log
+- [x] Candidates excluded unless `--include-candidates`; a technique requiring only candidates fails validation
+- [x] Learning capped (+-25% of base, shrunk for few outcomes); "kept" is not success; `reels techniques rate`
+      (human or review, per technique and per combination) and `reels techniques promote` (advice only)
+- [x] References store decisions: card links carry at, frames, reason, with, applies_when; `combinations.json`
+      (95 relations from 4 references)
+- [x] Cinematic techniques from the creator's Reference Reel #001 description (7, one built)
+
+### Verified
+- Unit tests (254 total): candidates, energy filter, motion consistency, primary cap, demanded beats generic, rated
+  clash blocks, learning cap and shrinkage, ratings and promotion, relations, generalisation on unseen profiles
+- Real projects: NASA story → snap reveal, no listicle devices; calm Telugu story → lean-in, snaps rejected as too
+  loud; 6 s portrait → one primary only; the creator's reel → its hand-edit recipe
+
+### Not done
+- Cinematic techniques are user-described (confidence 0.4) until the reel itself is analysed
+- No video rendered (core development rules)
 
 ## Phase 10: Reference Intelligence v2, the technique library (2026-12-02)
 

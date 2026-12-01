@@ -2,9 +2,11 @@
 
 - id: hook-text-in-first-second
   category: hook
+  character: {energy: 0, attention: invisible, register: []}
   name: Something to read inside the first second
   summary: The first caption or a hook graphic is on screen within 1 s, stating the payoff.
   signals: {any: []}
+  avoid: [visual_led]                  # picture-led reels may hold text until the picture lands
   core: true
   cost: 0
   apply: {auto: "plan validate warns on a slow hook; QA checks first text time"}
@@ -16,9 +18,11 @@
 
 - id: hook-face-by-1-5s
   category: hook
+  character: {energy: 0, attention: invisible, register: []}
   name: The face by 1.5 s
   summary: Viewers came for the person; a card longer than 1.5 s before the face loses them.
   signals: {any: []}
+  avoid: [no_face, visual_led]
   core: true
   cost: 0
   apply: {auto: "creative pass rule; cards with pip keep the face visible"}
@@ -29,6 +33,7 @@
 
 - id: hook-number-promise-header
   category: hook
+  character: {energy: 2, attention: primary, register: [informational, playful]}
   name: Number promise held as a header
   summary: The hook's number and noun ("3 SETTINGS") pinned above the head through the intro, back at the end.
   signals: {all: [number_in_hook], any: [list_content]}
@@ -44,6 +49,7 @@
 
 - id: hook-paper-card-pip
   category: hook
+  character: {energy: 2, attention: primary, register: [editorial, informational]}
   name: Hook card with the speaker in a circle
   summary: A paper card states the promise in one line while the speaker stays visible in a ringed circle.
   signals: {any: [number_in_hook, question_hook, story]}
@@ -60,6 +66,7 @@
 
 - id: hook-word-swap-names
   category: hook
+  character: {energy: 3, attention: primary, register: [informational, playful]}
   name: Names land as one swapping big word
   summary: A small serif lead with one big word that changes on each spoken name or brand.
   signals: {all: [brand_names]}
@@ -73,6 +80,7 @@
 
 - id: hook-behind-head-headline
   category: hook
+  character: {energy: 2, attention: primary, register: [editorial, cinematic]}
   name: Giant headline behind the head
   summary: One or two giant words behind the speaker (person matte in front), last word bigger.
   signals: {any: [number_in_hook, secret_or_reveal, story], all: []}
@@ -90,6 +98,7 @@
 
 - id: hook-strongest-line-first
   category: hook
+  character: {energy: 0, attention: invisible, register: []}
   name: Strongest line first
   summary: If a later line promises the payoff better than the opening, move it to the top.
   signals: {any: [story, secret_or_reveal, jump_cuts]}
@@ -102,6 +111,7 @@
 
 - id: hook-uncut-opening-with-word-cards
   category: hook
+  character: {energy: 2, attention: primary, register: [editorial]}
   name: One uncut opening shot carried by word cards
   summary: The opening stays one shot; energy comes from one-word caps cards beside the face, last word larger.
   signals: {any: [single_take, calm_speech]}
@@ -116,6 +126,7 @@
 
 - id: hook-flash-word-card
   category: hook
+  character: {energy: 3, attention: primary, register: [playful, editorial]}
   name: Half-second word card before the face
   summary: One big word on a solid theme-colour card for about half a second, then the speaker.
   signals: {any: [number_in_hook, secret_or_reveal, goal_views]}
@@ -130,6 +141,7 @@
 
 - id: hook-floating-cards-around-head
   category: hook
+  character: {energy: 2, attention: primary, register: [informational, editorial]}
   name: Small cards floating around the head
   summary: Phone-style thumbnails drifting beside (never over) the head while the hook words pop.
   signals: {any: [tutorial_steps, brand_names]}

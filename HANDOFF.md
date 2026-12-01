@@ -1,6 +1,6 @@
 # HANDOFF: reels (Claude-directed 9:16 reel editor)
 
-Rewritten 2026-12-02 after Phases 0-10. Read this first, then `CLAUDE.md`.
+Rewritten 2026-12-02 after Phases 0-11. Read this first, then `CLAUDE.md`.
 Goal of this file: a new session continues with zero context loss and never re-litigates a settled decision.
 
 ---
@@ -18,7 +18,7 @@ Goal of this file: a new session continues with zero context loss and never re-l
    $env:PYTHONUTF8='1'; $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
    ```
    Everything runs through uv: `uv run reels <command>`; tests: `uv run python -m unittest discover -s tests`.
-4. Sanity: `uv run reels doctor` (1 WARN expected: NVENC needs NVIDIA driver 610+) and the tests (246 pass).
+4. Sanity: `uv run reels doctor` (1 WARN expected: NVENC needs NVIDIA driver 610+) and the tests (254 pass).
 5. **Never render a video unless the user asks for one** (core development rule, 2026-12-02). Verify code with
    unit tests and templates as still pages in the browser.
 
@@ -74,11 +74,10 @@ editor, for any video, with the creator approving every final render. Telugu, En
 ## 3. State on 2026-12-02
 
 ### Branches (important)
-- `main` = Phase 7 (`fd30fd8`).
-- Unmerged, stacked in order, all awaiting the user's OK: `phase-8` → `director-pass` → `phase-9-devices`.
-  `phase-9-devices` contains everything (Phases 8, director pass, 9, 10 and the doc refresh). Merging it
-  fast-forwards `main` through all of them. Older branches (`phase-1`..`phase-7`, `hardening`, `creative-pass`,
-  `real-clip-fixes`, `plan-binding-tenglish`, `cleanup-docs-cli`) are merged and can be deleted.
+- `main` contains everything through Phase 11 (merged and pushed 2026-12-02 at the user's request).
+- Older branches (`phase-1`..`phase-8`, `director-pass`, `phase-9-devices`, `hardening`, `creative-pass`,
+  `real-clip-fixes`, `plan-binding-tenglish`, `cleanup-docs-cli`) are merged and can be deleted. Start each new
+  phase on its own branch from `main`.
 
 ### What each phase added (details and exit tests: `docs/phases.md`)
 | Phase | Added |
@@ -92,19 +91,22 @@ editor, for any video, with the creator approving every final render. Telugu, En
 | 8 | `reels learn` + `/reels-learn`, learned glossary, plan history, `tools.lock.yaml`, golden fingerprints, security review, cover |
 | director pass | seamless audio on picture-only cuts, eased zoom moves, moments (one beat drives zoom, music, sound, type), voice-first mix, speaker circle on cards, adaptive look; art-review fixes; captions may give way to a CTA chip (`band`) |
 | 9 | theme from the footage (whole hue wheel, harmony with the backdrop, vignette on flat light), device library + `reels devices`, 10 word-timed device templates, serif/colour key-word treatment, captions dock on cards, alert-red tag, flash transition |
-| 10 | Reference Intelligence v2: technique library (69), `reels profile`, `reels techniques select/check/search`, `reels refs extract`, soft-transition measurement, outcomes in `reels learn` |
+| 10 | Reference Intelligence v2: technique library, `reels profile`, `reels techniques select/check/search`, `reels refs extract`, soft-transition measurement, outcomes in `reels learn` |
+| 11 | Creative Compatibility Engine: technique character (energy, attention, register), footage direction (picture motion, picture-led, faceless), combination memory, attention cap, motion consistency, tiers (core > demanded > generic), decision log; evaluated learning (`techniques rate`, `promote`, capped +-25%); references store decisions (at, reason, with, applies_when); 7 cinematic techniques (76 total) |
 
 ### Commands (`uv run reels <command>`; full table in `CLAUDE.md`)
 doctor · new · ingest · plan validate · captions · approve (user only) · render --draft/--final · qa [--fix]
 [--no-drift] · sheet · clean · reference · insert · cutout · setup --cutout · cover · golden · lock · look ·
-moments · devices · profile · techniques · learn · refs analyze/sheet/extract/aggregate/promote · asr.
+moments · devices · profile · techniques (select, check, search, rate, promote...) · learn ·
+refs analyze/sheet/extract/aggregate/promote · asr.
 
 ### How a reel is made now
 `reels ingest` → `reels look` (theme) → `reels techniques select` (profile + recipe) → `reels moments` and
 `reels devices` (beats and graphics the words earn) → Claude writes `plan.md` + `edit_plan.json` following the
 recipe → `reels techniques check` (combination holds together, visual checklist) → `reels plan validate` →
 (when the user asks) `reels insert` for each device, `reels render --draft`, `reels qa --fix`, frame-qa →
-user approves in their terminal → `reels render --final` → `reels learn` (corrections and technique outcomes).
+`reels techniques rate --source review` (frame-review verdicts) → user approves in their terminal →
+`reels render --final` → `reels learn` (corrections) and `reels techniques rate --source human` (the creator's verdict).
 
 ### Repo map
 ```
@@ -160,6 +162,8 @@ request (about 1.3 GB). Only raw footage, reference media and `projects/preset-t
 | HyperFrames | 0.10.2, CSS-only templates, telemetry opt-outs always set | security review |
 | Technique selection | relevance gates → evidence (one vote per source) + specificity + pairs + outcomes → slots, conflicts, requires, density budget (1 unit per 6 s) | Phase 10; recipe rebuilds the creator's edit |
 | Reference measurement | hard cuts plus soft visual changes (spread over the frame) and cutaway share | creator edit: 1 hard cut, 15 visual changes, 50% cutaways |
+| Compatibility | judge the combination against the input footage: energy filter, register fit, 1 primary per 12 s, camera moves within one energy step, combinations from references and ratings | generalisation check on unseen clips (Phase 11) |
+| Learning | only explicit evaluations and manual corrections move rankings; shrink n/(n+3); cap +-25% of base; promotion is advice the creator approves | user: avoid style lock-in, no self-confirming learning |
 
 ---
 
@@ -194,18 +198,19 @@ request (about 1.3 GB). Only raw footage, reference media and `projects/preset-t
 ## 7. Pending
 
 ### Waiting on the user
-1. Approve and merge `phase-9-devices` (contains Phases 8-10).
+1. Rate the first real reels (`reels techniques rate`) so the ranking starts learning from explicit verdicts.
 2. Caption questions in `projects/my-first-reel/plan.md` (w_0063, w_0195, w_0092, w_0153).
 3. Decide the reel length (64.6 s vs the 55-60 s target) and plan my-first-reel with the new recipe when they ask.
 4. Add `handle` (and optionally `brand_colors`) to briefs for the follow-profile and handle-mark devices.
 5. Permission to download an OFL condensed display face (e.g. Anton) for headers and numerals.
 6. Golden clips (clean, retake-heavy, noisy) and a corrected reference transcript.
-7. More references: each one goes through `refs analyze` → `refs sheet` → ref-analyst card (with technique ids) →
-   `refs extract`.
+7. More references, including the media of "Reference Reel #001" (luxury real estate): each goes through
+   `refs analyze` → `refs sheet` → ref-analyst card (technique ids with at, reason, with, applies_when) → `refs extract`.
 
 ### Engineering backlog (by value)
-1. Candidate techniques not built: whip/slide transition, lock-screen demo, waveform prop, floating cards around
-   the head, condensed display font, speed ramps (never on speech).
+1. Candidate techniques not built (14): whip/slide and directional reveal transitions, lock-screen demo, waveform
+   prop, floating cards around the head, condensed display and minimal serif type, slow cinematic reveal, parallax,
+   warm-neutral grade intent, atmospheric riser, speed ramps (never on speech).
 2. Vision-based profile signals (gestures, energy, objects in frame).
 3. Toggle device suggestions sometimes come as two nearby windows: merge clusters that share a strike word.
 4. Noisy-room silence threshold clamp (docs/creative-audit.md): measure on a noisy golden clip first.

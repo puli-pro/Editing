@@ -35,7 +35,8 @@ The finished look follows `docs/creative-direction.md` (reference: https://santo
    Consecutive segments keep all audio between them, so splitting is free.
 5b. **Retrieve techniques**: `uv run reels techniques select <slug>` profiles the video (`analysis/profile.json`)
    and writes `analysis/techniques.md`: only the techniques this video's signals earn, best evidence first, one per
-   slot, no conflicts, inside a density budget, each with how to apply it and why. Plan from this recipe. Depart
+   slot, no conflicts, inside a density budget, judged as a combination against this footage (energy, attention,
+   register, motion consistency), each with how to apply it and why. Plan from this recipe. Depart
    from it only with a reason in plan.md (the footage shows something the signals missed). Search more with
    `uv run reels techniques search <words> --for <slug>`.
 6a. **Direct it**: `uv run reels moments <slug>` and choose the beats (`moments`), cards with `"pip": true`, and the
