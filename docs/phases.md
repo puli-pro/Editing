@@ -272,3 +272,4 @@ Still yours: approve or reject `santosh-inspired` after watching a draft with it
 QA PASS: -14.0 LUFS, caption sync +0 ms (full check), 177 cards in the safe zone, nothing on a face, SFX worst 5 ms.
 
 Found and fixed: QA counted full-frame cards as "on the face" (cards hide the speaker); overlay section chips had no room beside a tight close-up (became section cards, as in the reference); hook type and sparkles too small; section card was a small caps pill in empty space; hard caption box fought the paper look (now a blurred halo); FOLLOW chip colourless (now purple); pop masked by the voice (+5 dB; peak now level with the voice, needs your ears).
+Second pass: sparkles collided with letters (space now reserved), section cards drifted vertically (anchored from the top), halo too faint and highlight dim (halo 69% opaque, accent `#B9A6FF`). Checked on frames after the fix.

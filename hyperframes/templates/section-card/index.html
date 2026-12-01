@@ -15,7 +15,8 @@
   html, body { margin: 0; background: {{PAPER}}; }
   #root { position: relative; width: {{WIDTH}}px; height: {{HEIGHT}}px; overflow: hidden; background: {{PAPER}};
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .07 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"); }
-  .stack { position: absolute; left: 80px; right: 80px; top: 40%; transform: translateY(-50%);
+  /* anchored from the top, not centred: titles of different lengths must not move the number tile between cards */
+  .stack { position: absolute; left: 80px; right: 80px; top: 30%;
            display: flex; flex-direction: column; align-items: flex-start; gap: 44px; }
   .num { display: grid; place-items: center; width: 210px; height: 210px; border-radius: 48px;
          background: {{PURPLE}}; color: {{OFFWHITE}}; font: 600 132px/1 "Inter", sans-serif; letter-spacing: -0.05em;
@@ -25,8 +26,8 @@
   .w { display: inline-block; opacity: 0; transform: translateY(28px);
        animation: rise .42s cubic-bezier(.22, 1, .36, 1) forwards; }
   .emph { font-family: "Instrument Serif", serif; font-style: italic; font-weight: 400; letter-spacing: -0.02em;
-          color: {{PURPLE}}; font-size: 1.2em; position: relative; }
-  .emph::after { content: ""; position: absolute; top: -30px; right: -50px; width: 56px; height: 56px;
+          color: {{PURPLE}}; font-size: 1.2em; position: relative; padding-right: 0.36em; }
+  .emph::after { content: ""; position: absolute; top: 0.02em; right: 0; width: 0.28em; height: 0.28em;
                  background: {{PURPLE_LIGHT}}; opacity: 0;
                  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
                  animation: spark .5s cubic-bezier(.22, 1, .36, 1) forwards; animation-delay: inherit; }

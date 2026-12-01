@@ -21,7 +21,7 @@ captions:
   tracking_px: -1                         # tight, like the reference's display type (-0.045em at 72 px)
   colour: "#F4F4F5"                       # the reference's off-white, softer than pure white on skin and shirts
   stroke: "#0B0B0C"                       # the reference's near-black
-  accent: "#9F87FF"                       # light purple: the reference's #7B5CFF lifted for contrast on video
+  accent: "#B9A6FF"                       # light purple: the reference's #7B5CFF lifted twice; #9F87FF was dim on the halo
   case: as-spoken                         # sentence case; upper case reads as 2020-era caption stickers
   punctuation: question-exclaim
   # SF Pro (the reference's font) is Apple-licensed and cannot be burned into videos; Inter is its open stand-in.

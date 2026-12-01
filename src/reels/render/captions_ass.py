@@ -186,10 +186,10 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
     # Shadow-style looks get a soft blurred halo for low contrast instead of the hard box: the box's edges fought
     # the editorial paper language (Phase 6 review). The halo is a wide, half-transparent outline, blurred.
     halo = backing and cap.get("style") == "shadow"
-    blur = r"{\blur14}" if halo else ""
+    blur = r"{\blur10}" if halo else ""
     if halo:
-        border, edge, shadow, back = "1", "16", "0", "&H00000000"
-        outline = "&H8C000000"
+        border, edge, shadow, back = "1", "14", "0", "&H00000000"
+        outline = "&H50000000"            # 0x50 = about 69% opaque: at 0x8C the halo read as a smudge (review)
     elif backing:
         border, edge, shadow, back = "4", "4", "0", "&H66000000"
     elif cap.get("style") == "shadow":
