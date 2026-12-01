@@ -416,6 +416,8 @@ def run_render(slug: str, final: bool, log=print) -> Path:
                 for c in result.sfx],
         "sfx_stem": str(stem) if stem else None,
         "behind": behind_report,
+        "halo": (preset.get("captions") or {}).get("halo") is True,   # the measured look turned the caption halo on
+        "moments": [{"id": m.id, "type": m.type, "start": m.start, "end": m.end} for m in result.moments],
         "music": result.music,
         "inserts": [{"id": i.id, "file": i.file, "start": i.start, "end": i.end, "box": list(box(i)), "mode": getattr(i, "mode", "overlay"),
                      "painted": list(painted_rect(i))}

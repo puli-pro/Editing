@@ -34,6 +34,9 @@
 | `music` | optional `{"file": "music/<name>", "gain_db": -18, "duck": true, "reason"}`. Needs a row in `music/LICENSES.csv` (commercial use, this platform) or validation fails |
 | `tighten_pauses_ms` | optional: cut pauses longer than this inside segments (about 90 ms kept; jump cuts alternate zoom). Default from the preset (`editorial`: 220), off on music beds; `false` turns it off; a segment's `"tighten": false` keeps its pauses |
 | `captions.emphasis` | optional list of word IDs: the one key word per card that gets the accent (`highlight: keywords` presets). Without it, numbers, glossary names and English terms in Telugu speech are picked automatically |
+| `moments` | optional list `{"id", "type", "from_word", "to_word", "reason"}`; type from `library/moments.yaml` (secret, reveal, question, warning, number, ask, pause); optional per-channel overrides `zoom`, `music`, `sfx`, `captions`. One beat moves zoom, music, sound and captions together |
+| `segments[].transition` | `ease` (default: a zoom change on continuous speech glides) or `cut` (snap) |
+| `inserts[].pip` | cards only: keep the speaker in a ringed circle (shrinks in, grows back); cards may run up to 4 s |
 | `word_overrides` | `{word_id: {"text": ..., "was": ...}}` or a plain string: caption spelling fixes. `"text": ""` hides the word (e.g. two misheard words become one: "background" + ""). Never edit words.json |
 
 Validation errors: unknown word ID, words from two takes in one segment, reversed range, zoom out of range,

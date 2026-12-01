@@ -39,3 +39,18 @@ Target look: `docs/creative-direction.md`. Fixed in this pass unless marked othe
   it on a noisy golden clip first.
 - Jump cuts at every comma (pieces of ~1 s) alternate zoom quickly; watch whether it feels choppy on real
   footage and, if so, alternate only on pieces longer than about 1.2 s.
+
+## Director pass (2026-12-02): the creator's notes after the creative demo, and what was underneath them
+
+| Note | Root cause found in the render data | Fix (stage) |
+|---|---|---|
+| Key names of the 3 settings got lost | At 9.73 s, on "first setting", a whoosh peaked on the word, a full card hid the face and captions were off | Whooshes peak 180 ms before the word; every sound ducks under speech; cards keep the speaker in a circle (sound, graphics) |
+| Felt like separate clips glued together | All 15 cuts were picture-only on continuous speech, yet each faded the voice out and in (avg seam dip -25.4 dB vs the source's own -19.7 dB) and snapped zoom 1.0/1.12 every time | No fades on picture-only cuts (now -17.3 dB, matching the source); zoom changes glide (0.33 s eased); `transition: cut` only where a snap adds energy (render) |
+| Put the video in a circle while a card shows | Cards were opaque cutaways | `pip` cards: the frame shrinks into a ringed circle and grows back, framed exactly like the render (graphics) |
+| Colours should adapt to each video | Accent, halo and paper were fixed per preset | `reels look`: accent scored against what is behind the words (brand purple when it reads, never the shirt's hue), halo up front, paper warm/cool, bounded grade (style) |
+| Human editors coordinate music, effects, zoom, type | Isolated rules (card here, punch-in there) | Moments (`library/moments.yaml`): one beat drives zoom, music envelope, sounds/quiet and caption style together; `reels moments` suggests them from EN/TE/Tenglish cues and caption fixes (planning, render) |
+
+Also found and fixed on the way: the music bed's loudness filter used an illegal true-peak value (every render with
+licensed music would have failed); YAML read the recipe key `on:` as `true` and silently dropped landing sounds;
+the moment suggester ignored caption fixes and Telugu-script loanwords; the SFX timing check read a neighbour's peak.
+Voice polish (high-pass, compression, de-ess, denoise only in noisy rooms) and a 1.5-frame caption lead added.

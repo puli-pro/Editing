@@ -376,13 +376,16 @@ def check_insert_faces(render_info: dict, face_boxes: list) -> list[Finding]:
 SFX_TOLERANCE_S = 1 / 30        # Phase 6 exit test: every cue within one frame of its word, cut or insert
 
 
-def sfx_landing(samples, rate: int, cue: dict) -> float | None:
+def sfx_landing(samples, rate: int, cue: dict, stop: float | None = None) -> float | None:
     """Where a cue's sound actually lands in the stem: its onset (first rise above 10% of its local peak) or,
     for peak-aligned sounds (whooshes), its loudest point. None if the window is silent."""
     import numpy as np
 
     lo = max(int((cue["start"] - 0.02) * rate), 0)
     hi = min(int((cue["time"] + (0.6 if cue.get("align") == "peak" else 0.15)) * rate), len(samples))
+    if stop is not None:
+        # never search into the next cue: a pop 180 ms after a whoosh was read as the whoosh's peak
+        hi = min(hi, int(stop * rate))
     if hi - lo < 16:
         return None
     win = np.abs(samples[lo:hi])
@@ -411,8 +414,10 @@ def check_sfx_timing(render_info: dict) -> list[Finding]:
         x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
     x = x.reshape(-1, ch).mean(axis=1) if ch > 1 else x
     errors = []
-    for c in cues:
-        got = sfx_landing(x, rate, c)
+    ordered = sorted(cues, key=lambda c: c["start"])
+    for i, c in enumerate(ordered):
+        nxt = ordered[i + 1]["start"] if i + 1 < len(ordered) else None
+        got = sfx_landing(x, rate, c, nxt)
         if got is None or c["start"] < 0:                           # a sound cut by the reel's start is not measured
             continue
         errors.append((abs(got - c["time"]), c["id"], got))

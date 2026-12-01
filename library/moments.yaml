@@ -4,7 +4,7 @@
 #
 # zoom:     push = ease in to `to` across the moment, then ease back; snap = jump to `to` in 2 frames, hold, ease back
 # music:    duck_db relative to the bed (-60 = silence), ramps in/out over `ramp_s`
-# sfx:      before = a sound whose peak lands just before the first word; on = a sound on the first word;
+# sfx:      before = a sound whose peak lands just before the first word; land = a sound on the first word (not "on": YAML reads it as true);
 #           quiet = no automatic sounds inside the moment
 # captions: whisper = smaller, lower case, no accent; punch = larger, every word in the accent; normal = unchanged
 # cues:     words that suggest this moment (English, Telugu, Tenglish); suggestions only, Claude decides
@@ -23,7 +23,7 @@ reveal:
   intent: "The payoff lands: a lift, a hit, a snap closer"
   zoom: {kind: snap, to: 1.12}
   music: {duck_db: -8, ramp_s: 0.15}
-  sfx: {before: whoosh.long, on: hit}
+  sfx: {before: whoosh.long, land: hit}
   captions: punch
   cues: ["here's the thing", "the trick is", "the answer is", "it's", "turns out", "actually", "అసలు", "అంటే", "ఇదే",
          "asalu", "idhe"]
@@ -40,7 +40,7 @@ warning:
   intent: "Stop, this matters: a firm snap and a low hit"
   zoom: {kind: snap, to: 1.1}
   music: {duck_db: -10, ramp_s: 0.1}
-  sfx: {on: drop}
+  sfx: {land: drop}
   captions: punch
   cues: ["don't", "never", "stop", "mistake", "careful", "wrong", "జాగ్రత్త", "తప్పు", "వద్దు", "చేయకండి",
          "jagratta", "tappu", "vaddu"]
@@ -49,7 +49,7 @@ number:
   intent: "A number or list item: tick it onto the screen"
   zoom: {kind: snap, to: 1.06}
   music: {duck_db: 0, ramp_s: 0.1}
-  sfx: {on: pop}
+  sfx: {land: pop}
   captions: punch
   cues: ["first", "second", "third", "number one", "number two", "step", "one", "two", "three", "మొదటి", "రెండవ",
          "మూడవ", "first setting", "second setting", "third setting"]

@@ -33,6 +33,8 @@ The finished look follows `docs/creative-direction.md` (reference: https://santo
 6. **Pace it.** Something must change every 2.5-4 s and no frame may hold longer than the preset's limit (8 s).
    Split long passages into segments at sentence breaks and alternate `zoom` 1.0 / 1.10-1.20 on **idea changes**.
    Consecutive segments keep all audio between them, so splitting is free.
+6a. **Direct it**: `uv run reels moments <slug>` and choose the beats (`moments`), cards with `"pip": true`, and the
+   look is measured by the render (`reels look`). See [references/creative-pass.md](references/creative-pass.md) 4b-4c.
 6b. **Creative pass** ([references/creative-pass.md](references/creative-pass.md)): hook on screen within 1 s
    (a `hook-card` or the first caption) stating the payoff; length 30-45 s for tips; one `section-card` per numbered
    item; one key word per caption card (`captions.emphasis` where the automatic pick is wrong); a sound cue only on

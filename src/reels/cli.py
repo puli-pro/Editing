@@ -363,7 +363,13 @@ def _moments(args: argparse.Namespace) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     lib = library()
-    cands = suggest(load_words(project), result.segments, lib)
+    import json as _json
+
+    from reels.plan.schema import overrides_map
+    from reels.render.run import _glossary
+
+    plan = _json.loads(project.plan_path.read_text(encoding="utf-8"))
+    cands = suggest(load_words(project), result.segments, lib, overrides_map(plan), _glossary(project))
     lines = [f"# Moment suggestions: {args.slug}", "",
              "Candidates from cue words and questions. Choose the few that carry the reel (a moment a minute is plenty),",
              "then add them to edit_plan.json `moments` with a reason. Recipes: library/moments.yaml.", ""]
@@ -458,7 +464,12 @@ def _insert(args: argparse.Namespace) -> int:
             project = Project.open(args.slug)
             plan = json.loads(project.plan_path.read_text(encoding="utf-8")) if project.plan_path.exists() else {}
             preset = find_repo_root() / "presets" / f"{plan.get('preset', 'clean-punch')}.yaml"
-            accent = ((load_yaml(preset).get("captions") or {}).get("accent") if preset.exists() else None) or "#FFD400"
+            preset_data = load_yaml(preset) if preset.exists() else {}
+            accent = (preset_data.get("captions") or {}).get("accent") or "#FFD400"
+            if accent == "auto":                         # the measured look (reels look), like the render
+                from reels.render.run import resolve_look
+
+                accent = resolve_look(project, preset_data)["captions"]["accent"]
         plan_pip = False
         try:
             import json as _json

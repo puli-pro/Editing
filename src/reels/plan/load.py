@@ -144,7 +144,7 @@ def load_and_validate(project: Project, with_patch: bool = True) -> tuple[dict, 
         from reels.plan import sfx
 
         cfg = preset.get("sfx") if isinstance(preset.get("sfx"), dict) else {}
-        moment_sounds = any((m.recipe.get("sfx") or {}).get(k) for m in result.moments for k in ("before", "on"))
+        moment_sounds = any((m.recipe.get("sfx") or {}).get(k) for m in result.moments for k in ("before", "land"))
         needs_kit = bool(rendered_plan.get("sfx")) or moment_sounds or (rendered_plan.get("sfx_auto", True) and any(
             v and v != "none" for v in (cfg.get("auto") or {}).values()))
         kit = None

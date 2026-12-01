@@ -61,7 +61,7 @@ def run_checks(slug: str, render: Path | None = None, drift: bool = True) -> dic
             accent = ((resolve_look(project, load_and_validate(project)[3]).get("captions") or {}).get("accent")) or "#FFD400"
             findings += check_contrast(render, Path(info["captions_ass"]),
                                        fonts_dir_for(work, find_repo_root() / "fonts"), accent,
-                                       bool((info.get("qa_patch") or {}).get("caption_backing")))
+                                       bool((info.get("qa_patch") or {}).get("caption_backing")) or bool(info.get("halo")))
     else:
         findings.append(Finding("captions", "warn", "render has no .render.json; caption checks skipped"))
     if drift:

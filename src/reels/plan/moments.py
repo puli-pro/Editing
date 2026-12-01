@@ -158,10 +158,11 @@ def sfx_cues(moments: list[Moment]) -> list[dict]:
     for m in moments:
         sx = m.recipe.get("sfx") or {}
         if sx.get("before"):
-            out.append({"id": f"{m.id}-before", "sound": sx["before"], "at_time": round(m.start - 0.05, 3),
+            # the lift peaks 150 ms before the word, so it never collapses into the landing sound
+            out.append({"id": f"{m.id}-before", "sound": sx["before"], "at_time": round(m.start - 0.15, 3),
                         "gain_db": -2, "reason": f"moment {m.id} ({m.type}): lift into it"})
-        if sx.get("on"):
-            out.append({"id": f"{m.id}-on", "sound": sx["on"], "at_time": m.start, "gain_db": 0,
+        if sx.get("land"):
+            out.append({"id": f"{m.id}-land", "sound": sx["land"], "at_time": m.start, "gain_db": 0,
                         "reason": f"moment {m.id} ({m.type}): land it"})
     return out
 
@@ -174,12 +175,33 @@ def caption_styles(moments: list[Moment]) -> list[tuple[float, float, str]]:
 # --- suggestions ---------------------------------------------------------------------------
 
 
-def suggest(words: list, segments: list, lib: dict | None = None) -> list[dict]:
-    """Candidate moments from cue words in the kept transcript (and questions). Claude decides; nothing is applied."""
+def suggest(words: list, segments: list, lib: dict | None = None, overrides: dict | None = None,
+            glossary: tuple = ()) -> list[dict]:
+    """Candidate moments from cue words in the kept transcript (and questions). Claude decides; nothing is applied.
+
+    Matches what the viewer reads, not only the raw transcript: the creator's caption fixes and English loanwords
+    recovered from Telugu script (సెకండ్ -> second). On the first clip the raw text alone missed every
+    "first / second / third setting".
+    """
+    from reels.render.loanwords import to_english
+
     lib = library() if lib is None else lib
-    kept = [w for s in segments for w in words if w.id in set(s.word_ids)]
+    overrides = overrides or {}
+    by_id = {w.id: w for w in words}
+    kept = [by_id[wid] for s in segments for wid in s.word_ids if wid in by_id]
     kept_ids = [w.id for w in kept]
-    text = [w.text.lower().strip(".,!?\"'") for w in kept]
+
+    def shown(w) -> str:
+        t = overrides.get(w.id) or to_english(w.text, glossary) or w.text
+        return t.lower().strip(".,!?\"'")
+    text = [shown(w) for w in kept]
+    # multi-word overrides ("first setting") count as their words
+    flat, flat_ids = [], []
+    for wid, t in zip(kept_ids, text):
+        for part in t.split() or [t]:
+            flat.append(part)
+            flat_ids.append(wid)
+    text, kept_ids_flat = flat, flat_ids
     out = []
     for t, recipe in lib.items():
         for cue in recipe.get("cues") or []:
@@ -194,9 +216,10 @@ def suggest(words: list, segments: list, lib: dict | None = None) -> list[dict]:
             parts = cue_l.split()
             for i in range(len(text) - len(parts) + 1):
                 if all(re.fullmatch(re.escape(p) + r"\w{0,3}", text[i + j]) for j, p in enumerate(parts)):
-                    j = min(len(kept) - 1, i + len(parts) + 2)
-                    out.append({"type": t, "from_word": kept_ids[i], "to_word": kept_ids[j], "cue": cue,
-                                "text": " ".join(x.text for x in kept[i:j + 1])})
+                    a = kept_ids.index(kept_ids_flat[i])
+                    b = min(len(kept) - 1, kept_ids.index(kept_ids_flat[min(i + len(parts) - 1, len(text) - 1)]) + 2)
+                    out.append({"type": t, "from_word": kept_ids[a], "to_word": kept_ids[b], "cue": cue,
+                                "text": " ".join(shown(x) for x in kept[a:b + 1])})
     seen, uniq = set(), []
     for c in sorted(out, key=lambda c: kept_ids.index(c["from_word"])):
         key = (c["type"], c["from_word"])

@@ -80,7 +80,7 @@ class MomentTests(unittest.TestCase):
     LIB = {"secret": {"zoom": {"kind": "push", "to": 1.08}, "music": {"duck_db": -60, "ramp_s": 0.3},
                       "sfx": {"quiet": True}, "captions": "whisper", "tighten": False, "cues": ["secret", "రహస్యం"]},
            "reveal": {"zoom": {"kind": "snap", "to": 1.12}, "music": {"duck_db": -8}, "sfx": {"before": "whoosh.long",
-                      "on": "hit"}, "captions": "punch", "cues": ["the trick is"]}}
+                      "land": "hit"}, "captions": "punch", "cues": ["the trick is"]}}
 
     def test_resolve_and_each_channel_gets_its_part(self):
         plan = {"moments": [{"id": "m1", "type": "secret", "from_word": "w_0001", "to_word": "w_0002", "reason": "lean in"},
@@ -183,3 +183,14 @@ class LookTests(unittest.TestCase):
         warm = np.zeros((10, 10, 3), np.uint8)
         warm[..., 0], warm[..., 1], warm[..., 2] = 200, 150, 100
         self.assertEqual(decide([((30, 30, 30), 1.0)], warm)["paper"], PAPERS["warm"])
+
+
+class LibraryTests(unittest.TestCase):
+    def test_library_parses_without_yaml_boolean_keys(self):
+        """YAML 1.1 reads `on:` as true: the first library lost every landing sound that way."""
+        lib = mo.library()
+        for name, recipe in lib.items():
+            for section in ("zoom", "music", "sfx"):
+                for key in (recipe.get(section) or {}):
+                    self.assertIsInstance(key, str, f"{name}.{section} has a non-text key {key!r}")
+        self.assertEqual(lib["reveal"]["sfx"]["land"], "hit")

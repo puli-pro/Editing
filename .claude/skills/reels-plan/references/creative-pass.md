@@ -29,9 +29,28 @@ Every choice gets a reason in plan.md. The hard rules still win: nothing on a fa
   card's real point is another word, list the word IDs in `captions.emphasis` (from `reels captions`).
 - Keep captions sentence case, 1-2 words. Fix misheard words first (step 9); a tinted typo is worse.
 
+## 4b. Moments: direct the beats, every channel together
+A human editor choreographs: on "can I tell you a secret?" the music drops out, the picture eases closer, sounds go
+quiet and the type softens, at once. Run `uv run reels moments <slug>` (cue words in English, Telugu and Tenglish,
+questions, numbers, asks; it reads your caption fixes), then choose the few that carry the reel (about one a
+minute plus the numbered items) and add them to `moments` with a reason. Types and their full recipes:
+`library/moments.yaml` (secret, reveal, question, warning, number, ask, pause). Override a channel only when the
+moment asks for it (`"zoom": {"kind": "snap", "to": 1.15}`). A moment that keeps its pause (secret, pause) switches
+tightening off for its segment.
+
+## 4c. Seams and motion
+- Cuts on continuous speech change only the picture; the audio is never touched. Zoom changes there glide (0.33 s
+  eased). Use `"transition": "cut"` on a segment only where a snap adds energy (a punchline, a reveal).
+- Cards keep the speaker on screen: set `"pip": true` on hook and section cards (a ringed circle that shrinks in and
+  grows back); cards may then run up to 4 s. Use a full cutaway (no pip) only for a deliberate breath.
+- The look adapts: `editorial` measures the footage (`uv run reels look <slug>`): accent against what is behind the
+  captions, halo when white text would not read, card paper to the footage's temperature, a gentle grade.
+
 ## 5. Sound
-- The preset already sounds every graphic (pop) and card (whoosh). Add an explicit `sfx` cue only where a word
-  lands a point (a `hit` or `pop` on the number, the price, the reveal). Never on plain cuts, never two in 120 ms.
+- The voice comes first: it is cleaned (high-pass, compression, de-ess), sounds duck under it, and a card's whoosh
+  peaks before the word it introduces, never on it. Moments add their own sounds (a lift into a reveal, a hit on it)
+  and silence the rest (a secret, a question). Add an explicit `sfx` cue only where a word lands a point and no
+  moment covers it. Never on plain cuts, never two in 120 ms.
 - Music only from `music/` with a licence row; most creators add it in the app instead.
 
 ## 6. Before handing over
