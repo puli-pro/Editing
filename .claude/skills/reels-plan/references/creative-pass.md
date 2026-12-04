@@ -60,6 +60,12 @@ Principles from the creator's own edit, generalised (docs/creative-direction.md)
   Ask for a brand colour only through the brief's `brand_colors`.
 - **Restraint.** One device at a time; a 45 s reel rarely needs more than one header, one card per chapter, two or
   three props, one demo per chapter and one ask. If two devices compete for a second, keep the one the words need.
+- **Kinetic text (`kinetic-text`, `library/techniques/text_animations.yaml`)**: follow `reels techniques select` for the
+  one `slot: text.animation` style that matches footage energy and register (`fade-up`, `blur-in`, `tracking-expand`,
+  `split-reveal`, `marker-highlight`, `word-stagger`, `number-count-up`, `typewriter` are built; the other 12 stay
+  `candidate` unless `--include-candidates`). Keep `tracking-expand` and `typewriter` strictly on `latin_only` modes
+  (`english` / `tenglish`); on Telugu script (`te-mixed` / `te-script`), use whole-word-safe treatments (`fade-up`,
+  `blur-in`, `split-reveal`, `marker-highlight`, `word-stagger`, `number-count-up`).
 - Key words: `emphasis_style: auto` sets a Latin key word in the italic serif and a Telugu one in the accent colour;
   a warning moment (`moments` type `warning`) becomes an alert-red label.
 

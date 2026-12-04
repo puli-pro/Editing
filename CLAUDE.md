@@ -62,7 +62,7 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 | `reels techniques search\|list\|show\|validate\|index\|promote` / `reels refs extract <ref-id>` | Search the technique library, status advice / add a reference's evidence and relations | 10-11 |
 | `reels techniques rate <slug> --good --bad --recipe` | Explicit evaluation (creator or frame review) that the ranking learns from | 11 |
 | `reels techniques blueprint <slug>`, `reels recipes ...`, `reels relations ...`, `reels refs atomize <ref-id>` | Editing blueprint from recipe atoms; creative atoms from references; the relation graph; extract atoms | 12 |
-| `reels devices <slug>` | Suggest editorial devices the words earn (header, chapters, props, UI demo, recap, follow); library/devices.yaml | 9 |
+| `reels devices <slug>` | Suggest editorial devices and built `kinetic-text` animations the words earn (excluding `latin_only` on Telugu); library/devices.yaml, library/techniques/text_animations.yaml | 9 / 13 |
 | `reels learn <slug>` | Record your corrections: plan changes, caption fixes into learnings/glossary.yaml; then `/reels-learn` writes LESSONS.md | 8 |
 | `reels cover <slug> --text "..."` | Reels grid cover: clearest face frame, mouth closed, hook line off the face | 8 |
 | `reels lock` / `reels golden snapshot\|check <slug>` | Pin tools and asset hashes (doctor checks drift) / prove a reel renders identically | 8 |

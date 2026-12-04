@@ -19,6 +19,7 @@ Durations are estimates. Full detail: [plan.md](plan.md), "Phased build plan".
 | 10 | Reference Intelligence v2: the technique library | **Done** (merged 2026-12-02) |
 | 11 | Creative Compatibility Engine and evaluated learning | **Done** (merged 2026-12-02) |
 | 12 | Creative Intelligence Schema v2: recipe atoms, relation graph, blueprints | **Built; awaiting merge** (branch `phase-12-recipes`) |
+| 13 | Kinetic text animations (`kinetic-text` template: 8 built + 12 candidates), `latin_only` guard, `insert_effect` compatibility | **Built; awaiting merge** (branch `phase-13-kinetic-text`) |
 
 ## Phase 0
 
@@ -334,6 +335,28 @@ Not done: no reel rendered with behind text (no video this phase, as asked); the
 
 Found while building: the cover first picked a frame with an open mouth (faces are sampled 3x a second; the mouth now has to stay closed across neighbouring samples) and set text over the hair (now placed from the face box, above the head or below the chin, with a fade behind the words).
 Not done: your own golden clips (clean, retake-heavy, noisy) are still not recorded, so the golden set uses the test copy and your first reel.
+
+## Phase 13: Kinetic text animations and script safety (2026-12-04)
+
+### Built
+- [x] One parameterised HyperFrames template (`hyperframes/templates/kinetic-text/`) + offline `kinetic-text` builder
+      (`src/reels/render/devices_html.py`) supporting 8 core effects: `fade-up`, `blur-in`, `tracking-expand`,
+      `split-reveal`, `marker-highlight`, `word-stagger`, `number-count-up`, `typewriter` (`insert.py` passes `text`/`emph`)
+- [x] `library/devices.yaml`: 8 kinetic device triggers (`kinetic_*`, 20 devices total) with word-window placement
+- [x] `library/techniques/text_animations.yaml`: all 20 kinetic animations registered under `category: typography` and shared
+      `slot: text.animation` (8 `built` with `apply.insert_effect`, 12 `candidate` excluded by default unless `--include-candidates`)
+- [x] Script safety (`latin_only`): `profile.compute()` emits `latin_only` only on `english`/`tenglish` caption modes;
+      `devices.suggest()`, `techniques.relevant()`, and `kinetic_text()` block character-splitting/tracking animations on Telugu script
+- [x] Effect-level matching: `insert_effect` key in `apply` (`techniques.py`, `blueprint.py`), regenerated `library/techniques/INDEX.md` (96 techniques) and `library/relations.json` (392 relations)
+
+### Verified
+- Non-network unit suite (`unittest` across 29 modules excluding `test_cutout.py`: 257 tests OK, including `tests/test_kinetic_text.py` and `tests/test_devices.py`)
+- `reels techniques validate` (96 techniques, 0 error(s), 0 warning(s)), `reels relations validate` (392 relations, 0 error(s)), `reels techniques search kinetic` (returns all 20 ranked)
+- HyperFrames `1.6s` PNG still previews inspected across all 8 built effects (fixed `.kt-split-reveal .block` padding/margin so shadows and trailing glyphs never clip); no video rendered (core development rules)
+
+### Not done
+- 12 candidate animations stay `status: candidate` until their CSS/SVG/JS effects are built
+- Reference-backed `library/recipes/` atoms for `text-anim-*` await analyzing reference reels that link those technique IDs
 
 ## Phase 12: Creative Intelligence Schema v2: recipe atoms, relation graph, blueprints (2026-12-02)
 

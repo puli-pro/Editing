@@ -93,6 +93,7 @@ editor, for any video, with the creator approving every final render. Telugu, En
 | 9 | theme from the footage (whole hue wheel, harmony with the backdrop, vignette on flat light), device library + `reels devices`, 10 word-timed device templates, serif/colour key-word treatment, captions dock on cards, alert-red tag, flash transition |
 | 10 | Reference Intelligence v2: technique library, `reels profile`, `reels techniques select/check/search`, `reels refs extract`, soft-transition measurement, outcomes in `reels learn` |
 | 12 | Creative Intelligence Schema v2 (`docs/creative-intelligence-schema.md`): recipe atoms per reference (`library/recipes/`, `source_reference_id`), reference index, typed relation graph with per-dimension scores and basis (validated/observed/curated/predicted), `reels techniques blueprint`; on branch `phase-12-recipes` |
+| 13 | Kinetic text animations: `kinetic-text` template + builder (`8` built + `12` candidates in `library/techniques/text_animations.yaml`, `slot: text.animation`), `latin_only` script guard (`profile`, `devices`, `techniques`, `kinetic_text`), `insert_effect` matching; on branch `phase-13-kinetic-text` |
 | 11 | Creative Compatibility Engine: technique character (energy, attention, register), footage direction (picture motion, picture-led, faceless), combination memory, attention cap, motion consistency, tiers (core > demanded > generic), decision log; evaluated learning (`techniques rate`, `promote`, capped +-25%); references store decisions (at, reason, with, applies_when); 7 cinematic techniques (76 total) |
 
 ### Commands (`uv run reels <command>`; full table in `CLAUDE.md`)
@@ -122,7 +123,7 @@ src/reels/  cli doctor env ff paths project winenv maintain look golden lockfile
             cutout/  setup run rvm_worker
             learn/   history corrections glossary
 .claude/    settings.json, hooks/, agents/ (frame-qa, insert-builder, ref-analyst), skills/ (reels-plan, reels-edit, reels-style, reels-learn)
-hyperframes/templates/  18 templates (cards, overlays, devices); each has template.json (size, mode, builder, zone)
+hyperframes/templates/  19 templates (cards, overlays, devices, kinetic-text); each has template.json (size, mode, builder, zone)
 library/    techniques/ (the technique library), recipes/ (creative atoms per reference), relations.json (graph),
             references.json (reference index), schema/ (JSON Schemas), devices.yaml, moments.yaml, refs/ (cards), patterns.md, TEMPLATE.md
 presets/ platforms/ fonts/ sfx/ music/ learnings/ refs/ (reference media, gitignored) docs/ tests/ scripts/

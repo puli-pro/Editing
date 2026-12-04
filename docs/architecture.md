@@ -54,7 +54,7 @@ reels learn                       corrections → glossary and lessons; manual c
 
 | Where | What |
 |---|---|
-| `library/techniques/*.yaml` | the technique library: evidenced, validated, searchable; `INDEX.md` generated |
+| `library/techniques/*.yaml` | the technique library (including `text_animations.yaml` kinetic text slot/script rules): evidenced, validated, searchable; `INDEX.md` generated |
 | `library/techniques/evidence.json`, `inbox.md` | evidence from references (`reels refs extract`): time, frames, reason, conditions; ideas waiting to become techniques |
 | `library/recipes/<ref-id>.json`, `library/references.json` | creative atoms extracted from each reference (`source_reference_id`), and the reference index |
 | `library/relations.json` | the typed relation graph (complements, conflicts, requires, alternative, co_occurs; basis validated/observed/curated) |

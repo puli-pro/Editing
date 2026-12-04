@@ -46,10 +46,14 @@ The finished look follows `docs/creative-direction.md` (reference: https://santo
 6a. **Direct it**: `uv run reels moments <slug>` and choose the beats (`moments`), cards with `"pip": true`, and the
    look is measured by the render (`reels look`). See [references/creative-pass.md](references/creative-pass.md) 4b-4c.
 6c. **Devices**: `uv run reels devices <slug>` lists what the words earn (topic header, chapter cards, props such as a
-   filling volume bar or flipping Wi-Fi switch, a UI demo of spoken steps, a recap, a follow pill). Choose few, as an
-   editor would: one device on screen at a time, one per idea, each landing on its word. Write each as an insert with
-   `template` and `data` (word IDs in `at`), then build it with `uv run reels insert <slug> <id>` only when the user
-   asks for a render. Rules and data shapes: `library/devices.yaml`; principles: creative-pass.md section 4d.
+   filling volume bar or flipping Wi-Fi switch, a UI demo of spoken steps, a recap, a follow pill, and the 8 built
+   `kinetic-text` treatments). `reels techniques select` also picks at most one kinetic animation from `library/techniques/text_animations.yaml`
+   (`slot: text.animation`) matching footage energy, register, and `latin_only` script safety (character-splitting effects
+   such as `typewriter` and `tracking-expand` are blocked on Telugu script). Choose few, as an editor would: one device on
+   screen at a time, one per idea, each landing on its word. Write each as an insert with `template` and `data`
+   (`effect`/`text`/`emph`/`words` + word IDs in `at`), then build it with `uv run reels insert <slug> <id>` only when
+   the user asks for a render. Rules and data shapes: `library/devices.yaml`; kinetic text rules: `library/techniques/text_animations.yaml`
+   and creative-pass.md section 4d.
 6b. **Creative pass** ([references/creative-pass.md](references/creative-pass.md)): hook on screen within 1 s
    (a `hook-card` or the first caption) stating the payoff; length 30-45 s for tips; one `section-card` per numbered
    item; one key word per caption card (`captions.emphasis` where the automatic pick is wrong); a sound cue only on

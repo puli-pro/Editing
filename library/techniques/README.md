@@ -20,6 +20,7 @@ were used together: relation, source, time, reason; and how combinations were ra
 | `name`, `summary` | what it is, in one line each |
 | `signals.any` / `signals.all` | profile signals (src/reels/refs/profile.py SIGNALS) that make it relevant; `any` empty = relevant to every video |
 | `avoid` | signals that rule it out |
+| `latin_only` | `true` for effects that split/space characters (blocked unless captions are `english` or `tenglish`) |
 | `core` | baseline craft: chosen for every video it fits, costs nothing from the budget |
 | `slot` | exclusive slot (e.g. `caption.emphasis`): one technique per slot per reel |
 | `cost` | visual density units; a reel's budget is about one unit per 6 s, so restraint is enforced |
@@ -59,6 +60,7 @@ were used together: relation, source, time, reason; and how combinations were ra
 ## `apply` keys
 
 - `insert_template: <name>`: a plan insert uses hyperframes/templates/<name> (`template` field or file name)
+- `insert_effect: <name>`: distinguishes a parameterised template effect (`data.effect`, e.g. `kinetic-text`) in `realised()` and `blueprint` word windows
 - `insert_pip: true`: a card insert keeps the speaker in a circle
 - `moment: <type>`: a `moments` entry of that type (library/moments.yaml)
 - `transition: <kind>`: a segment with that transition

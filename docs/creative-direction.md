@@ -113,6 +113,16 @@ co_occurs) scored per dimension (pacing, typography, transition, sound, visual, 
 and a basis that separates validated, observed, curated and predicted. `reels techniques blueprint` turns the
 recipe for a video into an editing blueprint. Model: `docs/creative-intelligence-schema.md`.
 
+### Kinetic text animations and script safety (Phase 13)
+
+Twenty kinetic typography animations (`library/techniques/text_animations.yaml`, shared `slot: text.animation`)
+let the Compatibility Engine choose one text-motion treatment matched to the video's energy, register, and
+script (`latin_only` signal from `reels profile`): 8 core built treatments render through one parameterised template
+(`hyperframes/templates/kinetic-text/`, matched per `apply.insert_effect` and triggered via `library/devices.yaml` +
+`reels devices`), while 12 `candidate` ideas stay excluded unless `--include-candidates` is passed. Character-splitting
+and letter-spacing effects (`typewriter`, `tracking-expand`) are blocked on Telugu script (`te-mixed`, `te-script`) so
+conjuncts never break.
+
 ### References store decisions, not tags
 
 A card links techniques with when (`at`), the frames that show it, why the editor did it there (`reason`), what it
