@@ -1,0 +1,308 @@
+# Kinetic text animations: 8 built treatments (rendered by hyperframes/templates/kinetic-text/)
+# and 12 candidate treatments (excluded from default selection unless --include-candidates is passed).
+# All 20 share `slot: text.animation` so the Creative Compatibility Engine picks at most one kinetic
+# text style per reel based on footage energy, register, signals, and script safety (`latin_only`).
+
+# === 8 Core Built Animations (hyperframes/templates/kinetic-text/) =================================================
+
+- id: text-anim-fade-up
+  category: typography
+  slot: text.animation
+  character: {energy: 1, attention: secondary, register: [editorial, cinematic, informational]}
+  name: Fade Up kinetic text
+  summary: Smooth upward float (28 px) with soft settle; safe on Latin and Telugu scripts.
+  signals: {any: [story, calm_speech, calm_footage, single_take, visual_led]}
+  cost: 0.5
+  apply: {insert_template: kinetic-text, insert_effect: fade-up}
+  verify: ["text rises cleanly off the face", "no clipping at the top safe-zone edge"]
+  evidence:
+    - {source: "user:2026-12-04", kind: user, confidence: 0.7, note: "core kinetic text vocabulary"}
+    - {source: "research:instagram-reels-analysis", kind: research, confidence: 0.65, note: "calm editorial rise on story beats"}
+  status: built
+
+- id: text-anim-blur-in
+  category: typography
+  slot: text.animation
+  character: {energy: 1, attention: secondary, register: [editorial, cinematic]}
+  name: Blur In kinetic text
+  summary: Soft optical de-blur (14 px -> 0) for quiet turns, secrets, and dark or calm frames.
+  signals: {any: [secret_or_reveal, story, calm_footage, dark_footage, visual_led]}
+  cost: 0.5
+  apply: {insert_template: kinetic-text, insert_effect: blur-in}
+  verify: ["text resolves crisp before the beat ends", "readable contrast behind the blurred reveal"]
+  evidence:
+    - {source: "user:2026-12-04", kind: user, confidence: 0.7, note: "core kinetic text vocabulary"}
+    - {source: "research:instagram-reels-analysis", kind: research, confidence: 0.65, note: "optical de-blur on reveal cards"}
+  status: built
+
+- id: text-anim-tracking-expand
+  category: typography
+  slot: text.animation
+  latin_only: true
+  character: {energy: 2, attention: secondary, register: [cinematic, editorial]}
+  name: Tracking Expand kinetic text
+  summary: Letter-spacing expands outward (-0.04em -> 0.12em) on uppercase statements; Latin-only to protect Telugu shaping.
+  signals: {any: [secret_or_reveal, visual_led, story, wide_shot]}
+  avoid: [lang_telugu]
+  cost: 0.5
+  apply: {insert_template: kinetic-text, insert_effect: tracking-expand}
+  verify: ["Latin script only", "expanded line stays inside the 940 px safe width"]
+  evidence:
+    - {source: "user:2026-12-04", kind: user, confidence: 0.7, note: "core kinetic text vocabulary; latin_only"}
+    - {source: "research:instagram-reels-analysis", kind: research, confidence: 0.7, note: "tracked uppercase keywords in Show and Tell reels"}
+  status: built
+
+- id: text-anim-split-reveal
+  category: typography
+  slot: text.animation
+  character: {energy: 2, attention: secondary, register: [informational, editorial, cinematic]}
+  name: Split Reveal kinetic text
+  summary: Sharp CSS clip-path wipe across the line box without splitting glyphs; safe on Telugu and Latin.
+  signals: {any: [list_content, secret_or_reveal, tutorial_steps, dynamic_footage]}
+  cost: 0.5
+  apply: {insert_template: kinetic-text, insert_effect: split-reveal}
+  verify: ["wipe completes cleanly within 0.5 s", "Telugu conjuncts stay unbroken"]
+  evidence:
+    - {source: "user:2026-12-04", kind: user, confidence: 0.7, note: "core kinetic text vocabulary"}
+    - {source: "research:instagram-reels-analysis", kind: research, confidence: 0.6, note: "clean masked reveal on contrast/turn beats"}
+  status: built
+
+- id: text-anim-marker-highlight
+  category: typography
+  slot: text.animation
+  character: {energy: 2, attention: secondary, register: [informational, editorial, playful]}
+  name: Marker Highlight kinetic text
+  summary: Theme-accent highlighter bar sweeps behind the key word on its spoken beat; whole-word safe.
+  signals: {any: [list_content, tutorial_steps, warning, spoken_levels]}
+  cost: 0.5
+  apply: {insert_template: kinetic-text, insert_effect: marker-highlight}
+  verify: ["accent bar sweeps on the target word", "ink text meets 4.5:1 contrast on the accent fill"]
+  evidence:
+    - {source: "user:2026-12-04", kind: user, confidence: 0.7, note: "core kinetic text vocabulary"}
+    - {source: "research:instagram-reels-analysis", kind: research, confidence: 0.7, note: "pill/highlighter accent behind key claim"}
+  status: built
+
+- id: text-anim-word-stagger
+  category: typography
+  slot: text.animation
+  character: {energy: 2, attention: secondary, register: [informational, playful, editorial]}
+  name: Word Stagger kinetic text
+  summary: Sequential word-by-word rise locked to spoken word IDs; splits on spaces only so Telugu stays intact.
+  signals: {any: [list_content, fast_speech, spoken_actions, brand_names, jump_cuts]}
+  cost: 0.5
+  apply: {insert_template: kinetic-text, insert_effect: word-stagger}
+  verify: ["each word lands on its spoken beat", "no word wraps awkwardly off the safe zone"]
+  evidence:
+    - {source: "user:2026-12-04", kind: user, confidence: 0.7, note: "core kinetic text vocabulary"}
+    - {source: "research:instagram-reels-analysis", kind: research, confidence: 0.7, note: "staggered multi-word punch phrases"}
+  status: built
+
+- id: text-anim-number-count-up
+  category: typography
+  slot: text.animation
+  character: {energy: 2, attention: primary, register: [informational, playful]}
+  name: Number Count-up kinetic text
+  summary: Smooth CSS integer counter rolling up to a spoken metric or count with unit label.
+  signals: {any: [number_in_hook, spoken_levels, list_content, goal_sales]}
+  cost: 1
+  apply: {insert_template: kinetic-text, insert_effect: number-count-up}
+  verify: ["target number matches what is spoken", "counter settles before the insert exits"]
+  evidence:
+    - {source: "user:2026-12-04", kind: user, confidence: 0.7, note: "core kinetic text vocabulary"}
+    - {source: "research:instagram-reels-analysis", kind: research, confidence: 0.75, note: "DgPn5P_NuNd animated stat lockups (6+ years, 1550+)"}
+  status: built
+
+- id: text-anim-typewriter
+  category: typography
+  slot: text.animation
+  latin_only: true
+  character: {energy: 2, attention: secondary, register: [informational, playful]}
+  name: Typewriter kinetic text
+  summary: Stepped character reveal with a blinking theme caret for prompts and search terms; Latin-only.
+  signals: {any: [tutorial_steps, list_content, secret_or_reveal, jump_cuts]}
+  avoid: [lang_telugu]
+  cost: 0.5
+  apply: {insert_template: kinetic-text, insert_effect: typewriter}
+  verify: ["Latin script only", "typing finishes at least 0.2 s before exit"]
+  evidence:
+    - {source: "user:2026-12-04", kind: user, confidence: 0.7, note: "core kinetic text vocabulary; latin_only"}
+    - {source: "research:instagram-reels-analysis", kind: research, confidence: 0.7, note: "prompt typing in Show and Tell demos"}
+  status: built
+
+# === 12 Candidate Animations (excluded from default selection until implemented) ===================================
+
+- id: text-anim-scramble-decode
+  category: typography
+  slot: text.animation
+  latin_only: true
+  character: {energy: 3, attention: secondary, register: [playful, informational]}
+  name: Scramble Decode kinetic text
+  summary: Random glyphs resolve character-by-character into the final Latin word; Latin-only.
+  signals: {any: [secret_or_reveal, dynamic_footage, fast_speech]}
+  avoid: [lang_telugu]
+  cost: 0.5
+  apply: {auto: "not built: kinetic-text candidate (scramble-decode)"}
+  verify: ["Latin script only", "final word is legible for at least 0.8 s after decode"]
+  evidence:
+    - {source: "user:2026-12-04", kind: user, confidence: 0.6, note: "candidate kinetic text vocabulary; latin_only"}
+  status: candidate
+
+- id: text-anim-rgb-glitch
+  category: typography
+  slot: text.animation
+  character: {energy: 3, attention: primary, register: [playful]}
+  name: RGB Glitch kinetic text
+  summary: Brief chromatic channel split and jitter on warning, mistake, or high-energy reveals.
+  signals: {any: [warning, secret_or_reveal, dynamic_footage, goal_views]}
+  cost: 1
+  apply: {auto: "not built: kinetic-text candidate (rgb-glitch)"}
+  verify: ["glitch settles within 0.35 s so text stays readable", "never sits on the face"]
+  evidence:
+    - {source: "user:2026-12-04", kind: user, confidence: 0.6, note: "candidate kinetic text vocabulary"}
+  status: candidate
+
+- id: text-anim-letter-flip
+  category: typography
+  slot: text.animation
+  latin_only: true
+  character: {energy: 2, attention: secondary, register: [playful, editorial]}
+  name: Letter Flip kinetic text
+  summary: Per-character 3D rotateX flip reveal; Latin-only to avoid breaking Telugu conjuncts.
+  signals: {any: [list_content, brand_names, spoken_actions]}
+  avoid: [lang_telugu]
+  cost: 0.5
+  apply: {auto: "not built: kinetic-text candidate (letter-flip)"}
+  verify: ["Latin script only", "perspective flip completes cleanly"]
+  evidence:
+    - {source: "user:2026-12-04", kind: user, confidence: 0.6, note: "candidate kinetic text vocabulary; latin_only"}
+  status: candidate
+
+- id: text-anim-sine-wave
+  category: typography
+  slot: text.animation
+  latin_only: true
+  character: {energy: 2, attention: secondary, register: [playful]}
+  name: Sine Wave kinetic text
+  summary: Per-letter sinusoidal wave oscillation for playful hooks and upbeat beats; Latin-only.
+  signals: {any: [spoken_actions, goal_views, fast_speech]}
+  avoid: [lang_telugu]
+  cost: 0.5
+  apply: {auto: "not built: kinetic-text candidate (sine-wave)"}
+  verify: ["Latin script only", "wave amplitude stays inside the safe zone"]
+  evidence:
+    - {source: "user:2026-12-04", kind: user, confidence: 0.6, note: "candidate kinetic text vocabulary; latin_only"}
+  status: candidate
+
+- id: text-anim-3d-extrude
+  category: typography
+  slot: text.animation
+  character: {energy: 3, attention: primary, register: [playful, informational]}
+  name: 3D Extrude kinetic text
+  summary: Layered depth shadow and tilted perspective pop for bold hook numbers and claims.
+  signals: {any: [number_in_hook, list_content, goal_views]}
+  cost: 1
+  apply: {auto: "not built: kinetic-text candidate (3d-extrude)"}
+  verify: ["extrusion depth matches theme deep tone", "text readable at phone size"]
+  evidence:
+    - {source: "user:2026-12-04", kind: user, confidence: 0.6, note: "candidate kinetic text vocabulary"}
+  status: candidate
+
+- id: text-anim-liquid-fill
+  category: typography
+  slot: text.animation
+  character: {energy: 2, attention: primary, register: [editorial, playful]}
+  name: Liquid Fill kinetic text
+  summary: Animated wave clip-path fills oversized display type from outline to theme solid.
+  signals: {any: [spoken_levels, secret_or_reveal, goal_views]}
+  cost: 1
+  apply: {auto: "not built: kinetic-text candidate (liquid-fill)"}
+  verify: ["fill level finishes with the beat", "outline contrast readable before fill"]
+  evidence:
+    - {source: "user:2026-12-04", kind: user, confidence: 0.6, note: "candidate kinetic text vocabulary"}
+  status: candidate
+
+- id: text-anim-decode-marker
+  category: typography
+  slot: text.animation
+  latin_only: true
+  character: {energy: 3, attention: secondary, register: [informational, playful]}
+  name: Decode Marker kinetic text
+  summary: Character scramble resolves as a highlighter sweep locks the key term; Latin-only.
+  signals: {any: [tutorial_steps, secret_or_reveal, dynamic_footage]}
+  avoid: [lang_telugu]
+  cost: 0.5
+  apply: {auto: "not built: kinetic-text candidate (decode-marker)"}
+  verify: ["Latin script only", "marker sweeps after decode settles"]
+  evidence:
+    - {source: "user:2026-12-04", kind: user, confidence: 0.6, note: "candidate kinetic text vocabulary; latin_only"}
+  status: candidate
+
+- id: text-anim-blur-bounce
+  category: typography
+  slot: text.animation
+  character: {energy: 3, attention: secondary, register: [playful, editorial]}
+  name: Blur Bounce kinetic text
+  summary: Elastic scale overshoot paired with fast optical de-blur on energetic beats.
+  signals: {any: [fast_speech, jump_cuts, secret_or_reveal, spoken_actions]}
+  cost: 0.5
+  apply: {auto: "not built: kinetic-text candidate (blur-bounce)"}
+  verify: ["bounce settles within 0.4 s", "whole-word scaling without layout jitter"]
+  evidence:
+    - {source: "user:2026-12-04", kind: user, confidence: 0.6, note: "candidate kinetic text vocabulary"}
+  status: candidate
+
+- id: text-anim-zoom-shake
+  category: typography
+  slot: text.animation
+  character: {energy: 3, attention: primary, register: [playful]}
+  name: Zoom Shake kinetic text
+  summary: Fast scale slam with damped micro-shake for high-impact punchlines and warnings.
+  signals: {any: [warning, secret_or_reveal, dynamic_footage, fast_speech]}
+  cost: 1
+  apply: {auto: "not built: kinetic-text candidate (zoom-shake)"}
+  verify: ["shake dampens immediately after impact", "text never enters the face zone"]
+  evidence:
+    - {source: "user:2026-12-04", kind: user, confidence: 0.6, note: "candidate kinetic text vocabulary"}
+  status: candidate
+
+- id: text-anim-strike-rotate
+  category: typography
+  slot: text.animation
+  character: {energy: 2, attention: secondary, register: [editorial, informational]}
+  name: Strike Rotate kinetic text
+  summary: Old claim gets struck through and rotates out while the corrected word rotates in.
+  signals: {any: [warning, spoken_levels, secret_or_reveal]}
+  cost: 0.5
+  apply: {auto: "not built: kinetic-text candidate (strike-rotate)"}
+  verify: ["strikethrough lands cleanly before replacement word", "whole-word rotation keeps Telugu intact"]
+  evidence:
+    - {source: "user:2026-12-04", kind: user, confidence: 0.6, note: "candidate kinetic text vocabulary"}
+  status: candidate
+
+- id: text-anim-rise-squiggle
+  category: typography
+  slot: text.animation
+  character: {energy: 2, attention: secondary, register: [playful, editorial]}
+  name: Rise Squiggle kinetic text
+  summary: Word rises cleanly while a hand-drawn SVG squiggle underlines the emphasis term.
+  signals: {any: [story, spoken_actions, goal_views]}
+  cost: 0.5
+  apply: {auto: "not built: kinetic-text candidate (rise-squiggle)"}
+  verify: ["squiggle draws in the theme accent", "underline never clips the text baseline"]
+  evidence:
+    - {source: "user:2026-12-04", kind: user, confidence: 0.6, note: "candidate kinetic text vocabulary"}
+  status: candidate
+
+- id: text-anim-outline-extrude
+  category: typography
+  slot: text.animation
+  character: {energy: 2, attention: secondary, register: [editorial, playful]}
+  name: Outline Extrude kinetic text
+  summary: Stroked display word paired with a hard offset shadow plate for high-contrast hooks.
+  signals: {any: [number_in_hook, list_content, wide_shot, dark_footage]}
+  cost: 0.5
+  apply: {auto: "not built: kinetic-text candidate (outline-extrude)"}
+  verify: ["stroke and fill contrast read clearly on phone", "shadow plate uses theme deep colour"]
+  evidence:
+    - {source: "user:2026-12-04", kind: user, confidence: 0.6, note: "candidate kinetic text vocabulary"}
+  status: candidate

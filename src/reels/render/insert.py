@@ -219,8 +219,10 @@ def build_insert(slug: str, insert_id: str, template: str | None = None, text: s
 
         brief = project.brief()
         data.setdefault("handle", brief.get("handle") or "")
-        if meta["builder"] == "title-header":
+        if meta["builder"] in ("title-header", "kinetic-text"):
             data.setdefault("text", text)
+        if emph and meta["builder"] == "kinetic-text":
+            data.setdefault("emph", emph)
         offsets = word_offsets(project, insert_id, word_refs(data))
         try:
             device = BUILDERS[meta["builder"]](data, make_resolver(offsets, total), total,

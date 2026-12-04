@@ -47,10 +47,13 @@ def suggest(words: list, segments: list, lib: dict | None = None, overrides: dic
     """Candidate devices with word windows. Each: device, template, family, zone, from_word, to_word, cues, text,
     and a note when something is missing (a brief field) or a rule applies."""
     from reels.plan.inserts import output_times
+    from reels.plan.schema import caption_mode
     from reels.render.loanwords import to_english
 
     lib = library() if lib is None else lib
     overrides, brief = overrides or {}, brief or {}
+    mode = caption_mode({}, brief.get("speech_language"), brief.get("caption_mode"))
+    latin_script = mode in ("english", "tenglish")
     by_id = {w.id: w for w in words}
     kept = [by_id[wid] for s in segments for wid in s.word_ids if wid in by_id]
     if not kept:
@@ -89,7 +92,10 @@ def suggest(words: list, segments: list, lib: dict | None = None, overrides: dic
     chapter_hits = len({ids[i] for i, _, _ in hits_by.get("chapter_card", [])})
     out = []
     for name, d in lib.items():
-        base = {"device": name, "template": d.get("template"), "family": d.get("family"), "zone": d.get("zone")}
+        base = {"device": name, "template": d.get("template"), "family": d.get("family"), "zone": d.get("zone"),
+                **({"effect": d["effect"]} if d.get("effect") else {})}
+        if d.get("latin_only") and not latin_script:
+            continue
         if d.get("needs_brief") and not brief.get(d["needs_brief"]):
             if hits_by.get(name) or d.get("whole_reel"):
                 out.append({**base, "from_word": None, "to_word": None, "cues": [], "text": "",
@@ -147,6 +153,8 @@ def suggest(words: list, segments: list, lib: dict | None = None, overrides: dic
             if len(distinct) < need:
                 continue
             fw, tw, text = window(c[0][0], c[-1][1])
+            if d.get("latin_only") and re.search(r"[\u0C00-\u0C7F]", text):
+                continue
             note = d.get("rules", "")
             if name == "title_header":
                 num = next(_number(tokens[j]) for j in range(max(0, c[0][0] - 2), c[0][0]) if _number(tokens[j]))

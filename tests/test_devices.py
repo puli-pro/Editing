@@ -34,6 +34,7 @@ SAMPLES = {
                            {"do": "tap", "row": "Accessibility", "at": "w_0002", "open": 1},
                            {"do": "toggle", "row": "Mono audio", "at": "w_0003"}]},
     "handle-mark": {"handle": "@techsravan"},
+    "kinetic-text": {"effect": "marker-highlight", "text": "Turn off scanning", "emph": "scanning", "at": "w_0002"},
 }
 OFFSETS = {"w_0001": 0.5, "w_0002": 1.0, "w_0003": 1.6}
 

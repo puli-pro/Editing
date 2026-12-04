@@ -27,7 +27,7 @@ CATEGORIES = ("hook", "structure", "pacing", "caption", "typography", "transitio
               "graphics", "composition")
 STATUSES = ("proven", "built", "candidate")
 EVIDENCE_KINDS = ("observed", "measured", "user", "review", "research")
-APPLY_KEYS = ("insert_template", "insert_pip", "moment", "transition", "preset", "plan", "auto")
+APPLY_KEYS = ("insert_template", "insert_effect", "insert_pip", "moment", "transition", "preset", "plan", "auto")
 SECONDS_PER_UNIT = 6.0        # density budget: about one cost unit per 6 s of reel
 OPS = {">=": lambda a, b: a >= b, "<=": lambda a, b: a <= b, ">": lambda a, b: a > b, "<": lambda a, b: a < b,
        "==": lambda a, b: a == b}
@@ -63,6 +63,7 @@ def load(repo: Path | None = None) -> list[dict]:
 
 def validate(items: list[dict], repo: Path | None = None) -> tuple[list[str], list[str]]:
     from reels.refs.profile import SIGNALS
+    from reels.render.devices_html import KINETIC_EFFECTS
 
     repo = repo or find_repo_root()
     templates = {p.name for p in (repo / "hyperframes" / "templates").iterdir() if p.is_dir()}
@@ -104,6 +105,8 @@ def validate(items: list[dict], repo: Path | None = None) -> tuple[list[str], li
                 errors.append(f"{where}: apply key {k!r} unknown ({', '.join(APPLY_KEYS)})")
             elif k == "insert_template" and v not in templates:
                 errors.append(f"{where}: template {v!r} does not exist in hyperframes/templates")
+            elif k == "insert_effect" and v not in KINETIC_EFFECTS:
+                errors.append(f"{where}: effect {v!r} is not in devices_html.KINETIC_EFFECTS")
             elif k == "moment" and v not in moments:
                 errors.append(f"{where}: moment type {v!r} is not in library/moments.yaml")
             elif k == "transition" and v not in ("ease", "cut", "flash"):
@@ -197,6 +200,12 @@ def relevant(t: dict, signals: dict) -> tuple[bool, list[str], str]:
     missing = [s for s in need_all if s not in signals]
     if missing:
         return False, [], f"needs {', '.join(missing)}"
+    if t.get("latin_only"):
+        latin_ok = ("latin_only" in signals) or (
+            "lang_english" in signals and "lang_telugu" not in signals and "mixed_language" not in signals
+        )
+        if not latin_ok:
+            return False, [], "needs latin_only script"
     blocked = [s for s in t.get("avoid") or [] if s in signals]
     if blocked:
         return False, [], f"avoided on {', '.join(blocked)}"
@@ -464,7 +473,15 @@ def realised(t: dict, plan: dict, preset: dict) -> bool | None:
         if k == "auto":
             continue
         if k == "insert_template":
-            checks.append(any(_insert_template(i) == v or _insert_template(i).startswith(v) for i in inserts))
+            eff = ap.get("insert_effect")
+            checks.append(any(
+                (_insert_template(i) == v or _insert_template(i).startswith(v))
+                and (not eff or (i.get("data") or {}).get("effect") == eff)
+                for i in inserts
+            ))
+        elif k == "insert_effect":
+            if "insert_template" not in ap:
+                checks.append(any((i.get("data") or {}).get("effect") == v for i in inserts))
         elif k == "insert_pip":
             checks.append(any(i.get("pip") for i in inserts))
         elif k == "moment":
@@ -713,6 +730,7 @@ def extract(ref_id: str, items: list[dict], repo: Path | None = None) -> dict:
     # Explicit links first: the analyst names technique ids on the card (front matter `techniques:` or an inline
     # "(technique: id)" in a borrow line). The most accurate evidence: a person saw it and said which technique.
     from reels.refs.profile import SIGNALS
+    from reels.render.devices_html import KINETIC_EFFECTS
 
     links = [l for l in card.get("techniques") or [] if isinstance(l, dict) and l.get("id") in known]
     warnings = [f"card links unknown technique {l.get('id')!r}" for l in card.get("techniques") or []

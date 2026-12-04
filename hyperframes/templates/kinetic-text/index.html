@@ -1,0 +1,86 @@
+<!doctype html>
+<!--
+  kinetic-text: one parameterised HyperFrames template for 8 core kinetic typography treatments
+  (fade-up, blur-in, tracking-expand, split-reveal, marker-highlight, word-stagger, number-count-up, typewriter).
+  Filled by `reels insert` (builder "kinetic-text" in src/reels/render/devices_html.py).
+  Pure CSS animation, offline, theme colours from `reels look`, word-ID timed moves.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Inter"; font-weight: 600; src: url("Inter-SemiBold.ttf"); }
+  @font-face { font-family: "Display"; font-weight: 800; src: url("Montserrat-ExtraBold.ttf"); }
+  @font-face { font-family: "Serif"; font-style: italic; src: url("InstrumentSerif-Italic.ttf"); }
+  @font-face { font-family: "Noto Sans Telugu"; font-weight: 600; src: url("NotoSansTelugu-SemiBold.ttf"); }
+  @font-face { font-family: "Noto Sans Telugu"; font-weight: 800; src: url("NotoSansTelugu-Bold.ttf"); }
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: {{WIDTH}}px; height: {{HEIGHT}}px; overflow: hidden;
+          font-family: "Inter", "Noto Sans Telugu", sans-serif; -webkit-font-smoothing: antialiased; }
+  .layer { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .kt { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        text-align: center; max-width: 920px; padding: 12px 24px; color: #FFFFFF;
+        text-shadow: 0 8px 30px rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .45); }
+  .line { font-family: "Display", "Noto Sans Telugu", sans-serif; font-weight: 800; line-height: 1.08;
+          letter-spacing: -.015em; }
+  .emph { color: {{THEME_ACCENT}}; }
+  .emph.serif { font-family: "Serif", "Noto Sans Telugu", serif; font-style: italic; font-weight: 400; font-size: 1.14em; }
+
+  /* fade-up */
+  .kt-fade-up .block { opacity: 0; transform: translateY(28px); }
+  @keyframes kt-fade-up { to { opacity: 1; transform: none; } }
+
+  /* blur-in */
+  .kt-blur-in .block { opacity: 0; transform: scale(.96); filter: blur(14px); }
+  @keyframes kt-blur-in { to { opacity: 1; transform: scale(1); filter: blur(0); } }
+
+  /* tracking-expand (Latin only) */
+  .kt-tracking-expand .line { letter-spacing: -.04em; opacity: 0; text-transform: uppercase; }
+  @keyframes kt-track { to { letter-spacing: .12em; opacity: 1; } }
+
+  /* split-reveal */
+  .kt-split-reveal .block { padding: 36px 40px 44px; margin: -36px -40px -44px; clip-path: inset(0 100% 0 0); opacity: 1; }
+  .kt-split-reveal.vert .block { clip-path: inset(100% 0 0 0); }
+  @keyframes kt-split { to { clip-path: inset(0 0 0 0); } }
+
+  /* marker-highlight */
+  .kt-marker-highlight .hl { position: relative; display: inline-block; padding: 2px 14px; z-index: 1;
+                             color: #FFFFFF; }
+  .kt-marker-highlight .hl::before { content: ""; position: absolute; inset: 4px 0; z-index: -1; border-radius: 10px;
+                                     background: {{THEME_ACCENT}}; transform-origin: left center; transform: scaleX(0); }
+  @keyframes kt-mark { to { transform: scaleX(1); } }
+  @keyframes kt-mark-ink { to { color: {{INK}}; text-shadow: none; } }
+
+  /* word-stagger */
+  .kt-word-stagger .wd { display: inline-block; opacity: 0; transform: translateY(22px) scale(.96); margin: 0 .14em; }
+  @keyframes kt-wd { to { opacity: 1; transform: none; } }
+
+  /* number-count-up */
+  @property --n { syntax: "<integer>"; inherits: false; initial-value: 0; }
+  .kt-number-count-up .numline { font-family: "Display", "Noto Sans Telugu", sans-serif; font-weight: 800; line-height: 1;
+                                 color: {{THEME_ACCENT}}; letter-spacing: -.02em; }
+  .kt-number-count-up .cnt { counter-reset: n var(--n); }
+  .kt-number-count-up .cnt::after { content: counter(n); }
+  .kt-number-count-up .sub { margin-top: 10px; font: 600 40px/1.15 "Inter", "Noto Sans Telugu", sans-serif;
+                             color: {{OFFWHITE}}; opacity: 0; transform: translateY(12px); }
+
+  /* typewriter (Latin only) */
+  .kt-typewriter .line { display: inline-flex; align-items: baseline; flex-wrap: wrap; justify-content: center; gap: 0 .26em; }
+  .kt-typewriter .tw-wd { display: inline-block; white-space: nowrap; }
+  .kt-typewriter .ch { opacity: 0; display: inline-block; white-space: pre; }
+  .kt-typewriter .caret { display: inline-block; width: .08em; height: .92em; margin-left: 6px; vertical-align: -.08em;
+                          background: {{THEME_ACCENT}}; border-radius: 2px; }
+  @keyframes kt-ch { to { opacity: 1; } }
+  @keyframes kt-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+  @keyframes kt-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-14px); } }
+{{DEVICE_CSS}}
+</style>
+</head>
+<body>
+  <div id="root" data-composition-id="kinetic-text" data-start="0" data-duration="{{DURATION}}"
+       data-width="{{WIDTH}}" data-height="{{HEIGHT}}" data-no-timeline>
+    <div class="layer clip" data-start="0" data-duration="{{DURATION}}" data-track-index="0">{{BODY_HTML}}</div>
+  </div>
+</body>
+</html>

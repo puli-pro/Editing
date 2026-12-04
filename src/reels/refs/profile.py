@@ -56,6 +56,7 @@ SIGNALS: dict[str, str] = {
     "lang_telugu": "Telugu speech (captions may use Telugu script)",
     "lang_english": "English speech",
     "mixed_language": "Telugu with English words (Tenglish)",
+    "latin_only": "Latin script only (safe for character-splitting text animations)",
     "goal_followers": "the brief's goal is followers",
     "goal_views": "the brief's goal is views",
     "goal_sales": "the brief's goal is sales",
@@ -245,6 +246,8 @@ def compute(project) -> dict:
         if widths and min(widths) < 1080:
             on("low_resolution", f"{min(widths)} px wide")
     # language and intent
+    from reels.plan.schema import caption_mode
+
     lang = str(brief.get("speech_language") or "")
     if lang.startswith("te"):
         on("lang_telugu", lang)
@@ -252,6 +255,9 @@ def compute(project) -> dict:
         on("lang_english" if lang == "en" else "mixed_language", lang)
     if lang == "tenglish":
         on("mixed_language", lang)
+    mode = caption_mode(plan, lang, brief.get("caption_mode"))
+    if mode in ("english", "tenglish"):
+        on("latin_only", f"caption mode {mode}")
     goal = str(brief.get("goal") or "")
     if goal in ("followers", "views", "sales"):
         on(f"goal_{goal}", goal)

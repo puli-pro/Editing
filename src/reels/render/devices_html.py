@@ -371,10 +371,160 @@ def handle_mark(data: dict, at: Resolver, total: float, theme: dict) -> dict:
     return {"BODY_HTML": f'<div class="mark">{esc(handle)}</div>', "DEVICE_CSS": ""}
 
 
+# --- kinetic text: one parameterised template for 8 core kinetic typography effects ----------------------------------
+
+KINETIC_EFFECTS = (
+    "fade-up",
+    "blur-in",
+    "tracking-expand",
+    "split-reveal",
+    "marker-highlight",
+    "word-stagger",
+    "number-count-up",
+    "typewriter",
+)
+LATIN_ONLY_EFFECTS = ("tracking-expand", "typewriter")
+TELUGU_RE = re.compile(r"[\u0C00-\u0C7F]")
+
+
+def _fit_text_px(text: str, base_max: int = 86, base_min: int = 44, width: int = 860) -> int:
+    longest_line = max((len(line) for line in text.splitlines() if line.strip()), default=len(text))
+    return max(base_min, min(base_max, int(width / (0.62 * max(longest_line, 1)))))
+
+
+def _highlight_phrase(text: str, emph: str | None, cls: str, latin_only: bool) -> str:
+    if not emph:
+        return esc(text)
+    tokens = text.split()
+    out = []
+    target = emph.strip(".,!?").lower()
+    matched = False
+    for tok in tokens:
+        if tok.strip(".,!?").lower() == target:
+            matched = True
+            extra = " serif" if (latin_only and not TELUGU_RE.search(tok) and cls == "emph") else ""
+            out.append(f'<span class="{cls}{extra}">{esc(tok)}</span>')
+        else:
+            out.append(esc(tok))
+    if not matched and tokens:
+        return f'<span class="{cls}">{esc(text)}</span>'
+    return " ".join(out)
+
+
+def kinetic_text(data: dict, at: Resolver, total: float, theme: dict) -> dict:
+    effect = str(data.get("effect") or "fade-up").strip().lower()
+    if effect not in KINETIC_EFFECTS:
+        raise ValueError(f"kinetic-text: unknown effect {effect!r} (have: {', '.join(KINETIC_EFFECTS)})")
+    text = str(data.get("text") or "").strip()
+    words = data.get("words") or []
+    if not text and words:
+        text = " ".join(str(w.get("text", "")).strip() for w in words if str(w.get("text", "")).strip())
+    if not text and effect != "number-count-up":
+        raise ValueError(f"kinetic-text ({effect}) needs data.text (or data.words)")
+    if effect in LATIN_ONLY_EFFECTS and TELUGU_RE.search(text):
+        raise ValueError(
+            f"kinetic-text {effect!r} modifies character spacing/splitting and requires Latin-only text; "
+            "use fade-up, blur-in, split-reveal, marker-highlight, word-stagger or number-count-up for Telugu"
+        )
+
+    emph = str(data.get("emph") or "").strip() or None
+    t0 = at(data.get("at"), 0.14) if "at" in data else 0.12
+    out_at = _leave(total)
+    out_css = f"  .kt {{ animation: kt-out {LEAVE_S}s ease-in {out_at:.2f}s forwards; }}\n"
+    size = int(data.get("size_px") or _fit_text_px(text or "100%"))
+
+    if effect in ("fade-up", "blur-in"):
+        inner = _highlight_phrase(text, emph, "emph", not TELUGU_RE.search(text))
+        body = f'<div class="kt kt-{effect}"><div class="block line" style="font-size:{size}px">{inner}</div></div>'
+        css = out_css + f"  .kt-{effect} .block {{ animation: kt-{effect} .46s {EASE} {t0:.2f}s forwards; }}\n"
+        return {"BODY_HTML": body, "DEVICE_CSS": css}
+
+    if effect == "tracking-expand":
+        size = int(data.get("size_px") or _fit_text_px(text, base_max=76, width=780))
+        body = f'<div class="kt kt-tracking-expand"><div class="block line" style="font-size:{size}px">{esc(text)}</div></div>'
+        css = out_css + f"  .kt-tracking-expand .line {{ animation: kt-track .62s {EASE} {t0:.2f}s forwards; }}\n"
+        return {"BODY_HTML": body, "DEVICE_CSS": css}
+
+    if effect == "split-reveal":
+        vert = str(data.get("direction", "horizontal")).lower() == "vertical"
+        inner = _highlight_phrase(text, emph, "emph", not TELUGU_RE.search(text))
+        cls = "kt kt-split-reveal vert" if vert else "kt kt-split-reveal"
+        body = f'<div class="{cls}"><div class="block line" style="font-size:{size}px">{inner}</div></div>'
+        css = out_css + f"  .kt-split-reveal .block {{ animation: kt-split .48s {EASE} {t0:.2f}s forwards; }}\n"
+        return {"BODY_HTML": body, "DEVICE_CSS": css}
+
+    if effect == "marker-highlight":
+        sweep_at = at(data.get("at"), min(0.32, out_at - 0.2))
+        inner = _highlight_phrase(text, emph or text, "hl", False)
+        body = (f'<div class="kt kt-marker-highlight">'
+                f'<div class="block line" style="font-size:{size}px; opacity:0; transform:translateY(14px)">{inner}</div></div>')
+        css = (out_css
+               + f"  .kt-marker-highlight .block {{ animation: kt-fade-up .34s {EASE} 0.06s forwards; }}\n"
+               + f"  .kt-marker-highlight .hl {{ animation: kt-mark-ink .22s ease-out {sweep_at + 0.08:.2f}s forwards; }}\n"
+               + f"  .kt-marker-highlight .hl::before {{ animation: kt-mark .42s {EASE} {sweep_at:.2f}s forwards; }}\n")
+        return {"BODY_HTML": body, "DEVICE_CSS": css}
+
+    if effect == "word-stagger":
+        items = words if words else [{"text": w} for w in text.split()]
+        stagger = float(data.get("stagger_s", 0.11))
+        spans, css_items = [], []
+        for k, it in enumerate(items):
+            w_txt = str(it.get("text", "")).strip()
+            wt = at(it.get("at"), 0.12 + k * stagger) if "at" in it else round(min(t0 + k * stagger, max(out_at - 0.25, 0.15)), 3)
+            is_emph = bool(emph and w_txt.strip(".,!?").lower() == emph.lower())
+            extra = " emph serif" if (is_emph and not TELUGU_RE.search(w_txt)) else (" emph" if is_emph else "")
+            spans.append(f'<span class="wd w{k}{extra}">{esc(w_txt)}</span>')
+            css_items.append(f"  .w{k} {{ animation: kt-wd .36s {EASE} {wt:.2f}s forwards; }}\n")
+        body = f'<div class="kt kt-word-stagger"><div class="line" style="font-size:{size}px">{"".join(spans)}</div></div>'
+        return {"BODY_HTML": body, "DEVICE_CSS": out_css + "".join(css_items)}
+
+    if effect == "number-count-up":
+        m = re.search(r"(-?\d+)", text)
+        n0 = int(data.get("from", 0))
+        n1 = int(data.get("to", int(m.group(1)) if m else 100))
+        prefix = str(data.get("prefix", text[:m.start()] if m and "to" not in data else ""))
+        suffix = str(data.get("suffix", text[m.end():] if m and "to" not in data else ""))
+        label = str(data.get("label") or "").strip()
+        if not label and suffix and len(suffix.strip()) > 3:
+            # e.g. "1550+ creators" -> suffix "+" and label "creators"
+            sm = re.match(r"^([^\w\s]{1,3}|[kKmMbBxX%]+)?\s*(.*)$", suffix)
+            if sm and sm.group(2):
+                suffix, label = (sm.group(1) or ""), sm.group(2).strip()
+        move = float(data.get("move_s", min(max(total * 0.55, 0.55), 1.35)))
+        num_px = int(data.get("size_px") or 124)
+        sub_html = f'<div class="sub">{esc(label)}</div>' if label else ""
+        body = (f'<div class="kt kt-number-count-up">'
+                f'<div class="numline" style="font-size:{num_px}px">{esc(prefix)}<span class="cnt"></span>{esc(suffix)}</div>'
+                f'{sub_html}</div>')
+        css = (out_css
+               + f"  .cnt {{ --n: {n0}; animation: kt-count {move:.2f}s {EASE} {t0:.2f}s forwards; }}\n"
+               + f"  @keyframes kt-count {{ to {{ --n: {n1}; }} }}\n"
+               + (f"  .sub {{ animation: kt-fade-up .38s {EASE} {t0 + 0.08:.2f}s forwards; }}\n" if label else ""))
+        return {"BODY_HTML": body, "DEVICE_CSS": css}
+
+    # typewriter (Latin only)
+    span_budget = max(out_at - t0 - 0.18, 0.35)
+    n_chars = max(sum(len(w) for w in text.split()), 1)
+    step = min(float(data.get("step_s", 0.045)), span_budget / n_chars)
+    idx = 0
+    word_html, css_chars = [], []
+    for wd in text.split():
+        chs = []
+        for ch in wd:
+            chs.append(f'<span class="ch c{idx}">{esc(ch)}</span>')
+            css_chars.append(f"  .c{idx} {{ animation: kt-ch .04s linear {t0 + idx * step:.3f}s forwards; }}\n")
+            idx += 1
+        word_html.append(f'<span class="tw-wd">{"".join(chs)}</span>')
+    body = (f'<div class="kt kt-typewriter">'
+            f'<div class="line" style="font-size:{size}px">{"".join(word_html)}<span class="caret"></span></div></div>')
+    css = out_css + "  .caret { animation: kt-blink .65s steps(1) infinite; }\n" + "".join(css_chars)
+    return {"BODY_HTML": body, "DEVICE_CSS": css}
+
+
 BUILDERS: dict[str, Callable[..., dict]] = {
     "meter": meter, "toggles": toggles, "tap": tap, "checklist": checklist, "profile": profile,
     "word-swap": word_swap, "title-header": title_header, "chapter-card": chapter_card, "ui-steps": ui_steps,
-    "handle-mark": handle_mark,
+    "handle-mark": handle_mark, "kinetic-text": kinetic_text,
 }
 
 

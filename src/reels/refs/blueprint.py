@@ -20,9 +20,10 @@ def windows_for(technique: dict, devices: list[dict], moments: list[dict]) -> li
     ap = technique.get("apply") or {}
     out = []
     tpl = ap.get("insert_template")
+    eff = ap.get("insert_effect")
     if tpl:
         for d in devices:
-            if d.get("template") == tpl and d.get("from_word"):
+            if d.get("template") == tpl and d.get("from_word") and (not eff or d.get("effect") == eff):
                 out.append({"from_word": d["from_word"], "to_word": d["to_word"], "text": d.get("text", "")[:80],
                             "from": f"devices:{d['device']}"})
     mt = ap.get("moment")
