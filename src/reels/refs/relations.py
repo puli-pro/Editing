@@ -44,6 +44,12 @@ def predict(a: dict, b: dict) -> dict:
     ca, cb = character(a), character(b)
     dims: dict[str, float | None] = {d: None for d in DIMENSIONS}
     notes = []
+    if "invisible" in (ca["attention"], cb["attention"]):
+        # Craft the viewer never sees (a length rule, seamless audio) has no look or feel to clash with: the first
+        # version predicted "-1.00" between a length rule and a camera push (Video_2 test).
+        return {"from": a["id"], "to": b["id"], "level": "technique", "type": "co_occurs", "dimensions": dims,
+                "score": 0.0, "confidence": 0.1, "basis": "predicted",
+                "evidence": [{"source": "predicted", "note": "one side is invisible craft: nothing to compare"}]}
     dims["pacing"] = _energy_dim(ca["energy"], cb["energy"])
     if dims["pacing"] is not None and dims["pacing"] < 0:
         notes.append(f"energy {ca['energy']} vs {cb['energy']}")
@@ -58,7 +64,8 @@ def predict(a: dict, b: dict) -> dict:
         notes.append("both take the eye (primary)")
     dims["visual"] = visual
     ea, eb = set(emotions({**ca, **(a.get("character") or {})})), set(emotions({**cb, **(b.get("character") or {})}))
-    if ea and eb:
+    # Emotion only between techniques that carry a register (a tone of voice); energy alone already sits in pacing.
+    if ea and eb and ra and rb:
         dims["emotion"] = round(2 * len(ea & eb) / len(ea | eb) - 1, 2)
     if a["category"] in TYPE_CATS and b["category"] in TYPE_CATS and \
             ca["attention"] != "invisible" and cb["attention"] != "invisible":
@@ -122,10 +129,15 @@ def build(items: list[dict], recipes: list[dict] | None = None, repo: Path | Non
         a, b = key.split("|")
         if a not in by_id or b not in by_id:
             continue
-        refs = sorted({o.get("source") for o in c.get("observed") or []})
+        strong = [o for o in c.get("observed") or [] if o.get("relation") in ("used together", "same moment")]
+        weak = [o for o in c.get("observed") or [] if o.get("relation") == "same reel"]
+        refs = sorted({o.get("source") for o in strong})
         if refs:
-            put(a, b, "complements" if any(o.get("relation") == "used together" for o in c["observed"]) else "co_occurs",
-                min(0.6, 0.2 + 0.15 * len(refs)), 0.5 + 0.1 * len(refs), "observed", list(c["observed"]))
+            put(a, b, "complements" if any(o.get("relation") == "used together" for o in strong) else "co_occurs",
+                min(0.6, 0.2 + 0.15 * len(refs)), 0.5 + 0.1 * len(refs), "observed", strong)
+        elif weak:
+            n = len({o.get("source") for o in weak})
+            put(a, b, "co_occurs", min(0.4, 0.1 + 0.1 * n), min(0.6, 0.35 + 0.05 * n), "observed", weak)
         good, bad = c.get("rated_good", 0), c.get("rated_bad", 0)
         if good + bad:
             n = good + bad

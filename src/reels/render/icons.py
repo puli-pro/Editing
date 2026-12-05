@@ -38,11 +38,24 @@ ICONS: dict[str, str] = {
     "mic": '<rect x="9" y="3.5" width="6" height="10.5" rx="3"/><path d="M5.8 11.5a6.2 6.2 0 0 0 12.4 0M12 17.7v2.8"/>',
     "message": '<path d="M4 5.5h16v10.5H9.5L5.5 19.5V16H4z"/>',
     "cursor": '<path d="M5 3l13.5 8.2-6 1.3-3.1 5.6z" fill="currentColor"/>',
+    # money and everyday-app rows (added after a payment-app tutorial showed gear icons on every row)
+    "card": '<rect x="2.8" y="5.5" width="18.4" height="13" rx="2.6"/><path d="M2.8 10h18.4M6.5 14.8h3.5"/>',
+    "bank": '<path d="M3 9.5L12 4l9 5.5"/><path d="M5 10v7.5M9.7 10v7.5M14.3 10v7.5M19 10v7.5M3.5 20h17"/>',
+    "wallet": '<path d="M4 7.5h14.5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5.5A1.5 1.5 0 0 1 4 18V6a1.5 1.5 0 0 1 1.5-1.5H16"/>'
+              '<path d="M16 13.5h2"/>',
+    "rupee": '<path d="M7 4.5h10M7 9h10M8 4.5h2.5a4.2 4.2 0 0 1 0 8.4H8l7.5 7"/>',
+    "school": '<path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6v4.2c1.5 1.5 3.4 2.2 5.5 2.2s4-.7 5.5-2.2v-4.2M21.5 9.5v5"/>',
+    "home": '<path d="M3.5 11L12 4l8.5 7"/><path d="M6 9.5V20h12V9.5M10 20v-5.5h4V20"/>',
+    "bill": '<path d="M6 3.5h12v17l-2.5-1.6-2 1.6-1.5-1.2-1.5 1.2-2-1.6L6 20.5z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/>',
+    "gift": '<rect x="3.5" y="9" width="17" height="4" rx="1"/><path d="M5 13v7.5h14V13M12 9v11.5"/>'
+            '<path d="M12 9c-2.6 0-4.5-1-4.5-2.6S9.4 4 12 9zM12 9c2.6 0 4.5-1 4.5-2.6S14.6 4 12 9z"/>',
 }
 
 ALIASES = {"wi-fi": "wifi", "bt": "bluetooth", "sound": "volume", "like": "heart", "save": "bookmark",
            "send": "share", "notification": "bell", "notifications": "bell", "gps": "location", "dnd": "moon",
-           "brightness": "sun", "flight": "airplane", "privacy": "lock", "power": "battery", "comment": "message"}
+           "brightness": "sun", "flight": "airplane", "privacy": "lock", "power": "battery", "comment": "message",
+           "credit": "card", "debit": "card", "money": "rupee", "rupees": "rupee", "fee": "rupee", "offer": "gift",
+           "offers": "gift", "receipt": "bill", "rent": "home", "house": "home", "tuition": "school"}
 
 
 def name_of(name: str) -> str:

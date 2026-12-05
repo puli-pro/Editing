@@ -177,6 +177,32 @@
  {
   "id": "rel-0008",
   "from": "caption-alert-tag",
+  "to": "caption-dock-on-demo",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": 0.2,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0009",
+  "from": "caption-alert-tag",
   "to": "caption-serif-accent-latin",
   "level": "technique",
   "type": "co_occurs",
@@ -201,7 +227,33 @@
   ]
  },
  {
-  "id": "rel-0009",
+  "id": "rel-0010",
+  "from": "caption-alert-tag",
+  "to": "colour-real-world-semantics",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0011",
   "from": "caption-alert-tag",
   "to": "colour-theme-from-footage",
   "level": "technique",
@@ -227,7 +279,33 @@
   ]
  },
  {
-  "id": "rel-0010",
+  "id": "rel-0012",
+  "from": "caption-alert-tag",
+  "to": "colour-vignette-flat-light",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": -0.6,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0013",
   "from": "caption-alert-tag",
   "to": "graphics-follow-profile",
   "level": "technique",
@@ -253,7 +331,189 @@
   ]
  },
  {
-  "id": "rel-0011",
+  "id": "rel-0014",
+  "from": "caption-alert-tag",
+  "to": "graphics-handle-signature",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0015",
+  "from": "caption-alert-tag",
+  "to": "graphics-level-meter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0016",
+  "from": "caption-alert-tag",
+  "to": "graphics-lock-screen-demo",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0017",
+  "from": "caption-alert-tag",
+  "to": "graphics-tap-actions",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0018",
+  "from": "caption-alert-tag",
+  "to": "graphics-toggle-tiles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0019",
+  "from": "caption-alert-tag",
+  "to": "graphics-ui-demo",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0020",
+  "from": "caption-alert-tag",
+  "to": "graphics-waveform-on-sound",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0021",
   "from": "caption-alert-tag",
   "to": "hook-number-promise-header",
   "level": "technique",
@@ -279,7 +539,267 @@
   ]
  },
  {
-  "id": "rel-0012",
+  "id": "rel-0022",
+  "from": "caption-alert-tag",
+  "to": "hook-word-swap-names",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0023",
+  "from": "caption-alert-tag",
+  "to": "structure-bookend",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.6
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0024",
+  "from": "caption-alert-tag",
+  "to": "structure-breadcrumb",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": -0.6,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.6
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0025",
+  "from": "caption-alert-tag",
+  "to": "structure-chapter-cards",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0026",
+  "from": "caption-alert-tag",
+  "to": "structure-recap-checklist",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0027",
+  "from": "caption-alert-tag",
+  "to": "transition-blur-into-card",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": -0.6,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.71
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0028",
+  "from": "caption-alert-tag",
+  "to": "transition-flash-into-chapter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0029",
+  "from": "caption-alert-tag",
+  "to": "transition-whip-slide",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0030",
+  "from": "caption-alert-tag",
+  "to": "typography-condensed-display",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": 0.2,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.2
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0031",
+  "from": "caption-alert-tag",
+  "to": "typography-type-roles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0032",
   "from": "caption-colour-accent",
   "to": "caption-serif-accent-latin",
   "level": "technique",
@@ -303,7 +823,59 @@
   ]
  },
  {
-  "id": "rel-0013",
+  "id": "rel-0033",
+  "from": "caption-dock-on-demo",
+  "to": "caption-serif-accent-latin",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": 0.2,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0034",
+  "from": "caption-dock-on-demo",
+  "to": "colour-real-world-semantics",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0035",
   "from": "caption-dock-on-demo",
   "to": "colour-theme-from-footage",
   "level": "technique",
@@ -329,7 +901,189 @@
   ]
  },
  {
-  "id": "rel-0014",
+  "id": "rel-0036",
+  "from": "caption-dock-on-demo",
+  "to": "colour-vignette-flat-light",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0037",
+  "from": "caption-dock-on-demo",
+  "to": "graphics-follow-profile",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.33
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0038",
+  "from": "caption-dock-on-demo",
+  "to": "graphics-handle-signature",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0039",
+  "from": "caption-dock-on-demo",
+  "to": "graphics-level-meter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0040",
+  "from": "caption-dock-on-demo",
+  "to": "graphics-lock-screen-demo",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0041",
+  "from": "caption-dock-on-demo",
+  "to": "graphics-tap-actions",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0042",
+  "from": "caption-dock-on-demo",
+  "to": "graphics-toggle-tiles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0043",
   "from": "caption-dock-on-demo",
   "to": "graphics-ui-demo",
   "level": "technique",
@@ -357,7 +1111,7 @@
   ]
  },
  {
-  "id": "rel-0015",
+  "id": "rel-0044",
   "from": "caption-dock-on-demo",
   "to": "graphics-ui-demo",
   "level": "technique",
@@ -389,7 +1143,7 @@
   ]
  },
  {
-  "id": "rel-0016",
+  "id": "rel-0045",
   "from": "caption-dock-on-demo",
   "to": "graphics-ui-demo",
   "level": "technique",
@@ -413,7 +1167,7 @@
   ]
  },
  {
-  "id": "rel-0017",
+  "id": "rel-0046",
   "from": "caption-dock-on-demo",
   "to": "graphics-waveform-on-sound",
   "level": "technique",
@@ -439,7 +1193,267 @@
   ]
  },
  {
-  "id": "rel-0018",
+  "id": "rel-0047",
+  "from": "caption-dock-on-demo",
+  "to": "hook-number-promise-header",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0048",
+  "from": "caption-dock-on-demo",
+  "to": "hook-word-swap-names",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0049",
+  "from": "caption-dock-on-demo",
+  "to": "structure-bookend",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0050",
+  "from": "caption-dock-on-demo",
+  "to": "structure-breadcrumb",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0051",
+  "from": "caption-dock-on-demo",
+  "to": "structure-chapter-cards",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0052",
+  "from": "caption-dock-on-demo",
+  "to": "structure-recap-checklist",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0053",
+  "from": "caption-dock-on-demo",
+  "to": "transition-blur-into-card",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0054",
+  "from": "caption-dock-on-demo",
+  "to": "transition-flash-into-chapter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0055",
+  "from": "caption-dock-on-demo",
+  "to": "transition-whip-slide",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0056",
+  "from": "caption-dock-on-demo",
+  "to": "typography-condensed-display",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": 0.2,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.33
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0057",
   "from": "caption-dock-on-demo",
   "to": "typography-type-roles",
   "level": "technique",
@@ -465,7 +1479,85 @@
   ]
  },
  {
-  "id": "rel-0019",
+  "id": "rel-0058",
+  "from": "caption-key-word-only",
+  "to": "hook-floating-cards-around-head",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:santosh-after"
+   }
+  ]
+ },
+ {
+  "id": "rel-0059",
+  "from": "caption-key-word-only",
+  "to": "hook-uncut-opening-with-word-cards",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:santosh-after"
+   }
+  ]
+ },
+ {
+  "id": "rel-0060",
+  "from": "caption-key-word-only",
+  "to": "pacing-change-every-hold-limit",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:santosh-after"
+   }
+  ]
+ },
+ {
+  "id": "rel-0061",
   "from": "caption-key-word-only",
   "to": "structure-claim-cutaway",
   "level": "technique",
@@ -491,7 +1583,7 @@
   ]
  },
  {
-  "id": "rel-0020",
+  "id": "rel-0062",
   "from": "caption-serif-accent-latin",
   "to": "caption-colour-accent",
   "level": "technique",
@@ -515,7 +1607,33 @@
   ]
  },
  {
-  "id": "rel-0021",
+  "id": "rel-0063",
+  "from": "caption-serif-accent-latin",
+  "to": "colour-real-world-semantics",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0064",
   "from": "caption-serif-accent-latin",
   "to": "colour-theme-from-footage",
   "level": "technique",
@@ -541,7 +1659,33 @@
   ]
  },
  {
-  "id": "rel-0022",
+  "id": "rel-0065",
+  "from": "caption-serif-accent-latin",
+  "to": "colour-vignette-flat-light",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0066",
   "from": "caption-serif-accent-latin",
   "to": "graphics-follow-profile",
   "level": "technique",
@@ -567,7 +1711,85 @@
   ]
  },
  {
-  "id": "rel-0023",
+  "id": "rel-0067",
+  "from": "caption-serif-accent-latin",
+  "to": "graphics-handle-signature",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0068",
+  "from": "caption-serif-accent-latin",
+  "to": "graphics-level-meter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0069",
+  "from": "caption-serif-accent-latin",
+  "to": "graphics-lock-screen-demo",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0070",
   "from": "caption-serif-accent-latin",
   "to": "graphics-tap-actions",
   "level": "technique",
@@ -593,7 +1815,33 @@
   ]
  },
  {
-  "id": "rel-0024",
+  "id": "rel-0071",
+  "from": "caption-serif-accent-latin",
+  "to": "graphics-toggle-tiles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0072",
   "from": "caption-serif-accent-latin",
   "to": "graphics-ui-demo",
   "level": "technique",
@@ -619,7 +1867,33 @@
   ]
  },
  {
-  "id": "rel-0025",
+  "id": "rel-0073",
+  "from": "caption-serif-accent-latin",
+  "to": "graphics-waveform-on-sound",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0074",
   "from": "caption-serif-accent-latin",
   "to": "hook-number-promise-header",
   "level": "technique",
@@ -645,7 +1919,85 @@
   ]
  },
  {
-  "id": "rel-0026",
+  "id": "rel-0075",
+  "from": "caption-serif-accent-latin",
+  "to": "hook-word-swap-names",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0076",
+  "from": "caption-serif-accent-latin",
+  "to": "structure-bookend",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0077",
+  "from": "caption-serif-accent-latin",
+  "to": "structure-breadcrumb",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0078",
   "from": "caption-serif-accent-latin",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -671,7 +2023,85 @@
   ]
  },
  {
-  "id": "rel-0027",
+  "id": "rel-0079",
+  "from": "caption-serif-accent-latin",
+  "to": "structure-recap-checklist",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0080",
+  "from": "caption-serif-accent-latin",
+  "to": "transition-blur-into-card",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0081",
+  "from": "caption-serif-accent-latin",
+  "to": "transition-flash-into-chapter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0082",
   "from": "caption-serif-accent-latin",
   "to": "transition-whip-slide",
   "level": "technique",
@@ -697,7 +2127,59 @@
   ]
  },
  {
-  "id": "rel-0028",
+  "id": "rel-0083",
+  "from": "caption-serif-accent-latin",
+  "to": "typography-condensed-display",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": 0.2,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.6
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0084",
+  "from": "caption-serif-accent-latin",
+  "to": "typography-type-roles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0085",
   "from": "caption-small-sentence-case",
   "to": "colour-dark-ground-white-type",
   "level": "technique",
@@ -723,7 +2205,7 @@
   ]
  },
  {
-  "id": "rel-0029",
+  "id": "rel-0086",
   "from": "caption-small-sentence-case",
   "to": "colour-theme-from-footage",
   "level": "technique",
@@ -749,7 +2231,7 @@
   ]
  },
  {
-  "id": "rel-0030",
+  "id": "rel-0087",
   "from": "caption-small-sentence-case",
   "to": "graphics-spec-chip",
   "level": "technique",
@@ -775,7 +2257,7 @@
   ]
  },
  {
-  "id": "rel-0031",
+  "id": "rel-0088",
   "from": "caption-small-sentence-case",
   "to": "hook-behind-head-headline",
   "level": "technique",
@@ -801,7 +2283,7 @@
   ]
  },
  {
-  "id": "rel-0032",
+  "id": "rel-0089",
   "from": "caption-small-sentence-case",
   "to": "hook-flash-word-card",
   "level": "technique",
@@ -827,7 +2309,7 @@
   ]
  },
  {
-  "id": "rel-0033",
+  "id": "rel-0090",
   "from": "caption-small-sentence-case",
   "to": "hook-floating-cards-around-head",
   "level": "technique",
@@ -853,7 +2335,7 @@
   ]
  },
  {
-  "id": "rel-0034",
+  "id": "rel-0091",
   "from": "caption-small-sentence-case",
   "to": "structure-claim-cutaway",
   "level": "technique",
@@ -879,7 +2361,7 @@
   ]
  },
  {
-  "id": "rel-0035",
+  "id": "rel-0092",
   "from": "caption-small-sentence-case",
   "to": "typography-type-roles",
   "level": "technique",
@@ -905,7 +2387,7 @@
   ]
  },
  {
-  "id": "rel-0036",
+  "id": "rel-0093",
   "from": "colour-dark-ground-white-type",
   "to": "hook-behind-head-headline",
   "level": "technique",
@@ -931,7 +2413,7 @@
   ]
  },
  {
-  "id": "rel-0037",
+  "id": "rel-0094",
   "from": "colour-dark-ground-white-type",
   "to": "hook-floating-cards-around-head",
   "level": "technique",
@@ -957,7 +2439,7 @@
   ]
  },
  {
-  "id": "rel-0038",
+  "id": "rel-0095",
   "from": "colour-dark-ground-white-type",
   "to": "typography-type-roles",
   "level": "technique",
@@ -983,7 +2465,7 @@
   ]
  },
  {
-  "id": "rel-0039",
+  "id": "rel-0096",
   "from": "colour-real-world-semantics",
   "to": "colour-theme-from-footage",
   "level": "technique",
@@ -1009,7 +2491,85 @@
   ]
  },
  {
-  "id": "rel-0040",
+  "id": "rel-0097",
+  "from": "colour-real-world-semantics",
+  "to": "colour-vignette-flat-light",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0098",
+  "from": "colour-real-world-semantics",
+  "to": "graphics-follow-profile",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0099",
+  "from": "colour-real-world-semantics",
+  "to": "graphics-handle-signature",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0100",
   "from": "colour-real-world-semantics",
   "to": "graphics-level-meter",
   "level": "technique",
@@ -1019,8 +2579,8 @@
    "typography": null,
    "transition": null,
    "sound": null,
-   "visual": 0.6,
-   "emotion": 1.0
+   "visual": null,
+   "emotion": null
   },
   "score": 0.35,
   "confidence": 0.6,
@@ -1041,7 +2601,59 @@
   ]
  },
  {
-  "id": "rel-0041",
+  "id": "rel-0101",
+  "from": "colour-real-world-semantics",
+  "to": "graphics-lock-screen-demo",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0102",
+  "from": "colour-real-world-semantics",
+  "to": "graphics-tap-actions",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0103",
   "from": "colour-real-world-semantics",
   "to": "graphics-toggle-tiles",
   "level": "technique",
@@ -1051,8 +2663,8 @@
    "typography": null,
    "transition": null,
    "sound": null,
-   "visual": 0.6,
-   "emotion": 1.0
+   "visual": null,
+   "emotion": null
   },
   "score": 0.35,
   "confidence": 0.6,
@@ -1067,7 +2679,7 @@
   ]
  },
  {
-  "id": "rel-0042",
+  "id": "rel-0104",
   "from": "colour-real-world-semantics",
   "to": "graphics-ui-demo",
   "level": "technique",
@@ -1077,8 +2689,8 @@
    "typography": null,
    "transition": null,
    "sound": null,
-   "visual": 0.6,
-   "emotion": 1.0
+   "visual": null,
+   "emotion": null
   },
   "score": 0.35,
   "confidence": 0.6,
@@ -1093,7 +2705,111 @@
   ]
  },
  {
-  "id": "rel-0043",
+  "id": "rel-0105",
+  "from": "colour-real-world-semantics",
+  "to": "graphics-waveform-on-sound",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0106",
+  "from": "colour-real-world-semantics",
+  "to": "hook-number-promise-header",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0107",
+  "from": "colour-real-world-semantics",
+  "to": "hook-word-swap-names",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0108",
+  "from": "colour-real-world-semantics",
+  "to": "structure-bookend",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0109",
   "from": "colour-real-world-semantics",
   "to": "structure-breadcrumb",
   "level": "technique",
@@ -1103,8 +2819,8 @@
    "typography": null,
    "transition": null,
    "sound": null,
-   "visual": 0.6,
-   "emotion": 0.0
+   "visual": null,
+   "emotion": null
   },
   "score": 0.35,
   "confidence": 0.6,
@@ -1119,7 +2835,7 @@
   ]
  },
  {
-  "id": "rel-0044",
+  "id": "rel-0110",
   "from": "colour-real-world-semantics",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -1129,8 +2845,8 @@
    "typography": null,
    "transition": null,
    "sound": null,
-   "visual": 0.6,
-   "emotion": 1.0
+   "visual": null,
+   "emotion": null
   },
   "score": 0.35,
   "confidence": 0.6,
@@ -1145,7 +2861,163 @@
   ]
  },
  {
-  "id": "rel-0045",
+  "id": "rel-0111",
+  "from": "colour-real-world-semantics",
+  "to": "structure-recap-checklist",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0112",
+  "from": "colour-real-world-semantics",
+  "to": "transition-blur-into-card",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0113",
+  "from": "colour-real-world-semantics",
+  "to": "transition-flash-into-chapter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0114",
+  "from": "colour-real-world-semantics",
+  "to": "transition-whip-slide",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0115",
+  "from": "colour-real-world-semantics",
+  "to": "typography-condensed-display",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0116",
+  "from": "colour-real-world-semantics",
+  "to": "typography-type-roles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0117",
   "from": "colour-theme-from-footage",
   "to": "colour-vignette-flat-light",
   "level": "technique",
@@ -1171,7 +3043,7 @@
   ]
  },
  {
-  "id": "rel-0046",
+  "id": "rel-0118",
   "from": "colour-theme-from-footage",
   "to": "graphics-follow-profile",
   "level": "technique",
@@ -1197,7 +3069,7 @@
   ]
  },
  {
-  "id": "rel-0047",
+  "id": "rel-0119",
   "from": "colour-theme-from-footage",
   "to": "graphics-handle-signature",
   "level": "technique",
@@ -1223,7 +3095,59 @@
   ]
  },
  {
-  "id": "rel-0048",
+  "id": "rel-0120",
+  "from": "colour-theme-from-footage",
+  "to": "graphics-level-meter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0121",
+  "from": "colour-theme-from-footage",
+  "to": "graphics-lock-screen-demo",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0122",
   "from": "colour-theme-from-footage",
   "to": "graphics-spec-chip",
   "level": "technique",
@@ -1249,7 +3173,33 @@
   ]
  },
  {
-  "id": "rel-0049",
+  "id": "rel-0123",
+  "from": "colour-theme-from-footage",
+  "to": "graphics-tap-actions",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0124",
   "from": "colour-theme-from-footage",
   "to": "graphics-toggle-tiles",
   "level": "technique",
@@ -1275,7 +3225,7 @@
   ]
  },
  {
-  "id": "rel-0050",
+  "id": "rel-0125",
   "from": "colour-theme-from-footage",
   "to": "graphics-ui-demo",
   "level": "technique",
@@ -1307,7 +3257,33 @@
   ]
  },
  {
-  "id": "rel-0051",
+  "id": "rel-0126",
+  "from": "colour-theme-from-footage",
+  "to": "graphics-waveform-on-sound",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0127",
   "from": "colour-theme-from-footage",
   "to": "hook-flash-word-card",
   "level": "technique",
@@ -1333,7 +3309,7 @@
   ]
  },
  {
-  "id": "rel-0052",
+  "id": "rel-0128",
   "from": "colour-theme-from-footage",
   "to": "hook-number-promise-header",
   "level": "technique",
@@ -1359,7 +3335,33 @@
   ]
  },
  {
-  "id": "rel-0053",
+  "id": "rel-0129",
+  "from": "colour-theme-from-footage",
+  "to": "hook-word-swap-names",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0130",
   "from": "colour-theme-from-footage",
   "to": "structure-bookend",
   "level": "technique",
@@ -1385,7 +3387,7 @@
   ]
  },
  {
-  "id": "rel-0054",
+  "id": "rel-0131",
   "from": "colour-theme-from-footage",
   "to": "structure-breadcrumb",
   "level": "technique",
@@ -1411,7 +3413,33 @@
   ]
  },
  {
-  "id": "rel-0055",
+  "id": "rel-0132",
+  "from": "colour-theme-from-footage",
+  "to": "structure-chapter-cards",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0133",
   "from": "colour-theme-from-footage",
   "to": "structure-claim-cutaway",
   "level": "technique",
@@ -1437,7 +3465,137 @@
   ]
  },
  {
-  "id": "rel-0056",
+  "id": "rel-0134",
+  "from": "colour-theme-from-footage",
+  "to": "structure-recap-checklist",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0135",
+  "from": "colour-theme-from-footage",
+  "to": "transition-blur-into-card",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0136",
+  "from": "colour-theme-from-footage",
+  "to": "transition-flash-into-chapter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0137",
+  "from": "colour-theme-from-footage",
+  "to": "transition-whip-slide",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0138",
+  "from": "colour-theme-from-footage",
+  "to": "typography-condensed-display",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0139",
   "from": "colour-theme-from-footage",
   "to": "typography-type-roles",
   "level": "technique",
@@ -1463,7 +3621,7 @@
   ]
  },
  {
-  "id": "rel-0057",
+  "id": "rel-0140",
   "from": "colour-vignette-flat-light",
   "to": "graphics-follow-profile",
   "level": "technique",
@@ -1489,7 +3647,7 @@
   ]
  },
  {
-  "id": "rel-0058",
+  "id": "rel-0141",
   "from": "colour-vignette-flat-light",
   "to": "graphics-handle-signature",
   "level": "technique",
@@ -1515,7 +3673,7 @@
   ]
  },
  {
-  "id": "rel-0059",
+  "id": "rel-0142",
   "from": "colour-vignette-flat-light",
   "to": "graphics-level-meter",
   "level": "technique",
@@ -1541,7 +3699,137 @@
   ]
  },
  {
-  "id": "rel-0060",
+  "id": "rel-0143",
+  "from": "colour-vignette-flat-light",
+  "to": "graphics-lock-screen-demo",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0144",
+  "from": "colour-vignette-flat-light",
+  "to": "graphics-tap-actions",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0145",
+  "from": "colour-vignette-flat-light",
+  "to": "graphics-toggle-tiles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0146",
+  "from": "colour-vignette-flat-light",
+  "to": "graphics-ui-demo",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0147",
+  "from": "colour-vignette-flat-light",
+  "to": "graphics-waveform-on-sound",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0148",
   "from": "colour-vignette-flat-light",
   "to": "hook-number-promise-header",
   "level": "technique",
@@ -1567,7 +3855,7 @@
   ]
  },
  {
-  "id": "rel-0061",
+  "id": "rel-0149",
   "from": "colour-vignette-flat-light",
   "to": "hook-word-swap-names",
   "level": "technique",
@@ -1593,7 +3881,7 @@
   ]
  },
  {
-  "id": "rel-0062",
+  "id": "rel-0150",
   "from": "colour-vignette-flat-light",
   "to": "structure-bookend",
   "level": "technique",
@@ -1619,7 +3907,7 @@
   ]
  },
  {
-  "id": "rel-0063",
+  "id": "rel-0151",
   "from": "colour-vignette-flat-light",
   "to": "structure-breadcrumb",
   "level": "technique",
@@ -1645,7 +3933,7 @@
   ]
  },
  {
-  "id": "rel-0064",
+  "id": "rel-0152",
   "from": "colour-vignette-flat-light",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -1671,7 +3959,33 @@
   ]
  },
  {
-  "id": "rel-0065",
+  "id": "rel-0153",
+  "from": "colour-vignette-flat-light",
+  "to": "structure-recap-checklist",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0154",
   "from": "colour-vignette-flat-light",
   "to": "transition-blur-into-card",
   "level": "technique",
@@ -1697,7 +4011,59 @@
   ]
  },
  {
-  "id": "rel-0066",
+  "id": "rel-0155",
+  "from": "colour-vignette-flat-light",
+  "to": "transition-flash-into-chapter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": -0.6,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0156",
+  "from": "colour-vignette-flat-light",
+  "to": "transition-whip-slide",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": -0.6,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0157",
   "from": "colour-vignette-flat-light",
   "to": "typography-condensed-display",
   "level": "technique",
@@ -1723,7 +4089,7 @@
   ]
  },
  {
-  "id": "rel-0067",
+  "id": "rel-0158",
   "from": "colour-vignette-flat-light",
   "to": "typography-type-roles",
   "level": "technique",
@@ -1749,7 +4115,7 @@
   ]
  },
  {
-  "id": "rel-0068",
+  "id": "rel-0159",
   "from": "composition-circle-speaker-on-cards",
   "to": "hook-paper-card-pip",
   "level": "technique",
@@ -1773,7 +4139,7 @@
   ]
  },
  {
-  "id": "rel-0069",
+  "id": "rel-0160",
   "from": "composition-circle-speaker-on-cards",
   "to": "structure-section-card-pip",
   "level": "technique",
@@ -1797,7 +4163,7 @@
   ]
  },
  {
-  "id": "rel-0070",
+  "id": "rel-0161",
   "from": "composition-cta-in-caption-band",
   "to": "graphics-follow-chip",
   "level": "technique",
@@ -1821,7 +4187,7 @@
   ]
  },
  {
-  "id": "rel-0071",
+  "id": "rel-0162",
   "from": "composition-cta-in-caption-band",
   "to": "graphics-follow-profile",
   "level": "technique",
@@ -1845,7 +4211,7 @@
   ]
  },
  {
-  "id": "rel-0072",
+  "id": "rel-0163",
   "from": "composition-cta-in-caption-band",
   "to": "graphics-tap-actions",
   "level": "technique",
@@ -1869,7 +4235,7 @@
   ]
  },
  {
-  "id": "rel-0073",
+  "id": "rel-0164",
   "from": "composition-props-on-chest",
   "to": "graphics-level-meter",
   "level": "technique",
@@ -1895,7 +4261,7 @@
   ]
  },
  {
-  "id": "rel-0074",
+  "id": "rel-0165",
   "from": "graphics-follow-profile",
   "to": "graphics-follow-chip",
   "level": "technique",
@@ -1919,7 +4285,7 @@
   ]
  },
  {
-  "id": "rel-0075",
+  "id": "rel-0166",
   "from": "graphics-follow-profile",
   "to": "graphics-follow-chip",
   "level": "technique",
@@ -1943,7 +4309,7 @@
   ]
  },
  {
-  "id": "rel-0076",
+  "id": "rel-0167",
   "from": "graphics-follow-profile",
   "to": "graphics-handle-signature",
   "level": "technique",
@@ -1969,7 +4335,7 @@
   ]
  },
  {
-  "id": "rel-0077",
+  "id": "rel-0168",
   "from": "graphics-follow-profile",
   "to": "graphics-level-meter",
   "level": "technique",
@@ -1995,7 +4361,33 @@
   ]
  },
  {
-  "id": "rel-0078",
+  "id": "rel-0169",
+  "from": "graphics-follow-profile",
+  "to": "graphics-lock-screen-demo",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.33
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0170",
   "from": "graphics-follow-profile",
   "to": "graphics-tap-actions",
   "level": "technique",
@@ -2021,7 +4413,85 @@
   ]
  },
  {
-  "id": "rel-0079",
+  "id": "rel-0171",
+  "from": "graphics-follow-profile",
+  "to": "graphics-toggle-tiles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.33
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0172",
+  "from": "graphics-follow-profile",
+  "to": "graphics-ui-demo",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.33
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0173",
+  "from": "graphics-follow-profile",
+  "to": "graphics-waveform-on-sound",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.33
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0174",
   "from": "graphics-follow-profile",
   "to": "hook-number-promise-header",
   "level": "technique",
@@ -2047,7 +4517,33 @@
   ]
  },
  {
-  "id": "rel-0080",
+  "id": "rel-0175",
+  "from": "graphics-follow-profile",
+  "to": "hook-word-swap-names",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.2
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0176",
   "from": "graphics-follow-profile",
   "to": "structure-bookend",
   "level": "technique",
@@ -2073,7 +4569,7 @@
   ]
  },
  {
-  "id": "rel-0081",
+  "id": "rel-0177",
   "from": "graphics-follow-profile",
   "to": "structure-breadcrumb",
   "level": "technique",
@@ -2099,7 +4595,7 @@
   ]
  },
  {
-  "id": "rel-0082",
+  "id": "rel-0178",
   "from": "graphics-follow-profile",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -2125,7 +4621,33 @@
   ]
  },
  {
-  "id": "rel-0083",
+  "id": "rel-0179",
+  "from": "graphics-follow-profile",
+  "to": "structure-recap-checklist",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.33
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0180",
   "from": "graphics-follow-profile",
   "to": "transition-blur-into-card",
   "level": "technique",
@@ -2151,7 +4673,59 @@
   ]
  },
  {
-  "id": "rel-0084",
+  "id": "rel-0181",
+  "from": "graphics-follow-profile",
+  "to": "transition-flash-into-chapter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.2
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0182",
+  "from": "graphics-follow-profile",
+  "to": "transition-whip-slide",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.2
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0183",
   "from": "graphics-follow-profile",
   "to": "typography-condensed-display",
   "level": "technique",
@@ -2177,7 +4751,7 @@
   ]
  },
  {
-  "id": "rel-0085",
+  "id": "rel-0184",
   "from": "graphics-follow-profile",
   "to": "typography-type-roles",
   "level": "technique",
@@ -2203,7 +4777,7 @@
   ]
  },
  {
-  "id": "rel-0086",
+  "id": "rel-0185",
   "from": "graphics-handle-signature",
   "to": "graphics-level-meter",
   "level": "technique",
@@ -2229,7 +4803,137 @@
   ]
  },
  {
-  "id": "rel-0087",
+  "id": "rel-0186",
+  "from": "graphics-handle-signature",
+  "to": "graphics-lock-screen-demo",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0187",
+  "from": "graphics-handle-signature",
+  "to": "graphics-tap-actions",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0188",
+  "from": "graphics-handle-signature",
+  "to": "graphics-toggle-tiles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0189",
+  "from": "graphics-handle-signature",
+  "to": "graphics-ui-demo",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0190",
+  "from": "graphics-handle-signature",
+  "to": "graphics-waveform-on-sound",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0191",
   "from": "graphics-handle-signature",
   "to": "hook-number-promise-header",
   "level": "technique",
@@ -2255,7 +4959,7 @@
   ]
  },
  {
-  "id": "rel-0088",
+  "id": "rel-0192",
   "from": "graphics-handle-signature",
   "to": "hook-word-swap-names",
   "level": "technique",
@@ -2281,7 +4985,7 @@
   ]
  },
  {
-  "id": "rel-0089",
+  "id": "rel-0193",
   "from": "graphics-handle-signature",
   "to": "structure-bookend",
   "level": "technique",
@@ -2307,7 +5011,7 @@
   ]
  },
  {
-  "id": "rel-0090",
+  "id": "rel-0194",
   "from": "graphics-handle-signature",
   "to": "structure-breadcrumb",
   "level": "technique",
@@ -2333,7 +5037,7 @@
   ]
  },
  {
-  "id": "rel-0091",
+  "id": "rel-0195",
   "from": "graphics-handle-signature",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -2359,7 +5063,33 @@
   ]
  },
  {
-  "id": "rel-0092",
+  "id": "rel-0196",
+  "from": "graphics-handle-signature",
+  "to": "structure-recap-checklist",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0197",
   "from": "graphics-handle-signature",
   "to": "transition-blur-into-card",
   "level": "technique",
@@ -2385,7 +5115,59 @@
   ]
  },
  {
-  "id": "rel-0093",
+  "id": "rel-0198",
+  "from": "graphics-handle-signature",
+  "to": "transition-flash-into-chapter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0199",
+  "from": "graphics-handle-signature",
+  "to": "transition-whip-slide",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0200",
   "from": "graphics-handle-signature",
   "to": "typography-condensed-display",
   "level": "technique",
@@ -2411,7 +5193,7 @@
   ]
  },
  {
-  "id": "rel-0094",
+  "id": "rel-0201",
   "from": "graphics-handle-signature",
   "to": "typography-type-roles",
   "level": "technique",
@@ -2437,7 +5219,33 @@
   ]
  },
  {
-  "id": "rel-0095",
+  "id": "rel-0202",
+  "from": "graphics-level-meter",
+  "to": "graphics-lock-screen-demo",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0203",
   "from": "graphics-level-meter",
   "to": "graphics-spec-chip",
   "level": "technique",
@@ -2461,7 +5269,59 @@
   ]
  },
  {
-  "id": "rel-0096",
+  "id": "rel-0204",
+  "from": "graphics-level-meter",
+  "to": "graphics-tap-actions",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0205",
+  "from": "graphics-level-meter",
+  "to": "graphics-toggle-tiles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0206",
   "from": "graphics-level-meter",
   "to": "graphics-ui-demo",
   "level": "technique",
@@ -2487,7 +5347,33 @@
   ]
  },
  {
-  "id": "rel-0097",
+  "id": "rel-0207",
+  "from": "graphics-level-meter",
+  "to": "graphics-waveform-on-sound",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0208",
   "from": "graphics-level-meter",
   "to": "hook-number-promise-header",
   "level": "technique",
@@ -2513,7 +5399,59 @@
   ]
  },
  {
-  "id": "rel-0098",
+  "id": "rel-0209",
+  "from": "graphics-level-meter",
+  "to": "hook-word-swap-names",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0210",
+  "from": "graphics-level-meter",
+  "to": "structure-bookend",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0211",
   "from": "graphics-level-meter",
   "to": "structure-breadcrumb",
   "level": "technique",
@@ -2539,7 +5477,7 @@
   ]
  },
  {
-  "id": "rel-0099",
+  "id": "rel-0212",
   "from": "graphics-level-meter",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -2565,7 +5503,33 @@
   ]
  },
  {
-  "id": "rel-0100",
+  "id": "rel-0213",
+  "from": "graphics-level-meter",
+  "to": "structure-recap-checklist",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0214",
   "from": "graphics-level-meter",
   "to": "transition-blur-into-card",
   "level": "technique",
@@ -2591,7 +5555,59 @@
   ]
  },
  {
-  "id": "rel-0101",
+  "id": "rel-0215",
+  "from": "graphics-level-meter",
+  "to": "transition-flash-into-chapter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0216",
+  "from": "graphics-level-meter",
+  "to": "transition-whip-slide",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0217",
   "from": "graphics-level-meter",
   "to": "typography-condensed-display",
   "level": "technique",
@@ -2617,7 +5633,85 @@
   ]
  },
  {
-  "id": "rel-0102",
+  "id": "rel-0218",
+  "from": "graphics-level-meter",
+  "to": "typography-type-roles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0219",
+  "from": "graphics-lock-screen-demo",
+  "to": "graphics-tap-actions",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0220",
+  "from": "graphics-lock-screen-demo",
+  "to": "graphics-toggle-tiles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0221",
   "from": "graphics-lock-screen-demo",
   "to": "graphics-ui-demo",
   "level": "technique",
@@ -2643,7 +5737,163 @@
   ]
  },
  {
-  "id": "rel-0103",
+  "id": "rel-0222",
+  "from": "graphics-lock-screen-demo",
+  "to": "graphics-waveform-on-sound",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0223",
+  "from": "graphics-lock-screen-demo",
+  "to": "hook-number-promise-header",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0224",
+  "from": "graphics-lock-screen-demo",
+  "to": "hook-word-swap-names",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0225",
+  "from": "graphics-lock-screen-demo",
+  "to": "structure-bookend",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0226",
+  "from": "graphics-lock-screen-demo",
+  "to": "structure-breadcrumb",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0227",
+  "from": "graphics-lock-screen-demo",
+  "to": "structure-chapter-cards",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0228",
   "from": "graphics-lock-screen-demo",
   "to": "structure-recap-checklist",
   "level": "technique",
@@ -2669,7 +5919,163 @@
   ]
  },
  {
-  "id": "rel-0104",
+  "id": "rel-0229",
+  "from": "graphics-lock-screen-demo",
+  "to": "transition-blur-into-card",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0230",
+  "from": "graphics-lock-screen-demo",
+  "to": "transition-flash-into-chapter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0231",
+  "from": "graphics-lock-screen-demo",
+  "to": "transition-whip-slide",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0232",
+  "from": "graphics-lock-screen-demo",
+  "to": "typography-condensed-display",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.33
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0233",
+  "from": "graphics-lock-screen-demo",
+  "to": "typography-type-roles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0234",
+  "from": "graphics-spec-chip",
+  "to": "hook-flash-word-card",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.6
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:santosh-chips"
+   }
+  ]
+ },
+ {
+  "id": "rel-0235",
   "from": "graphics-spec-chip",
   "to": "structure-claim-cutaway",
   "level": "technique",
@@ -2695,7 +6101,33 @@
   ]
  },
  {
-  "id": "rel-0105",
+  "id": "rel-0236",
+  "from": "graphics-tap-actions",
+  "to": "graphics-toggle-tiles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0237",
   "from": "graphics-tap-actions",
   "to": "graphics-ui-demo",
   "level": "technique",
@@ -2721,7 +6153,33 @@
   ]
  },
  {
-  "id": "rel-0106",
+  "id": "rel-0238",
+  "from": "graphics-tap-actions",
+  "to": "graphics-waveform-on-sound",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0239",
   "from": "graphics-tap-actions",
   "to": "hook-number-promise-header",
   "level": "technique",
@@ -2747,7 +6205,85 @@
   ]
  },
  {
-  "id": "rel-0107",
+  "id": "rel-0240",
+  "from": "graphics-tap-actions",
+  "to": "hook-word-swap-names",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0241",
+  "from": "graphics-tap-actions",
+  "to": "structure-bookend",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.33
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0242",
+  "from": "graphics-tap-actions",
+  "to": "structure-breadcrumb",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.33
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0243",
   "from": "graphics-tap-actions",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -2773,7 +6309,7 @@
   ]
  },
  {
-  "id": "rel-0108",
+  "id": "rel-0244",
   "from": "graphics-tap-actions",
   "to": "structure-recap-checklist",
   "level": "technique",
@@ -2799,7 +6335,33 @@
   ]
  },
  {
-  "id": "rel-0109",
+  "id": "rel-0245",
+  "from": "graphics-tap-actions",
+  "to": "transition-blur-into-card",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.6
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0246",
   "from": "graphics-tap-actions",
   "to": "transition-flash-into-chapter",
   "level": "technique",
@@ -2825,7 +6387,7 @@
   ]
  },
  {
-  "id": "rel-0110",
+  "id": "rel-0247",
   "from": "graphics-tap-actions",
   "to": "transition-whip-slide",
   "level": "technique",
@@ -2851,7 +6413,59 @@
   ]
  },
  {
-  "id": "rel-0111",
+  "id": "rel-0248",
+  "from": "graphics-tap-actions",
+  "to": "typography-condensed-display",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.33
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0249",
+  "from": "graphics-tap-actions",
+  "to": "typography-type-roles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0250",
   "from": "graphics-toggle-tiles",
   "to": "graphics-ui-demo",
   "level": "technique",
@@ -2877,7 +6491,137 @@
   ]
  },
  {
-  "id": "rel-0112",
+  "id": "rel-0251",
+  "from": "graphics-toggle-tiles",
+  "to": "graphics-waveform-on-sound",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0252",
+  "from": "graphics-toggle-tiles",
+  "to": "hook-number-promise-header",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0253",
+  "from": "graphics-toggle-tiles",
+  "to": "hook-word-swap-names",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0254",
+  "from": "graphics-toggle-tiles",
+  "to": "structure-bookend",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0255",
+  "from": "graphics-toggle-tiles",
+  "to": "structure-breadcrumb",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0256",
   "from": "graphics-toggle-tiles",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -2903,7 +6647,163 @@
   ]
  },
  {
-  "id": "rel-0113",
+  "id": "rel-0257",
+  "from": "graphics-toggle-tiles",
+  "to": "structure-recap-checklist",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0258",
+  "from": "graphics-toggle-tiles",
+  "to": "transition-blur-into-card",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0259",
+  "from": "graphics-toggle-tiles",
+  "to": "transition-flash-into-chapter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0260",
+  "from": "graphics-toggle-tiles",
+  "to": "transition-whip-slide",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0261",
+  "from": "graphics-toggle-tiles",
+  "to": "typography-condensed-display",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.33
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0262",
+  "from": "graphics-toggle-tiles",
+  "to": "typography-type-roles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0263",
   "from": "graphics-ui-demo",
   "to": "graphics-waveform-on-sound",
   "level": "technique",
@@ -2929,7 +6829,85 @@
   ]
  },
  {
-  "id": "rel-0114",
+  "id": "rel-0264",
+  "from": "graphics-ui-demo",
+  "to": "hook-number-promise-header",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0265",
+  "from": "graphics-ui-demo",
+  "to": "hook-word-swap-names",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0266",
+  "from": "graphics-ui-demo",
+  "to": "structure-bookend",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0267",
   "from": "graphics-ui-demo",
   "to": "structure-breadcrumb",
   "level": "technique",
@@ -2955,7 +6933,33 @@
   ]
  },
  {
-  "id": "rel-0115",
+  "id": "rel-0268",
+  "from": "graphics-ui-demo",
+  "to": "structure-chapter-cards",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0269",
   "from": "graphics-ui-demo",
   "to": "structure-claim-cutaway",
   "level": "technique",
@@ -2979,7 +6983,7 @@
   ]
  },
  {
-  "id": "rel-0116",
+  "id": "rel-0270",
   "from": "graphics-ui-demo",
   "to": "structure-recap-checklist",
   "level": "technique",
@@ -3005,7 +7009,33 @@
   ]
  },
  {
-  "id": "rel-0117",
+  "id": "rel-0271",
+  "from": "graphics-ui-demo",
+  "to": "transition-blur-into-card",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0272",
   "from": "graphics-ui-demo",
   "to": "transition-flash-into-chapter",
   "level": "technique",
@@ -3031,7 +7061,7 @@
   ]
  },
  {
-  "id": "rel-0118",
+  "id": "rel-0273",
   "from": "graphics-ui-demo",
   "to": "transition-whip-slide",
   "level": "technique",
@@ -3057,7 +7087,33 @@
   ]
  },
  {
-  "id": "rel-0119",
+  "id": "rel-0274",
+  "from": "graphics-ui-demo",
+  "to": "typography-condensed-display",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.33
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0275",
   "from": "graphics-ui-demo",
   "to": "typography-type-roles",
   "level": "technique",
@@ -3083,7 +7139,267 @@
   ]
  },
  {
-  "id": "rel-0120",
+  "id": "rel-0276",
+  "from": "graphics-waveform-on-sound",
+  "to": "hook-number-promise-header",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0277",
+  "from": "graphics-waveform-on-sound",
+  "to": "hook-word-swap-names",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0278",
+  "from": "graphics-waveform-on-sound",
+  "to": "structure-bookend",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.33
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0279",
+  "from": "graphics-waveform-on-sound",
+  "to": "structure-breadcrumb",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.33
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0280",
+  "from": "graphics-waveform-on-sound",
+  "to": "structure-chapter-cards",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0281",
+  "from": "graphics-waveform-on-sound",
+  "to": "structure-recap-checklist",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0282",
+  "from": "graphics-waveform-on-sound",
+  "to": "transition-blur-into-card",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.6
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0283",
+  "from": "graphics-waveform-on-sound",
+  "to": "transition-flash-into-chapter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0284",
+  "from": "graphics-waveform-on-sound",
+  "to": "transition-whip-slide",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0285",
+  "from": "graphics-waveform-on-sound",
+  "to": "typography-condensed-display",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.33
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0286",
   "from": "graphics-waveform-on-sound",
   "to": "typography-type-roles",
   "level": "technique",
@@ -3109,7 +7425,7 @@
   ]
  },
  {
-  "id": "rel-0121",
+  "id": "rel-0287",
   "from": "hook-behind-head-headline",
   "to": "hook-flash-word-card",
   "level": "technique",
@@ -3133,7 +7449,7 @@
   ]
  },
  {
-  "id": "rel-0122",
+  "id": "rel-0288",
   "from": "hook-behind-head-headline",
   "to": "hook-floating-cards-around-head",
   "level": "technique",
@@ -3157,7 +7473,7 @@
   ]
  },
  {
-  "id": "rel-0123",
+  "id": "rel-0289",
   "from": "hook-behind-head-headline",
   "to": "hook-floating-cards-around-head",
   "level": "technique",
@@ -3183,7 +7499,7 @@
   ]
  },
  {
-  "id": "rel-0124",
+  "id": "rel-0290",
   "from": "hook-behind-head-headline",
   "to": "hook-uncut-opening-with-word-cards",
   "level": "technique",
@@ -3207,7 +7523,7 @@
   ]
  },
  {
-  "id": "rel-0125",
+  "id": "rel-0291",
   "from": "hook-behind-head-headline",
   "to": "typography-type-roles",
   "level": "technique",
@@ -3233,7 +7549,7 @@
   ]
  },
  {
-  "id": "rel-0126",
+  "id": "rel-0292",
   "from": "hook-flash-word-card",
   "to": "hook-floating-cards-around-head",
   "level": "technique",
@@ -3257,7 +7573,33 @@
   ]
  },
  {
-  "id": "rel-0127",
+  "id": "rel-0293",
+  "from": "hook-flash-word-card",
+  "to": "structure-claim-cutaway",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.6
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:santosh-chips"
+   }
+  ]
+ },
+ {
+  "id": "rel-0294",
   "from": "hook-floating-cards-around-head",
   "to": "hook-uncut-opening-with-word-cards",
   "level": "technique",
@@ -3283,7 +7625,7 @@
   ]
  },
  {
-  "id": "rel-0128",
+  "id": "rel-0295",
   "from": "hook-floating-cards-around-head",
   "to": "pacing-change-every-hold-limit",
   "level": "technique",
@@ -3309,7 +7651,7 @@
   ]
  },
  {
-  "id": "rel-0129",
+  "id": "rel-0296",
   "from": "hook-floating-cards-around-head",
   "to": "structure-claim-cutaway",
   "level": "technique",
@@ -3335,7 +7677,7 @@
   ]
  },
  {
-  "id": "rel-0130",
+  "id": "rel-0297",
   "from": "hook-floating-cards-around-head",
   "to": "typography-type-roles",
   "level": "technique",
@@ -3361,7 +7703,7 @@
   ]
  },
  {
-  "id": "rel-0131",
+  "id": "rel-0298",
   "from": "hook-number-promise-header",
   "to": "hook-behind-head-headline",
   "level": "technique",
@@ -3385,7 +7727,7 @@
   ]
  },
  {
-  "id": "rel-0132",
+  "id": "rel-0299",
   "from": "hook-number-promise-header",
   "to": "hook-flash-word-card",
   "level": "technique",
@@ -3409,7 +7751,7 @@
   ]
  },
  {
-  "id": "rel-0133",
+  "id": "rel-0300",
   "from": "hook-number-promise-header",
   "to": "hook-floating-cards-around-head",
   "level": "technique",
@@ -3433,7 +7775,7 @@
   ]
  },
  {
-  "id": "rel-0134",
+  "id": "rel-0301",
   "from": "hook-number-promise-header",
   "to": "hook-paper-card-pip",
   "level": "technique",
@@ -3457,7 +7799,7 @@
   ]
  },
  {
-  "id": "rel-0135",
+  "id": "rel-0302",
   "from": "hook-number-promise-header",
   "to": "hook-paper-card-pip",
   "level": "technique",
@@ -3485,7 +7827,7 @@
   ]
  },
  {
-  "id": "rel-0136",
+  "id": "rel-0303",
   "from": "hook-number-promise-header",
   "to": "hook-uncut-opening-with-word-cards",
   "level": "technique",
@@ -3509,7 +7851,7 @@
   ]
  },
  {
-  "id": "rel-0137",
+  "id": "rel-0304",
   "from": "hook-number-promise-header",
   "to": "hook-word-swap-names",
   "level": "technique",
@@ -3533,7 +7875,7 @@
   ]
  },
  {
-  "id": "rel-0138",
+  "id": "rel-0305",
   "from": "hook-number-promise-header",
   "to": "hook-word-swap-names",
   "level": "technique",
@@ -3565,7 +7907,7 @@
   ]
  },
  {
-  "id": "rel-0139",
+  "id": "rel-0306",
   "from": "hook-number-promise-header",
   "to": "structure-bookend",
   "level": "technique",
@@ -3593,7 +7935,7 @@
   ]
  },
  {
-  "id": "rel-0140",
+  "id": "rel-0307",
   "from": "hook-number-promise-header",
   "to": "structure-bookend",
   "level": "technique",
@@ -3625,7 +7967,7 @@
   ]
  },
  {
-  "id": "rel-0141",
+  "id": "rel-0308",
   "from": "hook-number-promise-header",
   "to": "structure-breadcrumb",
   "level": "technique",
@@ -3651,7 +7993,7 @@
   ]
  },
  {
-  "id": "rel-0142",
+  "id": "rel-0309",
   "from": "hook-number-promise-header",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -3677,7 +8019,7 @@
   ]
  },
  {
-  "id": "rel-0143",
+  "id": "rel-0310",
   "from": "hook-number-promise-header",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -3705,7 +8047,7 @@
   ]
  },
  {
-  "id": "rel-0144",
+  "id": "rel-0311",
   "from": "hook-number-promise-header",
   "to": "structure-recap-checklist",
   "level": "technique",
@@ -3731,7 +8073,7 @@
   ]
  },
  {
-  "id": "rel-0145",
+  "id": "rel-0312",
   "from": "hook-number-promise-header",
   "to": "transition-blur-into-card",
   "level": "technique",
@@ -3757,7 +8099,59 @@
   ]
  },
  {
-  "id": "rel-0146",
+  "id": "rel-0313",
+  "from": "hook-number-promise-header",
+  "to": "transition-flash-into-chapter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0314",
+  "from": "hook-number-promise-header",
+  "to": "transition-whip-slide",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0315",
   "from": "hook-number-promise-header",
   "to": "typography-condensed-display",
   "level": "technique",
@@ -3783,7 +8177,7 @@
   ]
  },
  {
-  "id": "rel-0147",
+  "id": "rel-0316",
   "from": "hook-number-promise-header",
   "to": "typography-type-roles",
   "level": "technique",
@@ -3809,7 +8203,7 @@
   ]
  },
  {
-  "id": "rel-0148",
+  "id": "rel-0317",
   "from": "hook-paper-card-pip",
   "to": "hook-behind-head-headline",
   "level": "technique",
@@ -3833,7 +8227,7 @@
   ]
  },
  {
-  "id": "rel-0149",
+  "id": "rel-0318",
   "from": "hook-paper-card-pip",
   "to": "hook-flash-word-card",
   "level": "technique",
@@ -3857,7 +8251,7 @@
   ]
  },
  {
-  "id": "rel-0150",
+  "id": "rel-0319",
   "from": "hook-paper-card-pip",
   "to": "hook-floating-cards-around-head",
   "level": "technique",
@@ -3881,7 +8275,7 @@
   ]
  },
  {
-  "id": "rel-0151",
+  "id": "rel-0320",
   "from": "hook-paper-card-pip",
   "to": "hook-uncut-opening-with-word-cards",
   "level": "technique",
@@ -3905,7 +8299,7 @@
   ]
  },
  {
-  "id": "rel-0152",
+  "id": "rel-0321",
   "from": "hook-paper-card-pip",
   "to": "hook-word-swap-names",
   "level": "technique",
@@ -3929,7 +8323,7 @@
   ]
  },
  {
-  "id": "rel-0153",
+  "id": "rel-0322",
   "from": "hook-slow-cinematic-reveal",
   "to": "hook-behind-head-headline",
   "level": "technique",
@@ -3953,7 +8347,7 @@
   ]
  },
  {
-  "id": "rel-0154",
+  "id": "rel-0323",
   "from": "hook-slow-cinematic-reveal",
   "to": "hook-flash-word-card",
   "level": "technique",
@@ -3977,7 +8371,7 @@
   ]
  },
  {
-  "id": "rel-0155",
+  "id": "rel-0324",
   "from": "hook-slow-cinematic-reveal",
   "to": "hook-floating-cards-around-head",
   "level": "technique",
@@ -4001,7 +8395,7 @@
   ]
  },
  {
-  "id": "rel-0156",
+  "id": "rel-0325",
   "from": "hook-slow-cinematic-reveal",
   "to": "hook-number-promise-header",
   "level": "technique",
@@ -4025,7 +8419,7 @@
   ]
  },
  {
-  "id": "rel-0157",
+  "id": "rel-0326",
   "from": "hook-slow-cinematic-reveal",
   "to": "hook-paper-card-pip",
   "level": "technique",
@@ -4049,7 +8443,7 @@
   ]
  },
  {
-  "id": "rel-0158",
+  "id": "rel-0327",
   "from": "hook-slow-cinematic-reveal",
   "to": "hook-uncut-opening-with-word-cards",
   "level": "technique",
@@ -4073,7 +8467,7 @@
   ]
  },
  {
-  "id": "rel-0159",
+  "id": "rel-0328",
   "from": "hook-slow-cinematic-reveal",
   "to": "hook-word-swap-names",
   "level": "technique",
@@ -4097,7 +8491,7 @@
   ]
  },
  {
-  "id": "rel-0160",
+  "id": "rel-0329",
   "from": "hook-slow-cinematic-reveal",
   "to": "sound-atmospheric-riser",
   "level": "technique",
@@ -4125,7 +8519,7 @@
   ]
  },
  {
-  "id": "rel-0161",
+  "id": "rel-0330",
   "from": "hook-slow-cinematic-reveal",
   "to": "typography-elegant-serif-minimal",
   "level": "technique",
@@ -4153,7 +8547,7 @@
   ]
  },
  {
-  "id": "rel-0162",
+  "id": "rel-0331",
   "from": "hook-uncut-opening-with-word-cards",
   "to": "hook-flash-word-card",
   "level": "technique",
@@ -4177,7 +8571,7 @@
   ]
  },
  {
-  "id": "rel-0163",
+  "id": "rel-0332",
   "from": "hook-uncut-opening-with-word-cards",
   "to": "hook-floating-cards-around-head",
   "level": "technique",
@@ -4201,7 +8595,7 @@
   ]
  },
  {
-  "id": "rel-0164",
+  "id": "rel-0333",
   "from": "hook-uncut-opening-with-word-cards",
   "to": "pacing-change-every-hold-limit",
   "level": "technique",
@@ -4227,7 +8621,7 @@
   ]
  },
  {
-  "id": "rel-0165",
+  "id": "rel-0334",
   "from": "hook-uncut-opening-with-word-cards",
   "to": "structure-claim-cutaway",
   "level": "technique",
@@ -4253,7 +8647,7 @@
   ]
  },
  {
-  "id": "rel-0166",
+  "id": "rel-0335",
   "from": "hook-word-swap-names",
   "to": "hook-behind-head-headline",
   "level": "technique",
@@ -4277,7 +8671,7 @@
   ]
  },
  {
-  "id": "rel-0167",
+  "id": "rel-0336",
   "from": "hook-word-swap-names",
   "to": "hook-flash-word-card",
   "level": "technique",
@@ -4301,7 +8695,7 @@
   ]
  },
  {
-  "id": "rel-0168",
+  "id": "rel-0337",
   "from": "hook-word-swap-names",
   "to": "hook-floating-cards-around-head",
   "level": "technique",
@@ -4325,7 +8719,7 @@
   ]
  },
  {
-  "id": "rel-0169",
+  "id": "rel-0338",
   "from": "hook-word-swap-names",
   "to": "hook-uncut-opening-with-word-cards",
   "level": "technique",
@@ -4349,7 +8743,189 @@
   ]
  },
  {
-  "id": "rel-0170",
+  "id": "rel-0339",
+  "from": "hook-word-swap-names",
+  "to": "structure-bookend",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.6
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0340",
+  "from": "hook-word-swap-names",
+  "to": "structure-breadcrumb",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": -0.6,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.6
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0341",
+  "from": "hook-word-swap-names",
+  "to": "structure-chapter-cards",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0342",
+  "from": "hook-word-swap-names",
+  "to": "structure-recap-checklist",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0343",
+  "from": "hook-word-swap-names",
+  "to": "transition-blur-into-card",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": -0.6,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.71
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0344",
+  "from": "hook-word-swap-names",
+  "to": "transition-flash-into-chapter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0345",
+  "from": "hook-word-swap-names",
+  "to": "transition-whip-slide",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0346",
   "from": "hook-word-swap-names",
   "to": "typography-condensed-display",
   "level": "technique",
@@ -4375,7 +8951,7 @@
   ]
  },
  {
-  "id": "rel-0171",
+  "id": "rel-0347",
   "from": "hook-word-swap-names",
   "to": "typography-type-roles",
   "level": "technique",
@@ -4401,7 +8977,7 @@
   ]
  },
  {
-  "id": "rel-0172",
+  "id": "rel-0348",
   "from": "motion-parallax-push",
   "to": "hook-slow-cinematic-reveal",
   "level": "technique",
@@ -4425,7 +9001,7 @@
   ]
  },
  {
-  "id": "rel-0173",
+  "id": "rel-0349",
   "from": "motion-parallax-push",
   "to": "motion-slow-push",
   "level": "technique",
@@ -4436,7 +9012,7 @@
    "transition": 1.0,
    "sound": null,
    "visual": null,
-   "emotion": 0.0
+   "emotion": null
   },
   "score": 0.6,
   "confidence": 0.6,
@@ -4449,7 +9025,7 @@
   ]
  },
  {
-  "id": "rel-0174",
+  "id": "rel-0350",
   "from": "pacing-change-every-hold-limit",
   "to": "structure-claim-cutaway",
   "level": "technique",
@@ -4475,7 +9051,7 @@
   ]
  },
  {
-  "id": "rel-0175",
+  "id": "rel-0351",
   "from": "sound-whoosh-before-card",
   "to": "graphics-ui-demo",
   "level": "technique",
@@ -4499,7 +9075,7 @@
   ]
  },
  {
-  "id": "rel-0176",
+  "id": "rel-0352",
   "from": "sound-whoosh-before-card",
   "to": "hook-paper-card-pip",
   "level": "technique",
@@ -4523,7 +9099,7 @@
   ]
  },
  {
-  "id": "rel-0177",
+  "id": "rel-0353",
   "from": "sound-whoosh-before-card",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -4547,7 +9123,7 @@
   ]
  },
  {
-  "id": "rel-0178",
+  "id": "rel-0354",
   "from": "sound-whoosh-before-card",
   "to": "structure-section-card-pip",
   "level": "technique",
@@ -4571,7 +9147,7 @@
   ]
  },
  {
-  "id": "rel-0179",
+  "id": "rel-0355",
   "from": "structure-bookend",
   "to": "hook-number-promise-header",
   "level": "technique",
@@ -4595,7 +9171,7 @@
   ]
  },
  {
-  "id": "rel-0180",
+  "id": "rel-0356",
   "from": "structure-bookend",
   "to": "structure-breadcrumb",
   "level": "technique",
@@ -4621,7 +9197,33 @@
   ]
  },
  {
-  "id": "rel-0181",
+  "id": "rel-0357",
+  "from": "structure-bookend",
+  "to": "structure-chapter-cards",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0358",
   "from": "structure-bookend",
   "to": "structure-recap-checklist",
   "level": "technique",
@@ -4647,7 +9249,111 @@
   ]
  },
  {
-  "id": "rel-0182",
+  "id": "rel-0359",
+  "from": "structure-bookend",
+  "to": "transition-blur-into-card",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0360",
+  "from": "structure-bookend",
+  "to": "transition-flash-into-chapter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.6
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0361",
+  "from": "structure-bookend",
+  "to": "transition-whip-slide",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.6
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0362",
+  "from": "structure-bookend",
+  "to": "typography-condensed-display",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.33
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0363",
   "from": "structure-bookend",
   "to": "typography-type-roles",
   "level": "technique",
@@ -4673,7 +9379,7 @@
   ]
  },
  {
-  "id": "rel-0183",
+  "id": "rel-0364",
   "from": "structure-breadcrumb",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -4705,7 +9411,7 @@
   ]
  },
  {
-  "id": "rel-0184",
+  "id": "rel-0365",
   "from": "structure-breadcrumb",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -4729,7 +9435,33 @@
   ]
  },
  {
-  "id": "rel-0185",
+  "id": "rel-0366",
+  "from": "structure-breadcrumb",
+  "to": "structure-recap-checklist",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0367",
   "from": "structure-breadcrumb",
   "to": "structure-section-card-pip",
   "level": "technique",
@@ -4753,7 +9485,7 @@
   ]
  },
  {
-  "id": "rel-0186",
+  "id": "rel-0368",
   "from": "structure-breadcrumb",
   "to": "transition-blur-into-card",
   "level": "technique",
@@ -4779,7 +9511,85 @@
   ]
  },
  {
-  "id": "rel-0187",
+  "id": "rel-0369",
+  "from": "structure-breadcrumb",
+  "to": "transition-flash-into-chapter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": -0.6,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.6
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0370",
+  "from": "structure-breadcrumb",
+  "to": "transition-whip-slide",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": -0.6,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.6
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0371",
+  "from": "structure-breadcrumb",
+  "to": "typography-condensed-display",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0372",
   "from": "structure-breadcrumb",
   "to": "typography-type-roles",
   "level": "technique",
@@ -4805,7 +9615,7 @@
   ]
  },
  {
-  "id": "rel-0188",
+  "id": "rel-0373",
   "from": "structure-chapter-cards",
   "to": "structure-breadcrumb",
   "level": "technique",
@@ -4829,7 +9639,33 @@
   ]
  },
  {
-  "id": "rel-0189",
+  "id": "rel-0374",
+  "from": "structure-chapter-cards",
+  "to": "structure-recap-checklist",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0375",
   "from": "structure-chapter-cards",
   "to": "structure-section-card-pip",
   "level": "technique",
@@ -4853,7 +9689,7 @@
   ]
  },
  {
-  "id": "rel-0190",
+  "id": "rel-0376",
   "from": "structure-chapter-cards",
   "to": "structure-section-card-pip",
   "level": "technique",
@@ -4881,7 +9717,7 @@
   ]
  },
  {
-  "id": "rel-0191",
+  "id": "rel-0377",
   "from": "structure-chapter-cards",
   "to": "transition-blur-into-card",
   "level": "technique",
@@ -4913,7 +9749,33 @@
   ]
  },
  {
-  "id": "rel-0192",
+  "id": "rel-0378",
+  "from": "structure-chapter-cards",
+  "to": "transition-flash-into-chapter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0379",
   "from": "structure-chapter-cards",
   "to": "transition-whip-slide",
   "level": "technique",
@@ -4939,7 +9801,7 @@
   ]
  },
  {
-  "id": "rel-0193",
+  "id": "rel-0380",
   "from": "structure-chapter-cards",
   "to": "typography-condensed-display",
   "level": "technique",
@@ -4965,7 +9827,33 @@
   ]
  },
  {
-  "id": "rel-0194",
+  "id": "rel-0381",
+  "from": "structure-chapter-cards",
+  "to": "typography-type-roles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0382",
   "from": "structure-recap-checklist",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -4989,7 +9877,7 @@
   ]
  },
  {
-  "id": "rel-0195",
+  "id": "rel-0383",
   "from": "structure-recap-checklist",
   "to": "structure-section-card-pip",
   "level": "technique",
@@ -5013,7 +9901,137 @@
   ]
  },
  {
-  "id": "rel-0196",
+  "id": "rel-0384",
+  "from": "structure-recap-checklist",
+  "to": "transition-blur-into-card",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0385",
+  "from": "structure-recap-checklist",
+  "to": "transition-flash-into-chapter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0386",
+  "from": "structure-recap-checklist",
+  "to": "transition-whip-slide",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0387",
+  "from": "structure-recap-checklist",
+  "to": "typography-condensed-display",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.33
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0388",
+  "from": "structure-recap-checklist",
+  "to": "typography-type-roles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0389",
   "from": "text-anim-3d-extrude",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -5037,7 +10055,7 @@
   ]
  },
  {
-  "id": "rel-0197",
+  "id": "rel-0390",
   "from": "text-anim-3d-extrude",
   "to": "text-anim-decode-marker",
   "level": "technique",
@@ -5061,7 +10079,7 @@
   ]
  },
  {
-  "id": "rel-0198",
+  "id": "rel-0391",
   "from": "text-anim-3d-extrude",
   "to": "text-anim-liquid-fill",
   "level": "technique",
@@ -5085,7 +10103,7 @@
   ]
  },
  {
-  "id": "rel-0199",
+  "id": "rel-0392",
   "from": "text-anim-3d-extrude",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -5109,7 +10127,7 @@
   ]
  },
  {
-  "id": "rel-0200",
+  "id": "rel-0393",
   "from": "text-anim-3d-extrude",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -5133,7 +10151,7 @@
   ]
  },
  {
-  "id": "rel-0201",
+  "id": "rel-0394",
   "from": "text-anim-3d-extrude",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -5157,7 +10175,7 @@
   ]
  },
  {
-  "id": "rel-0202",
+  "id": "rel-0395",
   "from": "text-anim-3d-extrude",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -5181,7 +10199,7 @@
   ]
  },
  {
-  "id": "rel-0203",
+  "id": "rel-0396",
   "from": "text-anim-blur-bounce",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -5205,7 +10223,7 @@
   ]
  },
  {
-  "id": "rel-0204",
+  "id": "rel-0397",
   "from": "text-anim-blur-bounce",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -5229,7 +10247,7 @@
   ]
  },
  {
-  "id": "rel-0205",
+  "id": "rel-0398",
   "from": "text-anim-blur-bounce",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -5253,7 +10271,7 @@
   ]
  },
  {
-  "id": "rel-0206",
+  "id": "rel-0399",
   "from": "text-anim-blur-bounce",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -5277,7 +10295,7 @@
   ]
  },
  {
-  "id": "rel-0207",
+  "id": "rel-0400",
   "from": "text-anim-blur-in",
   "to": "text-anim-3d-extrude",
   "level": "technique",
@@ -5301,7 +10319,7 @@
   ]
  },
  {
-  "id": "rel-0208",
+  "id": "rel-0401",
   "from": "text-anim-blur-in",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -5325,7 +10343,7 @@
   ]
  },
  {
-  "id": "rel-0209",
+  "id": "rel-0402",
   "from": "text-anim-blur-in",
   "to": "text-anim-decode-marker",
   "level": "technique",
@@ -5349,7 +10367,7 @@
   ]
  },
  {
-  "id": "rel-0210",
+  "id": "rel-0403",
   "from": "text-anim-blur-in",
   "to": "text-anim-letter-flip",
   "level": "technique",
@@ -5373,7 +10391,7 @@
   ]
  },
  {
-  "id": "rel-0211",
+  "id": "rel-0404",
   "from": "text-anim-blur-in",
   "to": "text-anim-liquid-fill",
   "level": "technique",
@@ -5397,7 +10415,7 @@
   ]
  },
  {
-  "id": "rel-0212",
+  "id": "rel-0405",
   "from": "text-anim-blur-in",
   "to": "text-anim-marker-highlight",
   "level": "technique",
@@ -5421,7 +10439,7 @@
   ]
  },
  {
-  "id": "rel-0213",
+  "id": "rel-0406",
   "from": "text-anim-blur-in",
   "to": "text-anim-number-count-up",
   "level": "technique",
@@ -5445,7 +10463,7 @@
   ]
  },
  {
-  "id": "rel-0214",
+  "id": "rel-0407",
   "from": "text-anim-blur-in",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -5469,7 +10487,7 @@
   ]
  },
  {
-  "id": "rel-0215",
+  "id": "rel-0408",
   "from": "text-anim-blur-in",
   "to": "text-anim-rgb-glitch",
   "level": "technique",
@@ -5493,7 +10511,7 @@
   ]
  },
  {
-  "id": "rel-0216",
+  "id": "rel-0409",
   "from": "text-anim-blur-in",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -5517,7 +10535,7 @@
   ]
  },
  {
-  "id": "rel-0217",
+  "id": "rel-0410",
   "from": "text-anim-blur-in",
   "to": "text-anim-scramble-decode",
   "level": "technique",
@@ -5541,7 +10559,7 @@
   ]
  },
  {
-  "id": "rel-0218",
+  "id": "rel-0411",
   "from": "text-anim-blur-in",
   "to": "text-anim-sine-wave",
   "level": "technique",
@@ -5565,7 +10583,7 @@
   ]
  },
  {
-  "id": "rel-0219",
+  "id": "rel-0412",
   "from": "text-anim-blur-in",
   "to": "text-anim-split-reveal",
   "level": "technique",
@@ -5589,7 +10607,7 @@
   ]
  },
  {
-  "id": "rel-0220",
+  "id": "rel-0413",
   "from": "text-anim-blur-in",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -5613,7 +10631,7 @@
   ]
  },
  {
-  "id": "rel-0221",
+  "id": "rel-0414",
   "from": "text-anim-blur-in",
   "to": "text-anim-tracking-expand",
   "level": "technique",
@@ -5637,7 +10655,7 @@
   ]
  },
  {
-  "id": "rel-0222",
+  "id": "rel-0415",
   "from": "text-anim-blur-in",
   "to": "text-anim-typewriter",
   "level": "technique",
@@ -5661,7 +10679,7 @@
   ]
  },
  {
-  "id": "rel-0223",
+  "id": "rel-0416",
   "from": "text-anim-blur-in",
   "to": "text-anim-word-stagger",
   "level": "technique",
@@ -5685,7 +10703,7 @@
   ]
  },
  {
-  "id": "rel-0224",
+  "id": "rel-0417",
   "from": "text-anim-blur-in",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -5709,7 +10727,7 @@
   ]
  },
  {
-  "id": "rel-0225",
+  "id": "rel-0418",
   "from": "text-anim-decode-marker",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -5733,7 +10751,7 @@
   ]
  },
  {
-  "id": "rel-0226",
+  "id": "rel-0419",
   "from": "text-anim-decode-marker",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -5757,7 +10775,7 @@
   ]
  },
  {
-  "id": "rel-0227",
+  "id": "rel-0420",
   "from": "text-anim-decode-marker",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -5781,7 +10799,7 @@
   ]
  },
  {
-  "id": "rel-0228",
+  "id": "rel-0421",
   "from": "text-anim-decode-marker",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -5805,7 +10823,7 @@
   ]
  },
  {
-  "id": "rel-0229",
+  "id": "rel-0422",
   "from": "text-anim-decode-marker",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -5829,7 +10847,7 @@
   ]
  },
  {
-  "id": "rel-0230",
+  "id": "rel-0423",
   "from": "text-anim-fade-up",
   "to": "text-anim-3d-extrude",
   "level": "technique",
@@ -5853,7 +10871,7 @@
   ]
  },
  {
-  "id": "rel-0231",
+  "id": "rel-0424",
   "from": "text-anim-fade-up",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -5877,7 +10895,7 @@
   ]
  },
  {
-  "id": "rel-0232",
+  "id": "rel-0425",
   "from": "text-anim-fade-up",
   "to": "text-anim-blur-in",
   "level": "technique",
@@ -5901,7 +10919,7 @@
   ]
  },
  {
-  "id": "rel-0233",
+  "id": "rel-0426",
   "from": "text-anim-fade-up",
   "to": "text-anim-decode-marker",
   "level": "technique",
@@ -5925,7 +10943,7 @@
   ]
  },
  {
-  "id": "rel-0234",
+  "id": "rel-0427",
   "from": "text-anim-fade-up",
   "to": "text-anim-letter-flip",
   "level": "technique",
@@ -5949,7 +10967,7 @@
   ]
  },
  {
-  "id": "rel-0235",
+  "id": "rel-0428",
   "from": "text-anim-fade-up",
   "to": "text-anim-liquid-fill",
   "level": "technique",
@@ -5973,7 +10991,7 @@
   ]
  },
  {
-  "id": "rel-0236",
+  "id": "rel-0429",
   "from": "text-anim-fade-up",
   "to": "text-anim-marker-highlight",
   "level": "technique",
@@ -5997,7 +11015,7 @@
   ]
  },
  {
-  "id": "rel-0237",
+  "id": "rel-0430",
   "from": "text-anim-fade-up",
   "to": "text-anim-number-count-up",
   "level": "technique",
@@ -6021,7 +11039,7 @@
   ]
  },
  {
-  "id": "rel-0238",
+  "id": "rel-0431",
   "from": "text-anim-fade-up",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -6045,7 +11063,7 @@
   ]
  },
  {
-  "id": "rel-0239",
+  "id": "rel-0432",
   "from": "text-anim-fade-up",
   "to": "text-anim-rgb-glitch",
   "level": "technique",
@@ -6069,7 +11087,7 @@
   ]
  },
  {
-  "id": "rel-0240",
+  "id": "rel-0433",
   "from": "text-anim-fade-up",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -6093,7 +11111,7 @@
   ]
  },
  {
-  "id": "rel-0241",
+  "id": "rel-0434",
   "from": "text-anim-fade-up",
   "to": "text-anim-scramble-decode",
   "level": "technique",
@@ -6117,7 +11135,7 @@
   ]
  },
  {
-  "id": "rel-0242",
+  "id": "rel-0435",
   "from": "text-anim-fade-up",
   "to": "text-anim-sine-wave",
   "level": "technique",
@@ -6141,7 +11159,7 @@
   ]
  },
  {
-  "id": "rel-0243",
+  "id": "rel-0436",
   "from": "text-anim-fade-up",
   "to": "text-anim-split-reveal",
   "level": "technique",
@@ -6165,7 +11183,7 @@
   ]
  },
  {
-  "id": "rel-0244",
+  "id": "rel-0437",
   "from": "text-anim-fade-up",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -6189,7 +11207,7 @@
   ]
  },
  {
-  "id": "rel-0245",
+  "id": "rel-0438",
   "from": "text-anim-fade-up",
   "to": "text-anim-tracking-expand",
   "level": "technique",
@@ -6213,7 +11231,7 @@
   ]
  },
  {
-  "id": "rel-0246",
+  "id": "rel-0439",
   "from": "text-anim-fade-up",
   "to": "text-anim-typewriter",
   "level": "technique",
@@ -6237,7 +11255,7 @@
   ]
  },
  {
-  "id": "rel-0247",
+  "id": "rel-0440",
   "from": "text-anim-fade-up",
   "to": "text-anim-word-stagger",
   "level": "technique",
@@ -6261,7 +11279,7 @@
   ]
  },
  {
-  "id": "rel-0248",
+  "id": "rel-0441",
   "from": "text-anim-fade-up",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -6285,7 +11303,7 @@
   ]
  },
  {
-  "id": "rel-0249",
+  "id": "rel-0442",
   "from": "text-anim-letter-flip",
   "to": "text-anim-3d-extrude",
   "level": "technique",
@@ -6309,7 +11327,7 @@
   ]
  },
  {
-  "id": "rel-0250",
+  "id": "rel-0443",
   "from": "text-anim-letter-flip",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -6333,7 +11351,7 @@
   ]
  },
  {
-  "id": "rel-0251",
+  "id": "rel-0444",
   "from": "text-anim-letter-flip",
   "to": "text-anim-decode-marker",
   "level": "technique",
@@ -6357,7 +11375,7 @@
   ]
  },
  {
-  "id": "rel-0252",
+  "id": "rel-0445",
   "from": "text-anim-letter-flip",
   "to": "text-anim-liquid-fill",
   "level": "technique",
@@ -6381,7 +11399,7 @@
   ]
  },
  {
-  "id": "rel-0253",
+  "id": "rel-0446",
   "from": "text-anim-letter-flip",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -6405,7 +11423,7 @@
   ]
  },
  {
-  "id": "rel-0254",
+  "id": "rel-0447",
   "from": "text-anim-letter-flip",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -6429,7 +11447,7 @@
   ]
  },
  {
-  "id": "rel-0255",
+  "id": "rel-0448",
   "from": "text-anim-letter-flip",
   "to": "text-anim-sine-wave",
   "level": "technique",
@@ -6453,7 +11471,7 @@
   ]
  },
  {
-  "id": "rel-0256",
+  "id": "rel-0449",
   "from": "text-anim-letter-flip",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -6477,7 +11495,7 @@
   ]
  },
  {
-  "id": "rel-0257",
+  "id": "rel-0450",
   "from": "text-anim-letter-flip",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -6501,7 +11519,7 @@
   ]
  },
  {
-  "id": "rel-0258",
+  "id": "rel-0451",
   "from": "text-anim-liquid-fill",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -6525,7 +11543,7 @@
   ]
  },
  {
-  "id": "rel-0259",
+  "id": "rel-0452",
   "from": "text-anim-liquid-fill",
   "to": "text-anim-decode-marker",
   "level": "technique",
@@ -6549,7 +11567,7 @@
   ]
  },
  {
-  "id": "rel-0260",
+  "id": "rel-0453",
   "from": "text-anim-liquid-fill",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -6573,7 +11591,7 @@
   ]
  },
  {
-  "id": "rel-0261",
+  "id": "rel-0454",
   "from": "text-anim-liquid-fill",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -6597,7 +11615,7 @@
   ]
  },
  {
-  "id": "rel-0262",
+  "id": "rel-0455",
   "from": "text-anim-liquid-fill",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -6621,7 +11639,7 @@
   ]
  },
  {
-  "id": "rel-0263",
+  "id": "rel-0456",
   "from": "text-anim-liquid-fill",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -6645,7 +11663,7 @@
   ]
  },
  {
-  "id": "rel-0264",
+  "id": "rel-0457",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-3d-extrude",
   "level": "technique",
@@ -6669,7 +11687,7 @@
   ]
  },
  {
-  "id": "rel-0265",
+  "id": "rel-0458",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -6693,7 +11711,7 @@
   ]
  },
  {
-  "id": "rel-0266",
+  "id": "rel-0459",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-decode-marker",
   "level": "technique",
@@ -6717,7 +11735,7 @@
   ]
  },
  {
-  "id": "rel-0267",
+  "id": "rel-0460",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-letter-flip",
   "level": "technique",
@@ -6741,7 +11759,7 @@
   ]
  },
  {
-  "id": "rel-0268",
+  "id": "rel-0461",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-liquid-fill",
   "level": "technique",
@@ -6765,7 +11783,7 @@
   ]
  },
  {
-  "id": "rel-0269",
+  "id": "rel-0462",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-number-count-up",
   "level": "technique",
@@ -6789,7 +11807,7 @@
   ]
  },
  {
-  "id": "rel-0270",
+  "id": "rel-0463",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -6813,7 +11831,7 @@
   ]
  },
  {
-  "id": "rel-0271",
+  "id": "rel-0464",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-rgb-glitch",
   "level": "technique",
@@ -6837,7 +11855,7 @@
   ]
  },
  {
-  "id": "rel-0272",
+  "id": "rel-0465",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -6861,7 +11879,7 @@
   ]
  },
  {
-  "id": "rel-0273",
+  "id": "rel-0466",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-scramble-decode",
   "level": "technique",
@@ -6885,7 +11903,7 @@
   ]
  },
  {
-  "id": "rel-0274",
+  "id": "rel-0467",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-sine-wave",
   "level": "technique",
@@ -6909,7 +11927,7 @@
   ]
  },
  {
-  "id": "rel-0275",
+  "id": "rel-0468",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -6933,7 +11951,7 @@
   ]
  },
  {
-  "id": "rel-0276",
+  "id": "rel-0469",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-typewriter",
   "level": "technique",
@@ -6957,7 +11975,7 @@
   ]
  },
  {
-  "id": "rel-0277",
+  "id": "rel-0470",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-word-stagger",
   "level": "technique",
@@ -6981,7 +11999,7 @@
   ]
  },
  {
-  "id": "rel-0278",
+  "id": "rel-0471",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -7005,7 +12023,7 @@
   ]
  },
  {
-  "id": "rel-0279",
+  "id": "rel-0472",
   "from": "text-anim-number-count-up",
   "to": "text-anim-3d-extrude",
   "level": "technique",
@@ -7029,7 +12047,7 @@
   ]
  },
  {
-  "id": "rel-0280",
+  "id": "rel-0473",
   "from": "text-anim-number-count-up",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -7053,7 +12071,7 @@
   ]
  },
  {
-  "id": "rel-0281",
+  "id": "rel-0474",
   "from": "text-anim-number-count-up",
   "to": "text-anim-decode-marker",
   "level": "technique",
@@ -7077,7 +12095,7 @@
   ]
  },
  {
-  "id": "rel-0282",
+  "id": "rel-0475",
   "from": "text-anim-number-count-up",
   "to": "text-anim-letter-flip",
   "level": "technique",
@@ -7101,7 +12119,7 @@
   ]
  },
  {
-  "id": "rel-0283",
+  "id": "rel-0476",
   "from": "text-anim-number-count-up",
   "to": "text-anim-liquid-fill",
   "level": "technique",
@@ -7125,7 +12143,7 @@
   ]
  },
  {
-  "id": "rel-0284",
+  "id": "rel-0477",
   "from": "text-anim-number-count-up",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -7149,7 +12167,7 @@
   ]
  },
  {
-  "id": "rel-0285",
+  "id": "rel-0478",
   "from": "text-anim-number-count-up",
   "to": "text-anim-rgb-glitch",
   "level": "technique",
@@ -7173,7 +12191,7 @@
   ]
  },
  {
-  "id": "rel-0286",
+  "id": "rel-0479",
   "from": "text-anim-number-count-up",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -7197,7 +12215,7 @@
   ]
  },
  {
-  "id": "rel-0287",
+  "id": "rel-0480",
   "from": "text-anim-number-count-up",
   "to": "text-anim-scramble-decode",
   "level": "technique",
@@ -7221,7 +12239,7 @@
   ]
  },
  {
-  "id": "rel-0288",
+  "id": "rel-0481",
   "from": "text-anim-number-count-up",
   "to": "text-anim-sine-wave",
   "level": "technique",
@@ -7245,7 +12263,7 @@
   ]
  },
  {
-  "id": "rel-0289",
+  "id": "rel-0482",
   "from": "text-anim-number-count-up",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -7269,7 +12287,7 @@
   ]
  },
  {
-  "id": "rel-0290",
+  "id": "rel-0483",
   "from": "text-anim-number-count-up",
   "to": "text-anim-typewriter",
   "level": "technique",
@@ -7293,7 +12311,7 @@
   ]
  },
  {
-  "id": "rel-0291",
+  "id": "rel-0484",
   "from": "text-anim-number-count-up",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -7317,7 +12335,7 @@
   ]
  },
  {
-  "id": "rel-0292",
+  "id": "rel-0485",
   "from": "text-anim-rgb-glitch",
   "to": "text-anim-3d-extrude",
   "level": "technique",
@@ -7341,7 +12359,7 @@
   ]
  },
  {
-  "id": "rel-0293",
+  "id": "rel-0486",
   "from": "text-anim-rgb-glitch",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -7365,7 +12383,7 @@
   ]
  },
  {
-  "id": "rel-0294",
+  "id": "rel-0487",
   "from": "text-anim-rgb-glitch",
   "to": "text-anim-decode-marker",
   "level": "technique",
@@ -7389,7 +12407,7 @@
   ]
  },
  {
-  "id": "rel-0295",
+  "id": "rel-0488",
   "from": "text-anim-rgb-glitch",
   "to": "text-anim-letter-flip",
   "level": "technique",
@@ -7413,7 +12431,7 @@
   ]
  },
  {
-  "id": "rel-0296",
+  "id": "rel-0489",
   "from": "text-anim-rgb-glitch",
   "to": "text-anim-liquid-fill",
   "level": "technique",
@@ -7437,7 +12455,7 @@
   ]
  },
  {
-  "id": "rel-0297",
+  "id": "rel-0490",
   "from": "text-anim-rgb-glitch",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -7461,7 +12479,7 @@
   ]
  },
  {
-  "id": "rel-0298",
+  "id": "rel-0491",
   "from": "text-anim-rgb-glitch",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -7485,7 +12503,7 @@
   ]
  },
  {
-  "id": "rel-0299",
+  "id": "rel-0492",
   "from": "text-anim-rgb-glitch",
   "to": "text-anim-sine-wave",
   "level": "technique",
@@ -7509,7 +12527,7 @@
   ]
  },
  {
-  "id": "rel-0300",
+  "id": "rel-0493",
   "from": "text-anim-rgb-glitch",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -7533,7 +12551,7 @@
   ]
  },
  {
-  "id": "rel-0301",
+  "id": "rel-0494",
   "from": "text-anim-rgb-glitch",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -7557,7 +12575,7 @@
   ]
  },
  {
-  "id": "rel-0302",
+  "id": "rel-0495",
   "from": "text-anim-rise-squiggle",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -7581,7 +12599,7 @@
   ]
  },
  {
-  "id": "rel-0303",
+  "id": "rel-0496",
   "from": "text-anim-scramble-decode",
   "to": "text-anim-3d-extrude",
   "level": "technique",
@@ -7605,7 +12623,7 @@
   ]
  },
  {
-  "id": "rel-0304",
+  "id": "rel-0497",
   "from": "text-anim-scramble-decode",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -7629,7 +12647,7 @@
   ]
  },
  {
-  "id": "rel-0305",
+  "id": "rel-0498",
   "from": "text-anim-scramble-decode",
   "to": "text-anim-decode-marker",
   "level": "technique",
@@ -7653,7 +12671,7 @@
   ]
  },
  {
-  "id": "rel-0306",
+  "id": "rel-0499",
   "from": "text-anim-scramble-decode",
   "to": "text-anim-letter-flip",
   "level": "technique",
@@ -7677,7 +12695,7 @@
   ]
  },
  {
-  "id": "rel-0307",
+  "id": "rel-0500",
   "from": "text-anim-scramble-decode",
   "to": "text-anim-liquid-fill",
   "level": "technique",
@@ -7701,7 +12719,7 @@
   ]
  },
  {
-  "id": "rel-0308",
+  "id": "rel-0501",
   "from": "text-anim-scramble-decode",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -7725,7 +12743,7 @@
   ]
  },
  {
-  "id": "rel-0309",
+  "id": "rel-0502",
   "from": "text-anim-scramble-decode",
   "to": "text-anim-rgb-glitch",
   "level": "technique",
@@ -7749,7 +12767,7 @@
   ]
  },
  {
-  "id": "rel-0310",
+  "id": "rel-0503",
   "from": "text-anim-scramble-decode",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -7773,7 +12791,7 @@
   ]
  },
  {
-  "id": "rel-0311",
+  "id": "rel-0504",
   "from": "text-anim-scramble-decode",
   "to": "text-anim-sine-wave",
   "level": "technique",
@@ -7797,7 +12815,7 @@
   ]
  },
  {
-  "id": "rel-0312",
+  "id": "rel-0505",
   "from": "text-anim-scramble-decode",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -7821,7 +12839,7 @@
   ]
  },
  {
-  "id": "rel-0313",
+  "id": "rel-0506",
   "from": "text-anim-scramble-decode",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -7845,7 +12863,7 @@
   ]
  },
  {
-  "id": "rel-0314",
+  "id": "rel-0507",
   "from": "text-anim-sine-wave",
   "to": "text-anim-3d-extrude",
   "level": "technique",
@@ -7869,7 +12887,7 @@
   ]
  },
  {
-  "id": "rel-0315",
+  "id": "rel-0508",
   "from": "text-anim-sine-wave",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -7893,7 +12911,7 @@
   ]
  },
  {
-  "id": "rel-0316",
+  "id": "rel-0509",
   "from": "text-anim-sine-wave",
   "to": "text-anim-decode-marker",
   "level": "technique",
@@ -7917,7 +12935,7 @@
   ]
  },
  {
-  "id": "rel-0317",
+  "id": "rel-0510",
   "from": "text-anim-sine-wave",
   "to": "text-anim-liquid-fill",
   "level": "technique",
@@ -7941,7 +12959,7 @@
   ]
  },
  {
-  "id": "rel-0318",
+  "id": "rel-0511",
   "from": "text-anim-sine-wave",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -7965,7 +12983,7 @@
   ]
  },
  {
-  "id": "rel-0319",
+  "id": "rel-0512",
   "from": "text-anim-sine-wave",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -7989,7 +13007,7 @@
   ]
  },
  {
-  "id": "rel-0320",
+  "id": "rel-0513",
   "from": "text-anim-sine-wave",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -8013,7 +13031,7 @@
   ]
  },
  {
-  "id": "rel-0321",
+  "id": "rel-0514",
   "from": "text-anim-sine-wave",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -8037,7 +13055,7 @@
   ]
  },
  {
-  "id": "rel-0322",
+  "id": "rel-0515",
   "from": "text-anim-split-reveal",
   "to": "text-anim-3d-extrude",
   "level": "technique",
@@ -8061,7 +13079,7 @@
   ]
  },
  {
-  "id": "rel-0323",
+  "id": "rel-0516",
   "from": "text-anim-split-reveal",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -8085,7 +13103,7 @@
   ]
  },
  {
-  "id": "rel-0324",
+  "id": "rel-0517",
   "from": "text-anim-split-reveal",
   "to": "text-anim-decode-marker",
   "level": "technique",
@@ -8109,7 +13127,7 @@
   ]
  },
  {
-  "id": "rel-0325",
+  "id": "rel-0518",
   "from": "text-anim-split-reveal",
   "to": "text-anim-letter-flip",
   "level": "technique",
@@ -8133,7 +13151,7 @@
   ]
  },
  {
-  "id": "rel-0326",
+  "id": "rel-0519",
   "from": "text-anim-split-reveal",
   "to": "text-anim-liquid-fill",
   "level": "technique",
@@ -8157,7 +13175,7 @@
   ]
  },
  {
-  "id": "rel-0327",
+  "id": "rel-0520",
   "from": "text-anim-split-reveal",
   "to": "text-anim-marker-highlight",
   "level": "technique",
@@ -8181,7 +13199,7 @@
   ]
  },
  {
-  "id": "rel-0328",
+  "id": "rel-0521",
   "from": "text-anim-split-reveal",
   "to": "text-anim-number-count-up",
   "level": "technique",
@@ -8205,7 +13223,7 @@
   ]
  },
  {
-  "id": "rel-0329",
+  "id": "rel-0522",
   "from": "text-anim-split-reveal",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -8229,7 +13247,7 @@
   ]
  },
  {
-  "id": "rel-0330",
+  "id": "rel-0523",
   "from": "text-anim-split-reveal",
   "to": "text-anim-rgb-glitch",
   "level": "technique",
@@ -8253,7 +13271,7 @@
   ]
  },
  {
-  "id": "rel-0331",
+  "id": "rel-0524",
   "from": "text-anim-split-reveal",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -8277,7 +13295,7 @@
   ]
  },
  {
-  "id": "rel-0332",
+  "id": "rel-0525",
   "from": "text-anim-split-reveal",
   "to": "text-anim-scramble-decode",
   "level": "technique",
@@ -8301,7 +13319,7 @@
   ]
  },
  {
-  "id": "rel-0333",
+  "id": "rel-0526",
   "from": "text-anim-split-reveal",
   "to": "text-anim-sine-wave",
   "level": "technique",
@@ -8325,7 +13343,7 @@
   ]
  },
  {
-  "id": "rel-0334",
+  "id": "rel-0527",
   "from": "text-anim-split-reveal",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -8349,7 +13367,7 @@
   ]
  },
  {
-  "id": "rel-0335",
+  "id": "rel-0528",
   "from": "text-anim-split-reveal",
   "to": "text-anim-typewriter",
   "level": "technique",
@@ -8373,7 +13391,7 @@
   ]
  },
  {
-  "id": "rel-0336",
+  "id": "rel-0529",
   "from": "text-anim-split-reveal",
   "to": "text-anim-word-stagger",
   "level": "technique",
@@ -8397,7 +13415,7 @@
   ]
  },
  {
-  "id": "rel-0337",
+  "id": "rel-0530",
   "from": "text-anim-split-reveal",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -8421,7 +13439,7 @@
   ]
  },
  {
-  "id": "rel-0338",
+  "id": "rel-0531",
   "from": "text-anim-strike-rotate",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -8445,7 +13463,7 @@
   ]
  },
  {
-  "id": "rel-0339",
+  "id": "rel-0532",
   "from": "text-anim-strike-rotate",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -8469,7 +13487,7 @@
   ]
  },
  {
-  "id": "rel-0340",
+  "id": "rel-0533",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-3d-extrude",
   "level": "technique",
@@ -8493,7 +13511,7 @@
   ]
  },
  {
-  "id": "rel-0341",
+  "id": "rel-0534",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -8517,7 +13535,7 @@
   ]
  },
  {
-  "id": "rel-0342",
+  "id": "rel-0535",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-decode-marker",
   "level": "technique",
@@ -8541,7 +13559,7 @@
   ]
  },
  {
-  "id": "rel-0343",
+  "id": "rel-0536",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-letter-flip",
   "level": "technique",
@@ -8565,7 +13583,7 @@
   ]
  },
  {
-  "id": "rel-0344",
+  "id": "rel-0537",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-liquid-fill",
   "level": "technique",
@@ -8589,7 +13607,7 @@
   ]
  },
  {
-  "id": "rel-0345",
+  "id": "rel-0538",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-marker-highlight",
   "level": "technique",
@@ -8613,7 +13631,7 @@
   ]
  },
  {
-  "id": "rel-0346",
+  "id": "rel-0539",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-number-count-up",
   "level": "technique",
@@ -8637,7 +13655,7 @@
   ]
  },
  {
-  "id": "rel-0347",
+  "id": "rel-0540",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -8661,7 +13679,7 @@
   ]
  },
  {
-  "id": "rel-0348",
+  "id": "rel-0541",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-rgb-glitch",
   "level": "technique",
@@ -8685,7 +13703,7 @@
   ]
  },
  {
-  "id": "rel-0349",
+  "id": "rel-0542",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -8709,7 +13727,7 @@
   ]
  },
  {
-  "id": "rel-0350",
+  "id": "rel-0543",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-scramble-decode",
   "level": "technique",
@@ -8733,7 +13751,7 @@
   ]
  },
  {
-  "id": "rel-0351",
+  "id": "rel-0544",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-sine-wave",
   "level": "technique",
@@ -8757,7 +13775,7 @@
   ]
  },
  {
-  "id": "rel-0352",
+  "id": "rel-0545",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-split-reveal",
   "level": "technique",
@@ -8781,7 +13799,7 @@
   ]
  },
  {
-  "id": "rel-0353",
+  "id": "rel-0546",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -8805,7 +13823,7 @@
   ]
  },
  {
-  "id": "rel-0354",
+  "id": "rel-0547",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-typewriter",
   "level": "technique",
@@ -8829,7 +13847,7 @@
   ]
  },
  {
-  "id": "rel-0355",
+  "id": "rel-0548",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-word-stagger",
   "level": "technique",
@@ -8853,7 +13871,7 @@
   ]
  },
  {
-  "id": "rel-0356",
+  "id": "rel-0549",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -8877,7 +13895,7 @@
   ]
  },
  {
-  "id": "rel-0357",
+  "id": "rel-0550",
   "from": "text-anim-typewriter",
   "to": "text-anim-3d-extrude",
   "level": "technique",
@@ -8901,7 +13919,7 @@
   ]
  },
  {
-  "id": "rel-0358",
+  "id": "rel-0551",
   "from": "text-anim-typewriter",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -8925,7 +13943,7 @@
   ]
  },
  {
-  "id": "rel-0359",
+  "id": "rel-0552",
   "from": "text-anim-typewriter",
   "to": "text-anim-decode-marker",
   "level": "technique",
@@ -8949,7 +13967,7 @@
   ]
  },
  {
-  "id": "rel-0360",
+  "id": "rel-0553",
   "from": "text-anim-typewriter",
   "to": "text-anim-letter-flip",
   "level": "technique",
@@ -8973,7 +13991,7 @@
   ]
  },
  {
-  "id": "rel-0361",
+  "id": "rel-0554",
   "from": "text-anim-typewriter",
   "to": "text-anim-liquid-fill",
   "level": "technique",
@@ -8997,7 +14015,7 @@
   ]
  },
  {
-  "id": "rel-0362",
+  "id": "rel-0555",
   "from": "text-anim-typewriter",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -9021,7 +14039,7 @@
   ]
  },
  {
-  "id": "rel-0363",
+  "id": "rel-0556",
   "from": "text-anim-typewriter",
   "to": "text-anim-rgb-glitch",
   "level": "technique",
@@ -9045,7 +14063,7 @@
   ]
  },
  {
-  "id": "rel-0364",
+  "id": "rel-0557",
   "from": "text-anim-typewriter",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -9069,7 +14087,7 @@
   ]
  },
  {
-  "id": "rel-0365",
+  "id": "rel-0558",
   "from": "text-anim-typewriter",
   "to": "text-anim-scramble-decode",
   "level": "technique",
@@ -9093,7 +14111,7 @@
   ]
  },
  {
-  "id": "rel-0366",
+  "id": "rel-0559",
   "from": "text-anim-typewriter",
   "to": "text-anim-sine-wave",
   "level": "technique",
@@ -9117,7 +14135,7 @@
   ]
  },
  {
-  "id": "rel-0367",
+  "id": "rel-0560",
   "from": "text-anim-typewriter",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -9141,7 +14159,7 @@
   ]
  },
  {
-  "id": "rel-0368",
+  "id": "rel-0561",
   "from": "text-anim-typewriter",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -9165,7 +14183,7 @@
   ]
  },
  {
-  "id": "rel-0369",
+  "id": "rel-0562",
   "from": "text-anim-word-stagger",
   "to": "text-anim-3d-extrude",
   "level": "technique",
@@ -9189,7 +14207,7 @@
   ]
  },
  {
-  "id": "rel-0370",
+  "id": "rel-0563",
   "from": "text-anim-word-stagger",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -9213,7 +14231,7 @@
   ]
  },
  {
-  "id": "rel-0371",
+  "id": "rel-0564",
   "from": "text-anim-word-stagger",
   "to": "text-anim-decode-marker",
   "level": "technique",
@@ -9237,7 +14255,7 @@
   ]
  },
  {
-  "id": "rel-0372",
+  "id": "rel-0565",
   "from": "text-anim-word-stagger",
   "to": "text-anim-letter-flip",
   "level": "technique",
@@ -9261,7 +14279,7 @@
   ]
  },
  {
-  "id": "rel-0373",
+  "id": "rel-0566",
   "from": "text-anim-word-stagger",
   "to": "text-anim-liquid-fill",
   "level": "technique",
@@ -9285,7 +14303,7 @@
   ]
  },
  {
-  "id": "rel-0374",
+  "id": "rel-0567",
   "from": "text-anim-word-stagger",
   "to": "text-anim-number-count-up",
   "level": "technique",
@@ -9309,7 +14327,7 @@
   ]
  },
  {
-  "id": "rel-0375",
+  "id": "rel-0568",
   "from": "text-anim-word-stagger",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -9333,7 +14351,7 @@
   ]
  },
  {
-  "id": "rel-0376",
+  "id": "rel-0569",
   "from": "text-anim-word-stagger",
   "to": "text-anim-rgb-glitch",
   "level": "technique",
@@ -9357,7 +14375,7 @@
   ]
  },
  {
-  "id": "rel-0377",
+  "id": "rel-0570",
   "from": "text-anim-word-stagger",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -9381,7 +14399,7 @@
   ]
  },
  {
-  "id": "rel-0378",
+  "id": "rel-0571",
   "from": "text-anim-word-stagger",
   "to": "text-anim-scramble-decode",
   "level": "technique",
@@ -9405,7 +14423,7 @@
   ]
  },
  {
-  "id": "rel-0379",
+  "id": "rel-0572",
   "from": "text-anim-word-stagger",
   "to": "text-anim-sine-wave",
   "level": "technique",
@@ -9429,7 +14447,7 @@
   ]
  },
  {
-  "id": "rel-0380",
+  "id": "rel-0573",
   "from": "text-anim-word-stagger",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -9453,7 +14471,7 @@
   ]
  },
  {
-  "id": "rel-0381",
+  "id": "rel-0574",
   "from": "text-anim-word-stagger",
   "to": "text-anim-typewriter",
   "level": "technique",
@@ -9477,7 +14495,7 @@
   ]
  },
  {
-  "id": "rel-0382",
+  "id": "rel-0575",
   "from": "text-anim-word-stagger",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -9501,7 +14519,7 @@
   ]
  },
  {
-  "id": "rel-0383",
+  "id": "rel-0576",
   "from": "text-anim-zoom-shake",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -9525,7 +14543,7 @@
   ]
  },
  {
-  "id": "rel-0384",
+  "id": "rel-0577",
   "from": "text-anim-zoom-shake",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -9549,7 +14567,7 @@
   ]
  },
  {
-  "id": "rel-0385",
+  "id": "rel-0578",
   "from": "text-anim-zoom-shake",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -9573,7 +14591,7 @@
   ]
  },
  {
-  "id": "rel-0386",
+  "id": "rel-0579",
   "from": "transition-blur-into-card",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -9597,7 +14615,59 @@
   ]
  },
  {
-  "id": "rel-0387",
+  "id": "rel-0580",
+  "from": "transition-blur-into-card",
+  "to": "transition-flash-into-chapter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": -0.6,
+   "typography": null,
+   "transition": -0.6,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.71
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0581",
+  "from": "transition-blur-into-card",
+  "to": "transition-whip-slide",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": -0.6,
+   "typography": null,
+   "transition": -0.6,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.71
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0582",
   "from": "transition-blur-into-card",
   "to": "typography-condensed-display",
   "level": "technique",
@@ -9623,7 +14693,33 @@
   ]
  },
  {
-  "id": "rel-0388",
+  "id": "rel-0583",
+  "from": "transition-blur-into-card",
+  "to": "typography-type-roles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0584",
   "from": "transition-flash-into-chapter",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -9651,7 +14747,7 @@
   ]
  },
  {
-  "id": "rel-0389",
+  "id": "rel-0585",
   "from": "transition-flash-into-chapter",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -9675,7 +14771,7 @@
   ]
  },
  {
-  "id": "rel-0390",
+  "id": "rel-0586",
   "from": "transition-flash-into-chapter",
   "to": "structure-section-card-pip",
   "level": "technique",
@@ -9699,7 +14795,137 @@
   ]
  },
  {
-  "id": "rel-0391",
+  "id": "rel-0587",
+  "from": "transition-flash-into-chapter",
+  "to": "transition-whip-slide",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": 1.0,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0588",
+  "from": "transition-flash-into-chapter",
+  "to": "typography-condensed-display",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.2
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0589",
+  "from": "transition-flash-into-chapter",
+  "to": "typography-type-roles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0590",
+  "from": "transition-whip-slide",
+  "to": "typography-condensed-display",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.2
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0591",
+  "from": "transition-whip-slide",
+  "to": "typography-type-roles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0592",
   "from": "typography-condensed-display",
   "to": "typography-type-roles",
   "level": "technique",
@@ -9725,7 +14951,7 @@
   ]
  },
  {
-  "id": "rel-0392",
+  "id": "rel-0593",
   "from": "typography-elegant-serif-minimal",
   "to": "colour-warm-neutral-luxury",
   "level": "technique",

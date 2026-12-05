@@ -134,10 +134,43 @@ def matte_insert(slug: str, insert_id: str, engine: str | None = None, log=print
     return report[0]
 
 
-def _moment_styles(result) -> list:
+def _moment_styles(result, project=None, platform: dict | None = None, preset: dict | None = None) -> list:
+    """Caption styles per moment. A punch grows upward from the caption baseline, so its size is limited to the
+    room under the chin during that moment (Video_2 test: a seated speaker sat low and 1.45x captions crossed his
+    chin, failing QA's face check; a fixed scale cannot know where the face is)."""
     from reels.plan.moments import caption_styles
 
-    return caption_styles(getattr(result, "moments", []) or [])
+    styles = caption_styles(getattr(result, "moments", []) or [])
+    if not project or not any(st[2] == "punch" for st in styles):
+        return styles
+    return [(*st, punch_room(project, result, st[0], st[1], platform or {}, preset or {})) if st[2] == "punch" else st
+            for st in styles]
+
+
+PUNCH_CLEARANCE_PX = 28      # air between the chin and the top of a punch caption
+
+
+def punch_room(project, result, t0: float, t1: float, platform: dict, preset: dict) -> float:
+    """Largest caption scale (1.0-1.45) whose top stays below every face in [t0, t1] of the output."""
+    from reels.qa.checks import faces_in_output
+    from reels.render.captions_ass import PUNCH_SCALE
+
+    faces_p = project.analysis / "faces.json"
+    probes_p = project.analysis / "probe.json"
+    if not faces_p.exists() or not probes_p.exists():
+        return PUNCH_SCALE
+    faces, probes = project.read_json(faces_p), project.read_json(probes_p)
+    crops, _ = framing_for(result.segments, probes, faces)
+    info = {"segments": [{"source": s.source, "start": s.start, "end": s.end, "crop": c.__dict__}
+                         for s, c in zip(result.segments, crops)]}
+    chins = [f[3] for t, f in faces_in_output(info, faces, probes) if t0 - 0.2 <= t <= t1 + 0.2]
+    if not chins:
+        return PUNCH_SCALE
+    zone = platform.get("safe_zone") or {"y": [270, 1250]}
+    cap = preset.get("captions") or {}
+    line_px = 86 * float(cap.get("size_scale", 1.0)) * 1.35        # one caption line, Telugu ascenders included
+    room = zone["y"][1] - max(chins) - PUNCH_CLEARANCE_PX
+    return round(max(1.0, min(PUNCH_SCALE, room / line_px)), 2)
 
 
 def _noisy_room(project) -> bool:
@@ -258,7 +291,7 @@ def caption_text_for(project, plan: dict, result, preset: dict, platform: dict, 
                      backing=bool(patch.get("caption_backing")) or look_halo,
                      quiet=_quiet_windows(caps, preset, result.inserts),
                      emphasis=set(caps.get("emphasis") or []) or None,
-                     styles=_moment_styles(result),
+                     styles=_moment_styles(result, project, platform, preset),
                      docks=[(i.start, i.end, i.dock_y) for i in result.inserts if getattr(i, "dock_y", 0)])
 
 

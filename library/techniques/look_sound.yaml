@@ -104,7 +104,7 @@
   character: {energy: 2, attention: ambient, register: [informational, editorial, playful]}
   name: A card's whoosh peaks before the word
   summary: The whoosh leads the card by about 0.18 s so the word itself stays clean.
-  signals: {any: [list_content, number_in_hook]}
+  signals: {any: [list_content, number_in_hook, tutorial_steps]}   # any card earns its lead-in whoosh
   cost: 0
   requires: [hook-paper-card-pip, structure-section-card-pip, structure-chapter-cards, graphics-ui-demo]
   apply: {preset: {sfx.auto: any}}

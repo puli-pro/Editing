@@ -27,7 +27,8 @@ CATEGORIES = ("hook", "structure", "pacing", "caption", "typography", "transitio
               "graphics", "composition")
 STATUSES = ("proven", "built", "candidate")
 EVIDENCE_KINDS = ("observed", "measured", "user", "review", "research")
-APPLY_KEYS = ("insert_template", "insert_effect", "insert_pip", "moment", "transition", "preset", "plan", "auto")
+APPLY_KEYS = ("insert_template", "insert_effect", "insert_pip", "moment", "transition", "preset", "plan", "auto",
+              "or_plan")
 SECONDS_PER_UNIT = 6.0        # density budget: about one cost unit per 6 s of reel
 OPS = {">=": lambda a, b: a >= b, "<=": lambda a, b: a <= b, ">": lambda a, b: a > b, "<": lambda a, b: a < b,
        "==": lambda a, b: a == b}
@@ -470,7 +471,7 @@ def realised(t: dict, plan: dict, preset: dict) -> bool | None:
     inserts = plan.get("inserts") or []
     checks = []
     for k, v in ap.items():
-        if k == "auto":
+        if k in ("auto", "or_plan"):
             continue
         if k == "insert_template":
             eff = ap.get("insert_effect")
@@ -500,6 +501,14 @@ def realised(t: dict, plan: dict, preset: dict) -> bool | None:
                     checks.append(any(isinstance(x, dict) and _dotted(x, rest) not in (None, False) for x in val))
                 else:
                     checks.append(_dotted(plan, key) not in (None, False, [], {}))
+    # `or_plan`: the same effect set in the plan instead of the preset (a segment `push` instead of the preset's
+    # punch_in.push_in). The editorial preset has no default push, so the core slow push looked "never used".
+    alt = ap.get("or_plan") or []
+    for key in alt:
+        head, _, rest = key.partition(".")
+        val = plan.get(head)
+        if isinstance(val, list) and rest and any(isinstance(x, dict) and _dotted(x, rest) not in (None, False) for x in val):
+            return True
     return all(checks) if checks else None
 
 
@@ -730,7 +739,6 @@ def extract(ref_id: str, items: list[dict], repo: Path | None = None) -> dict:
     # Explicit links first: the analyst names technique ids on the card (front matter `techniques:` or an inline
     # "(technique: id)" in a borrow line). The most accurate evidence: a person saw it and said which technique.
     from reels.refs.profile import SIGNALS
-    from reels.render.devices_html import KINETIC_EFFECTS
 
     links = [l for l in card.get("techniques") or [] if isinstance(l, dict) and l.get("id") in known]
     warnings = [f"card links unknown technique {l.get('id')!r}" for l in card.get("techniques") or []
@@ -833,6 +841,10 @@ def record_relations(ref_id: str, links: list[dict], known: set[str], repo: Path
             near = [x for x in ta for y in tb if abs(x - y) <= 1.5]
             if near:
                 add(a["id"], b["id"], "same moment", f"{min(near):g}s", "on screen at the same moment")
+            else:
+                # Weaker but real: an editor chose both for one reel, so they coexist. Without this the predictor
+                # called serif accents and fast-tips pacing a clash although the creator's own edit used both.
+                add(a["id"], b["id"], "same reel", "", "chosen together for one reel")
     cp.write_text(json.dumps(combos, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
     return added
 

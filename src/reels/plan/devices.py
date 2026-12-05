@@ -15,7 +15,7 @@ from pathlib import Path
 from reels.paths import find_repo_root
 from reels.project import load_yaml
 
-NUMBER_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
+NUMBER_WORDS = {"zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
                 "ten": 10, "ఒకటి": 1, "రెండు": 2, "మూడు": 3, "నాలుగు": 4, "ఐదు": 5,
                 # English numbers as Telugu speakers say them, in Telugu script ("ఈ త్రీ సెట్టింగ్స్")
                 "వన్": 1, "టూ": 2, "త్రీ": 3, "ఫోర్": 4, "ఫైవ్": 5, "సిక్స్": 6, "సెవెన్": 7, "ఎయిట్": 8, "నైన్": 9,
@@ -33,6 +33,23 @@ def _number(token: str) -> int | None:
     return NUMBER_WORDS.get(t)
 
 
+UNIT_WORDS = {"second", "seconds", "minute", "minutes", "hour", "hours", "time", "times", "day", "days", "class",
+              "half", "hand"}
+PERCENT_WORDS = {"percent", "%", "శాతం", "పర్సెంట్"}
+METRIC_MIN = 10            # a count-up only earns its place on a real metric: counting to 3 says nothing
+
+
+def metric_at(tokens: list[str], i: int) -> int | None:
+    """A metric worth animating at token i: a number of 10 or more, or any number beside a percent word."""
+    n = _number(tokens[i])
+    if n is None:
+        return None
+    if n >= METRIC_MIN:
+        return n
+    near = tokens[max(0, i - 1):i + 3]
+    return n if any(t in PERCENT_WORDS for t in near) else None
+
+
 def _match(cue: str, tokens: list[str], i: int) -> int:
     """Length in tokens if `cue` matches at i (each cue word may carry up to 3 extra letters: settings/setting)."""
     parts = cue.lower().split()
@@ -43,7 +60,7 @@ def _match(cue: str, tokens: list[str], i: int) -> int:
 
 
 def suggest(words: list, segments: list, lib: dict | None = None, overrides: dict | None = None,
-            glossary: tuple = (), brief: dict | None = None) -> list[dict]:
+            glossary: tuple = (), brief: dict | None = None, plan: dict | None = None) -> list[dict]:
     """Candidate devices with word windows. Each: device, template, family, zone, from_word, to_word, cues, text,
     and a note when something is missing (a brief field) or a rule applies."""
     from reels.plan.inserts import output_times
@@ -52,7 +69,9 @@ def suggest(words: list, segments: list, lib: dict | None = None, overrides: dic
 
     lib = library() if lib is None else lib
     overrides, brief = overrides or {}, brief or {}
-    mode = caption_mode({}, brief.get("speech_language"), brief.get("caption_mode"))
+    # The plan's caption mode wins over the brief's (the same rule the render and the profile use), so the
+    # script guard never disagrees with what the captions will actually show.
+    mode = caption_mode(plan or {}, brief.get("speech_language"), brief.get("caption_mode"))
     latin_script = mode in ("english", "tenglish")
     by_id = {w.id: w for w in words}
     kept = [by_id[wid] for s in segments for wid in s.word_ids if wid in by_id]
@@ -87,6 +106,15 @@ def suggest(words: list, segments: list, lib: dict | None = None, overrides: dic
                 n = _match(cue, tokens, i)
                 if n:
                     found.append((i, i + n - 1, cue))
+        if d.get("needs_metric"):
+            # The number itself is the cue ("50 off", "zero percent fee"); unit words alone are not enough.
+            found = [(i, i, f"metric {metric_at(tokens, i)}") for i in range(len(tokens)) if metric_at(tokens, i) is not None]
+        if name == "chapter_card":
+            # An ordinal is a chapter only as itself and not before a unit: "first two seconds" and "seconds" are
+            # not chapters (the cue's 3-letter tolerance had matched "seconds" to "second").
+            found = [h for h in found if tokens[h[0]] == h[2].split()[0].lower()
+                     and (h[1] + 1 >= len(tokens) or tokens[h[1] + 1] not in UNIT_WORDS)
+                     and (h[0] + 1 >= len(tokens) or _number(tokens[h[0] + 1]) is None)]
         hits_by[name] = sorted(set(found))
 
     chapter_hits = len({ids[i] for i, _, _ in hits_by.get("chapter_card", [])})

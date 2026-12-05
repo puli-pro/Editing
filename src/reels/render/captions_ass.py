@@ -17,6 +17,7 @@ from reels.render.translit import is_telugu, to_tenglish
 # Family names exactly as stored in the font files (see fonts/README.md).
 LATIN_FONT = "Montserrat Thin ExtraBold"
 TELUGU_FONT = "Noto Sans Telugu"
+PUNCH_SCALE = 1.45                      # a reveal's caption size, unless the face leaves less room (run.punch_room)
 SERIF_FONT = "Instrument Serif"          # italic serif for one Latin key word (emphasis_style auto|serif)
 TAG_RED = "#E5322D"                       # warning labels: alert red, the colour viewers already read as "careful"
 BREAK_PAUSE_S = 0.35
@@ -293,7 +294,10 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
         if nxt_start is not None:
             card_end = min(card_end, nxt_start) if nxt_start - card[-1].end < 0.3 else card_end
         style = "Telugu" if any(is_telugu(w.text) for w in card) else "Latin"
-        moment_style = next((st for a, b, st in styles or [] if a - 0.05 <= card[0].start < b), None)
+        hit = next((st for st in styles or [] if st[0] - 0.05 <= card[0].start < st[1]), None)
+        moment_style = hit[2] if hit else None
+        # A punch may carry its own size limit (4th item): the room left under the chin in that moment.
+        punch = round(100 * (hit[3] if hit and len(hit) > 3 else PUNCH_SCALE))
         if moment_style:
             # A moment's type for this card: whisper = smaller, lower case, no accent (the voice drops, so does the
             # type); punch = larger, every word in the accent (the payoff lands on screen too).
@@ -313,11 +317,12 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
                 if style == "Telugu" and not is_telugu(w.text):
                     text = f"{{\\fn{latin_font}}}{text}{{\\fn{telugu_font}}}"
                 parts.append(f"{{\\c{accent_tag}}}{text}{{\\c{white_tag}}}" if moment_style == "punch" else text)
-            size = r"{\fscx84\fscy84\alpha&H30&}" if moment_style == "whisper" else r"{\fscx145\fscy145}"
+            size = r"{\fscx84\fscy84\alpha&H30&}" if moment_style == "whisper" else f"{{\\fscx{punch}\\fscy{punch}}}"
             if moment_style == "punch" and pop:
                 # The pop must land on the punch size: POP's own transform to 100% reset it, so the 1.45x never
                 # showed (found in frame review).
-                size = r"{\fscx128\fscy128\t(0,110,\fscx145\fscy145)}"
+                start = round(punch * 0.88)
+                size = f"{{\\fscx{start}\\fscy{start}\\t(0,110,\\fscx{punch}\\fscy{punch})}}"
             lead = dock(t0) + blur + size
             events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{lead}{' '.join(parts)}")
             continue

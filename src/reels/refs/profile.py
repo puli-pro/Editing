@@ -22,6 +22,7 @@ SIGNALS: dict[str, str] = {
     "question_hook": "the opening asks a question",
     "tutorial_steps": "the speaker walks through steps in an app (open, tap, search, enable)",
     "spoken_levels": "a level or state changes in the words (volume full, battery drains, Wi-Fi off)",
+    "spoken_metric": "a number worth animating is spoken: 10 or more, or a percentage (\"50 off\", \"zero percent fee\")",
     "spoken_actions": "the viewer is asked to like, save, share or comment",
     "follow_ask": "the speaker asks for a follow",
     "brand_names": "two or more names or brands close together",
@@ -138,7 +139,7 @@ def compute(project) -> dict:
         sig[name] = why
 
     # content
-    devices = suggest_devices(words, segments, None, overrides, glossary, brief)
+    devices = suggest_devices(words, segments, None, overrides, glossary, brief, plan)
     names = {}
     for d in devices:
         if d.get("from_word"):
@@ -151,6 +152,8 @@ def compute(project) -> dict:
         on("tutorial_steps", f"{names['ui_demo']} step sequences")
     if names.get("meter_volume") or names.get("meter_battery") or names.get("toggles"):
         on("spoken_levels", ", ".join(k for k in ("meter_volume", "meter_battery", "toggles") if names.get(k)))
+    if names.get("kinetic_number_countup"):
+        on("spoken_metric", next(d["cues"][0] for d in devices if d["device"] == "kinetic_number_countup"))
     if names.get("tap_actions"):
         on("spoken_actions", f"{names['tap_actions']} asks")
     if names.get("follow_profile") or any(d["device"] == "follow_profile" for d in devices):

@@ -1,10 +1,34 @@
 {
+ "caption-alert-tag|caption-dock-on-demo": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "caption-alert-tag|caption-serif-accent-latin": {
   "observed": [
    {
     "at": "6.5s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-alert-tag|colour-real-world-semantics": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
     "source": "ref:creator-edit"
    }
   ],
@@ -23,12 +47,108 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "caption-alert-tag|colour-vignette-flat-light": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "caption-alert-tag|graphics-follow-profile": {
   "observed": [
    {
     "at": "6.5s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-alert-tag|graphics-handle-signature": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-alert-tag|graphics-level-meter": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-alert-tag|graphics-lock-screen-demo": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-alert-tag|graphics-tap-actions": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-alert-tag|graphics-toggle-tiles": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-alert-tag|graphics-ui-demo": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-alert-tag|graphics-waveform-on-sound": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
     "source": "ref:creator-edit"
    }
   ],
@@ -47,12 +167,240 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "caption-alert-tag|hook-word-swap-names": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-alert-tag|structure-bookend": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-alert-tag|structure-breadcrumb": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-alert-tag|structure-chapter-cards": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-alert-tag|structure-recap-checklist": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-alert-tag|transition-blur-into-card": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-alert-tag|transition-flash-into-chapter": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-alert-tag|transition-whip-slide": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-alert-tag|typography-condensed-display": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-alert-tag|typography-type-roles": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-dock-on-demo|caption-serif-accent-latin": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-dock-on-demo|colour-real-world-semantics": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "caption-dock-on-demo|colour-theme-from-footage": {
   "observed": [
    {
     "at": "16.5s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-dock-on-demo|colour-vignette-flat-light": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-dock-on-demo|graphics-follow-profile": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-dock-on-demo|graphics-handle-signature": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-dock-on-demo|graphics-level-meter": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-dock-on-demo|graphics-lock-screen-demo": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-dock-on-demo|graphics-tap-actions": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-dock-on-demo|graphics-toggle-tiles": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
     "source": "ref:creator-edit"
    }
   ],
@@ -89,6 +437,126 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "caption-dock-on-demo|hook-number-promise-header": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-dock-on-demo|hook-word-swap-names": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-dock-on-demo|structure-bookend": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-dock-on-demo|structure-breadcrumb": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-dock-on-demo|structure-chapter-cards": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-dock-on-demo|structure-recap-checklist": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-dock-on-demo|transition-blur-into-card": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-dock-on-demo|transition-flash-into-chapter": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-dock-on-demo|transition-whip-slide": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-dock-on-demo|typography-condensed-display": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "caption-dock-on-demo|typography-type-roles": {
   "observed": [
    {
@@ -96,6 +564,42 @@
     "reason": "on screen at the same moment",
     "relation": "same moment",
     "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-key-word-only|hook-floating-cards-around-head": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:santosh-after"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-key-word-only|hook-uncut-opening-with-word-cards": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:santosh-after"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-key-word-only|pacing-change-every-hold-limit": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:santosh-after"
    }
   ],
   "rated_bad": 0,
@@ -113,12 +617,36 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "caption-serif-accent-latin|colour-real-world-semantics": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "caption-serif-accent-latin|colour-theme-from-footage": {
   "observed": [
    {
     "at": "7.3s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-serif-accent-latin|colour-vignette-flat-light": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
     "source": "ref:creator-edit"
    }
   ],
@@ -137,12 +665,60 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "caption-serif-accent-latin|graphics-handle-signature": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-serif-accent-latin|graphics-level-meter": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-serif-accent-latin|graphics-lock-screen-demo": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "caption-serif-accent-latin|graphics-tap-actions": {
   "observed": [
    {
     "at": "45.6s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-serif-accent-latin|graphics-toggle-tiles": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
     "source": "ref:creator-edit"
    }
   ],
@@ -161,12 +737,60 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "caption-serif-accent-latin|graphics-waveform-on-sound": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "caption-serif-accent-latin|hook-number-promise-header": {
   "observed": [
    {
     "at": "7.3s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-serif-accent-latin|hook-word-swap-names": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-serif-accent-latin|structure-bookend": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-serif-accent-latin|structure-breadcrumb": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
     "source": "ref:creator-edit"
    }
   ],
@@ -185,12 +809,72 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "caption-serif-accent-latin|structure-recap-checklist": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-serif-accent-latin|transition-blur-into-card": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-serif-accent-latin|transition-flash-into-chapter": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "caption-serif-accent-latin|transition-whip-slide": {
   "observed": [
    {
     "at": "45.6s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-serif-accent-latin|typography-condensed-display": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "caption-serif-accent-latin|typography-type-roles": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
     "source": "ref:creator-edit"
    }
   ],
@@ -341,6 +1025,42 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "colour-real-world-semantics|colour-vignette-flat-light": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-real-world-semantics|graphics-follow-profile": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-real-world-semantics|graphics-handle-signature": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "colour-real-world-semantics|graphics-level-meter": {
   "observed": [
    {
@@ -353,6 +1073,30 @@
     "at": "33s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-real-world-semantics|graphics-lock-screen-demo": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-real-world-semantics|graphics-tap-actions": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
     "source": "ref:creator-edit"
    }
   ],
@@ -383,6 +1127,54 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "colour-real-world-semantics|graphics-waveform-on-sound": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-real-world-semantics|hook-number-promise-header": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-real-world-semantics|hook-word-swap-names": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-real-world-semantics|structure-bookend": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "colour-real-world-semantics|structure-breadcrumb": {
   "observed": [
    {
@@ -401,6 +1193,78 @@
     "at": "44s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-real-world-semantics|structure-recap-checklist": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-real-world-semantics|transition-blur-into-card": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-real-world-semantics|transition-flash-into-chapter": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-real-world-semantics|transition-whip-slide": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-real-world-semantics|typography-condensed-display": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-real-world-semantics|typography-type-roles": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
     "source": "ref:creator-edit"
    }
   ],
@@ -443,6 +1307,30 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "colour-theme-from-footage|graphics-level-meter": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-theme-from-footage|graphics-lock-screen-demo": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "colour-theme-from-footage|graphics-spec-chip": {
   "observed": [
    {
@@ -450,6 +1338,18 @@
     "reason": "on screen at the same moment",
     "relation": "same moment",
     "source": "ref:santosh-chips"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-theme-from-footage|graphics-tap-actions": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
    }
   ],
   "rated_bad": 0,
@@ -485,6 +1385,18 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "colour-theme-from-footage|graphics-waveform-on-sound": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "colour-theme-from-footage|hook-flash-word-card": {
   "observed": [
    {
@@ -503,6 +1415,18 @@
     "at": "7.3s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-theme-from-footage|hook-word-swap-names": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
     "source": "ref:creator-edit"
    }
   ],
@@ -533,6 +1457,18 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "colour-theme-from-footage|structure-chapter-cards": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "colour-theme-from-footage|structure-claim-cutaway": {
   "observed": [
    {
@@ -540,6 +1476,66 @@
     "reason": "on screen at the same moment",
     "relation": "same moment",
     "source": "ref:santosh-chips"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-theme-from-footage|structure-recap-checklist": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-theme-from-footage|transition-blur-into-card": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-theme-from-footage|transition-flash-into-chapter": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-theme-from-footage|transition-whip-slide": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-theme-from-footage|typography-condensed-display": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
    }
   ],
   "rated_bad": 0,
@@ -587,6 +1583,66 @@
     "at": "11s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-vignette-flat-light|graphics-lock-screen-demo": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-vignette-flat-light|graphics-tap-actions": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-vignette-flat-light|graphics-toggle-tiles": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-vignette-flat-light|graphics-ui-demo": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-vignette-flat-light|graphics-waveform-on-sound": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
     "source": "ref:creator-edit"
    }
   ],
@@ -653,12 +1709,48 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "colour-vignette-flat-light|structure-recap-checklist": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "colour-vignette-flat-light|transition-blur-into-card": {
   "observed": [
    {
     "at": "10s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-vignette-flat-light|transition-flash-into-chapter": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "colour-vignette-flat-light|transition-whip-slide": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
     "source": "ref:creator-edit"
    }
   ],
@@ -725,6 +1817,18 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "graphics-follow-profile|graphics-lock-screen-demo": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "graphics-follow-profile|graphics-tap-actions": {
   "observed": [
    {
@@ -737,12 +1841,60 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "graphics-follow-profile|graphics-toggle-tiles": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-follow-profile|graphics-ui-demo": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-follow-profile|graphics-waveform-on-sound": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "graphics-follow-profile|hook-number-promise-header": {
   "observed": [
    {
     "at": "7.3s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-follow-profile|hook-word-swap-names": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
     "source": "ref:creator-edit"
    }
   ],
@@ -785,12 +1937,48 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "graphics-follow-profile|structure-recap-checklist": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "graphics-follow-profile|transition-blur-into-card": {
   "observed": [
    {
     "at": "10s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-follow-profile|transition-flash-into-chapter": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-follow-profile|transition-whip-slide": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
     "source": "ref:creator-edit"
    }
   ],
@@ -827,6 +2015,66 @@
     "at": "11s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-handle-signature|graphics-lock-screen-demo": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-handle-signature|graphics-tap-actions": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-handle-signature|graphics-toggle-tiles": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-handle-signature|graphics-ui-demo": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-handle-signature|graphics-waveform-on-sound": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
     "source": "ref:creator-edit"
    }
   ],
@@ -893,12 +2141,48 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "graphics-handle-signature|structure-recap-checklist": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "graphics-handle-signature|transition-blur-into-card": {
   "observed": [
    {
     "at": "10s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-handle-signature|transition-flash-into-chapter": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-handle-signature|transition-whip-slide": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
     "source": "ref:creator-edit"
    }
   ],
@@ -929,6 +2213,42 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "graphics-level-meter|graphics-lock-screen-demo": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-level-meter|graphics-tap-actions": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-level-meter|graphics-toggle-tiles": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "graphics-level-meter|graphics-ui-demo": {
   "observed": [
    {
@@ -941,12 +2261,48 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "graphics-level-meter|graphics-waveform-on-sound": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "graphics-level-meter|hook-number-promise-header": {
   "observed": [
    {
     "at": "10s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-level-meter|hook-word-swap-names": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-level-meter|structure-bookend": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
     "source": "ref:creator-edit"
    }
   ],
@@ -977,12 +2333,48 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "graphics-level-meter|structure-recap-checklist": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "graphics-level-meter|transition-blur-into-card": {
   "observed": [
    {
     "at": "10s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-level-meter|transition-flash-into-chapter": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-level-meter|transition-whip-slide": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
     "source": "ref:creator-edit"
    }
   ],
@@ -1001,12 +2393,120 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "graphics-level-meter|typography-type-roles": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-lock-screen-demo|graphics-tap-actions": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-lock-screen-demo|graphics-toggle-tiles": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "graphics-lock-screen-demo|graphics-ui-demo": {
   "observed": [
    {
     "at": "53s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-lock-screen-demo|graphics-waveform-on-sound": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-lock-screen-demo|hook-number-promise-header": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-lock-screen-demo|hook-word-swap-names": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-lock-screen-demo|structure-bookend": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-lock-screen-demo|structure-breadcrumb": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-lock-screen-demo|structure-chapter-cards": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
     "source": "ref:creator-edit"
    }
   ],
@@ -1025,6 +2525,78 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "graphics-lock-screen-demo|transition-blur-into-card": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-lock-screen-demo|transition-flash-into-chapter": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-lock-screen-demo|transition-whip-slide": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-lock-screen-demo|typography-condensed-display": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-lock-screen-demo|typography-type-roles": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-spec-chip|hook-flash-word-card": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:santosh-chips"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "graphics-spec-chip|structure-claim-cutaway": {
   "observed": [
    {
@@ -1032,6 +2604,18 @@
     "reason": "on screen at the same moment",
     "relation": "same moment",
     "source": "ref:santosh-chips"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-tap-actions|graphics-toggle-tiles": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
    }
   ],
   "rated_bad": 0,
@@ -1049,12 +2633,60 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "graphics-tap-actions|graphics-waveform-on-sound": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "graphics-tap-actions|hook-number-promise-header": {
   "observed": [
    {
     "at": "56s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-tap-actions|hook-word-swap-names": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-tap-actions|structure-bookend": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-tap-actions|structure-breadcrumb": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
     "source": "ref:creator-edit"
    }
   ],
@@ -1085,6 +2717,18 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "graphics-tap-actions|transition-blur-into-card": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "graphics-tap-actions|transition-flash-into-chapter": {
   "observed": [
    {
@@ -1109,12 +2753,96 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "graphics-tap-actions|typography-condensed-display": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-tap-actions|typography-type-roles": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "graphics-toggle-tiles|graphics-ui-demo": {
   "observed": [
    {
     "at": "40s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-toggle-tiles|graphics-waveform-on-sound": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-toggle-tiles|hook-number-promise-header": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-toggle-tiles|hook-word-swap-names": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-toggle-tiles|structure-bookend": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-toggle-tiles|structure-breadcrumb": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
     "source": "ref:creator-edit"
    }
   ],
@@ -1133,12 +2861,120 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "graphics-toggle-tiles|structure-recap-checklist": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-toggle-tiles|transition-blur-into-card": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-toggle-tiles|transition-flash-into-chapter": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-toggle-tiles|transition-whip-slide": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-toggle-tiles|typography-condensed-display": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-toggle-tiles|typography-type-roles": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "graphics-ui-demo|graphics-waveform-on-sound": {
   "observed": [
    {
     "at": "25.5s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-ui-demo|hook-number-promise-header": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-ui-demo|hook-word-swap-names": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-ui-demo|structure-bookend": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
     "source": "ref:creator-edit"
    }
   ],
@@ -1157,12 +2993,36 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "graphics-ui-demo|structure-chapter-cards": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "graphics-ui-demo|structure-recap-checklist": {
   "observed": [
    {
     "at": "53s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-ui-demo|transition-blur-into-card": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
     "source": "ref:creator-edit"
    }
   ],
@@ -1193,12 +3053,144 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "graphics-ui-demo|typography-condensed-display": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "graphics-ui-demo|typography-type-roles": {
   "observed": [
    {
     "at": "16s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-waveform-on-sound|hook-number-promise-header": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-waveform-on-sound|hook-word-swap-names": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-waveform-on-sound|structure-bookend": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-waveform-on-sound|structure-breadcrumb": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-waveform-on-sound|structure-chapter-cards": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-waveform-on-sound|structure-recap-checklist": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-waveform-on-sound|transition-blur-into-card": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-waveform-on-sound|transition-flash-into-chapter": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-waveform-on-sound|transition-whip-slide": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "graphics-waveform-on-sound|typography-condensed-display": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
     "source": "ref:creator-edit"
    }
   ],
@@ -1236,6 +3228,18 @@
     "reason": "on screen at the same moment",
     "relation": "same moment",
     "source": "ref:santosh-claude"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "hook-flash-word-card|structure-claim-cutaway": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:santosh-chips"
    }
   ],
   "rated_bad": 0,
@@ -1373,6 +3377,30 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "hook-number-promise-header|transition-flash-into-chapter": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "hook-number-promise-header|transition-whip-slide": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "hook-number-promise-header|typography-condensed-display": {
   "observed": [
    {
@@ -1416,6 +3444,90 @@
     "reason": "on screen at the same moment",
     "relation": "same moment",
     "source": "ref:santosh-after"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "hook-word-swap-names|structure-bookend": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "hook-word-swap-names|structure-breadcrumb": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "hook-word-swap-names|structure-chapter-cards": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "hook-word-swap-names|structure-recap-checklist": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "hook-word-swap-names|transition-blur-into-card": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "hook-word-swap-names|transition-flash-into-chapter": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "hook-word-swap-names|transition-whip-slide": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
    }
   ],
   "rated_bad": 0,
@@ -1469,12 +3581,72 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "structure-bookend|structure-chapter-cards": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "structure-bookend|structure-recap-checklist": {
   "observed": [
    {
     "at": "54s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "structure-bookend|transition-blur-into-card": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "structure-bookend|transition-flash-into-chapter": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "structure-bookend|transition-whip-slide": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "structure-bookend|typography-condensed-display": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
     "source": "ref:creator-edit"
    }
   ],
@@ -1511,12 +3683,60 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "structure-breadcrumb|structure-recap-checklist": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "structure-breadcrumb|transition-blur-into-card": {
   "observed": [
    {
     "at": "11.3s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "structure-breadcrumb|transition-flash-into-chapter": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "structure-breadcrumb|transition-whip-slide": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "structure-breadcrumb|typography-condensed-display": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
     "source": "ref:creator-edit"
    }
   ],
@@ -1535,6 +3755,18 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "structure-chapter-cards|structure-recap-checklist": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "structure-chapter-cards|transition-blur-into-card": {
   "observed": [
    {
@@ -1547,6 +3779,18 @@
     "at": "10s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "structure-chapter-cards|transition-flash-into-chapter": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
     "source": "ref:creator-edit"
    }
   ],
@@ -1577,12 +3821,180 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "structure-chapter-cards|typography-type-roles": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "structure-recap-checklist|transition-blur-into-card": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "structure-recap-checklist|transition-flash-into-chapter": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "structure-recap-checklist|transition-whip-slide": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "structure-recap-checklist|typography-condensed-display": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "structure-recap-checklist|typography-type-roles": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "transition-blur-into-card|transition-flash-into-chapter": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "transition-blur-into-card|transition-whip-slide": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "transition-blur-into-card|typography-condensed-display": {
   "observed": [
    {
     "at": "10s",
     "reason": "on screen at the same moment",
     "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "transition-blur-into-card|typography-type-roles": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "transition-flash-into-chapter|transition-whip-slide": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "transition-flash-into-chapter|typography-condensed-display": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "transition-flash-into-chapter|typography-type-roles": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "transition-whip-slide|typography-condensed-display": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "transition-whip-slide|typography-type-roles": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
     "source": "ref:creator-edit"
    }
   ],

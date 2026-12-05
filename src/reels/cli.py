@@ -438,7 +438,7 @@ def _devices(args: argparse.Namespace) -> int:
     lib = library()
     plan = _json.loads(project.plan_path.read_text(encoding="utf-8"))
     cands = suggest(load_words(project), result.segments, lib, overrides_map(plan), _glossary(project),
-                    project.brief())
+                    project.brief(), plan)
     lines = [f"# Device suggestions: {args.slug}", "",
              "What the words earn. Choose few (one device on screen at a time, one per idea), fill `data` with word IDs,",
              "and add them to edit_plan.json `inserts` as {id, template, data, from_word, to_word, reason}.",

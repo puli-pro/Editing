@@ -17,7 +17,7 @@
   verify: ["text rises cleanly off the face", "no clipping at the top safe-zone edge"]
   evidence:
     - {source: "user:2026-12-04", kind: user, confidence: 0.7, note: "core kinetic text vocabulary"}
-    - {source: "research:instagram-reels-analysis", kind: research, confidence: 0.65, note: "calm editorial rise on story beats"}
+    - {source: "user:2026-12-04 instagram-reels-analysis (not in repo)", kind: user, confidence: 0.5, note: "calm editorial rise on story beats"}
   status: built
 
 - id: text-anim-blur-in
@@ -32,7 +32,7 @@
   verify: ["text resolves crisp before the beat ends", "readable contrast behind the blurred reveal"]
   evidence:
     - {source: "user:2026-12-04", kind: user, confidence: 0.7, note: "core kinetic text vocabulary"}
-    - {source: "research:instagram-reels-analysis", kind: research, confidence: 0.65, note: "optical de-blur on reveal cards"}
+    - {source: "user:2026-12-04 instagram-reels-analysis (not in repo)", kind: user, confidence: 0.5, note: "optical de-blur on reveal cards"}
   status: built
 
 - id: text-anim-tracking-expand
@@ -49,7 +49,7 @@
   verify: ["Latin script only", "expanded line stays inside the 940 px safe width"]
   evidence:
     - {source: "user:2026-12-04", kind: user, confidence: 0.7, note: "core kinetic text vocabulary; latin_only"}
-    - {source: "research:instagram-reels-analysis", kind: research, confidence: 0.7, note: "tracked uppercase keywords in Show and Tell reels"}
+    - {source: "user:2026-12-04 instagram-reels-analysis (not in repo)", kind: user, confidence: 0.7, note: "tracked uppercase keywords in Show and Tell reels"}
   status: built
 
 - id: text-anim-split-reveal
@@ -64,7 +64,7 @@
   verify: ["wipe completes cleanly within 0.5 s", "Telugu conjuncts stay unbroken"]
   evidence:
     - {source: "user:2026-12-04", kind: user, confidence: 0.7, note: "core kinetic text vocabulary"}
-    - {source: "research:instagram-reels-analysis", kind: research, confidence: 0.6, note: "clean masked reveal on contrast/turn beats"}
+    - {source: "user:2026-12-04 instagram-reels-analysis (not in repo)", kind: user, confidence: 0.6, note: "clean masked reveal on contrast/turn beats"}
   status: built
 
 - id: text-anim-marker-highlight
@@ -79,7 +79,7 @@
   verify: ["accent bar sweeps on the target word", "ink text meets 4.5:1 contrast on the accent fill"]
   evidence:
     - {source: "user:2026-12-04", kind: user, confidence: 0.7, note: "core kinetic text vocabulary"}
-    - {source: "research:instagram-reels-analysis", kind: research, confidence: 0.7, note: "pill/highlighter accent behind key claim"}
+    - {source: "user:2026-12-04 instagram-reels-analysis (not in repo)", kind: user, confidence: 0.7, note: "pill/highlighter accent behind key claim"}
   status: built
 
 - id: text-anim-word-stagger
@@ -94,7 +94,7 @@
   verify: ["each word lands on its spoken beat", "no word wraps awkwardly off the safe zone"]
   evidence:
     - {source: "user:2026-12-04", kind: user, confidence: 0.7, note: "core kinetic text vocabulary"}
-    - {source: "research:instagram-reels-analysis", kind: research, confidence: 0.7, note: "staggered multi-word punch phrases"}
+    - {source: "user:2026-12-04 instagram-reels-analysis (not in repo)", kind: user, confidence: 0.7, note: "staggered multi-word punch phrases"}
   status: built
 
 - id: text-anim-number-count-up
@@ -103,13 +103,13 @@
   character: {energy: 2, attention: primary, register: [informational, playful]}
   name: Number Count-up kinetic text
   summary: Smooth CSS integer counter rolling up to a spoken metric or count with unit label.
-  signals: {any: [number_in_hook, spoken_levels, list_content, goal_sales]}
+  signals: {all: [spoken_metric]}          # counting to 3 says nothing (Phase 13 review: it fired on "3 settings")
   cost: 1
   apply: {insert_template: kinetic-text, insert_effect: number-count-up}
   verify: ["target number matches what is spoken", "counter settles before the insert exits"]
   evidence:
     - {source: "user:2026-12-04", kind: user, confidence: 0.7, note: "core kinetic text vocabulary"}
-    - {source: "research:instagram-reels-analysis", kind: research, confidence: 0.75, note: "DgPn5P_NuNd animated stat lockups (6+ years, 1550+)"}
+    - {source: "user:2026-12-04 instagram-reels-analysis (not in repo)", kind: user, confidence: 0.5, note: "DgPn5P_NuNd animated stat lockups (6+ years, 1550+)"}
   status: built
 
 - id: text-anim-typewriter
@@ -126,7 +126,7 @@
   verify: ["Latin script only", "typing finishes at least 0.2 s before exit"]
   evidence:
     - {source: "user:2026-12-04", kind: user, confidence: 0.7, note: "core kinetic text vocabulary; latin_only"}
-    - {source: "research:instagram-reels-analysis", kind: research, confidence: 0.7, note: "prompt typing in Show and Tell demos"}
+    - {source: "user:2026-12-04 instagram-reels-analysis (not in repo)", kind: user, confidence: 0.7, note: "prompt typing in Show and Tell demos"}
   status: built
 
 # === 12 Candidate Animations (excluded from default selection until implemented) ===================================

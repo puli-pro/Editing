@@ -1,0 +1,1 @@
+{"at": "2026-12-05T19:16:01", "slug": "video-2", "source": "review", "good": ["caption-dock-on-demo"], "bad": [], "recipe": null, "note": "frame-qa: docked captions between breadcrumb and panel; cursor covered a label (template fixed)", "pairs_rated": 0}

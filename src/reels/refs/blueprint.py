@@ -47,7 +47,7 @@ def build(project, items: list[dict], recipe: dict, recipes: list[dict]) -> dict
     _, result, _, _ = load_and_validate(project)
     plan = json.loads(project.plan_path.read_text(encoding="utf-8"))
     words, overrides, glossary = load_words(project), overrides_map(plan), _glossary(project)
-    devices = suggest_devices(words, result.segments, None, overrides, glossary, project.brief())
+    devices = suggest_devices(words, result.segments, None, overrides, glossary, project.brief(), plan)
     moments = suggest_moments(words, result.segments, None, overrides, glossary)
     by_id = {t["id"]: t for t in items}
     direction, signals = recipe.get("direction") or {}, recipe.get("signals") or {}

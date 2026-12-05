@@ -185,6 +185,7 @@ def build_insert(slug: str, insert_id: str, template: str | None = None, text: s
     project = Project.open(slug)
     entry = plan_entry(project, insert_id)
     template = template or entry.get("template") or "follow-cta"
+    text_given = text is not None or bool(entry.get("text"))
     text = text if text is not None else str(entry.get("text") or "FOLLOW")
     data = {**(entry.get("data") or {}), **(data or {})}
     src = repo / "hyperframes" / "templates" / template / "index.html"
@@ -219,7 +220,8 @@ def build_insert(slug: str, insert_id: str, template: str | None = None, text: s
 
         brief = project.brief()
         data.setdefault("handle", brief.get("handle") or "")
-        if meta["builder"] in ("title-header", "kinetic-text"):
+        # Only text that was actually given: the follow chip's "FOLLOW" default once filled an empty kinetic text.
+        if meta["builder"] in ("title-header", "kinetic-text") and text_given:
             data.setdefault("text", text)
         if emph and meta["builder"] == "kinetic-text":
             data.setdefault("emph", emph)

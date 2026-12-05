@@ -114,8 +114,14 @@ ui_demo:
   template: ui-steps
   zone: full
   intent: "Show the steps instead of saying them: a UI panel on the theme surface, a cursor doing each step"
+  # Any app walkthrough, not only Settings: the first set came from one Settings video and called a payment-app
+  # tutorial a "story" (Video_2 test). Generic action verbs and UI nouns, matched on the viewer's text (loanwords
+  # recovered from Telugu script), so they work in English, Telugu and Tenglish speech.
   cues: ["settings", "open", "click", "tap", "search", "enable", "disable", "toggle", "turn on", "turn off",
-         "accessibility", "menu", "option", "సెట్టింగ్స్", "ఓపెన్", "క్లిక్", "సెర్చ్", "ఎనేబుల్", "ఆన్", "ఆఫ్"]
+         "accessibility", "menu", "option", "options", "download", "install", "select", "choose", "enter", "type",
+         "fill", "submit", "pay", "payment", "button", "next", "continue", "login", "sign up", "scan", "upload",
+         "details", "amount", "code", "apply", "store", "app",
+         "సెట్టింగ్స్", "ఓపెన్", "క్లిక్", "సెర్చ్", "ఎనేబుల్", "ఆన్", "ఆఫ్", "డౌన్లోడ్", "సెలెక్ట్", "ఎంటర్"]
   min_hits: 3                            # a demo needs a sequence of steps close together
   window_s: 9
   captions: dock                         # the running captions become the panel's heading
@@ -204,7 +210,8 @@ kinetic_word_stagger:
   effect: word-stagger
   zone: above-head
   intent: "Word-by-word pop paced to spoken emphasis"
-  cues: ["one", "two", "three", "steps", "things", "tools", "ఒకటి", "రెండు", "మూడు"]
+  # Not number words: those belong to chapter cards and the count-up (they collided on the same words).
+  cues: ["steps", "things", "tools", "tips", "rules", "habits", "mistakes", "reasons"]
   data: {effect: word-stagger, words: "[{text, at: w_id}]", emph: "optional key word"}
   rules: "Splits on spaces only (Telugu-safe). Keep phrases to 2-5 words."
 
@@ -214,8 +221,8 @@ kinetic_number_countup:
   effect: number-count-up
   zone: above-head
   intent: "Animate a spoken metric or count smoothly up to its target on the beat"
-  cues: ["percent", "%", "times", "years", "days", "users", "views", "seconds", "million", "లక్ష", "కోటి", "శాతం"]
-  needs_number: true
+  cues: []                               # the metric itself triggers it (needs_metric)
+  needs_metric: true                     # a number of 10 or more, or a number beside "percent"; never "3 settings"
   data: {effect: number-count-up, from: 0, to: "target int", suffix: "+ or %", label: "short unit", at: "w_id"}
   rules: "Only when a concrete number or percentage is spoken."
 

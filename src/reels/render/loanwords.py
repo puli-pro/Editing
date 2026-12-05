@@ -38,6 +38,8 @@ skin smart software sound speaker speed start status step steps storage story st
 subscribe support switch system tab table team tech test third time tip tips today tool tools
 touch trick tricks type update upload use useful user video videos view views voice volume
 wallpaper watch wifi window work youtube zoom
+amount cashback complete convenience coupon credit debit details discount fee fees install instant interest
+loan percent process rent select store transfer tuition upi wallet zero situation situations
 """.split()
 
 SHORT_SKELETON = 2       # skeletons this short need a close spelling match
@@ -61,6 +63,8 @@ def _norm_latin(s: str) -> str:
                  ("kh", "k"), ("gh", "g")):
         s = s.replace(a, b)
     s = re.sub(r"c(?=[eiy])", "s", s)
+    # A soft g (emergency, charger, page) is a "j" in Telugu speech (ఎమర్జెన్సీ); before i it varies, so only e/y.
+    s = re.sub(r"g(?=[ey])", "j", s)
     s = s.replace("c", "k")
     s = re.sub(r"ow$", "o", s)
     return s
@@ -85,7 +89,7 @@ def _index(extra: tuple[str, ...]) -> dict[str, list[str]]:
 
 
 # Telugu case endings that attach to a loanword: డిస్ప్లేని = display + ని.
-SUFFIXES = ("ల్లో", "లో", "ని", "ను", "కి", "కు", "తో", "గా")
+SUFFIXES = ("ల్లో", "లో", "ని", "ను", "కి", "కు", "తో", "గా", "లు")   # లు: plural (వ్యాలెట్లు = wallets)
 
 
 def _even(s: str) -> str:
@@ -95,6 +99,8 @@ def _even(s: str) -> str:
         s = s.replace(x, y)
     # Telugu writes the English "a" after a consonant as ్యా (బ్యాటరీ battery, బ్యాక్ back).
     s = re.sub(r"(?<=[bcdfgjklmnpstvz])ya", "a", s)
+    # A word-initial English "a" is written యా (యాప్ app, యాడ్ ad), like ^yu for "u" (యూస్ఫుల్ useful).
+    s = re.sub(r"^ya", "a", s)
     return re.sub(r"^yu", "u", s)
 
 
@@ -119,14 +125,28 @@ def to_english(word: str, glossary: tuple[str, ...] = ()) -> str | None:
 
 def _match(word: str, glossary: tuple[str, ...]) -> str | None:
     latin = to_tenglish(word)
+    # Telugu adds a short "u" to English words that end in a consonant (కార్డు card, బ్యాంకు bank). On a
+    # long skeleton (3+ consonants) that ending is the English consonant ending, not a native word: native words
+    # this long that end in ు are rare, and the short ones (మీకు) keep their protection below.
+    # The added u follows a consonant cluster (ర్డు, ంకు, స్సు); after a single consonant (తెలుసు "know") the
+    # word is native: the first version of this rule turned తెలుసు into "tools".
+    epenthetic = (word.endswith("ు") and len(word) >= 4 and word[-3] in (VIRAMA, "ం")
+                  and len(skeleton(latin).replace("V", "")) >= 3)
+    if epenthetic:
+        latin = re.sub(r"u$", "", latin)
     key = skeleton(latin)
     candidates = _index(tuple(glossary)).get(key)
     if not candidates:
         return None
+    if word.endswith(VIRAMA) or epenthetic:
+        # A consonant ending in Telugu is a consonant ending in English: స్టోర్ is "store", never "story".
+        candidates = [c for c in candidates if _norm_latin(c)[-1:] not in tuple("aiouy")]
+        if not candidates:
+            return None
     # Native Telugu words end in a vowel (మీకు); an English word ending in a consonant is written
     # with a virama (మైక్ = mic). So a vowel-ending Telugu word never maps to a consonant-ending
     # English word. Without this, మీకు ("to you") became "mic".
-    if not word.endswith(VIRAMA):
+    if not word.endswith(VIRAMA) and not epenthetic:
         if word[-1] not in LONG_FINAL:
             return None
         candidates = [c for c in candidates if _norm_latin(c)[-1:] in tuple("aeiouy")]  # "follow" ends in a vowel sound

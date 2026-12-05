@@ -336,6 +336,34 @@ Not done: no reel rendered with behind text (no video this phase, as asked); the
 Found while building: the cover first picked a frame with an open mouth (faces are sampled 3x a second; the mouth now has to stay closed across neighbouring samples) and set text over the hair (now placed from the face box, above the head or below the chin, with a fade behind the words).
 Not done: your own golden clips (clean, retake-heavy, noisy) are still not recorded, so the golden set uses the test copy and your first reel.
 
+## Phase 13b: whole-pipeline test on a second real clip (Video_2, 2026-12-05)
+
+The creator asked for the entire pipeline to run on `projects/my-first-reel/raw/Video_2.mp4` (51.7 s, same speaker,
+teal shirt, a credit-card-to-bank-transfer tutorial in Telugu-English with a music bed), as its own project
+`video-2`. Every stage ran: ingest, look, profile, recipe, devices, moments, blueprint, plan, techniques check,
+inserts (UI demo card, ₹50 count-up), draft render, QA with fixes, frame-qa review and rating.
+
+### Found and fixed (all generalisation gaps the first clip could not show)
+| Stage | Problem on Video_2 | Fix |
+|---|---|---|
+| Captions / loanwords | "స్టోర్" (Play Store) read as "story"; card, bank, app, transfer, credit, emergency, wallets missed | consonant ending never maps to a vowel ending; Telugu's added "u" after a cluster (కార్డు, బ్యాంకు) is an English consonant ending; soft g = j; word-initial యా = "a"; plural లు; money/app vocabulary. Native guards kept (మీకు, అది, తెలుసు, యాభై) |
+| Devices / profile | an app tutorial was called a "story" with no steps (cues came from one Settings video) | generic app-action cues (download, select, enter, pay, store, app, details, code...) |
+| Devices | count-up suggested for "3 settings", "three times", "two seconds"; "seconds" and "first two seconds" became chapter cards; word-stagger shared number cues with chapters | `spoken_metric` (10 or more, or a percentage) gates the count-up; ordinals must stand alone and not precede a unit; word-stagger cues without numbers |
+| Devices | the script guard read the brief's caption mode, not the plan's | the plan's mode wins (same rule as render and profile) |
+| Validation | a UI demo card (3-9 s by design) warned at 2.5 s | docked-caption cards may run 9 s |
+| Techniques check | core slow push "never used" under editorial (no preset push) | `or_plan`: a segment `push` counts |
+| Techniques | a demo card's lead-in whoosh was not earned by tutorials | whoosh signals include `tutorial_steps` |
+| Relations | predicted "-1.00" between invisible craft (a length rule) and a camera push; techniques an editor used in one reel had no relation | no predictions for invisible craft, emotion only between registered techniques; "same reel" observed relations |
+| QA (FAIL) | reveal captions at 1.45x grew into the chin of a speaker sitting low | punch size limited to the room under the chin in that moment (`run.punch_room`) |
+| Frame review | every demo row showed a gear icon; the cursor covered the row label | money/app icons (card, bank, wallet, rupee, school, home, bill, gift); taps land before the chevron |
+| Kinetic text | an empty kinetic insert rendered "FOLLOW" | text is only passed when given |
+
+### Result
+QA PASS (loudness -14.0 LUFS, 74 caption cards in the safe zone, no caption or insert on a face, 4 sounds within a
+frame, longest hold 5.6 s); frame-qa verdict "ship"; review rating recorded (`caption-dock-on-demo` good).
+Not done: caption fixes for misheard words are proposed in `projects/video-2/plan.md`, not applied (only the creator
+confirms caption fixes); the draft is not approved (only the creator runs `reels approve`).
+
 ## Phase 13: Kinetic text animations and script safety (2026-12-04)
 
 ### Built

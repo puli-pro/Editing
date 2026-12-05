@@ -81,7 +81,7 @@ class DeviceAndProfileScriptTests(unittest.TestCase):
             Word("w_0001", "type", 0.2, 0.5, 1, "s", "s"),
             Word("w_0002", "prompt", 0.6, 0.9, 1, "s", "s"),
             Word("w_0003", "here", 1.0, 1.3, 1, "s", "s"),
-            Word("w_0004", "3", 1.5, 1.7, 1, "s", "s"),
+            Word("w_0004", "15", 1.5, 1.7, 1, "s", "s"),          # a real metric (counting to 3 no longer earns one)
             Word("w_0005", "years", 1.8, 2.2, 1, "s", "s"),
         ]
         seg = [Resolved("a", "s", 0.0, 2.5, 1.0, None, [w.id for w in words], "", "", 1)]

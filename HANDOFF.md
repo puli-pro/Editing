@@ -135,6 +135,7 @@ Not in Git: `projects/*` except `_template`, `refs/*/` media, `models/`, `.cache
 |---|---|---|
 | `my-first-reel` | The creator's real clip + `raw/My_Editing_ideas_on_original_video.mp4` (their own hand edit) | 41 confirmed caption fixes; not approved; no renders kept |
 | `preset-test` | A copy of the creator's clip used for demos | Director-pass plan; `director-demo.mp4` is the only rendered video kept; insert files were removed (rebuild with `reels insert` before a render) |
+| `video-2` | Second real clip (credit card to bank transfer tutorial, 49.6 s cut), whole-pipeline test 2026-12-05 | QA PASS, frame-qa "ship"; caption fixes proposed in plan.md, not applied; not approved |
 | `real-nasa`, `real-portrait`, `demo-synthetic`, `demo-telugu`, `tight-test` | Test footage (NASA public domain, synthetic) | Raw only |
 
 References in `refs/`: `santosh-after`, `santosh-chips`, `santosh-claude` (the creative reference's examples),

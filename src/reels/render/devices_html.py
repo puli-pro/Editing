@@ -244,7 +244,11 @@ def chapter_card(data: dict, at: Resolver, total: float, theme: dict) -> dict:
 
 # --- ui steps: a themed card with a UI panel; a cursor performs each spoken step -------------------------------------
 
-ROW_ICONS = [("wi-fi", "wifi"), ("wifi", "wifi"), ("bluetooth", "bluetooth"), ("display", "display"),
+ROW_ICONS = [("credit", "card"), ("card", "card"), ("debit", "card"), ("bank", "bank"), ("wallet", "wallet"),
+             ("pay", "rupee"), ("money", "rupee"), ("fee", "rupee"), ("amount", "rupee"), ("transfer", "rupee"),
+             ("tuition", "school"), ("school", "school"), ("rent", "home"), ("home", "home"), ("bill", "bill"),
+             ("receipt", "bill"), ("offer", "gift"), ("reward", "gift"), ("coupon", "gift"),
+             ("wi-fi", "wifi"), ("wifi", "wifi"), ("bluetooth", "bluetooth"), ("display", "display"),
              ("sound", "volume"), ("audio", "volume"), ("volume", "volume"), ("battery", "battery"),
              ("accessib", "accessibility"), ("notif", "bell"), ("privacy", "lock"), ("security", "lock"),
              ("location", "location"), ("light", "sun"), ("bright", "sun"), ("hearing", "volume"),
@@ -339,7 +343,7 @@ def ui_steps(data: dict, at: Resolver, total: float, theme: dict) -> dict:
             stops.append((t, PANEL_X + PANEL_W - 70, y))
         else:
             css.append(f"  .s{si}r{ri} {{ animation: hl .25s ease-out {t:.2f}s forwards; }}\n")
-            stops.append((t, PANEL_X + 330, y))
+            stops.append((t, PANEL_X + PANEL_W - 150, y))     # tap in the open space before the chevron: the label stays readable (frame review)
     if stops:
         frames = [f"0% {{ transform: translate(900px, 1700px); opacity: 0; }}"]
         first = max(stops[0][0] - 0.5, 0.05)

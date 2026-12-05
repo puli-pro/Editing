@@ -27,6 +27,7 @@ OUT_W, OUT_H = 1080, 1920
 SCALE_RANGE = (0.1, 1.0)
 CARD_MAX_S = 2.5
 CARD_PIP_MAX_S = 4.0        # with the speaker kept in a circle the card may stay longer
+CARD_DOCK_MAX_S = 9.0       # a demo card whose captions dock as its heading: the voice and words stay on screen
 BEHIND_S = (1.0, 6.0)
 BEHIND_MAX_ZOOM = 1.05      # tighter shots leave no headroom for text behind the head       # matte windows: long enough to read, short enough for the GPU and the viewer
 FPS = 30            # longer full-frame cards lose the speaker's face for too long
@@ -152,8 +153,12 @@ def resolve(plan: dict, segments: list[Resolved], words: list[Word], total: floa
                                   mode="behind", segment=seg_idx, engine=engine))
             continue
         if mode == "card":
-            if end - start > (CARD_PIP_MAX_S if ins.get("pip") else CARD_MAX_S):
-                warnings.append(f"{label}: a {end - start:.1f} s card hides the speaker; cards work at {CARD_MAX_S:g} s or less")
+            limit = CARD_DOCK_MAX_S if ins.get("captions") == "dock" else CARD_PIP_MAX_S if ins.get("pip") else CARD_MAX_S
+            if end - start > limit:
+                # A UI demo needs 3-9 s to show its steps (technique graphics-ui-demo); the 2.5 s card limit made
+                # every real demo warn (Video_2 test). Docked captions keep the speaker's words on screen.
+                warnings.append(f"{label}: a {end - start:.1f} s card hides the speaker; this kind of card works at "
+                                f"{limit:g} s or less")
             dock_y = 0
             if ins.get("captions") == "dock":
                 dock_y = int(ins.get("dock_y") or template_dock_y(ins.get("template")) or DOCK_Y_DEFAULT)

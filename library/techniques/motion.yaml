@@ -92,7 +92,7 @@
   signals: {any: [single_take, calm_speech, story]}
   core: true
   cost: 0
-  apply: {preset: {punch_in.push_in: any}}
+  apply: {preset: {punch_in.push_in: any}, or_plan: [segments.push]}
   verify: ["push under 108% across the shot", "face stays at the same height"]
   evidence:
     - {source: "site:santosh", kind: observed, confidence: 0.6, note: "Zoom in 104%"}

@@ -173,9 +173,9 @@
     "analyst": "ref-analyst",
     "created": "2026-12-02"
    },
-   "status": "observed",
+   "status": "adapted",
    "metrics": {
-    "used": 0,
+    "used": 1,
     "rated_good": 0,
     "rated_bad": 0
    }
