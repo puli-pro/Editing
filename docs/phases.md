@@ -13,10 +13,12 @@ flowchart LR
     P10 --> P11["11 compatibility engine"] --> P12["12 recipe atoms + relations"] --> P13["13 kinetic text"]
     P13 --> P13b["13b Video_2 whole-pipeline test"] --> P14["14 visual storytelling engine"]
     P14 -.-> NEXT["next: prove Phase 14<br/>in a rendered reel"]
+    P14 --> P145["14.5 quick wins"] --> P15["15 story graph + prosody"] --> P16["16 visual plan + primitives"]
+    P16 --> P17["17 compositor"] --> P18["18 sound"] --> P19["19 story + motion QA"] --> P20["20 notes ledger, variants"]
     classDef done fill:#E6F7EC,stroke:#2E9B57,color:#0C2E19
     classDef next fill:#FFF6D6,stroke:#C9A23C,color:#3A2E0B
     class P0,P1,P2,P3,P4,P5,P6,P7,P8,DP,P9,P10,P11,P12,P13,P13b,P14 done
-    class NEXT next
+    class NEXT,P145,P15,P16,P17,P18,P19,P20 next
 ```
 
 | Phase | Deliverable | Status |
@@ -38,6 +40,70 @@ flowchart LR
 | 13 | Kinetic text animations (`kinetic-text` template: 8 built + 12 candidates), `latin_only` guard, `insert_effect` compatibility | **Done** (merged 2026-12-10) |
 | 13b | Whole-pipeline test on a second real clip (Video_2): 18 fixes, approved final | **Done** (merged 2026-12-10) |
 | 14 | Visual storytelling engine (creator review of Video_2): beat script, beat primitives, surfaces, caption band and display modes, natural zoom, ASR near-miss fixes | **Built and merged 2026-12-10; not yet proven in a rendered reel** |
+
+### Planned (Revision 7, 2026-12-10; nothing built, each starts with the creator's go-ahead)
+
+| Phase | Deliverable | Impact / cost |
+|---|---|---|
+| 14.5 | Quick wins: `wyzowl/sfx-kit` loader, HyperFrames upgrade with template parity check, `framecheck` + `readcheck` in QA, render free-space guard, caption band vs safe zone check on a real upload | high / low |
+| 15 | Story Graph (`reels story`) + prosody (`reels prosody`): idea units on word IDs, roles, relations, emphasis, visual intent, hook and loop candidates; `reels beats` consumes it | very high / medium |
+| 16 | Visual Plan (`reels visuals`) + primitive library: registry primitives, user assets, annotation, timeline, chart, before/after, slideshow-risk validator | very high / medium-high |
+| 17 | Compositor: `layout_mode`, caption zone routing, typed transitions, matte as a general layer | high / high |
+| 18 | Sound: sfx-kit metadata, automatic cues on beat entries, room tone, take leveling, music-aware tightening | medium-high / medium |
+| 19 | Story and motion QA, per-insert and per-segment render cache | high / medium |
+| 20 | Notes ledger, review rubric, `reels variants`, `reels refs fetch`, sparse vision pass | medium-high / medium-high |
+
+## Phases 15-20: planned scope and exit tests (Revision 7)
+
+Common rules: new plan and schema fields are optional (an approved plan stays valid); no video renders while
+building (stills and unit tests); every phase is proven on an unseen real clip with the whole chain; a downloaded
+asset, a new dependency or an upgrade is asked first; a ported file carries its licence in `THIRD_PARTY_LICENSES.md`.
+
+### Phase 14.5: quick wins
+- [ ] `sfx/wyzowl/` loader reading `sounds.json` (`sync.at` placement, `under_voiceover_db` when a cue overlaps a word); `LICENSES.csv` row; `reels lock` entry
+- [ ] HyperFrames bump in a branch; all 23 templates still render as stills identically (or the diff is explained)
+- [ ] `framecheck` (flicker, seek determinism) and `readcheck` (text clipping, minimum reading time) as `reels qa` checks
+- [ ] render free-space guard (project drive and temp) in `insert` and `doctor`
+- Exit: unit tests for each; QA flags a planted 1-frame flash and a clipped label; the SFX timing check still passes
+
+### Phase 15: Story Graph and prosody
+- [ ] `analysis/story.json` schema + validator (full coverage of kept words, one hook, legal role order, relations resolve, no seconds)
+- [ ] `reels story <slug>`: prints the packed script for Claude, validates what Claude writes, derives priors from cue families
+- [ ] `reels prosody <slug>`: per-word energy, pitch movement, rate, pauses (numpy only); stressed word per idea
+- [ ] `reels beats` reads `story.json` (idea-bound windows); old windows remain the fallback
+- [ ] profile signals from the story (contrast present, step count, proof, payoff); Compatibility Engine uses delivery energy
+- Exit: on Video_2 and an unseen clip the story validates; every idea has a role and intent; the stressed word differs from the heuristic key word where the speaker stressed another
+
+### Phase 16: Visual Plan and primitive library
+- [ ] `reels visuals`: intent to primitive or asset, with a reason and a fallback chain
+- [ ] new primitives: annotation (arrow or ring on a screen region), timeline, chart story, before/after wipe, definition card, count-up variants (registry blocks where the licence and parity check allow)
+- [ ] `assets/` library: screen recordings, product shots, B-roll with a tag sidecar and a licence row; placement never on a face
+- [ ] pre-compose validator: assets exist, durations fit, slideshow-risk score (static holds, repeated primitive, uncovered ideas)
+- Exit: a tutorial and a non-tutorial clip get different picture families; no primitive twice in a row; validator catches a planted slideshow
+
+### Phase 17: Compositor
+- [ ] `layout_mode` in schema and `render/graph.py`; stills for each mode; face rule holds in every mode
+- [ ] caption zone routing; typed transitions with frame-snapped junctions
+- [ ] RVM matte as a layer: `cutout_foreground`, silhouette hook (windowed, GPU one step at a time)
+- Exit: golden fingerprints of existing projects unchanged when `layout_mode` is absent
+
+### Phase 18: Sound
+- [ ] beat entry, exit and emphasis cues chosen from the beat grammar and the sfx-kit metadata; none during runs under 1 s
+- [ ] room-tone fill and per-take leveling across jump cuts
+- [ ] tightening with a music bed (crossfade at cuts) or a voice-only recommendation printed at ingest
+- Exit: SFX timing within one frame; seam dips measured no worse than the source's own
+
+### Phase 19: Story and motion QA, caches
+- [ ] story QA: beat coverage, variety, visual changes per 10 s against measured references
+- [ ] insert cache by data hash; per-segment cache for the draft
+- Exit: one beat edit re-renders without rebuilding unchanged inserts; QA fails a planted uncovered idea
+
+### Phase 20: Notes ledger, rubric, variants, references
+- [ ] `learnings/notes.jsonl` and `reels note`: every creator note typed and linked to where it went
+- [ ] rubric ratings (hook, coherence, emotion, value density, payoff) feeding technique stats
+- [ ] `reels variants` (hook copy, layout, zoom, accent) from cached ingest; `reels refs fetch` after install permission
+- [ ] sparse vision pass signals (gesture, held object, screen) for action-aligned cuts
+- Exit: three variants of one reel render from one ingest; every note in a session appears in the ledger with its destination
 
 ## Phase 0
 

@@ -1,6 +1,6 @@
 # Build one CLI, then let Claude direct
 
-> Plan of record. Revisions at the end (1 to 6) refine it in order; the latest wins on conflicts. Current state and
+> Plan of record. Revisions at the end (1 to 7) refine it in order; the latest wins on conflicts. Current state and
 > pending work: `HANDOFF.md`; latest real-clip record: `docs/test-runs/2026-12-video-2.md`.
 
 The best realistic plan is your own architecture, sharpened by new evidence: **a small MIT-licensed Python `reels` CLI that owns state, word-ID timing, caching and every measurable check, driven by three model-invoked Claude skills plus one manual skill, rendering with FFmpeg/NVENC and burned-in ASS captions, and adding HyperFrames overlays, SFX and a windowed background cutout only after a plain FFmpeg reel passes on your own footage.** None of the existing repos can be adopted whole. The three real "raw takes in, finished reel out" pipelines (tenfoldmarc/video-edit-skill, browser-use/video-use, nateherkai/herk-edit-kit) are all Mac-first. Each has a blocker: tenfoldmarc has **no licence file**, video-use needs a paid **ElevenLabs** key for transcription by default, and herk is a 1,050-file kit that also defaults to ElevenLabs and Kie.ai ([GitHub API](https://api.github.com/repos/tenfoldmarc/video-edit-skill), [video-use README](https://github.com/browser-use/video-use/blob/main/README.md), [herk tree](https://api.github.com/repos/nateherkai/herk-edit-kit/git/trees/main?recursive=1)). So you study tenfoldmarc for workflow, reuse video-use's rules and herk's validators (both MIT), and build the engine yourself on Apache, MIT and BSD parts. On the RTX 3050 the plan is realistic for 15-60 s talking heads if GPU steps run one at a time, because 6 GB cannot hold Whisper and a matting model together. Background cutout is feasible only on short 2-6 s windows, and it belongs in Phase 7 (Revision 1 numbering), not V1. Two facts reshape the earlier files: claude-video-effects switched to a **PolyForm Shield no-compete licence on 2026-11-28**, so it drops out as a template, and stock Whisper is unusable for Telugu speech (about **82.65 CER** on FLEURS Telugu), so the language you speak on camera decides the transcription stack ([LICENSE](https://github.com/Vibha-Ramprakash/claude-video-effects/blob/main/LICENSE), [BuzzASR](https://huggingface.co/BuzzASR/telugu)). The evidence also has a hard limit. **No tool in this plan has been run on your laptop, and every RTX 3050 speed below is an estimate scaled from other GPUs**, so Phase 0's first job is to measure them.
@@ -399,6 +399,123 @@ stamped on the video. Where this section conflicts with anything above, it wins.
 Not done yet (backlog): the beat script does not write inserts (Claude still fills labels and adds them to the
 plan); `key_phrases` picks one key word per card, not multi-word phrases; the SFX whoosh/pop on beat entries is a
 plan choice, not automatic; the new primitives are verified as still pages and unit tests, not yet in a rendered reel.
+
+## Revision 7: from cue matching to story understanding (2026-12-10, planning only, nothing built)
+
+The creator asked for a critical review of the whole pipeline against the updated research (`research_notes/Claude
+video editing repo plan/end_to_end_repos.md` §6-7, `creative_and_rights.md` Q5, `PRD_AI_Video_Editing.md`) and for the
+architecture, not workarounds, to change: the pipeline behaves like a captioning and assembly engine and must become a
+visual storytelling system that understands the spoken content, finds its beats and draws what reinforces them.
+Where this section conflicts with anything above, it wins. Roadmap and status: `docs/phases.md` (Phases 15-20).
+
+### 7.1 Diagnosis (checked against the code, not only the research)
+
+| # | Limitation | Evidence in the repo | Effect on the reel |
+|---|---|---|---|
+| 1 | **Understanding is lexical.** Beats, devices, moments and profile signals match cue words (`plan/beats.py` TE_CUES and cue families, `library/devices.yaml`, `library/moments.yaml`). There is no representation of the script's ideas, roles or relations | Phase 14's `reels beats` windows are fixed 4-6 s timers; a window is "read" by scoring cue words | A claim with no cue word gets no picture; a cue word in the wrong sentence gets the wrong one |
+| 2 | **Beats follow the clock, not the idea.** 4-6 s windows cut at pauses, not at idea boundaries | `beats.windows()` | Pictures start mid-thought or span two ideas |
+| 3 | **Six visual primitives, one layout.** flow, pill, strike, stat-split, checklist, UI demo, all drawn over a full-bleed speaker or a card | `render/beats_html.py`, `render/graph.py` has no per-segment layout | Every reel looks like the same reel; no B-roll, screen recording, chart, timeline, before/after, annotation, split canvas or foreground cutout |
+| 4 | **The matte is used for one thing.** RVM exists (windowed, 25 fps) but only serves text behind the head | `cutout/` | No silhouette hook, no speaker in front of a card, no depth |
+| 5 | **No audio understanding of emphasis.** Key words come from numbers, glossary names and English terms; nothing measures which word the speaker stressed | no pitch, energy or rate analysis anywhere in `src/` | Emphasis, punch-in timing and sound cues land on the wrong word |
+| 6 | **Footage is never looked at.** All analysis is audio, transcript, faces and global colour | `ingest/`, `look.py` | Graphics cannot align to a gesture, a held object or a screen; "action-cut alignment" is impossible |
+| 7 | **QA proves compliance, not storytelling or motion.** Spec, loudness, zones, faces, sync pass while the creator saw "assembled, not edited" | Video_2 final: QA PASS | No check for 1-frame flicker, clipped or too-short text, slideshow risk, share of ideas with a picture, visual changes per 10 s |
+| 8 | **Learning is starved.** One review rating, `LESSONS.md` empty, corrections start only after a rendered draft; creator notes live as prose in chat and `plan.md` | `learnings/` | "Pipeline first" depends on Claude's memory of each note |
+| 9 | **Hook, loop and variants are unmanaged.** The hook is "face plus slow push"; `ending: loop` unused; one plan per reel | `presets/`, HANDOFF §7 | No hook candidates, no scored alternatives, no A/B trial reels |
+| 10 | **Slow, uncached iteration.** Inserts 25-45 s each, no cache; draft per change | test-run record §4 | Fewer creative iterations per session |
+| 11 | **Sound is thin.** 18-role `crisp` kit, whoosh/pop chosen in the plan, music bed disables tightening | `sfx/`, `plan/sfx.py` | Beats enter silently or with the wrong weight |
+| 12 | **Engine drift.** HyperFrames pinned 0.10.2 (research reports 0.10.31 with a ~450-block registry and an 18-token theme contract; not verified here) | `hyperframes/package.json` | Hand-building primitives that exist upstream |
+
+What stays (do not rebuild): word-ID timeline, one-pass FFmpeg graph, approval gate, `reels look`, the technique
+library, relation graph and Compatibility Engine, beat primitives and surfaces, ASR stack and loanword logic, QA
+patch whitelist, learning rules. Every phase below adds a layer or replaces a stage's input; none changes the plan
+contract in a way that breaks an approved plan (new fields are optional).
+
+### 7.2 Target architecture: understand, intend, draw, check, learn
+
+```
+takes_packed + prosody + (optional) sparse vision
+        -> STORY GRAPH (idea units on word IDs: role, entities, relations, emphasis, showable intent, hook/loop candidates)
+        -> VISUAL PLAN (per idea: intent -> primitive or asset -> layout mode -> entry/exit bridge -> sound cue)
+        -> COMPOSITOR (layout modes, matte layers, transitions, captions routed by zone)
+        -> STORY + MOTION QA (coverage, variety, flicker, readability, slideshow risk) -> frame review
+        -> CREATOR NOTES LEDGER -> pipeline change or rating -> next video
+```
+
+1. **Story Graph (`reels story`).** Claude judges from `takes_packed.md` (it is good at this; code cannot be); code
+   validates and supplies priors. Output `analysis/story.json` + `story.md`:
+   - idea units as word-ID ranges (never seconds), each with `role` (hook, promise, setup, step, proof, payoff,
+     aside, call to action), `entities` (apps, money, numbers, names, places), `relations` to neighbours (sequence,
+     contrast, cause, quantity), `emphasis` words, `intensity`, and `visual_intent` (process, comparison, quantity,
+     definition, proof, place, emotion, none);
+   - hook candidates (which line, which visual opening) and loop candidates;
+   - code checks: every kept word belongs to exactly one unit, one hook, roles in a legal order, relations point at
+     real units, no seconds. Cue families stay as priors and as the fallback when no story exists.
+2. **Prosody (`reels prosody`).** Per word: energy, pitch movement, rate, pause before and after, from the speech
+   wav with numpy (already a dependency; no new package). It chooses the stressed word of an idea (key word, punch
+   moment, SFX landing), detects emphasis the transcript hides, and measures delivery energy for the Compatibility
+   Engine (replaces the pace-only energy guess).
+3. **Visual Plan (`reels visuals`, replaces `reels beats` windows).** For each idea unit: intent -> a primitive or an
+   asset, a layout mode, the bridge in and out, the sound cue, and a reason. Idea boundaries decide the picture's
+   length, not a 4-6 s timer. Variety and restraint rules (no same primitive twice in a row, one focal graphic, face
+   check-in after two) stay, now measured against the Story Graph.
+4. **Compositor.** `layout_mode` per segment: `full_bleed`, `lower_stage` (speaker in the lower band, graphic above),
+   `split_50_50`, `blur_chapter`, `cutout_foreground` (matte puts the speaker in front of a card or B-roll),
+   `before_after_canvas`. Caption zone routing (`torso_lower`, `top_above_head`, `suppressed_for_card`). Transitions
+   as typed, frame-snapped objects (whip, zoom blur, soft wipe). The RVM matte becomes a general layer, not a
+   one-trick feature.
+5. **Story and motion QA.** Beat coverage (share of idea units with a picture), variety, visual changes per 10 s
+   against the measured references (the creator's edit 2.32, Santosh 5.99; the raw take 0.62), slideshow-risk score
+   before composing, text clipping and minimum reading time (headless browser bounding boxes), 1-frame flicker and
+   seek determinism after rendering. Findings are mechanical (patch) or creative (new plan), as today.
+6. **Notes ledger and evaluation.** Every creator note is stored as a typed record (`learnings/notes.jsonl`: note,
+   time, target, class = caption fix | plan change | pipeline rule | technique rating | preference) with where it
+   went (file, commit, rating) so "tell me where each note went" is an output of the system, not a promise. Reviews
+   use a rubric (hook, coherence, emotion, value density, payoff) so ratings carry more than one bit.
+
+### 7.3 Opportunities not yet explored
+
+| Opportunity | What it unlocks | Source |
+|---|---|---|
+| Hook engineering: candidate hooks from the takes, a before/after or result-first opening, a scored choice | the first 3 s, where retention is decided | Q1 (Emplifi), Q5.3 contrast hook, `@wajidsarwar4` silhouette |
+| Loop ending (`ending: loop` unused) | replays | Q1 |
+| Dual-band and cutout-foreground layouts | pattern interrupts every 10-15 s; speaker in front of proof cards | Q5.3, `reports/Instagram_Reels_Editing_Analysis.md` §7 |
+| User assets: screen recordings, product shots, B-roll as first-class sources | real pictures of the thing being explained | Q5.3 sketching, `@abhinavswork` |
+| Registry primitives (count-up, scramble, before/after wipe, annotate, chart story, whip cut) | the 12 candidate kinetic styles without hand-coding | `hyperframes` registry (verify version first) |
+| `wyzowl/sfx-kit` metadata (`sync.at`/`meets`, `under_voiceover_db`, `fits_seconds`) | automatic, speech-aware sound on beat entries; risers and UI sounds | `end_to_end_repos.md` §6.3 |
+| Room-tone fill and per-take leveling across cuts | no abrupt gating at jump cuts | `ghost-editor` `voice_smooth.py` (MIT) |
+| Gaze and hysteresis safe zones | graphics that keep clear of eyes and do not jitter | `ghost-editor` `safezone.mjs`, `eyestrip.py` (MIT) |
+| Per-segment render and insert cache | one beat edit without a full re-render | ideas from `video-talkcraft` (clean room only) |
+| `reels variants` | A/B trial reels (hook copy, layout, zoom, accent) from cached ingest | Q5.4, Tenfold trial reels |
+| `reels refs fetch` | automated reference ingest (720p, 600 s cap, 16 kHz audio) | `yt-dlp` (Unlicense), with the creator's permission to install |
+| Sparse vision pass | gestures, held objects, screen content as signals; "cut on the action" | Q5.3 action-cut alignment |
+
+### 7.4 Reuse decisions (licence first; verify each LICENSE at the commit adopted; downloads need the creator's OK)
+
+| Repo | Licence (as reported by the research) | Decision |
+|---|---|---|
+| `wyzowl/sfx-kit` | CC0 | Adopt as the main SFX library: a loader for `sounds.json` into `plan/sfx.py`, a `sfx/LICENSES.csv` row, lock entry; ~67 MB download, ask first |
+| `kurbaitaev/ghost-editor` | MIT | Port selected modules with attribution in `THIRD_PARTY_LICENSES.md`: `framecheck.py`, `voice_smooth.py`, `transitions.py` frame-snapping math, `safezone.mjs`; skip POSIX `.sh` wrappers |
+| `heygen-com/hyperframes` | Apache-2.0 | Upgrade in a branch with a parity check of the 23 templates; adopt the theme-token contract and registry primitives; keep telemetry opt-outs |
+| `lemomo-ai/lemo-opuscar` | code MIT, docs CC BY-NC | Port `core/render/readcheck.mjs` and the Windows-safe cleanup idea; never copy its `.md` docs |
+| `mattp68/ai-video-studio` | MIT | Study `technique_recall.py` (beat-level recall with recency rotation) and the timestamped review-feedback format; adopt ideas, not the UI |
+| `yt-dlp` | Unlicense | `reels refs fetch` wrapper, when the creator agrees to the install |
+| `OpenMontage` | AGPLv3 | Concepts only (composition validator, slideshow risk, short-form guardrails); clean-room, no source copied |
+| `video-talkcraft` / `video-shotcraft` | PolyForm Noncommercial | Ideas only (per-shot render cache, 3x4 contact sheet); clean-room |
+| `claude-video-effects`, `tenfoldmarc/video-edit-skill` | PolyForm Shield, no licence | Unchanged: study only, copy nothing |
+| `remotion` | Remotion licence | Unchanged: not used |
+
+### 7.5 Corrections to the research notes (checked against the repo on 2026-12-10)
+
+- "The windowed RVM CUDA worker is not built yet": wrong. It is built and measured (Phase 7: 25 fps, frame parity).
+- The audit cites commit `e1e8aff`; `main` is now `95e91be` (docs only).
+- The caption band (y 1340-1470) lies below the platform safe zone's bottom edge (y 1250, Meta's 35% bottom
+  percentage). The creator chose it on 2026-12-10 because captions at 60% sat on the mic; `platforms/reels.yaml`
+  already says to confirm on a real upload. Open: verify on a real Reels upload that the caption stays clear of the
+  username and caption overlay, and reconcile `safe_zone` and `caption_band` in QA wording.
+- Safe-zone numbers differ between sources (900x1400 centred; 320/310/300 px bottom per platform; Meta 35%): keep them
+  in `platforms/*.yaml`, never in code.
+- Several repo claims (HyperFrames 0.10.31 and its registry, ghost-editor module contents, sfx-kit schema) come from
+  the research notes and were not re-fetched in this pass; verify before the phase that adopts them.
 
 ## Conclusion
 

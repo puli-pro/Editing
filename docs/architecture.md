@@ -477,6 +477,56 @@ flowchart LR
 | Zoom | `plan/schema.py` `zoom_warnings`, `JUMP_ZOOM` | 1.00 baseline, slow push ≤ 1.12, punch 1.18-1.22 on shifts |
 | ASR near misses | `plan/asr_fix.py` | auto-apply sure fixes (`"auto": true`), ask ambiguous; every row has reel and source timestamps |
 
+## Target architecture: understand, intend, draw, check, learn (planned, Phases 15-20)
+
+Not built. This is the shape `docs/plan.md` Revision 7 commits to; every box marked NEW replaces or feeds an existing
+stage, and nothing in the approval gate, word-ID contract or one-pass render changes. When a phase lands, move its
+boxes into the diagrams above in the same commit.
+
+```mermaid
+flowchart TD
+    takes[/"takes_packed.md + speech audio + footage"/]:::file
+    pros("NEW reels prosody<br/>energy, pitch, rate, pauses per word"):::code
+    vis("NEW sparse vision pass<br/>gesture, held object, screen"):::code
+    story["NEW reels story: Claude writes the Story Graph<br/>idea units on word IDs: role, entities, relations,<br/>emphasis, visual intent, hook and loop candidates"]:::claude
+    sval{"story valid?<br/>full coverage, one hook, legal order"}
+    priors("existing cue families<br/>priors and fallback"):::code
+    visuals("NEW reels visuals<br/>intent to primitive or asset,<br/>layout mode, bridge, sound cue"):::code
+    lib[/"primitive library: beat primitives, registry blocks,<br/>user assets, icons"/]:::file
+    pre{"pre-compose validator<br/>slideshow risk, assets, durations"}
+    plan["Claude: edit_plan.json + plan.md<br/>layout_mode per segment"]:::claude
+    comp("render: layout modes, matte layer,<br/>typed transitions, caption zones"):::render
+    qa("QA: existing checks + story coverage,<br/>variety, flicker, text clipping, reading time"):::code
+    fq["frame-qa + rubric<br/>hook, coherence, emotion, value, payoff"]:::claude
+    ledger("NEW notes ledger<br/>every creator note typed, linked to its destination"):::code
+    pipe["pipeline change, rating or rule"]:::claude
+
+    takes --> pros --> story
+    takes --> vis --> story
+    priors --> story
+    story --> sval
+    sval -- no --> story
+    sval -- yes --> visuals
+    lib --> visuals --> pre
+    pre -- fail --> visuals
+    pre -- ok --> plan --> comp --> qa --> fq --> ledger --> pipe
+    pipe -. "next video inherits it" .-> takes
+
+    classDef code fill:#E8F1FF,stroke:#3B6FD8,color:#0B1B3A
+    classDef claude fill:#F1E9FF,stroke:#7B4BD6,color:#20113D
+    classDef render fill:#FFF0E0,stroke:#D9822B,color:#3A1F05
+    classDef file fill:#F2F2F2,stroke:#888888,color:#222222
+```
+
+| Today (Phase 14) | Becomes | Kept |
+|---|---|---|
+| `reels beats` windows of 4-6 s scored by cue words | `reels visuals` over Story Graph idea units | cue families as priors, the primitives, run cap and face check-ins |
+| key word by number, glossary, English term | stressed word from prosody, confirmed by the Story Graph | `captions.emphasis` override |
+| one layout (full-bleed speaker, cards) | `layout_mode` per segment | full-bleed stays the default; absent field = today's render |
+| matte only for text behind the head | matte as a general layer | RVM worker isolation, MediaPipe fallback |
+| QA proves compliance | plus story coverage and motion checks | every existing check and the patch whitelist |
+| notes as chat and `plan.md` prose | typed notes ledger | `reels learn`, `reels techniques rate` |
+
 ## Files that carry state (per project)
 
 | File | Written by | Rule |
