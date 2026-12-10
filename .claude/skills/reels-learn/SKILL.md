@@ -14,6 +14,7 @@ disable-model-invocation: true
 4. A lesson is one line, specific and testable ("Cut the follow ask when it comes before the payoff"), never vague
    ("make better reels"). At most 5 new lines per reel. Merge with an existing lesson instead of repeating it.
 5. Caption fixes go to the glossary through `reels learn` only (it takes the overrides in the approved plan: confirmed ones and `"auto": true` ones the creator did not veto).
+6. **Pipeline first, not just the video.** Any correction or input from the creator must go into the pipeline (code, rules, presets, templates, skills) or into the learning we have built (`reels learn` → glossary and LESSONS.md, `reels techniques rate` → technique stats, the technique library and relations), not only into one video's plan. Fix the video too, but the fix that matters is the one every future video inherits.
 
 ## Steps
 1. `uv run reels learn <slug>`: snapshots the plan, diffs the versions from the **first rendered draft** to the

@@ -14,6 +14,7 @@ description: Defines and applies the look of a 9:16 reel for any language or foo
 5. Captions stay inside the platform safe zone with enough contrast: verify with `reels qa`, not by eye alone.
 6. Restraint: one change per idea change. Do not stack effects.
 7. **Inserts never cover a face or hair, on any video.** The render refuses an insert on a face and prints a free spot (x, y and, if needed, a smaller scale); QA re-checks it (`insert on face`). Never override this: if nothing fits, use shorter text, other words (a wider shot), or no insert.
+8. **Pipeline first, not just the video.** Any correction or input from the creator must go into the pipeline (code, rules, presets, templates, skills) or into the learning we have built (`reels learn` → glossary and LESSONS.md, `reels techniques rate` → technique stats, the technique library and relations), not only into one video's plan. Fix the video too, but the fix that matters is the one every future video inherits. A look note becomes a preset, template or rule change, not a one-off tweak.
 
 ## What exists now
 - **Presets** (table in `presets/README.md`): `editorial` (default: Inter SemiBold + Noto Sans Telugu SemiBold, 1-2 words, sentence case, soft shadow, size 1.15, accent/halo/grade `auto`, serif-or-colour key word, captions.display hybrid, natural zoom: 1.00 / punch 1.2 / push 1.12), `santosh-inspired` (draft, rhythm measured from the reference), `calm-story` (3-4 words, eased 8% push-in, `#B4A0FF`), `high-energy`, `clean-punch` (classic upper case + yellow; dated, keep for old projects).

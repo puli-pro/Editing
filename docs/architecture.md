@@ -9,37 +9,457 @@ Current state and settled decisions: [../HANDOFF.md](../HANDOFF.md).
 Anything that must hold every time lives in the CLI or a hook, not in skill prose. Creative choices are decided
 from the content (measured signals), never from constants.
 
-## Flow of one reel
+## Pipeline at a glance
 
+Every diagram here is Mermaid source: GitHub renders it, and you edit it as text in this file. When a stage changes,
+change its diagram in the same commit. Legend used throughout: rounded boxes are commands run by code, rectangles
+are files, diamonds are decisions, and the hexagon is a human step. Colours: blue = measurement, purple = Claude's
+judgment, green = the creator, orange = rendering, grey = files.
+
+```mermaid
+flowchart TD
+    raw[/"raw/ takes, 9:16 or landscape"/]:::file
+
+    subgraph S1["1 · Measure (code)"]
+        ingest("reels ingest"):::code
+        look("reels look"):::code
+        profile("reels profile"):::code
+        asrfix("reels asr-fix --apply"):::code
+    end
+
+    subgraph S2["2 · Understand and propose (code)"]
+        select("reels techniques select<br/>Compatibility Engine"):::code
+        beats("reels beats<br/>Visual Beat Script"):::code
+        devmom("reels moments · reels devices"):::code
+        blueprint("reels techniques blueprint"):::code
+    end
+
+    subgraph S3["3 · Plan (Claude, reels-plan skill)"]
+        write["Claude writes plan.md + edit_plan.json<br/>word IDs, beats as inserts, captions.display"]:::claude
+        check("reels techniques check"):::code
+        validate("reels plan validate"):::code
+        valid{"plan valid,<br/>no pacing or zoom warnings?"}
+        captions("reels captions<br/>ambiguous fixes asked"):::code
+    end
+
+    subgraph S4["4 · Build and check (only when asked)"]
+        insert("reels insert per beat or device<br/>HyperFrames → transparent .mov"):::render
+        draft("reels render --draft"):::render
+        qa("reels qa --fix --no-drift"):::code
+        qaok{"QA pass?"}
+        frameqa["frame-qa subagent<br/>contact sheet + visual checklist"]:::claude
+        notes{"creator's notes?"}
+    end
+
+    subgraph S5["5 · Approve and deliver"]
+        approve{{"creator runs reels approve<br/>(never Claude)"}}:::human
+        final("reels render --final<br/>refused unless hashes match"):::render
+        deliver("reels qa · reels cover · reels golden snapshot"):::code
+    end
+
+    subgraph S6["6 · Learn (every note feeds the pipeline)"]
+        rate("reels techniques rate"):::code
+        learn("reels learn → /reels-learn"):::code
+        pipe["pipeline change:<br/>code, rules, presets, templates, skills"]:::claude
+    end
+
+    raw --> ingest --> look --> profile --> select
+    ingest --> asrfix
+    select --> blueprint
+    profile --> beats
+    asrfix --> beats
+    asrfix --> devmom
+    beats --> write
+    devmom --> write
+    blueprint --> write
+    write --> check --> validate --> valid
+    valid -- "no: wrong word ID, pacing, zoom" --> write
+    valid -- yes --> captions --> insert --> draft --> qa --> qaok
+    qaok -- "mechanical fail: qa_patch.json" --> draft
+    qaok -- "creative fail: plan change" --> write
+    qaok -- pass --> frameqa --> notes
+    notes -- "yes: reels-edit diffs the plan" --> write
+    notes -- "no" --> approve --> final --> deliver --> rate --> learn
+    notes -. "every note" .-> pipe
+    learn -.-> pipe
+    pipe -. "next video inherits it" .-> ingest
+
+    classDef code fill:#E8F1FF,stroke:#3B6FD8,color:#0B1B3A
+    classDef claude fill:#F1E9FF,stroke:#7B4BD6,color:#20113D
+    classDef human fill:#E6F7EC,stroke:#2E9B57,color:#0C2E19
+    classDef render fill:#FFF0E0,stroke:#D9822B,color:#3A1F05
+    classDef file fill:#F2F2F2,stroke:#888888,color:#222222
 ```
-raw takes (9:16)
-  │  reels ingest                 words.json, silences, faces, diagnostics, takes_packed.md (no tokens)
-  │  reels look                   theme from the footage: accent, deep, surface, halo, paper, grade, vignette
-  │  reels profile                the video as measured signals (list? steps? close-up? flat light? language?)
-  │  reels techniques select      Creative Compatibility Engine: retrieve, filter by footage, complement,
-  │                               evaluate (attention, motion, colour), declutter, decision log
-  │  reels asr-fix [--apply]      misheard English loanwords: sure ones into word_overrides ("auto"), the rest asked
-  │  reels moments / devices      beats and graphics the words earn, as word windows
-  │  reels beats                  Visual Beat Script: one picture per idea every 4-6 s (flow, code pill, strike,
-  │                               stat split, checklist, UI mockup); hook/CTA on the face; 2 in a row, then a ~1.5 s face check-in
-  │  reels techniques blueprint   best recipe atom per technique for this video + word windows + relations
-  │                               (layout to adapt; the reference's paint shown as "do not copy")
-  ▼
-reels-plan skill                  Claude writes plan.md + edit_plan.json (word IDs) from the recipe
-  │  reels techniques check       the combination holds together; qa/visual_checklist.md
-  │  reels plan validate
-  ▼
-(when asked) reels insert         each device / card rendered by HyperFrames, timed on its words
-reels render --draft              always allowed
-  │  reels qa [--fix]             spec, loudness, safe zone, faces, inserts on faces, contrast, sync, SFX timing,
-  │                               behind-text visibility, retention; qa_patch.json for mechanical fixes
-  │  frame-qa subagent            one contact sheet + the visual checklist
-  ▼
-YOU: reels approve                approved.json with the plan's (and preset's) hash
-reels render --final              refused unless the hashes match
-reels techniques rate             explicit verdicts (frame review, creator) per technique and per combination
-reels learn                       corrections (from the first rendered draft to the approved plan) → glossary and
-                                  lessons; manual corrections → ranking (capped)
+
+### Decision points
+
+| Decision | Who | Where it is enforced |
+|---|---|---|
+| Is the plan valid (word IDs, overrides, pacing, zoom)? | code | `plan/schema.py` `validate`, `zoom_warnings`, `pacing_warnings` |
+| Does the technique combination hold together? | code | `refs/techniques.py` check, `qa/visual_checklist.md` |
+| Which picture does each idea get? | code proposes, Claude decides | `plan/beats.py`, plan `inserts` |
+| Is a caption fix sure or ambiguous? | code | `plan/asr_fix.py` (auto vs ask) |
+| Does QA pass, and is a failure mechanical or creative? | code | `qa/checks.py`, `qa_patch.json` whitelist |
+| Is the draft good? | frame-qa subagent, then the creator | `.claude/agents/frame-qa.md`, `reels techniques rate` |
+| Is the plan approved? | the creator only | `reels approve` + `require_approval.py` hook + hash check in `render --final` |
+
+## 1 · Ingest and measurement
+
+```mermaid
+flowchart LR
+    raw[/"raw/*.mp4<br/>one project = one video,<br/>every file a take"/]:::file
+    probe("probe<br/>ffprobe: size, fps, rotation, audio"):::code
+    audio("speech audio<br/>16 kHz mono, voice band"):::code
+    asr("ASR adapter<br/>IndicWhisper medium, windowed<br/>faster-whisper for English"):::code
+    snap("word snapping<br/>to the audio envelope"):::code
+    sil("silences + diagnostics<br/>music bed? untranscribed speech?"):::code
+    faces("faces<br/>MediaPipe on CPU, sampled"):::code
+    pack("takes_packed.md<br/>‹n› word IDs, ‖ pauses, word? low confidence"):::code
+
+    words["analysis/words.json<br/>immutable"]:::file
+    probej["analysis/probe.json"]:::file
+    facesj["analysis/faces.json"]:::file
+    diag["analysis/diagnostics.json<br/>silences.json"]:::file
+    packed["analysis/takes_packed.md"]:::file
+
+    raw --> probe --> probej
+    raw --> audio --> asr --> snap --> words
+    audio --> sil --> diag
+    raw --> faces --> facesj
+    words --> pack
+    diag --> pack
+    pack --> packed
+
+    classDef code fill:#E8F1FF,stroke:#3B6FD8,color:#0B1B3A
+    classDef file fill:#F2F2F2,stroke:#888888,color:#222222
+```
+
+Re-running `reels ingest` with unchanged takes is a cache hit (content hash). GPU steps run one at a time.
+
+## 2 · Creative intelligence: from references to this video's recipe
+
+```mermaid
+flowchart TD
+    subgraph LIB["Repo-level knowledge (grows with every reference and rating)"]
+        refs[/"reference reels"/]:::file
+        analyze("reels refs analyze<br/>hard cuts, soft changes, cutaways"):::code
+        card["ref-analyst card<br/>library/refs/#lt;id#gt;.md"]:::claude
+        atomize("reels refs atomize"):::code
+        recipes["library/recipes/#lt;ref-id#gt;.json<br/>recipe atoms: layout + paint"]:::file
+        extract("reels refs extract"):::code
+        techniques["library/techniques/*.yaml<br/>signals · apply · verify · status"]:::file
+        relbuild("reels relations build"):::code
+        relations["library/relations.json<br/>complements · conflicts · requires<br/>basis: validated › observed › curated › predicted"]:::file
+        stats["learnings/technique_stats.json<br/>ratings capped ±25%"]:::file
+    end
+
+    subgraph VID["This video"]
+        lookj["analysis/look.json<br/>theme, halo, grade, wall_luma"]:::file
+        prof["analysis/profile.json<br/>41 signals"]:::file
+        engine("reels techniques select"):::code
+        retrieve["retrieve by signals"]
+        filter{"fits this footage?<br/>close-up, light, motion, script"}
+        complement["complement: core › demanded › generic<br/>one technique per slot"]
+        evaluate{"attention cap,<br/>density budget,<br/>colour and motion consistent?"}
+        declutter["declutter, decision log"]
+        recipe["analysis/techniques.md<br/>learnings/decisions/#lt;slug#gt;.json"]:::file
+        bp("reels techniques blueprint"):::code
+        split{"recipe parameter<br/>is paint?"}
+        layout["layout to adapt"]
+        paint["reference paint: do not copy<br/>decide from reels look + surface rule"]
+        bpj["analysis/blueprint.md"]:::file
+    end
+
+    refs --> analyze --> card --> atomize --> recipes
+    card --> extract --> techniques
+    techniques --> relbuild
+    recipes --> relbuild --> relations
+    lookj --> prof --> engine
+    techniques --> engine
+    relations --> engine
+    stats --> engine
+    engine --> retrieve --> filter
+    filter -- no --> declutter
+    filter -- yes --> complement --> evaluate
+    evaluate -- "too much" --> declutter
+    evaluate -- ok --> recipe
+    declutter --> recipe
+    recipe --> bp
+    recipes --> bp --> split
+    split -- no --> layout --> bpj
+    split -- yes --> paint --> bpj
+
+    classDef code fill:#E8F1FF,stroke:#3B6FD8,color:#0B1B3A
+    classDef claude fill:#F1E9FF,stroke:#7B4BD6,color:#20113D
+    classDef file fill:#F2F2F2,stroke:#888888,color:#222222
+```
+
+The entity model behind this (reference → recipe → technique → relation → evaluation → decision) is drawn in
+[creative-intelligence-schema.md](creative-intelligence-schema.md).
+
+## 3 · Visual Beat Script (`reels beats`)
+
+What the viewer sees for every idea. Proposals only: Claude fills labels and writes the chosen beats into
+`edit_plan.json` `inserts`.
+
+```mermaid
+flowchart TD
+    kept["kept words, as the viewer reads them<br/>overrides · glossary · loanwords → English"]:::file
+    win["windows of 4-6 s<br/>cut at segment ends and pauses"]
+    role{"role of the window?"}
+    hook["hook: face, slow push 1.00 → 1.12"]:::face
+    cta["call to action: face, captions on"]:::face
+    read["score the cue families<br/>English + Telugu script + letter names"]
+    best{"strongest cue in the window?"}
+    none["no picture: talking-head bridge<br/>captions carry it"]:::face
+
+    pill["code_or_search_pill → search-pill"]:::beat
+    split["stat_split_card → stat-split"]:::beat
+    strike["comparison_strike → comparison-strike"]:::beat
+    fd["flow_diagram → flow-diagram"]:::beat
+    mock["ui_mockup → ui-steps<br/>speaker in a shaped window"]:::beat
+    chk["step_checklist → checklist"]:::beat
+
+    target{"beats within target?<br/>6-10 per 45-60 s"}
+    run{"more than 2 graphics<br/>in a row?"}
+    checkin["face check-in ~1.5 s<br/>then the graphic"]:::face
+    merge["adjacent UI steps merge<br/>into one demo ≤ 9 s"]
+    out["analysis/beats.md + beats.json<br/>needs-confirmation list"]:::file
+
+    kept --> win --> role
+    role -- "first 3 s" --> hook
+    role -- "last window with share / follow" --> cta
+    role -- body --> read --> best
+    best -- "a code or app name" --> pill
+    best -- "two numbers" --> split
+    best -- "a better way vs a cost" --> strike
+    best -- "money or data moving" --> fd
+    best -- "taps on a screen" --> mock
+    best -- "a spoken step" --> chk
+    best -- "nothing showable" --> none
+    pill & split & strike & fd & mock & chk --> target
+    target -- "too many: weakest becomes a bridge" --> none
+    target -- ok --> run
+    run -- yes --> checkin --> merge
+    run -- no --> merge
+    hook & cta & none --> out
+    merge --> out
+
+    classDef beat fill:#FFF0E0,stroke:#D9822B,color:#3A1F05
+    classDef face fill:#E6F7EC,stroke:#2E9B57,color:#0C2E19
+    classDef file fill:#F2F2F2,stroke:#888888,color:#222222
+```
+
+The cue families are scored together; on a tie the most specific wins (code, numbers, comparison, flow, screen, step).
+
+## 4 · Plan validation and caption fixes
+
+```mermaid
+flowchart LR
+    plan["edit_plan.json<br/>segments as word ranges,<br/>word_overrides, inserts, captions"]:::file
+    schema{"schema and word IDs ok?"}
+    ov{"override 'was' still<br/>matches words.json?"}
+    pace{"holds ≤ preset limit?<br/>target length?"}
+    zoom{"micro-zooms 1.01-1.12<br/>or reframing at most cuts?"}
+    ins{"inserts resolve to output time,<br/>off every face, above the caption band?"}
+    mode{"captions.mode and display valid?<br/>latin_only effect on Telugu?"}
+    ok(["plan is valid"]):::code
+    err(["errors: fix the plan"]):::bad
+    warn(["warnings: re-cut or justify in plan.md"]):::warn
+
+    plan --> schema
+    schema -- no --> err
+    schema -- yes --> ov
+    ov -- no --> warn
+    ov -- yes --> pace
+    pace -- no --> warn
+    pace -- yes --> zoom
+    zoom -- yes --> warn
+    zoom -- no --> ins
+    ins -- "on a face: free_spot suggests x, y" --> err
+    ins -- yes --> mode
+    mode -- no --> err
+    mode -- yes --> ok
+
+    classDef file fill:#F2F2F2,stroke:#888888,color:#222222
+    classDef code fill:#E8F1FF,stroke:#3B6FD8,color:#0B1B3A
+    classDef bad fill:#FFE5E5,stroke:#C93C3C,color:#3A0B0B
+    classDef warn fill:#FFF6D6,stroke:#C9A23C,color:#3A2E0B
+```
+
+```mermaid
+flowchart LR
+    w["Telugu-script word"] --> exact{"exact sound match<br/>to an English word?"}
+    exact -- yes --> auto0["shown in English automatically<br/>loanwords.to_english"]:::code
+    exact -- no --> shape{"loanword shape?<br/>virama or long-vowel ending,<br/>not a native ending"}
+    shape -- no --> keep["native word: never touched"]
+    shape -- yes --> score["sound score vs vocabulary<br/>+ context bonus"]
+    score --> sure{"score ≥ 0.85 with margin,<br/>or ≥ 0.78 with a wide margin?"}
+    sure -- yes --> apply["word_overrides, auto: true<br/>listed with reel + source time for veto"]:::code
+    sure -- "no, ≥ 0.72" --> ask["asked in plan.md<br/>with reel + source time"]:::human
+    sure -- "below 0.72" --> keep
+
+    classDef code fill:#E8F1FF,stroke:#3B6FD8,color:#0B1B3A
+    classDef human fill:#E6F7EC,stroke:#2E9B57,color:#0C2E19
+```
+
+## 5 · Inserts and render
+
+```mermaid
+flowchart TD
+    entry["plan inserts[] entry<br/>template · data with word IDs · from_word / to_word"]:::file
+    meta["template.json<br/>size · mode · zone · builder"]:::file
+    builder("builder: devices_html.py or beats_html.py<br/>BODY_HTML + word-timed DEVICE_CSS"):::code
+    theme["theme tokens from look.json<br/>accent, deep, panel, wall_luma"]:::file
+    clip{"needs the speaker clip?<br/>card surfaces, chapter card"}
+    cardclip("card_clip → pip.mp4<br/>framed exactly as the render frames it,<br/>face position from faces.json"):::code
+    hf("HyperFrames render<br/>pure CSS animation, offline"):::render
+    mov["inserts/#lt;id#gt;/#lt;id#gt;.mov<br/>transparent"]:::file
+
+    entry --> builder
+    meta --> builder
+    theme --> builder
+    builder --> clip
+    clip -- yes --> cardclip --> hf
+    clip -- no --> hf
+    hf --> mov
+
+    classDef code fill:#E8F1FF,stroke:#3B6FD8,color:#0B1B3A
+    classDef render fill:#FFF0E0,stroke:#D9822B,color:#3A1F05
+    classDef file fill:#F2F2F2,stroke:#888888,color:#222222
+```
+
+One FFmpeg filtergraph renders the reel in a single encode:
+
+```mermaid
+flowchart LR
+    seg["per segment<br/>trim / atrim"] --> crop["crop + scale<br/>framing follows the speaker"]
+    crop --> grade["grade eq<br/>from look.json"]
+    grade --> zp["zoompan<br/>1.00 baseline, eased push,<br/>punch on shifts"]
+    zp --> vig["vignette"]
+    vig --> flash["chapter flash<br/>theme colour"]
+    flash --> concat["concat<br/>audio fades only at real jumps"]
+    concat --> ov["overlay inserts<br/>+ behind-the-head mattes"]
+    ov --> ass["ass captions last<br/>caption band ~73%"]
+    ass --> mix["voice chain · SFX sidechained ·<br/>music envelope"]
+    mix --> loud["two-pass loudnorm<br/>-14 LUFS"]
+    loud --> enc[["one encode 1080x1920"]]
+```
+
+Captions: what shows and when.
+
+```mermaid
+flowchart TD
+    card["a caption card<br/>1-2 words, key word accented"] --> disp{"captions.display"}
+    disp -- full --> every["every card"]
+    disp -- key_phrases --> key{"card has a key word?"}
+    key -- no --> drop["not shown"]
+    key -- yes --> big["key word only, larger, pop"]
+    disp -- hybrid --> quiet{"overlaps a graphic or card?"}
+    quiet -- no --> every
+    quiet -- yes --> dock{"card docks captions<br/>as its heading?"}
+    dock -- yes --> head["shown as the card heading"]
+    dock -- no --> edge{"where does it overlap?"}
+    edge -- "starts before the graphic" --> cut["ends one frame before entry"]
+    edge -- "still spoken after it leaves" --> resume["resumes on the exit frame<br/>100 ms fade, no pop"]
+    edge -- "inside it" --> drop
+    every & big & cut & resume & head --> band["drawn in the caption band<br/>below hands and chest"]
+```
+
+## 6 · Approval gate
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Creator
+    participant Claude
+    participant Hook as require_approval.py hook
+    participant CLI as reels CLI
+    participant Disk as projects/#lt;slug#gt;/
+
+    Claude->>CLI: reels render --draft
+    CLI->>Disk: renders/drafts/…mp4
+    Claude->>Creator: draft path, QA result, frame-review verdict
+    Claude-xHook: reels approve (attempt)
+    Hook-->>Claude: denied by design
+    Creator->>CLI: reels approve (own terminal)
+    CLI->>Disk: approved.json = hash(edit_plan.json + preset)
+    Claude->>CLI: reels render --final
+    CLI->>Disk: read approved.json, re-hash plan and preset
+    alt hashes match
+        CLI->>Disk: renders/final/#lt;slug#gt;.mp4
+    else plan or preset changed
+        CLI-->>Claude: refused: approve again
+    end
+```
+
+## 7 · QA and the learning loop
+
+```mermaid
+flowchart TD
+    draft["draft render"]:::render --> qa("reels qa<br/>spec · loudness · safe zone · faces ·<br/>contrast · sync · SFX · retention"):::code
+    qa --> kind{"failure kind?"}
+    kind -- "mechanical<br/>words_per_card, halo, offsets" --> patch["qa_patch.json<br/>whitelisted, bound to the plan hash"]:::file --> draft
+    kind -- creative --> replan["plan change<br/>new approval"]:::claude
+    kind -- none --> fq["frame-qa subagent<br/>sheet.jpg + visual_checklist.md<br/>incl. motion checks"]:::claude
+    fq --> rate("reels techniques rate --source review"):::code
+    fq --> creator{{"creator watches the draft"}}:::human
+    creator --> crate("reels techniques rate --source human"):::code
+    creator --> approved{{"reels approve"}}:::human
+    approved --> learn("reels learn<br/>diff: first rendered draft → approved plan"):::code
+    learn --> gloss["learnings/glossary.yaml<br/>confirmed + unvetoed auto fixes"]:::file
+    learn --> corr["learnings/corrections/"]:::file
+    corr --> lessons("/reels-learn<br/>creator confirms each rule"):::claude --> L["learnings/LESSONS.md"]:::file
+    rate & crate --> stats["learnings/technique_stats.json<br/>ratings.jsonl · combinations.json"]:::file
+    stats --> engine("next reels techniques select"):::code
+    gloss --> nextasr("next ingest and asr-fix"):::code
+    L --> nextplan("next reels-plan"):::claude
+    creator -. "any note" .-> pipe["pipeline change first:<br/>code, presets, templates, skills"]:::claude
+    pipe -.-> nextplan
+
+    classDef code fill:#E8F1FF,stroke:#3B6FD8,color:#0B1B3A
+    classDef claude fill:#F1E9FF,stroke:#7B4BD6,color:#20113D
+    classDef human fill:#E6F7EC,stroke:#2E9B57,color:#0C2E19
+    classDef render fill:#FFF0E0,stroke:#D9822B,color:#3A1F05
+    classDef file fill:#F2F2F2,stroke:#888888,color:#222222
+```
+
+## 8 · Data flow: which command writes and reads which file
+
+```mermaid
+flowchart LR
+    ingest("ingest"):::code --> words["words.json"]:::file & faces["faces.json"]:::file & probe["probe.json"]:::file & packed["takes_packed.md"]:::file
+    look("look"):::code --> lookj["look.json"]:::file
+    profile("profile"):::code --> prof["profile.json"]:::file
+    select("techniques select"):::code --> tech["techniques.md / .json"]:::file
+    beats("beats"):::code --> beatsj["beats.md / .json"]:::file
+    asrfix("asr-fix"):::code --> fixes["asr_fixes.md"]:::file
+    claude["Claude"]:::claude --> plan["edit_plan.json + plan.md"]:::file
+    creator{{"creator"}}:::human --> approved["approved.json"]:::file
+    insert("insert"):::code --> movs["inserts/*.mov"]:::file
+    render("render"):::render --> mp4["renders/drafts · final"]:::file
+    qa("qa"):::code --> report["qa_report.json · sheet.jpg ·<br/>qa_patch.json"]:::file
+
+    words --> profile & beats & asrfix & plan & render
+    faces --> render & insert & look
+    probe --> look & render
+    packed --> claude
+    lookj --> profile & insert & render
+    prof --> select
+    tech --> claude
+    beatsj --> claude
+    fixes --> plan
+    plan --> insert & render & qa
+    approved --> render
+    movs --> render
+    mp4 --> qa
+    report --> render
+
+    classDef code fill:#E8F1FF,stroke:#3B6FD8,color:#0B1B3A
+    classDef claude fill:#F1E9FF,stroke:#7B4BD6,color:#20113D
+    classDef human fill:#E6F7EC,stroke:#2E9B57,color:#0C2E19
+    classDef render fill:#FFF0E0,stroke:#D9822B,color:#3A1F05
+    classDef file fill:#F2F2F2,stroke:#888888,color:#222222
 ```
 
 ## Visual storytelling layer (Revision 6)
@@ -85,6 +505,21 @@ reels learn                       corrections (from the first rendered draft to 
 | `learnings/` | LESSONS.md, glossary.yaml, corrections/, technique_stats.json (observed + rated), ratings.jsonl, decisions/ |
 
 ## Skills, subagents, hooks
+
+```mermaid
+flowchart LR
+    footage[/"new footage"/] --> plan["reels-plan<br/>ingest → beats → plan → first draft"]
+    plan --> edit["reels-edit<br/>notes → plan diffs → draft → QA → final"]
+    rstyle["reels-style<br/>looks, presets, captions, inserts"] <--> plan
+    rstyle <--> edit
+    edit --> learn["/reels-learn<br/>manual: confirmed rules → LESSONS.md"]
+    plan -. spawns .-> ib["insert-builder"]
+    edit -. spawns .-> fq["frame-qa"]
+    rstyle -. spawns .-> ra["ref-analyst"]
+    hook1{{"require_approval.py<br/>PreToolUse: blocks reels approve"}} -. guards .-> edit
+    hook2{{"reinject_state.py<br/>SessionStart: state after compaction"}} -. feeds .-> plan
+```
+
 
 | Name | Kind | Job |
 |---|---|---|

@@ -26,6 +26,7 @@ This repo turns raw 9:16 talking-head takes into finished Reels/Shorts.
    style, format and language, not to one example.
 4. **Separate pipeline work from video work.** Render only when the user explicitly asks for a test or validation
    video. Verify templates as still pages in the browser and logic with unit tests instead.
+5. **Pipeline first, not just the video.** Any correction or input from the creator must go into the pipeline (code, rules, presets, templates, skills) or into the learning we have built (`reels learn` → glossary and LESSONS.md, `reels techniques rate` → technique stats, the technique library and relations), not only into one video's plan. Fix the video too, but the fix that matters is the one every future video inherits. (creator, 2026-12-10)
 
 ## Creative principles
 - Think like an expert editor, not a developer following fixed instructions. The user's examples are principles to

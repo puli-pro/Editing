@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "beat-stills",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8766",
+        "-d",
+        "C:/Users/pulip/AppData/Local/Temp/claude/248efb37ba711564/58bb9246-a855-4c86-9da6-84dee3b186ef/scratchpad/beats"
+      ],
+      "port": 8766
+    }
+  ]
+}

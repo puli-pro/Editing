@@ -2,13 +2,61 @@
 
 Five entity types, each in its own place, linked by ids. Claude retrieves and composes them; code validates them.
 
+```mermaid
+erDiagram
+    REFERENCE ||--o{ RECIPE : "atomized into"
+    TECHNIQUE ||--o{ RECIPE : "is the class of"
+    TECHNIQUE ||--o{ RELATION : "from / to"
+    RECIPE |o--o{ RELATION : "from / to"
+    EVALUATION }o--|| TECHNIQUE : "rates"
+    EVALUATION }o--o| RELATION : "validates a combination"
+    DECISION }o--o{ TECHNIQUE : "chose or rejected"
+    DECISION }o--o{ RECIPE : "blueprint uses"
+
+    REFERENCE {
+        string id PK
+        json measured "refs/id/measured.json"
+        string card "library/refs/id.md"
+        list recipe_ids
+    }
+    RECIPE {
+        string id PK
+        string technique_id FK
+        string source_reference_id FK
+        json parameters "layout to adapt; paint is reference-only"
+        list timestamps
+        string reason
+        string status
+    }
+    TECHNIQUE {
+        string id PK
+        string category
+        list signals
+        json apply
+        list verify
+        string status "candidate, built, proven"
+    }
+    RELATION {
+        string from FK
+        string to FK
+        string type "complements, conflicts, requires, alternative, co_occurs"
+        float score
+        string basis "validated, observed, curated, predicted"
+    }
+    EVALUATION {
+        string source "human, review, qa, correction"
+        list good
+        list bad
+        string recipe_verdict
+    }
+    DECISION {
+        string slug
+        list chosen
+        list left_out "with stage and why"
+    }
 ```
-Reference ──1:n──> Recipe (creative atom) ──n:1──> Technique (abstract class)
-    │                    │                              │
-    └── measured + card  └──────── Relation (typed, scored edge) ─────┘
-                                          │
-Evaluation (rating, correction, QA) ──────┘   Decision (what a selection chose / rejected, why)
-```
+
+How the entities flow at selection time is drawn in [architecture.md](architecture.md) §2.
 
 | Entity | Where | Written by | What it is |
 |---|---|---|---|

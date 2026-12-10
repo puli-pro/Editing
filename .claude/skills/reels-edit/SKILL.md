@@ -9,11 +9,12 @@ description: Revises, checks and finishes any reel that already has an edit_plan
 1. **Never run `reels approve`, never create, edit or delete `approved.json`.** The user runs `uv run reels approve <slug>` in their own terminal. Never type it through a terminal tool.
 2. **`render --final` only after the user says they approved.** The CLI and hook refuse otherwise; do not try to get around them.
 3. Segments are word ranges. Never write seconds into `edit_plan.json`. Never edit `analysis/words.json`.
-4. Caption text fixes go in `word_overrides` with `was` copied from words.json (never retyped). Write only fixes the user confirmed or wrote themselves.
+4. Caption text fixes go in `word_overrides` with `was` copied from words.json (never retyped). Write only fixes the user confirmed or wrote themselves, plus `"auto": true` fixes from `reels asr-fix --apply` (listed for veto).
 5. Mechanical QA fixes go only through `reels qa --fix` (qa_patch.json). Anything creative is a plan change.
 6. Any change to `edit_plan.json` voids the approval and the QA patch. Say so every time, plainly.
 7. Never open `qa/sheet.jpg` or frames in the main conversation. Use the `frame-qa` subagent.
 8. Say what failed and what was not checked. Never hide a QA failure.
+9. **Pipeline first, not just the video.** Any correction or input from the creator must go into the pipeline (code, rules, presets, templates, skills) or into the learning we have built (`reels learn` → glossary and LESSONS.md, `reels techniques rate` → technique stats, the technique library and relations), not only into one video's plan. Fix the video too, but the fix that matters is the one every future video inherits. For every note, say where it went: the pipeline change (file) or the learning (`reels learn`, `reels techniques rate`).
 
 ## Steps
 1. **Read state.** `projects/<slug>/plan.md` (the user annotates it with marks and notes), `edit_plan.json`, `qa/qa_report.json`.

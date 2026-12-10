@@ -394,6 +394,8 @@ stamped on the video. Where this section conflicts with anything above, it wins.
    - glass must hold over bright moving hands without relying on backdrop blur (overlays are composited after
      rendering): denser cards and scrim, checked against pure white in tests, and in motion by the frame review.
 
+9. **Pipeline first, not just the video** (creator, 2026-12-10): Any correction or input from the creator must go into the pipeline (code, rules, presets, templates, skills) or into the learning we have built (`reels learn` → glossary and LESSONS.md, `reels techniques rate` → technique stats, the technique library and relations), not only into one video's plan. Fix the video too, but the fix that matters is the one every future video inherits.
+
 Not done yet (backlog): the beat script does not write inserts (Claude still fills labels and adds them to the
 plan); `key_phrases` picks one key word per card, not multi-word phrases; the SFX whoosh/pop on beat entries is a
 plan choice, not automatic; the new primitives are verified as still pages and unit tests, not yet in a rendered reel.

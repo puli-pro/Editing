@@ -123,6 +123,23 @@ for any video, with the creator approving every final. Telugu, English and Tengl
 - **Ratings:** one review rating (`caption-dock-on-demo`, Video_2).
 
 ### How a reel is made now
+Full diagrams (stages, decisions, data flow, approval gate, learning loop): [docs/architecture.md](docs/architecture.md).
+
+```mermaid
+flowchart LR
+    A("new + ingest") --> B("look · profile ·<br/>techniques select")
+    B --> C("beats · asr-fix ·<br/>moments · devices · blueprint")
+    C --> D["Claude: plan.md +<br/>edit_plan.json"]
+    D --> E{"check + validate ok?"}
+    E -- no --> D
+    E -- yes --> F("insert → draft →<br/>qa --fix → frame-qa")
+    F --> G{"creator happy?"}
+    G -- "notes: pipeline first, then plan" --> D
+    G -- yes --> H{{"creator: reels approve"}}
+    H --> I("final → qa → cover →<br/>golden → learn → rate")
+    I -. "learning feeds the next video" .-> B
+```
+
 1. `reels new` → `reels ingest`.
 2. A provisional whole-take plan (the analysis commands need a valid plan).
 3. `reels look` → `reels techniques select` (profile + recipe) → `reels techniques blueprint`.
@@ -293,9 +310,10 @@ References in `refs/`:
 
 ## 8. Constraints and rules (non-negotiable)
 
+- **Pipeline first, not just the video.** Any correction or input from the creator must go into the pipeline (code, rules, presets, templates, skills) or into the learning we have built (`reels learn` → glossary and LESSONS.md, `reels techniques rate` → technique stats, the technique library and relations), not only into one video's plan. Fix the video too, but the fix that matters is the one every future video inherits.
 - Never run `reels approve` or touch `approved.json`; `render --final` only after the user approved.
-- Never put seconds in `edit_plan.json`; never edit `analysis/words.json`; caption fixes only as confirmed
-  `word_overrides` with `was` copied from words.json.
+- Never put seconds in `edit_plan.json`; never edit `analysis/words.json`; caption fixes only as `word_overrides`
+  with `was` copied from words.json: confirmed by the creator, or `"auto": true` from `reels asr-fix` (vetoable).
 - Never read, print or commit `.env`.
 - No GPL / non-commercial code or weights in the repo; every font, sound and track needs a `LICENSES.csv` row.
 - Downloads: state source, size and licence, and ask first.

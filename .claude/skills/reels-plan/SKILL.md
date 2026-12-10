@@ -9,14 +9,15 @@ description: Plans a 9:16 reel (Instagram Reels, YouTube Shorts) from ANY speech
 1. **Never run `reels approve`, and never create, edit or delete `approved.json`.** The user runs `uv run reels approve <slug>` in their own terminal, even when they ask Claude to run it (the hook and the console check refuse it by design): prepare everything, then ask them to run the one command.
 2. Segments are word ranges (`from_word`, `to_word`). Never write seconds into `edit_plan.json`.
 3. Never edit `analysis/words.json`. Fix caption text with `word_overrides`, recording what it replaced:
-   `"w_0042": {"text": "Claude", "was": "cloud"}`. Only write overrides the user confirmed.
+   `"w_0042": {"text": "Claude", "was": "cloud"}`. Only write overrides the user confirmed, plus the sure ones from
+   `reels asr-fix --apply` (marked `"auto": true`, listed in plan.md with timestamps for veto).
 4. Every segment, moment and insert needs a `reason` the user can read in one breath.
 5. Read `takes_packed.md`. Do not open `words.json` whole; use `reels captions` for word-level detail.
 6. Never assume the footage matches the last project. Classify it first ([references/footage-situations.md](references/footage-situations.md)) and tell the user about anything the tool cannot do (for example Hindi captions) before spending time on it.
 7. No video renders unless the user asks for one (core development rule); a first draft for a real reel is asked for.
-
 The finished look follows `docs/creative-direction.md` (reference: https://santoshclaudeskill.pages.dev/), decided
 from this footage: theme from `reels look`, techniques from `reels techniques select`, graphics from the words.
+8. **Pipeline first, not just the video.** Any correction or input from the creator must go into the pipeline (code, rules, presets, templates, skills) or into the learning we have built (`reels learn` → glossary and LESSONS.md, `reels techniques rate` → technique stats, the technique library and relations), not only into one video's plan. Fix the video too, but the fix that matters is the one every future video inherits.
 
 ## Steps
 0. **Guard.** Claude Code must be started in the repo folder, or the approval hook, rules and `frame-qa` do not load.

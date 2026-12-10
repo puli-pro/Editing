@@ -8,12 +8,26 @@ measurements, retrieves the editing techniques this video earns from a growing t
 edit plan. **You approve the plan.** Then FFmpeg renders it, the program checks its own work, and Claude reviews a
 single contact sheet before you see the result.
 
-> **Status (2026-12-10):** Phases 0-11 are on `main`; Phases 12-13 (recipe atoms and relation graph, kinetic text)
-> and the first whole-pipeline run on an unseen real clip, which ended in a creator-approved final, are on branch
-> `phase-13-kinetic-text`. What it does: Telugu/English captions, approval gate, render and QA, presets, word-timed
-> graphics and devices, sound design, text behind the head, adaptive theme, a learning loop, and a technique library
-> with a compatibility engine. Details: [docs/phases.md](docs/phases.md); current state: [HANDOFF.md](HANDOFF.md);
+> **Status (2026-12-10):** Phases 0-14 are on `main`, including the visual storytelling engine (Visual Beat
+> Script, beat graphics, selective captions, natural zoom, ASR near-miss fixes) built from the creator's review of
+> the first whole-pipeline run. What it does: Telugu/English captions, approval gate, render and QA, presets,
+> word-timed graphics and devices, sound design, text behind the head, adaptive theme, a learning loop, and a
+> technique library with a compatibility engine. Details: [docs/phases.md](docs/phases.md); current state: [HANDOFF.md](HANDOFF.md);
 > latest run: [docs/test-runs/2026-12-video-2.md](docs/test-runs/2026-12-video-2.md).
+
+## How it works
+
+```mermaid
+flowchart LR
+    you1[/"your takes"/] --> measure("reels measures:<br/>words, pauses, faces, colour")
+    measure --> claude["Claude plans:<br/>cuts, a picture for every idea,<br/>captions, motion"]
+    claude --> draft("draft + self-check")
+    draft --> you2{{"you approve"}}
+    you2 --> final("final reel")
+    you2 -. "your notes improve the pipeline<br/>for every next video" .-> measure
+```
+
+Every stage in detail, as editable Mermaid diagrams: [docs/architecture.md](docs/architecture.md).
 
 ## Make a reel
 

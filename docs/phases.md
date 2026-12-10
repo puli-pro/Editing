@@ -4,6 +4,21 @@ Each phase ends with an exit test and your approval before the next one starts. 
 as of that phase (the library has grown since); the current numbers and state are in `HANDOFF.md` §3.
 Durations are estimates. Full detail: [plan.md](plan.md), "Phased build plan".
 
+```mermaid
+flowchart LR
+    P0["0 setup + ASR bake-off"] --> P1["1 one reel + approval gate"] --> P2["2 Telugu captions"]
+    P2 --> P3["3 QA loop + hooks"] --> P4["4 skills"] --> P5["5 presets, inserts,<br/>reference intelligence v1"]
+    P5 --> P6["6 sound"] --> P7["7 behind-the-head matte"] --> P8["8 learning + hardening"]
+    P8 --> DP["director pass"] --> P9["9 adaptive theme + devices"] --> P10["10 technique library"]
+    P10 --> P11["11 compatibility engine"] --> P12["12 recipe atoms + relations"] --> P13["13 kinetic text"]
+    P13 --> P13b["13b Video_2 whole-pipeline test"] --> P14["14 visual storytelling engine"]
+    P14 -.-> NEXT["next: prove Phase 14<br/>in a rendered reel"]
+    classDef done fill:#E6F7EC,stroke:#2E9B57,color:#0C2E19
+    classDef next fill:#FFF6D6,stroke:#C9A23C,color:#3A2E0B
+    class P0,P1,P2,P3,P4,P5,P6,P7,P8,DP,P9,P10,P11,P12,P13,P13b,P14 done
+    class NEXT next
+```
+
 | Phase | Deliverable | Status |
 |---|---|---|
 | 0 | Setup, `reels doctor`, measured speeds, Telugu speech-to-text bake-off | **Done** (engine decided on the creator's clip; ADR 0001) |
