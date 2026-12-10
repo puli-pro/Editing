@@ -357,6 +357,7 @@ inserts (UI demo card, ₹50 count-up), draft render, QA with fixes, frame-qa re
 | QA (FAIL) | reveal captions at 1.45x grew into the chin of a speaker sitting low | punch size limited to the room under the chin in that moment (`run.punch_room`) |
 | Frame review | every demo row showed a gear icon; the cursor covered the row label | money/app icons (card, bank, wallet, rupee, school, home, bill, gift); taps land before the chevron |
 | Kinetic text | an empty kinetic insert rendered "FOLLOW" | text is only passed when given |
+| Cover (Phase 8) | the "mouth closed" frame showed teeth (this speaker talks with lips apart, jaw nearly shut); the accent word was the old fixed purple | the best-framed candidates are checked in the frame itself (teeth or open cavity in the mouth area); the cover takes the measured theme |
 
 ### Result
 QA PASS (loudness -14.0 LUFS, 74 caption cards in the safe zone, no caption or insert on a face, 4 sounds within a

@@ -20,6 +20,49 @@ from reels.ff import run, tool
 from reels.paths import find_repo_root
 
 
+def ranked_moments(segments, faces: dict, limit: int = 8) -> list[tuple[float, int, float, dict]]:
+    """Candidate cover frames, best first: (score, segment index, source time, face). See best_moment."""
+    out = []
+    for k, seg in enumerate(segments):
+        samples = (faces.get(seg.source) or {}).get("samples", [])
+        for s in samples:
+            if not seg.start + 0.3 <= s["t"] <= seg.end - 0.3 or len(s.get("faces") or []) != 1:
+                continue
+            near = [float((n.get("faces") or [{}])[0].get("jaw") or 0) for n in samples
+                    if abs(n["t"] - s["t"]) <= 0.4 and len(n.get("faces") or []) == 1]
+            f = s["faces"][0]
+            out.append((f["w"] * 4 - abs(f["cx"] - 0.5) * 2 - max(near or [1.0]) * 10, k, s["t"], f))
+    out.sort(key=lambda c: -c[0])
+    # spread the candidates out in time: neighbours of one moment share one expression
+    picked: list = []
+    for c in out:
+        if all(abs(c[2] - q[2]) > 1.0 for q in picked):
+            picked.append(c)
+        if len(picked) >= limit:
+            break
+    return picked
+
+
+def mouth_open_share(img, face: dict) -> float:
+    """Share of the mouth area showing teeth (bright, unsaturated) or an open cavity (dark). Some speakers talk
+    with lips apart and the jaw nearly closed, so jawOpen alone picked a teeth-showing frame (Video_2 test)."""
+    import numpy as np
+
+    h, w = img.shape[:2]
+    cx, cy, fw, fh = face["cx"] * w, face["cy"] * h, face["w"] * w, face["h"] * h
+    x0, x1 = int(max(0, cx - fw * 0.22)), int(min(w, cx + fw * 0.22))
+    y0, y1 = int(max(0, cy + fh * 0.18)), int(min(h, cy + fh * 0.5))
+    patch = img[y0:y1, x0:x1].astype(np.float32) / 255
+    if patch.size == 0:
+        return 1.0
+    mx, mn = patch.max(axis=2), patch.min(axis=2)
+    luma = patch.mean(axis=2)
+    sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0)
+    teeth = (luma > 0.62) & (sat < 0.28)
+    cavity = luma < 0.12
+    return float((teeth | cavity).mean())
+
+
 def best_moment(segments, faces: dict) -> tuple[int, float, dict] | None:
     """(segment index, source time, face) of the best cover frame, or None if no single face was seen.
 
@@ -94,6 +137,26 @@ def make_cover(slug: str, text: str, emph: str | None = None, log=print) -> Path
     faces = project.read_json(project.analysis / "faces.json") if (project.analysis / "faces.json").exists() else {}
     crops, _ = framing_for(result.segments, probes, faces)
     moment = best_moment(result.segments, faces)
+    candidates = ranked_moments(result.segments, faces)
+    if len(candidates) > 1:
+        # Look at the frames themselves: the most closed mouth among the best-framed candidates wins.
+        import numpy as np
+
+        def grab(cand):
+            seg_c = result.segments[cand[1]]
+            raw = subprocess.run([tool("ffmpeg"), "-v", "error", "-ss", f"{cand[2]:.3f}", "-i", str(project.raw / seg_c.source),
+                                  "-frames:v", "1", "-vf", "scale=540:960", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                                 capture_output=True).stdout
+            p_c = probes[seg_c.source]
+            ratio = 540 / p_c["width"], 960 / p_c["height"]
+            if len(raw) < 540 * 960 * 3:
+                return 1.0
+            img = np.frombuffer(raw[:540 * 960 * 3], np.uint8).reshape(960, 540, 3)
+            return mouth_open_share(img, cand[3]) if ratio else 1.0
+
+        scored = sorted(((grab(c_), -c_[0], c_) for c_ in candidates), key=lambda x: (round(x[0], 3), x[1]))
+        _, _, top = scored[0]
+        moment = (top[1], top[2], top[3])
     if moment is None:
         k, t, face = 0, result.segments[0].start + min(0.5, result.segments[0].duration / 2), None
     else:
@@ -119,7 +182,11 @@ def make_cover(slug: str, text: str, emph: str | None = None, log=print) -> Path
         lines = 1 if len(text) <= 16 else 2
         top, band_px = text_band(face, c, p["width"], p["height"], lines)
         width_px = int(920 * lines / (0.55 * max(len(text), 1)))      # fit the words across the given lines
-        values = {**BRAND, "WORDS_HTML": word_spans(text, emph, stagger=0.0), "FRAME": "frame.png",
+        from reels.render.insert import theme_tokens
+
+        # The cover speaks the reel's measured theme (the first version kept the old fixed purple).
+        values = {**BRAND, **theme_tokens(project, "#AE95FF"),
+                  "WORDS_HTML": word_spans(text, emph, stagger=0.0), "FRAME": "frame.png",
                   "FIT_PX": str(max(56, min(band_px, width_px))), "TOP_PX": str(top),
                   "FADE": fade_css(top, max(56, min(band_px, width_px)) * lines)}
         for key, v in values.items():

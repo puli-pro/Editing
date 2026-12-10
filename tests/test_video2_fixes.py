@@ -131,3 +131,23 @@ class EngineTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CoverTests(unittest.TestCase):
+    def test_mouth_check_sees_teeth_that_jaw_open_misses(self):
+        import numpy as np
+
+        from reels.render.cover import mouth_open_share
+
+        face = {"cx": 0.5, "cy": 0.4, "w": 0.3, "h": 0.2}
+        closed = np.full((960, 540, 3), 150, np.uint8)               # skin tone everywhere
+        teeth = closed.copy()
+        teeth[int(960 * 0.44):int(960 * 0.48), int(540 * 0.45):int(540 * 0.55)] = 235   # a band of white teeth
+        self.assertLess(mouth_open_share(closed, face), 0.05)
+        self.assertGreater(mouth_open_share(teeth, face), mouth_open_share(closed, face) + 0.1)
+
+    def test_cover_uses_the_measured_theme(self):
+        from pathlib import Path
+
+        src = (Path(__file__).resolve().parents[1] / "src/reels/render/cover.py").read_text(encoding="utf-8")
+        self.assertIn("theme_tokens(project", src)
