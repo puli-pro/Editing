@@ -438,11 +438,11 @@ creator confirms caption fixes); the creator's own verdict on the final is not y
       `slot: text.animation` (8 `built` with `apply.insert_effect`, 12 `candidate` excluded by default unless `--include-candidates`)
 - [x] Script safety (`latin_only`): `profile.compute()` emits `latin_only` only on `english`/`tenglish` caption modes;
       `devices.suggest()`, `techniques.relevant()`, and `kinetic_text()` block character-splitting/tracking animations on Telugu script
-- [x] Effect-level matching: `insert_effect` key in `apply` (`techniques.py`, `blueprint.py`), regenerated `library/techniques/INDEX.md` (96 techniques) and `library/relations.json` (392 relations)
+- [x] Effect-level matching: `insert_effect` key in `apply` (`techniques.py`, `blueprint.py`), regenerated `library/techniques/INDEX.md` (96 techniques) and `library/relations.json` (392 relations at the time; 593 now, see HANDOFF §3)
 
 ### Verified
 - Non-network unit suite (`unittest` across 29 modules excluding `test_cutout.py`: 257 tests OK, including `tests/test_kinetic_text.py` and `tests/test_devices.py`)
-- `reels techniques validate` (96 techniques, 0 error(s), 0 warning(s)), `reels relations validate` (392 relations, 0 error(s)), `reels techniques search kinetic` (returns all 20 ranked)
+- `reels techniques validate` (96 techniques, 0 error(s), 0 warning(s)), `reels relations validate` (392 relations then, 0 error(s)), `reels techniques search kinetic` (returns all 20 ranked)
 - HyperFrames `1.6s` PNG still previews inspected across all 8 built effects (fixed `.kt-split-reveal .block` padding/margin so shadows and trailing glyphs never clip); no video rendered (core development rules)
 
 ### Not done

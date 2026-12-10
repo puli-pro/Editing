@@ -1,7 +1,7 @@
 # HANDOFF: reels (Claude-directed 9:16 reel editor)
 
-Updated 2026-12-10 after Phases 0-13 and the first whole-pipeline run on an unseen real clip (Video_2), which
-ended in a creator-approved final. Read this first, then `CLAUDE.md`. Goal: a new session continues with zero
+Updated 2026-12-10 after Phases 0-14: the first whole-pipeline run on an unseen real clip (Video_2) ended in a
+creator-approved final, and the creator's review of it became Phase 14 (visual storytelling engine). Read this first, then `CLAUDE.md`. Goal: a new session continues with zero
 context loss and never re-litigates a settled decision.
 
 ---
@@ -9,7 +9,9 @@ context loss and never re-litigates a settled decision.
 ## 0. Start here (new session checklist)
 
 1. **Start Claude Code in `E:\Editing\reels`**, not `E:\Editing`. Hooks, permission rules, skills and subagents load
-   only from this folder. Proof: the session prints `reels: project hooks loaded (approval guard active).`
+   only from this folder. Proof: the SessionStart hook prints `reels: project hooks loaded (approval guard active).`
+   at session start. Seeing it only when you run the script by hand means the session started elsewhere and the
+   approval hook is NOT active: restart in this folder.
 2. Read, in order:
    1. this file
    2. `CLAUDE.md` (hard rules, core development rules, creative principles, commands)
@@ -23,10 +25,11 @@ context loss and never re-litigates a settled decision.
    $env:PYTHONUTF8='1'; $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
    ```
    Everything runs through uv: `uv run reels <command>`; tests: `uv run python -m unittest discover -s tests`.
-4. Sanity: `uv run reels doctor` (ready, 1 WARN expected: NVENC needs NVIDIA driver 610+). Tests: 286 pass (about 45 s
+4. Sanity: `uv run reels doctor` (ready, 1 WARN expected: NVENC needs NVIDIA driver 610+). Tests: 314 pass (about 45 s
    warm; up to 7 min cold, because the MediaPipe cutout tests load models).
 5. **No video renders unless the user asks for one** (core development rule). Verify code with unit tests and
-   templates as still pages in the browser (`E:\Editing\.claude\launch.json` serves `.preview-devices/`).
+   templates as still pages in the browser. The preview config is the parent folder's `E:\Editing\.claude\launch.json`
+   (`device-previews`, port 8765, serves `reels/.preview-devices/`); a `reels/.claude/launch.json` is a leftover, delete it.
 6. **If the user asks Claude to run `reels approve`**: explain that the hook and the console check refuse it by
    design, prepare everything else, and ask them to run `uv run reels approve <slug>` in their own terminal.
    (2026-12-10: exactly this happened; the user ran it and the final was rendered.)
@@ -159,8 +162,8 @@ flowchart LR
 src/reels/  cli doctor env ff paths project winenv maintain look golden lockfile
             asr/     base faster_whisper refine bench registry
             ingest/  run audio transcribe faces diagnose pack
-            plan/    schema load approval qa_patch captions_review inserts moments sfx music devices
-            render/  run graph captions_ass loanwords translit insert cover icons devices_html
+            plan/    schema load approval qa_patch captions_review inserts moments sfx music devices beats asr_fix
+            render/  run graph captions_ass loanwords translit insert cover icons devices_html beats_html
             qa/      checks drift sheet run
             refs/    measure cut_sheet aggregate profile techniques recipes relations blueprint
             cutout/  setup run rvm_worker
@@ -180,9 +183,11 @@ Not in Git: `projects/*` except `_template`, `refs/*/` media, `models/`, `.cache
 | Slug | What | State |
 |---|---|---|
 | `video-2` | Second real clip: credit card to any bank, zero fee (Telugu-English tutorial, music bed) | **Approved and final**: `renders/final/video-2.mp4` (49.6 s, QA PASS, sync +2 ms), cover `covers/video-2-cover.jpg`, golden fingerprint, `video-2-test-draft.mp4` (pre-approval draft). 14 caption fixes proposed in `plan.md`, not applied; the creator's verdict is not yet rated |
-| `my-first-reel` | First real clip ("3 settings") + the creator's own hand edit (`raw/My_Editing_ideas_on_original_video.mp4`, also `refs/creator-edit`) + a copy of `Video_2.mp4` | 41 confirmed caption fixes; not re-planned with the new recipe; not approved |
+| `my-first-reel` | First real clip ("3 settings") + the creator's own hand edit (`raw/My_Editing_ideas_on_original_video.mp4`, also `refs/creator-edit`) + a copy of `Video_2.mp4` | 41 caption overrides applied (36 marked ✅ in `plan.md`); QA PASS; not re-planned with the new recipe; not approved |
 | `preset-test` | Copy of the first clip used for demos | `director-demo.mp4` kept; insert files removed (rebuild with `reels insert` before a render) |
-| `real-nasa`, `real-portrait`, `demo-synthetic`, `demo-telugu`, `tight-test` | Test footage (NASA public domain, synthetic) | Raw only |
+| `real-nasa` | Test footage (NASA public domain) | Analysis, plan, last QA PASS; no render kept; not approved |
+| `real-portrait`, `tight-test` | Test footage | Analysis, plan, last QA **FAIL** (2026-11-30 / 2026-12-01, old pipeline); no render kept; not approved |
+| `demo-synthetic`, `demo-telugu` | Synthetic test footage | Analysis and plan only; never drafted |
 
 References in `refs/`:
 - `santosh-after`, `santosh-chips`, `santosh-claude`: the creative reference's examples.
@@ -233,7 +238,7 @@ References in `refs/`:
 | Learning | only explicit ratings and manual corrections move rankings; shrink n/(n+3); cap ±25%; corrections start at the first rendered draft; nothing recorded without one | user: no self-confirming learning; Video_2 |
 | Testing | every phase proven on an unseen real clip, whole chain, final only after approval | Revision 5 |
 | Approval | the creator runs `reels approve` even when they ask Claude to | hard rule 1 |
-| Storytelling | plan what the viewer sees per idea (`reels beats`), 6-10 beats per 45-60 s, one focal graphic at a time | Revision 6 |
+| Storytelling | plan what the viewer sees per idea (`reels beats`), 6-10 beats per 45-60 s (scaled by length: 49.6 s → 6-8), one focal graphic at a time | Revision 6 |
 | Captions | selective (`captions.display: hybrid`), in the caption band (~73%), below hands and chest | Revision 6 |
 | Zoom | 1.00 baseline, slow push <= 1.12 on the hook, punch 1.18-1.22 only on shifts; no micro-zooms | Revision 6 |
 | References | layout is adapted, paint is never copied; surfaces and colours from this video | Revision 6 |

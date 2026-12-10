@@ -1,9 +1,7 @@
 """Phase 3. Deterministic checks first, then one contact sheet.
 
-spec.py         resolution, fps, codec, bitrate vs platforms/*.yaml
-loudness.py     integrated LUFS and true peak
-safezone.py     caption and face boxes inside the platform safe zone
-overlap.py      face box vs caption box (IoU)
-drift.py        re-transcribe the final cut, compare caption timing
-sheet.py        3x4 contact sheet for the frame-qa subagent
+checks.py  spec, loudness, safe zone, faces, inserts on faces, contrast, SFX timing, behind-text, retention
+drift.py   re-transcribe the render, compare caption timing
+sheet.py   contact sheet for the frame-qa subagent
+run.py     `reels qa [--fix]`: report, qa_patch.json, re-draft
 """

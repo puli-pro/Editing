@@ -1,10 +1,9 @@
 """Phase 1. Turn raw takes into measurements, with no tokens spent.
 
-probe.py      ffprobe facts: fps, VFR check, rotation, audio
-proxy_cfr.py  constant-frame-rate 1080p proxy for analysis
-transcribe.py calls the chosen asr adapter, writes analysis/words.json (immutable)
-silence.py    word gaps cross-checked with ffmpeg silencedetect
-scenes.py     angle changes between takes (PySceneDetect AdaptiveDetector)
-faces.py      MediaPipe face boxes on CPU, every 2-3 frames, smoothed
-pack.py       takes_packed.md: every take as compact text (about 12 KB) for Claude
+run.py         `reels ingest`: probe, then each step below, cached by content hash
+audio.py       16 kHz mono speech audio, voice band
+transcribe.py  calls the chosen asr adapter, writes analysis/words.json (immutable)
+diagnose.py    silences, music bed, untranscribed speech -> diagnostics.json
+faces.py       MediaPipe face boxes on CPU, sampled and smoothed
+pack.py        takes_packed.md: every take as compact text for Claude
 """
