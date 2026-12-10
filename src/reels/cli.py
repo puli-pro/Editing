@@ -749,7 +749,13 @@ def _learn(args: argparse.Namespace) -> int:
         from reels.project import load_yaml
         from reels.refs import techniques as tq
 
+        from reels.learn.history import first_seen
+
         snaps = snapshots(project.root)
+        start = first_seen(project.root)
+        snaps = snaps[start:] if start is not None else []
+        if start is None and not args.dry_run:
+            print("techniques: no draft was rendered, so there is nothing the creator saw to compare (not recorded)")
         if len(snaps) >= 2 and not args.dry_run:
             def with_preset(path):
                 plan = load_snap(path)

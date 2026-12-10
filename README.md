@@ -8,7 +8,8 @@ measurements, retrieves the editing techniques this video earns from a growing t
 edit plan. **You approve the plan.** Then FFmpeg renders it, the program checks its own work, and Claude reviews a
 single contact sheet before you see the result.
 
-> **Status: Phases 0-11 on `main`** (Telugu/English captions, approval gate, render and QA, presets, word-timed
+> **Status: Phases 0-11 on `main`; Phases 12-13 and a whole-pipeline test on a second real clip (approved final,
+> `docs/test-runs/2026-12-video-2.md`) on branch `phase-13-kinetic-text`.** Earlier: Phases 0-11 (Telugu/English captions, approval gate, render and QA, presets, word-timed
 > graphics, sound design, text behind the head, learning loop, adaptive theme, editorial devices, Reference
 > Intelligence v2 and the Creative Compatibility Engine). See [docs/phases.md](docs/phases.md).
 

@@ -34,7 +34,8 @@ reels render --draft              always allowed
 YOU: reels approve                approved.json with the plan's (and preset's) hash
 reels render --final              refused unless the hashes match
 reels techniques rate             explicit verdicts (frame review, creator) per technique and per combination
-reels learn                       corrections → glossary and lessons; manual corrections → ranking (capped)
+reels learn                       corrections (from the first rendered draft to the approved plan) → glossary and
+                                  lessons; manual corrections → ranking (capped)
 ```
 
 ## Files that carry state (per project)

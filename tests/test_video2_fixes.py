@@ -151,3 +151,35 @@ class CoverTests(unittest.TestCase):
 
         src = (Path(__file__).resolve().parents[1] / "src/reels/render/cover.py").read_text(encoding="utf-8")
         self.assertIn("theme_tokens(project", src)
+
+
+class LearnBaselineTests(unittest.TestCase):
+    def test_learning_starts_at_the_first_rendered_plan(self):
+        import json
+        import tempfile
+        import time
+        from pathlib import Path
+
+        from reels.learn.corrections import extract
+        from reels.learn.history import first_seen, snapshot
+
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "analysis").mkdir()
+            (root / "analysis" / "words.json").write_text(json.dumps({"words": []}), encoding="utf-8")
+            plan = root / "edit_plan.json"
+
+            def write(segs):
+                plan.write_text(json.dumps({"segments": [{"id": s, "from_word": "w_0001", "to_word": "w_0002",
+                                                          "reason": "r"} for s in segs]}), encoding="utf-8")
+                time.sleep(1.05)
+
+            write(["all"]); snapshot(root, "validate")                 # Claude's provisional scaffold
+            self.assertIsNone(first_seen(root))
+            write(["hook", "body"]); snapshot(root, "validate")
+            snapshot(root, "draft render")                             # same plan rendered: marked, not duplicated
+            self.assertEqual(first_seen(root), 1)
+            self.assertEqual(extract(root)["changes"], [])            # nothing the creator changed yet
+            write(["hook"]); snapshot(root, "validate")                # the creator's note: cut "body"
+            kinds = {c["kind"] for c in extract(root)["changes"]}
+        self.assertIn("segment_cut", kinds)

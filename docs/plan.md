@@ -320,6 +320,31 @@ Set by the creator after watching the demos; where it conflicts with anything ab
 5. **Development rules.** No video generation during development or after each change; render only when the
    creator asks. Verify with unit tests and still previews (CLAUDE.md "Core development rules").
 
+## Revision 5: what a second real clip taught (2026-12-10)
+
+Video_2 (a payment-app tutorial, same creator, different shirt and posture) ran the whole pipeline to an approved
+final and exposed 18 generalisation gaps, all fixed (record: `docs/test-runs/2026-12-video-2.md`). Decisions and new
+requirements, where they conflict with anything above, this section wins:
+
+1. **Every new phase is proven on an unseen real clip** before it is called done. A clip the library learned from
+   (the creator's first reel, the creator's edit) is training data, not a test. Run the whole chain: ingest, look,
+   profile, recipe, devices, blueprint, plan, check, inserts, draft, QA, frame review, cover; final only after the
+   creator approves.
+2. **Vocabulary must not come from one video.** Cue lists, loanwords, icons and row maps are written for any topic
+   (settings, payments, food, travel, fitness...) and grown from every new clip's misses.
+3. **Size and placement follow the person in this shot.** A fixed scale cannot know where a face is: caption
+   punches, chips and text sit in the room the face leaves (`punch_room`, `free_spot`).
+4. **Learning starts where the creator first looked.** Corrections are diffs from the first rendered draft to the
+   approved plan; Claude's own planning before the first draft never counts; with no rendered draft nothing is
+   recorded. (Open: separate Claude's own QA iterations from drafts handed to the creator.)
+5. **Approval stays with the creator.** Even when the creator asks Claude to run `reels approve`, the hook and the
+   console check refuse it by design; Claude prepares everything and asks the creator to run the one command.
+6. **Caption fixes still need the creator's confirmation**, so misheard English words can reach a final. Requirement:
+   `reels captions` proposes near-miss loanword fixes for the creator to tick.
+7. **New requirements** (backlog, ranked in HANDOFF): payoff detection for moments; currency detection for count-ups;
+   UI demos show only spoken labels plus neutral filler; voice-only recording advice or music-aware tightening for
+   music beds; automatic punch-in cap on 1080p sources; insert render caching; NVENC driver update.
+
 ## Conclusion
 
 The new evidence changes where the plan's risk sits. The creative layer is not the hard part: tenfoldmarc's results come mostly from careful SKILL.md rules on top of faster-whisper, ffmpeg and HyperFrames, and those rules can be re-implemented. The hard parts are the Windows plumbing (the cublas crash, Smart App Control and `sharp`, HarfBuzz shaping) and licences that change without warning, as claude-video-effects showed one day before this research. So the CLI's `doctor`, `tools.lock.yaml` and licence logs are core features, not chores.

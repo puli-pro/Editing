@@ -20,6 +20,7 @@ Durations are estimates. Full detail: [plan.md](plan.md), "Phased build plan".
 | 11 | Creative Compatibility Engine and evaluated learning | **Done** (merged 2026-12-02) |
 | 12 | Creative Intelligence Schema v2: recipe atoms, relation graph, blueprints | **Built; awaiting merge** (branch `phase-12-recipes`) |
 | 13 | Kinetic text animations (`kinetic-text` template: 8 built + 12 candidates), `latin_only` guard, `insert_effect` compatibility | **Built; awaiting merge** (branch `phase-13-kinetic-text`) |
+| 13b | Whole-pipeline test on a second real clip (Video_2): 18 fixes, approved final | **Done on branch** `phase-13-kinetic-text` (awaiting merge) |
 
 ## Phase 0
 
@@ -359,11 +360,16 @@ inserts (UI demo card, ₹50 count-up), draft render, QA with fixes, frame-qa re
 | Kinetic text | an empty kinetic insert rendered "FOLLOW" | text is only passed when given |
 | Cover (Phase 8) | the "mouth closed" frame showed teeth (this speaker talks with lips apart, jaw nearly shut); the accent word was the old fixed purple | the best-framed candidates are checked in the frame itself (teeth or open cavity in the mouth area); the cover takes the measured theme |
 
+| Learning | `reels learn` counted Claude's provisional planning scaffold as 6 techniques "added by the creator" | snapshots record every draft render; corrections start at the first rendered plan; polluted stats restored |
+
 ### Result
-QA PASS (loudness -14.0 LUFS, 74 caption cards in the safe zone, no caption or insert on a face, 4 sounds within a
-frame, longest hold 5.6 s); frame-qa verdict "ship"; review rating recorded (`caption-dock-on-demo` good).
-Not done: caption fixes for misheard words are proposed in `projects/video-2/plan.md`, not applied (only the creator
-confirms caption fixes); the draft is not approved (only the creator runs `reels approve`).
+Approved by the creator (2026-12-10) and rendered final: `projects/video-2/renders/final/video-2.mp4` (49.6 s).
+Final QA PASS (loudness -14.0 LUFS, 74 caption cards in the safe zone, no caption or insert on a face in 150 samples,
+4 sounds within a frame, longest hold 5.6 s, caption sync +2 ms); frame-qa verdict "ship"; cover made; golden
+fingerprint `tests/golden/fingerprints/video-2.json`; `reels learn`: 0 corrections. Full record, open issues and
+bottlenecks: `docs/test-runs/2026-12-video-2.md`.
+Not done: caption fixes for 14 misheard words are proposed in `projects/video-2/plan.md`, not applied (only the
+creator confirms caption fixes); the creator's own verdict on the final is not yet recorded.
 
 ## Phase 13: Kinetic text animations and script safety (2026-12-04)
 

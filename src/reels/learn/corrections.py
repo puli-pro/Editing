@@ -82,8 +82,12 @@ def qa_patches(project_root: Path) -> list[dict]:
 
 
 def extract(project_root: Path) -> dict:
+    from reels.learn.history import first_seen
+
     hist = snapshots(project_root)
-    versions = [load(p) for p in hist]
+    # Corrections start at the first plan the creator saw (a rendered draft); earlier versions are Claude's planning.
+    start = first_seen(project_root)
+    versions = [load(p) for p in hist[start:]] if start is not None else [load(p) for p in hist[-1:]]
     plan_path = project_root / "edit_plan.json"
     if plan_path.exists():
         current = json.loads(plan_path.read_text(encoding="utf-8"))
@@ -94,6 +98,7 @@ def extract(project_root: Path) -> dict:
         changes += [{**c, "version": k + 1} for c in diff(a, b)]
     final = versions[-1] if versions else {}
     return {"project": project_root.name, "versions": len(versions), "changes": changes,
+            "baseline": hist[start].name if start is not None and hist else None,
             "word_fixes": word_fixes(final, project_root / "analysis" / "words.json"),
             "qa_patches": qa_patches(project_root)}
 

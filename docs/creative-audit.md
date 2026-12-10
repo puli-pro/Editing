@@ -55,3 +55,8 @@ Also found and fixed on the way: the music bed's loudness filter used an illegal
 licensed music would have failed); YAML read the recipe key `on:` as `true` and silently dropped landing sounds;
 the moment suggester ignored caption fixes and Telugu-script loanwords; the SFX timing check read a neighbour's peak.
 Voice polish (high-pass, compression, de-ess, denoise only in noisy rooms) and a 1.5-frame caption lead added.
+
+## Second real clip (Video_2, 2026-12-10)
+The whole pipeline ran to an approved final; 18 generalisation gaps were fixed and the open ones are listed in
+`docs/test-runs/2026-12-video-2.md` section 4 (caption near-miss proposals, payoff moments, currency, honest demo
+rows, music-bed tightening, 1080p punch-in cap, separating Claude's own re-renders from drafts handed over).
