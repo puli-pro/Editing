@@ -236,7 +236,9 @@ def measure(slug: str, samples: int = 10) -> Path:
             continue
         img = np.frombuffer(raw[:108 * 192 * 3], np.uint8).reshape(192, 108, 3)
         frames.append(img)
-        y1 = int(zone["y"][1] / 10)
+        from reels.render.captions_ass import caption_zone
+
+        y1 = int(caption_zone(platform)["y"][1] / 10)
         bands.append(img[max(0, y1 - 22):y1, 10:98].reshape(-1, 3))     # the caption band: ~220 px above the zone floor
         # The backdrop: the top strip and the outer columns beside the head (the wall, not the speaker).
         walls.append(np.concatenate([img[:24, :, :].reshape(-1, 3), img[24:110, :16].reshape(-1, 3),
@@ -245,6 +247,8 @@ def measure(slug: str, samples: int = 10) -> Path:
     look = decide(_kmeans(np.concatenate(bands).astype(np.float32)), np.stack(frames),
                   brand=brand_preference(project), backdrop=wall)
     look["measured_on"] = len(frames)
+    # How light the backdrop is (0-1, Rec.709 luma): picks a UI demo's surface (light room -> clean_light).
+    look["wall_luma"] = round((0.2126 * wall[0] + 0.7152 * wall[1] + 0.0722 * wall[2]) / 255, 3)
     out = project.analysis / "look.json"
     out.write_text(json.dumps(look, indent=2) + "\n", encoding="utf-8")
     return out

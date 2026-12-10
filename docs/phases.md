@@ -19,9 +19,10 @@ Durations are estimates. Full detail: [plan.md](plan.md), "Phased build plan".
 | 9 | Adaptive theme and editorial devices (from the creator's own edit) | **Done** (merged 2026-12-02) |
 | 10 | Reference Intelligence v2: the technique library | **Done** (merged 2026-12-02) |
 | 11 | Creative Compatibility Engine and evaluated learning | **Done** (merged 2026-12-02) |
-| 12 | Creative Intelligence Schema v2: recipe atoms, relation graph, blueprints | **Built; awaiting merge** (branch `phase-12-recipes`) |
-| 13 | Kinetic text animations (`kinetic-text` template: 8 built + 12 candidates), `latin_only` guard, `insert_effect` compatibility | **Built; awaiting merge** (branch `phase-13-kinetic-text`) |
-| 13b | Whole-pipeline test on a second real clip (Video_2): 18 fixes, approved final | **Done on branch** `phase-13-kinetic-text` (awaiting merge) |
+| 12 | Creative Intelligence Schema v2: recipe atoms, relation graph, blueprints | **Done** (merged 2026-12-10) |
+| 13 | Kinetic text animations (`kinetic-text` template: 8 built + 12 candidates), `latin_only` guard, `insert_effect` compatibility | **Done** (merged 2026-12-10) |
+| 13b | Whole-pipeline test on a second real clip (Video_2): 18 fixes, approved final | **Done** (merged 2026-12-10) |
+| 14 | Visual storytelling engine (creator review of Video_2): beat script, beat primitives, surfaces, caption band and display modes, natural zoom, ASR near-miss fixes | **Built and merged 2026-12-10; not yet proven in a rendered reel** |
 
 ## Phase 0
 
@@ -337,6 +338,45 @@ Not done: no reel rendered with behind text (no video this phase, as asked); the
 
 Found while building: the cover first picked a frame with an open mouth (faces are sampled 3x a second; the mouth now has to stay closed across neighbouring samples) and set text over the hair (now placed from the face box, above the head or below the chin, with a fade behind the words).
 Not done: your own golden clips (clean, retake-heavy, noisy) are still not recorded, so the golden set uses the test copy and your first reel.
+
+## Phase 14: visual storytelling engine (2026-12-10, from the creator's review of the Video_2 final)
+
+Why: the final was technically clean but read as assembled, not edited: two graphics in 50 s, every word captioned
+on the chest, micro-zooms on every cut, cards hard-cutting over speech, and the reference's orange UI surface
+copied. Decisions: `docs/plan.md` Revision 6.
+
+### Built
+- [x] `reels beats <slug>`: Visual Beat Script (`plan/beats.py`), 4-6 s windows, cue families in English and
+      Telugu script (with English letter names for spoken codes), hook/CTA on the face, 6-10 beats per 45-60 s,
+      2 graphics in a row then a ~1.5 s face check-in (3 at most, else a bridge), adjacent UI steps merged,
+      per-beat zoom, transition and surface
+- [x] Beat primitives (`render/beats_html.py`): `flow-diagram`, `search-pill`, `comparison-strike`, `stat-split`
+      templates; `step_checklist` → `checklist`, `ui_mockup` → `ui-steps`
+- [x] Surfaces: `glass_dark` (default), `clean_light`, `minimal_card`; the UI demo blurs the speaker's own clip behind
+      it (blur-through bridge); `ribbed` opt-in; `look.wall_luma` picks clean_light for light rooms
+- [x] `captions.display`: `hybrid` (default in editorial), `key_phrases`, `full`
+- [x] `caption_band` in platforms (y 1340-1470); QA, look and punch-room read it; inserts stay above it
+- [x] Caption overlap fix (a card leaves before the next card's lead-in)
+- [x] Natural zoom: `zoom_warnings` in validate, `JUMP_ZOOM` 1.18, editorial `punch_in` 1.0 / 1.2 / push 1.12
+- [x] `reels asr-fix <slug> [--apply]`: near-miss English loanwords, auto (marked) vs ask; native words protected
+- [x] Blueprint splits recipe layout from reference paint ("do not copy")
+- [x] 8 new icons (tag, copy, download, store, arrow, phone, percent, x)
+- [x] Round 2 (creator's motion notes, 2026-12-10): ASR rows carry reel and source timestamps and the words around
+      them; the speaker stays visible in a shaped window during a full UI card; face check-ins after 2 graphics;
+      frame-clean caption handoffs (`handoff`: off one frame before entry, fade back on exit); denser glass
+      (cards .86, scrim .66-.80, blur 36 px) with worst-case contrast tests; four motion checks added to
+      `qa/visual_checklist.md` for the first rendered draft
+
+### Verified
+- 314 tests (28 in `tests/test_storytelling.py`); still pages of every primitive in three surfaces and the UI
+  demo in glass/light/ribbed over a real Video_2 frame; caption band and overlap fix on two real-frame stills;
+  `reels beats video-2` (6 beats: flow, UI demo x2, code pill, stat split, UI demo; face on hook, return and CTA);
+  `reels asr-fix video-2` (11 sure fixes, all correct; 14 questions; no native word touched).
+
+### Not done
+- Not yet proven in a rendered reel (needs the creator's go-ahead: re-plan Video_2 with beats, new approval).
+- Beats are proposals; Claude fills labels and writes inserts. `key_phrases` shows one key word per card.
+- Soft whoosh/pop SFX on beat entries is chosen in the plan, not automatic.
 
 ## Phase 13b: whole-pipeline test on a second real clip (Video_2, 2026-12-05)
 

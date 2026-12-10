@@ -128,7 +128,12 @@ def load_and_validate(project: Project, with_patch: bool = True) -> tuple[dict, 
         from reels.plan import inserts as ins
 
         resolved, errors, warnings = ins.resolve(rendered_plan, result.segments, words, result.duration)
-        file_errors, file_warnings = ins.check_files(project.root, resolved, platform.get("safe_zone"))
+        from reels.render.captions_ass import caption_zone
+
+        cz = caption_zone(platform)
+        file_errors, file_warnings = ins.check_files(project.root, resolved,
+                                                     {**(platform.get("safe_zone") or {"x": [65, 1015], "y": [270, 1250]}),
+                                                      "band_top": cz["band_top"], "band_bottom": cz["y"][1]})
         result.inserts = resolved
         result.errors += errors + file_errors
         result.warnings = drop_holds_broken_by_inserts(result.warnings, result.segments, resolved)

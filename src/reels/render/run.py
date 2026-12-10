@@ -166,7 +166,9 @@ def punch_room(project, result, t0: float, t1: float, platform: dict, preset: di
     chins = [f[3] for t, f in faces_in_output(info, faces, probes) if t0 - 0.2 <= t <= t1 + 0.2]
     if not chins:
         return PUNCH_SCALE
-    zone = platform.get("safe_zone") or {"y": [270, 1250]}
+    from reels.render.captions_ass import caption_zone
+
+    zone = caption_zone(platform)
     cap = preset.get("captions") or {}
     line_px = 86 * float(cap.get("size_scale", 1.0)) * 1.35        # one caption line, Telugu ascenders included
     room = zone["y"][1] - max(chins) - PUNCH_CLEARANCE_PX
@@ -292,6 +294,7 @@ def caption_text_for(project, plan: dict, result, preset: dict, platform: dict, 
                      quiet=_quiet_windows(caps, preset, result.inserts),
                      emphasis=set(caps.get("emphasis") or []) or None,
                      styles=_moment_styles(result, project, platform, preset),
+                     display=caption_display(caps, preset),
                      docks=[(i.start, i.end, i.dock_y) for i in result.inserts if getattr(i, "dock_y", 0)])
 
 
@@ -302,14 +305,21 @@ def _glossary(project) -> tuple[str, ...]:
     return tuple(dict.fromkeys([*(str(g) for g in project.brief().get("glossary") or []), *english_terms()]))
 
 
+def caption_display(caps: dict, preset: dict) -> str:
+    return str(caps.get("display") or (preset.get("captions") or {}).get("display") or "hybrid")
+
+
 def _quiet_windows(caps: dict, preset: dict, inserts: list) -> list[tuple[float, float]]:
     """Caption-free windows: full-frame cards while `suppress_during_inserts` is on (plan, else preset; default on),
-    and overlays placed in the caption band (`"band": true`)."""
+    overlays placed in the caption band (`"band": true`), and in `hybrid` display every visual beat on screen: one
+    focal element at a time, the graphic carries the words (creator, 2026-12-10)."""
     pc = preset.get("captions") or {}
     on = caps.get("suppress_during_inserts", pc.get("suppress_during_inserts", True))
+    hybrid = caption_display(caps, preset) == "hybrid"
     # An overlay that takes the caption band always clears it: two things in one place is never right.
     return [(i.start, i.end) for i in inserts
-            if (on and getattr(i, "mode", "overlay") == "card") or getattr(i, "band", False)]
+            if (on and getattr(i, "mode", "overlay") == "card") or getattr(i, "band", False)
+            or (hybrid and getattr(i, "mode", "overlay") in ("overlay", "behind"))]
 
 
 def _refuse_inserts_on_faces(inserts, segments, crops, faces, probes, platform) -> None:
@@ -323,7 +333,11 @@ def _refuse_inserts_on_faces(inserts, segments, crops, faces, probes, platform) 
     hits = face_hits(inserts, faces_out)
     if not hits:
         return
-    zone = platform.get("safe_zone") or {"x": [65, 1015], "y": [270, 1250]}
+    from reels.render.captions_ass import caption_zone
+
+    cz = caption_zone(platform)
+    zone = {**(platform.get("safe_zone") or {"x": [65, 1015], "y": [270, 1250]}),
+            "band_top": cz["band_top"], "band_bottom": cz["y"][1]}
     lines = []
     for iid, t in hits:
         ins = next(i for i in inserts if i.id == iid)

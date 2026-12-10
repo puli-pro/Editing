@@ -116,7 +116,8 @@ class InsertFaceTests(unittest.TestCase):
         self.assertIsNotNone(spot)
         self.assertEqual(ins.face_hits([replace(band, x=spot[0], y=spot[1])], tight), [])
         self.assertEqual(_quiet_windows({}, {"captions": {"suppress_during_inserts": False}}, [band]), [(1.0, 3.0)])
-        self.assertEqual(_quiet_windows({}, {}, [chip]), [])
+        self.assertEqual(_quiet_windows({"display": "full"}, {}, [chip]), [])
+        self.assertEqual(_quiet_windows({}, {}, [chip]), [(1.0, 3.0)])      # hybrid (default): a graphic clears captions
 
     def test_painted_area_not_canvas_decides(self):
         a = ins.Insert("p", "inserts/p.mov", 1.0, 3.0, 0.5, 0.5, 0.5, "r", 1200, 300)

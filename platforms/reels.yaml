@@ -21,6 +21,9 @@ loudness:
 safe_zone:                # captions and the face must stay inside this box (pixels, 1080x1920)
   x: [65, 1015]
   y: [270, 1250]          # about 270 px top UI, about 670 px bottom UI (Meta ad-zone percentages)
+caption_band:             # where running captions sit: below the hands and chest, above the app's bottom UI
+  y: [1340, 1470]         # text centre ~73% of the height (creator, 2026-12-10: captions at ~60% sat on the mic and
+                          # hands); the bottom stays clear of the username/caption overlay. Graphics stay above y0.
 music:
   in_app_library_commercial: false   # Instagram's general library is personal / non-commercial
   require_licence_record: true

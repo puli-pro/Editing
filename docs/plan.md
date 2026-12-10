@@ -348,6 +348,56 @@ requirements, where they conflict with anything above, this section wins:
    UI demos show only spoken labels plus neutral filler; voice-only recording advice or music-aware tightening for
    music beds; automatic punch-in cap on 1080p sources; insert render caching; NVENC driver update.
 
+## Revision 6: from assembly engine to visual storytelling engine (2026-12-10)
+
+The creator reviewed the Video_2 final and named the blind spot: the pipeline was a *technical assembly engine*. It
+pruned techniques (one primary graphic per 12 s, one unit per 6 s) but never asked what the viewer should **see**
+while each idea is said, so a 50 s tutorial carried two graphics, every word was captioned, zooms wobbled
+(1.00/1.06/1.08 on every cut), full cards hard-cut over speech, and the reference's orange ribbed UI surface was
+stamped on the video. Where this section conflicts with anything above, it wins.
+
+1. **Visual Beat Script is a planning stage** (`reels beats <slug>` → `analysis/beats.md/.json`). Every 4-6 s of
+   kept speech is read for what it shows and mapped to a reusable primitive: `flow_diagram`, `code_or_search_pill`,
+   `comparison_strike`, `stat_split_card`, `step_checklist`, `ui_mockup`. Story rules: the hook and the call to
+   action stay on the face (slow push on the hook); one focal graphic at a time; **6-10 beats per 45-60 s**
+   (about one per 6-8 s, scaled by length); after 2 graphics in a row the face checks in for ~1.5 s (3 at most, else a whole bridge); adjacent
+   screen steps merge into one continuous demo (up to 9 s). The engine's attention cap and density budget still
+   govern *decorative* techniques; beats are the content and are counted by this stage instead.
+2. **Captions are selective.** New plan/preset key `captions.display` (separate from `captions.mode`, which stays the
+   script): `hybrid` (default: captions on talking-head bridges, none while a beat or card is on screen),
+   `key_phrases` (only the key word of a card, larger, with the pop), `full` (every word, only when asked).
+3. **Captions sit below the hands and chest, above the app's UI**: platform `caption_band` y 1340-1470 (text centre
+   ~73% of the height), not on the safe zone's floor (~60%, on the mic). Graphics stay above the band.
+   Fix: a card now leaves before the next card's lead-in, so two cards never draw at once (the stray "p" at 00:44).
+4. **Natural zoom.** A 1.00 baseline; a slow eased push (segment `push` ≤ 1.12 across 3-5 s) on the hook or an
+   emotional beat; a clean punch-in 1.18-1.22 only on a topic shift, a return from a graphic, or a jump cut
+   (`JUMP_ZOOM` 1.05 → 1.18). `reels plan validate` warns on micro-zooms (1.01-1.12) and on reframing at most cuts.
+5. **Bridged entries.** A full UI card no longer hard-cuts: the speaker's own clip blurs under a dark scrim
+   (200 ms) and the panel slides up 180 ms later; overlay beats ease up 180 ms while captions step aside.
+6. **Structure is separate from paint.** A reference teaches layout (panel, rows, cursor taps, order of steps);
+   its paint (colours, surfaces, textures) belongs to that video. Surfaces are chosen per video: `glass_dark`
+   (default), `clean_light` (light rooms, `look.wall_luma` > 0.72), `minimal_card`; `ribbed` (the reference's fluted
+   gradient) only when a plan asks for it. `techniques blueprint` shows recipe paint as "reference paint, do not copy".
+7. **ASR verification before the draft** (`reels asr-fix <slug> [--apply]`). The creator changed Revision 5 §6:
+   high-confidence English near misses (select, amount, instant, details, convenience...) are applied into
+   `word_overrides` marked `"auto": true` and listed in plan.md for veto; ambiguous ones (complete or computer?
+   the spoken code letters) are asked. Native Telugu words are never touched (loanword shape: virama or long-vowel
+   ending, not a conditional ending). In `te-script` captions every fix is a question.
+
+8. **Round 2, the creator's motion notes** (stills confirm layout; motion reveals pacing):
+   - every ASR near miss is reported with its reel time, its source time and the words around it;
+   - nothing covers the face: during a full-frame card the speaker stays sharp in a shaped window (rounded,
+     circle, pill, arch) in the free space; with no room the card keeps the speaker blurred behind it;
+   - the run cap is 2 graphics, then a ~1.5 s face check-in before the next one;
+   - `hybrid` handoffs are frame-clean: a caption leaves one frame before a graphic enters and returns on its exit
+     frame with a 100 ms fade, never a pop flash or a gap;
+   - glass must hold over bright moving hands without relying on backdrop blur (overlays are composited after
+     rendering): denser cards and scrim, checked against pure white in tests, and in motion by the frame review.
+
+Not done yet (backlog): the beat script does not write inserts (Claude still fills labels and adds them to the
+plan); `key_phrases` picks one key word per card, not multi-word phrases; the SFX whoosh/pop on beat entries is a
+plan choice, not automatic; the new primitives are verified as still pages and unit tests, not yet in a rendered reel.
+
 ## Conclusion
 
 The new evidence changes where the plan's risk sits. The creative layer is not the hard part: tenfoldmarc's results come mostly from careful SKILL.md rules on top of faster-whisper, ffmpeg and HyperFrames, and those rules can be re-implemented. The hard parts are the Windows plumbing (the cublas crash, Smart App Control and `sharp`, HarfBuzz shaping) and licences that change without warning, as claude-video-effects showed one day before this research. So the CLI's `doctor`, `tools.lock.yaml` and licence logs are core features, not chores.

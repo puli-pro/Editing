@@ -47,6 +47,15 @@ ICONS: dict[str, str] = {
     "school": '<path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6v4.2c1.5 1.5 3.4 2.2 5.5 2.2s4-.7 5.5-2.2v-4.2M21.5 9.5v5"/>',
     "home": '<path d="M3.5 11L12 4l8.5 7"/><path d="M6 9.5V20h12V9.5M10 20v-5.5h4V20"/>',
     "bill": '<path d="M6 3.5h12v17l-2.5-1.6-2 1.6-1.5-1.2-1.5 1.2-2-1.6L6 20.5z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/>',
+    "tag": '<path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.4 1.4 0 0 1 0 2l-6.2 6.2a1.4 1.4 0 0 1-2 0z"/>'
+           '<circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none"/>',
+    "copy": '<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/>',
+    "download": '<path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/>',
+    "store": '<path d="M5 8.5h14l-1.2 11a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/>',
+    "arrow": '<path d="M4 12h15M13.5 6.5L19 12l-5.5 5.5"/>',
+    "phone": '<rect x="6.5" y="2.8" width="11" height="18.4" rx="2.6"/><path d="M10.5 18h3"/>',
+    "percent": '<path d="M18.5 5.5l-13 13"/><circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="17" r="2.2"/>',
+    "x": '<path d="M6 6l12 12M18 6L6 18"/>',
     "gift": '<rect x="3.5" y="9" width="17" height="4" rx="1"/><path d="M5 13v7.5h14V13M12 9v11.5"/>'
             '<path d="M12 9c-2.6 0-4.5-1-4.5-2.6S9.4 4 12 9zM12 9c2.6 0 4.5-1 4.5-2.6S14.6 4 12 9z"/>',
 }
@@ -55,7 +64,9 @@ ALIASES = {"wi-fi": "wifi", "bt": "bluetooth", "sound": "volume", "like": "heart
            "send": "share", "notification": "bell", "notifications": "bell", "gps": "location", "dnd": "moon",
            "brightness": "sun", "flight": "airplane", "privacy": "lock", "power": "battery", "comment": "message",
            "credit": "card", "debit": "card", "money": "rupee", "rupees": "rupee", "fee": "rupee", "offer": "gift",
-           "offers": "gift", "receipt": "bill", "rent": "home", "house": "home", "tuition": "school"}
+           "offers": "gift", "receipt": "bill", "rent": "home", "house": "home", "tuition": "school",
+           "code": "tag", "coupon": "tag", "promo": "tag", "app": "phone", "playstore": "store", "shop": "store",
+           "card": "card", "transfer": "arrow", "fee": "percent"}
 
 
 def name_of(name: str) -> str:

@@ -135,6 +135,11 @@ def _build_parser() -> argparse.ArgumentParser:
     rl.add_argument("ids", nargs="*", help="show: one technique/recipe id; between: two technique ids")
     dev = sub.add_parser("devices", help="Suggest editorial devices (chapters, props, UI demo, recap...) from the words")
     dev.add_argument("slug")
+    af = sub.add_parser("asr-fix", help="Misheard English loanwords: apply the sure ones as word_overrides, ask the rest")
+    af.add_argument("slug")
+    af.add_argument("--apply", action="store_true", help="write the high-confidence fixes into edit_plan.json (marked auto)")
+    bt = sub.add_parser("beats", help="Visual Beat Script: one picture for every idea, every 4-6 s (analysis/beats.md)")
+    bt.add_argument("slug")
     learn = sub.add_parser("learn", help="Record what you corrected: plan changes, caption fixes, QA patches")
     learn.add_argument("slug")
     learn.add_argument("--dry-run", action="store_true", help="Show the corrections without updating the glossary")
@@ -420,6 +425,91 @@ def _moments(args: argparse.Namespace) -> int:
     return 0
 
 
+def _asr_fix(args: argparse.Namespace) -> int:
+    import json as _json
+
+    from reels.plan.asr_fix import propose
+    from reels.plan.load import load_and_validate, load_words
+    from reels.plan.schema import caption_mode
+    from reels.project import Project, ProjectError
+    from reels.render.run import _glossary
+
+    try:
+        project = Project.open(args.slug)
+        _, result, _, _ = load_and_validate(project)
+    except ProjectError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    plan = _json.loads(project.plan_path.read_text(encoding="utf-8"))
+    brief = project.brief()
+    mode = caption_mode(plan, brief.get("speech_language"), brief.get("caption_mode"))
+    kept = [wid for s in result.segments for wid in s.word_ids]
+    fixes = propose(load_words(project), kept, plan.get("word_overrides") or {}, _glossary(project))
+    # In te-script captions an English spelling would change the script; there every fix is a question.
+    if mode == "te-script":
+        for f in fixes:
+            f["level"] = "ask"
+    auto = [f for f in fixes if f["level"] == "auto"]
+    ask = [f for f in fixes if f["level"] == "ask"]
+    lines = [f"# ASR near misses: {args.slug}", "",
+             f"Caption mode {mode}. Auto fixes are applied as word_overrides marked \"auto\" (veto any by deleting it);",
+             "the rest need the creator's answer before the draft.", "", "## Applied automatically" if args.apply else "## Sure (apply with --apply)", ""]
+    from reels.plan.inserts import output_times
+
+    reel_t = output_times(result.segments, load_words(project))
+
+    def clock(s: float) -> str:
+        return f"{int(s // 60):02d}:{s % 60:05.2f}"
+
+    def row(f: dict, question: bool) -> str:
+        t = reel_t.get(f["id"], (f["source_s"], 0))[0]
+        pick = f"**{f['text']}** or {f['runner_up']}?" if question else f"**{f['text']}** (next best {f['runner_up']})"
+        return (f"| {clock(t)} | {f['source']} {clock(f['source_s'])} | {f['id']} | {f['was']} | {pick} | "
+                f"{f['score']} | {f['context']} |")
+
+    head = ["| reel time | source time | word | heard | fix | score | said around it |", "|---|---|---|---|---|---|---|"]
+    lines += (head + [row(f, False) for f in auto]) if auto else ["- none"]
+    lines += ["", "## Please confirm", ""]
+    lines += (head + [row(f, True) for f in ask]) if ask else ["- none"]
+    if args.apply and auto:
+        wo = plan.setdefault("word_overrides", {})
+        for f in auto:
+            wo[f["id"]] = {"text": f["text"], "was": f["was"], "auto": True}
+        project.plan_path.write_text(_json.dumps(plan, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        lines += ["", f"{len(auto)} fix(es) written to edit_plan.json word_overrides."]
+    out = project.analysis / "asr_fixes.md"
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n".join(lines))
+    print(f"Written to {out}")
+    return 0
+
+
+def _beats(args: argparse.Namespace) -> int:
+    import json as _json
+
+    from reels.plan.beats import markdown, script
+    from reels.plan.load import load_and_validate, load_words
+    from reels.plan.schema import overrides_map
+    from reels.project import Project, ProjectError
+    from reels.render.run import _glossary
+
+    try:
+        project = Project.open(args.slug)
+        _, result, _, _ = load_and_validate(project)
+    except ProjectError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    plan = _json.loads(project.plan_path.read_text(encoding="utf-8"))
+    res = script(load_words(project), result.segments, overrides_map(plan), _glossary(project))
+    md = markdown(args.slug, res)
+    out = project.analysis / "beats.md"
+    out.write_text(md + "\n", encoding="utf-8")
+    (project.analysis / "beats.json").write_text(_json.dumps(res, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(md)
+    print(f"Written to {out}")
+    return 0
+
+
 def _devices(args: argparse.Namespace) -> int:
     import json as _json
 
@@ -632,6 +722,15 @@ def _techniques(args: argparse.Namespace) -> int:
     print(f"{rep['verdict']}: plan uses {len(rep['used'])} technique(s): {', '.join(rep['used'])}")
     qa = project.root / "qa"
     qa.mkdir(exist_ok=True)
+    # Motion checks (creator, 2026-12-10): stills confirm layout; these only show in the moving draft.
+    if plan.get("inserts"):
+        rep["checklist"] += [
+            "Motion: on each graphic's entry frame the caption has already stepped aside, and it returns on the next "
+            "spoken phrase with a soft fade, no flash or gap",
+            "Motion: two graphics in a row at most before the face checks in (~1-2 s); a run never reads as a slide deck",
+            "Motion: glass panels stay readable while bright hands move behind them (blur and scrim hold)",
+            "Motion: nothing covers the face at any frame; a full-frame card shows the speaker in their own window",
+        ]
     out = qa / "visual_checklist.md"
     out.write_text("# Visual checklist (frame review)\n\nFrom the techniques this plan uses. Each line must be "
                    "true in the frames; note any that are not.\n\n" + "\n".join(f"- [ ] {c}" for c in rep["checklist"])
@@ -945,6 +1044,10 @@ def main(argv: list[str] | None = None) -> int:
         return _learn(args)
     if args.command == "moments":
         return _moments(args)
+    if args.command == "asr-fix":
+        return _asr_fix(args)
+    if args.command == "beats":
+        return _beats(args)
     if args.command == "devices":
         return _devices(args)
     if args.command == "profile":

@@ -13,7 +13,7 @@ disable-model-invocation: true
 3. **Ask before writing.** Show the proposed rules; write only the ones the creator confirms.
 4. A lesson is one line, specific and testable ("Cut the follow ask when it comes before the payoff"), never vague
    ("make better reels"). At most 5 new lines per reel. Merge with an existing lesson instead of repeating it.
-5. Caption fixes go to the glossary through `reels learn` only (it takes confirmed overrides from the plan).
+5. Caption fixes go to the glossary through `reels learn` only (it takes the overrides in the approved plan: confirmed ones and `"auto": true` ones the creator did not veto).
 
 ## Steps
 1. `uv run reels learn <slug>`: snapshots the plan, diffs the versions from the **first rendered draft** to the

@@ -13,6 +13,7 @@ Nothing is applied: the plan stays Claude's to write and the creator's to approv
 from __future__ import annotations
 
 import json
+import re
 
 
 def windows_for(technique: dict, devices: list[dict], moments: list[dict]) -> list[dict]:
@@ -33,6 +34,24 @@ def windows_for(technique: dict, devices: list[dict], moments: list[dict]) -> li
                 out.append({"from_word": m["from_word"], "to_word": m["to_word"], "text": m.get("text", "")[:80],
                             "from": f"moments:{mt}"})
     return out
+
+
+# Structure vs paint (creator, 2026-12-10): a reference teaches LAYOUT (where things sit, how they move, the order
+# of steps); its PAINT (colours, surfaces, textures, grade) belongs to that video. Copying the paint made every reel
+# look recycled (the orange fluted UI card on every tutorial). Paint is shown as context only and decided per video
+# by `reels look` (theme from the footage) and the surface rule (devices_html.pick_surface).
+PAINT_KEYS = {"surface", "hue", "colour", "color", "palette", "grade", "grade_notes", "background", "fill", "texture",
+              "gradient", "tint"}
+PAINT_WORDS = re.compile(r"\b(orange|purple|red|blue|green|yellow|pink|teal|gold|neon|gradient|fluted|ribbed|"
+                         r"texture|hue|tint|grain|glow)\b", re.I)
+
+
+def split_paint(params: dict) -> tuple[dict, dict]:
+    """(layout, paint): paint keys, and any value that names a colour or texture, are reference-only."""
+    layout, paint = {}, {}
+    for k, v in (params or {}).items():
+        (paint if k.lower() in PAINT_KEYS or (isinstance(v, str) and PAINT_WORDS.search(v)) else layout)[k] = v
+    return layout, paint
 
 
 def build(project, items: list[dict], recipe: dict, recipes: list[dict]) -> dict:
@@ -69,7 +88,8 @@ def build(project, items: list[dict], recipe: dict, recipes: list[dict]) -> dict
             "technique": t["id"], "category": t["category"], "name": t["name"], "core": c["core"],
             "because": c["because"],
             "recipe": ({"id": pick["id"], "source_reference_id": pick["source_reference_id"], "fit": fit(pick, direction, signals),
-                        "parameters": pick["parameters"], "reason": pick.get("reason", ""),
+                        "parameters": split_paint(pick["parameters"])[0],
+                        "paint_reference_only": split_paint(pick["parameters"])[1], "reason": pick.get("reason", ""),
                         "timestamps_in_reference": pick["timestamps"], "status": pick["status"]} if pick else None),
             "alternatives": [{"id": o["id"], "source_reference_id": o["source_reference_id"], "fit": fit(o, direction, signals)}
                              for o in options[1:4]],
@@ -103,6 +123,9 @@ def markdown(bp: dict) -> str:
             own = {k: v for k, v in r["parameters"].items() if k not in ("reel_context", "visual_changes_at")}
             params = ", ".join(f"{k}={v}" for k, v in list(own.items())[:8]) or "(measured context only, see blueprint.json)"
             lines.append(f"- recipe: `{r['id']}` from **{r['source_reference_id']}** (fit {r['fit']}, {r['status']}): {params}")
+            if r.get("paint_reference_only"):
+                paint = "; ".join(f"{k}={v}" for k, v in r["paint_reference_only"].items())
+                lines.append(f"  - reference paint, do not copy (decide from this video: `reels look`, surface auto): {paint}")
             if r["reason"]:
                 lines.append(f"  - why it worked there: {r['reason']}")
         else:

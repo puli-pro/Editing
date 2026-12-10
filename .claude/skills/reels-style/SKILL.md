@@ -16,7 +16,7 @@ description: Defines and applies the look of a 9:16 reel for any language or foo
 7. **Inserts never cover a face or hair, on any video.** The render refuses an insert on a face and prints a free spot (x, y and, if needed, a smaller scale); QA re-checks it (`insert on face`). Never override this: if nothing fits, use shorter text, other words (a wider shot), or no insert.
 
 ## What exists now
-- **Presets** (table in `presets/README.md`): `editorial` (default: Inter SemiBold + Noto Sans Telugu SemiBold, 1-2 words, sentence case, soft shadow, size 1.15, accent/halo/grade `auto`, serif-or-colour key word, zoom 1.04-1.08), `santosh-inspired` (draft, rhythm measured from the reference), `calm-story` (3-4 words, eased 8% push-in, `#B4A0FF`), `high-energy`, `clean-punch` (classic upper case + yellow; dated, keep for old projects).
+- **Presets** (table in `presets/README.md`): `editorial` (default: Inter SemiBold + Noto Sans Telugu SemiBold, 1-2 words, sentence case, soft shadow, size 1.15, accent/halo/grade `auto`, serif-or-colour key word, captions.display hybrid, natural zoom: 1.00 / punch 1.2 / push 1.12), `santosh-inspired` (draft, rhythm measured from the reference), `calm-story` (3-4 words, eased 8% push-in, `#B4A0FF`), `high-energy`, `clean-punch` (classic upper case + yellow; dated, keep for old projects).
 - **Switching preset** = set the plan's `preset`. The look changes at once; the cut rhythm does not: pacing warnings against the new hold limit mean a re-cut (reels-edit).
 - **Caption modes** (plan `captions.mode`): `te-mixed`, `tenglish`, `te-script`, `english`. Parameters: [references/captions.md](references/captions.md).
 - **Backing box** for low contrast comes from `reels qa --fix`, never by hand.

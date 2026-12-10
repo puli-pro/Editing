@@ -92,6 +92,13 @@ def overrides_map(plan: dict) -> dict[str, str]:
     return {k: override_text(v) for k, v in (plan.get("word_overrides") or {}).items()}
 
 
+# What the running captions show (creator, 2026-12-10: "no need to caption every word"):
+#   full         every word, card by card (traditional subtitles; only when asked)
+#   hybrid       full captions on talking-head bridges, none while a visual beat or card is on screen (default)
+#   key_phrases  only the cards that carry a key word, shown as a short punchy phrase
+CAPTION_DISPLAYS = ("full", "hybrid", "key_phrases")
+
+
 def caption_mode(plan: dict, speech_language: str | None, brief_mode: str | None = None) -> str:
     """Plan's captions.mode, else the brief's caption_mode, else the default for the language."""
     mode = (plan.get("captions") or {}).get("mode") or (brief_mode or "").strip()
@@ -106,7 +113,7 @@ def caption_mode(plan: dict, speech_language: str | None, brief_mode: str | None
 
 
 TIGHT_KEEP_MS = 90               # silence kept around a tightened pause: enough breath to stay natural
-JUMP_ZOOM = 1.05                 # every other piece of a tightened segment shifts zoom, so jump cuts read as a cut
+JUMP_ZOOM = 1.18          # a jump cut inside a sentence hides behind a clean punch-in (1.18-1.22), never a 1.05 wobble (creator, 2026-12-10)
 
 
 def tighten(segments: list[dict], words: list[Word], threshold_ms: int, max_zoom: float) -> tuple[list[dict], int, float]:
@@ -167,6 +174,32 @@ def join_contiguous(segments: list[Resolved], order: dict[str, int]) -> None:
 
 
 HOOK_FIRST_WORD_S = 0.3
+
+
+MICRO_ZOOM = (1.01, 1.12)     # zooms in this range read as nervous wobble on a locked shot, not as a decision
+PUNCH_RANGE = (1.15, 1.25)    # a clean punch-in on a topic shift or a jump cut
+PUSH_MAX_NATURAL = 1.15       # a slow push-in (segment `push`) for a hook or an emotional beat
+
+
+def zoom_warnings(segments: list[Resolved]) -> list[str]:
+    """Natural zoom rules (creator, 2026-12-10: "constant micro-zooms on a locked shot feel mechanical"):
+    hold 1.00 as the baseline; a slow eased push-in (push up to ~1.12 across 3-5 s) for a hook or emphasis; a clean
+    punch-in (1.15-1.25) only on a topic shift or a jump cut. Alternating small zooms segment after segment is the
+    pattern to avoid."""
+    out = []
+    micro = [s.id for s in segments if MICRO_ZOOM[0] <= (s.zoom or 1.0) < MICRO_ZOOM[1]]
+    if micro:
+        out.append(f"zoom: micro-zooms on {', '.join(micro[:6])}{'...' if len(micro) > 6 else ''} "
+                   f"({MICRO_ZOOM[0]:g}-{MICRO_ZOOM[1]:g}x read as wobble): hold 1.00, use a slow `push` for emphasis "
+                   f"or a punch-in of {PUNCH_RANGE[0]:g}-{PUNCH_RANGE[1]:g}x on a topic shift")
+    changes = sum(1 for a, b in zip(segments, segments[1:]) if abs((a.zoom or 1.0) - (b.zoom or 1.0)) > 0.001)
+    if len(segments) >= 4 and changes > 0.5 * (len(segments) - 1):
+        out.append(f"zoom: the framing changes at {changes} of {len(segments) - 1} cuts; keep most cuts on one "
+                   f"framing and change it only where the topic does")
+    pushes = [s.id for s in segments if (getattr(s, "push", None) or 1.0) > PUSH_MAX_NATURAL]
+    if pushes:
+        out.append(f"zoom: push above {PUSH_MAX_NATURAL:g} on {', '.join(pushes)} drifts too far for a slow push")
+    return out
 
 
 def pacing_warnings(segments: list[Resolved], max_hold: float, first_word_offset: float | None) -> list[str]:
@@ -285,6 +318,7 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
     if max_hold and v.segments:
         first = by_id[v.segments[0].word_ids[0]]
         v.warnings += pacing_warnings(v.segments, max_hold, first.start - v.segments[0].start)
+        v.warnings += zoom_warnings(v.segments)
 
     for wid, value in (plan.get("word_overrides") or {}).items():
         if wid not in by_id:
@@ -307,6 +341,8 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
     bad = [w for w in (caps.get("emphasis") or []) if w not in kept]
     if bad:
         v.errors.append(f"captions.emphasis: {', '.join(bad[:5])} not in the reel (word IDs of kept words only)")
+    if caps.get("display", "hybrid") not in CAPTION_DISPLAYS:
+        v.errors.append(f"captions.display must be one of {CAPTION_DISPLAYS}")
     wpc = caps.get("words_per_card")
     if wpc is not None and not (isinstance(wpc, int) and 1 <= wpc <= 4):
         v.errors.append("captions.words_per_card must be 1-4")

@@ -19,7 +19,7 @@ Every choice gets a reason in plan.md. The hard rules still win: nothing on a fa
 - End on the payoff or one ask (`follow-cta`, compact beside a close-up). One ask, not two.
 
 ## 3. Rhythm
-- Tightening is on in `editorial`: pauses over 220 ms are cut to about 90 ms and jump cuts alternate zoom
+- Tightening is on in `editorial`: pauses over 220 ms are cut to about 90 ms and each jump cut hides behind a clean 1.18 punch-in
   (automatic; off on music beds; a segment can set `"tighten": false` to keep a dramatic pause).
 - Something changes at least every hold limit (6 s in editorial): a punch-in on an idea change, a card, a cut.
   QA's `retention` line reports the longest unchanged stretch.

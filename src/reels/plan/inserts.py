@@ -227,7 +227,8 @@ def check_files(project_root: Path, inserts: list[Insert], safe_zone: dict | Non
         x0, y0, x1, y1 = painted_rect(ins)
         if x0 < 0 or y0 < 0 or x1 > OUT_W or y1 > OUT_H:
             errors.append(f"insert {ins.id}: at x {ins.x}, y {ins.y}, scale {ins.scale} it runs off the frame")
-        elif x0 < zone["x"][0] or x1 > zone["x"][1] or y0 < zone["y"][0] or y1 > zone["y"][1]:
+        elif x0 < zone["x"][0] or x1 > zone["x"][1] or y0 < zone["y"][0] or \
+                y1 > (zone.get("band_bottom", zone["y"][1]) if ins.band else zone["y"][1]):
             warnings.append(f"insert {ins.id}: partly outside the platform safe zone; app buttons may cover it")
     return errors, warnings
 
@@ -279,6 +280,14 @@ def face_hits(inserts: list[Insert], faces_out: list[tuple[float, tuple]]) -> li
     return out
 
 
+def _bottom(ins: Insert, zone: dict) -> float:
+    """Lowest edge an insert may paint to: the caption band's floor for a band chip, else the top of the caption
+    band, never below the safe zone's floor (the app's own UI sits there)."""
+    if "band_top" not in zone:
+        return zone["y"][1] - (0 if ins.band else CAPTION_BAND_PX)
+    return zone["band_bottom"] if ins.band else min(zone["band_top"], zone["y"][1])
+
+
 def free_spot(ins: Insert, faces_out: list[tuple[float, tuple]], zone: dict) -> tuple[float, float] | None:
     """A centre (x, y), as 0-1 shares of the frame, where the insert's paint stays inside the safe zone,
     off every face (and hair) during its window and above the caption band (unless it takes the band). Tries the spots nearest the
@@ -286,7 +295,7 @@ def free_spot(ins: Insert, faces_out: list[tuple[float, tuple]], zone: dict) -> 
     from dataclasses import replace
 
     faces = [face_zone(f) for t, f in faces_out if ins.start <= t <= ins.end]
-    top, bottom = zone["y"][0], zone["y"][1] - (0 if ins.band else CAPTION_BAND_PX)
+    top, bottom = zone["y"][0], _bottom(ins, zone)
     left, right = zone["x"][0], zone["x"][1]
     cands = [(cx / 100, cy / 1000) for cx in range(5, 96) for cy in range(50, 951, 5)]
     cands.sort(key=lambda c: (c[0] - ins.x) ** 2 + (c[1] - ins.y) ** 2)
@@ -304,7 +313,7 @@ def free_y(ins: Insert, faces_out: list[tuple[float, tuple]], zone: dict) -> flo
     from dataclasses import replace
 
     faces = [face_zone(f) for t, f in faces_out if ins.start <= t <= ins.end]
-    top, bottom = zone["y"][0], zone["y"][1] - (0 if ins.band else CAPTION_BAND_PX)
+    top, bottom = zone["y"][0], _bottom(ins, zone)
     for cy in sorted(range(50, 951, 5), key=lambda v: abs(v / 1000 - ins.y)):
         r = painted_rect(replace(ins, y=cy / 1000))
         if r[1] >= top and r[3] <= bottom and not any(_hits(r, f) for f in faces):

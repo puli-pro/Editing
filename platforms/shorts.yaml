@@ -21,6 +21,9 @@ loudness:
 safe_zone:
   x: [65, 940]            # keeps clear of the right-hand like/comment/share column
   y: [270, 1250]
+caption_band:             # where running captions sit: below the hands and chest, above the app's bottom UI
+  y: [1340, 1470]         # text centre ~73% of the height (creator, 2026-12-10: captions at ~60% sat on the mic and
+                          # hands); the bottom stays clear of the username/caption overlay. Graphics stay above y0.
 music:
   youtube_audio_library: allowed     # monetisable on YouTube, no Content ID claims
   require_licence_record: true

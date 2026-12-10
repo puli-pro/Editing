@@ -10,10 +10,16 @@ pacing:
   visual_change_every_s: [2.0, 3.5]
   allow_hold_up_to_s: 6
 punch_in:
-  pattern: alternate
-  zoom: [1.04, 1.08]                      # the reference zooms 104%: a nudge, not a jump
+  # Natural zoom (creator, 2026-12-10): a 1.00 baseline; a slow eased push (segment `push` up to ~1.12 over 3-5 s)
+  # on the hook or an emotional beat; a clean punch-in (1.18-1.22, eye-line anchored) only on a topic shift or a
+  # jump cut. Alternating 1.04/1.08 on every segment read as mechanical wobble.
+  pattern: topic-shift
+  zoom: [1.0, 1.2]                        # baseline, punch-in
+  push: 1.12                              # hook / emphasis push-in
   max_zoom_from_4k: 2.0
 captions:
+  display: hybrid                         # captions on talking-head bridges only; a visual beat carries its own words
+                                          # (creator, 2026-12-10). full = every word; key_phrases = key words only
   words_per_card: [1, 2]                  # "captions in SF Pro, 2 words"
   animation: pop
   highlight: keywords                     # one tinted key word per card (numbers, names, tech terms), not karaoke

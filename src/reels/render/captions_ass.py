@@ -187,12 +187,25 @@ def key_word(card: list[TimedWord], glossary: tuple[str, ...]) -> TimedWord | No
     return max(long, key=lambda w: len(w.text)) if long else None
 
 
+FRAME_S = 1 / 30             # captions leave on the frame before a graphic enters
+HANDOFF_MIN_S = 0.25         # less than this of a card left beside a graphic is a flicker, not a caption
+RESUME_FADE = r"{\fad(100,0)}"   # coming back after a graphic: a soft fade, never a pop flash
+
+
+def caption_zone(platform: dict) -> dict:
+    """Where running captions sit: the platform's caption band (x from the safe zone), else the safe zone's floor."""
+    zone = platform.get("safe_zone") or {"x": [65, 1015], "y": [270, 1250]}
+    band = platform.get("caption_band") or {}
+    return {"x": list(zone["x"]), "y": [zone["y"][0], int((band.get("y") or [0, zone["y"][1]])[1])],
+            "band_top": int((band.get("y") or [zone["y"][1] - 300, 0])[0])}
+
+
 def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, str], preset: dict,
               platform: dict, width: int = 1080, height: int = 1920, mode: str = "english",
               y_offset: int = 0, glossary: tuple[str, ...] = (), backing: bool = False,
               quiet: list[tuple[float, float]] | None = None, emphasis: set[str] | None = None,
               styles: list[tuple[float, float, str]] | None = None,
-              docks: list[tuple[float, float, int]] | None = None) -> str:
+              docks: list[tuple[float, float, int]] | None = None, display: str = "full") -> str:
     cap = preset.get("captions") or {}
     per_card = int(cap.get("words_per_card", [1, 3])[-1] if isinstance(cap.get("words_per_card"), list)
                    else cap.get("words_per_card", 3))
@@ -213,9 +226,9 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
     emphasis_style = str(cap.get("emphasis_style", "colour"))
     serif_font = ((cap.get("font_serif") or {}).get("family") if isinstance(cap.get("font_serif"), dict) else None) \
         or SERIF_FONT
-    zone = platform.get("safe_zone") or {"x": [65, 1015], "y": [270, 1250]}
+    zone = caption_zone(platform)
     margin_l, margin_r = zone["x"][0], width - zone["x"][1]
-    margin_v = height - zone["y"][1] - y_offset   # bottom on the safe zone's lower edge; qa_patch may nudge
+    margin_v = height - zone["y"][1] - y_offset   # bottom on the caption band's lower edge; qa_patch may nudge
 
     # Backing (qa_patch caption_backing, set when QA finds low contrast): libass BorderStyle 4 draws
     # ONE translucent box (BackColour) behind the whole line and keeps a crisp 4 px black outline.
@@ -278,6 +291,25 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
     def in_quiet(t0: float, t1: float) -> bool:
         return bool(quiet and any(q0 < t1 and t0 < q1 for q0, q1 in quiet)) and not dock(t0)
 
+    def handoff(t0: float, t1: float) -> tuple[float, float, str] | None:
+        """Captions step aside for a graphic on its entry frame and come back on the next spoken words.
+        A card running into a graphic ends one frame before it (it used to vanish whole, leaving a gap before the
+        graphic arrived); a card still being spoken when the graphic leaves resumes on the exit frame with a short
+        fade (no pop flash). Returns (t0, t1, extra tags) or None when nothing worth reading is left."""
+        if not in_quiet(t0, t1):
+            return t0, t1, ""
+        for q0, q1 in sorted(quiet or []):
+            if not (q0 < t1 and t0 < q1):
+                continue
+            if t0 < q0 - HANDOFF_MIN_S:                 # starts before the graphic: end on its entry frame
+                return t0, q0 - FRAME_S, ""
+            if t1 > q1 + HANDOFF_MIN_S:                 # still talking when it leaves: resume on its exit frame
+                t0 = q1
+                if not any(r0 < t1 and t0 < r1 for r0, r1 in quiet if (r0, r1) != (q0, q1)):
+                    return t0, t1, RESUME_FADE
+            return None
+        return None
+
     def accented(w, text: str, style: str) -> str:
         """The key word: italic serif for Latin script under "auto"/"serif", the accent colour otherwise."""
         serif = emphasis_style == "serif" or (emphasis_style == "auto" and not is_telugu(w.text))
@@ -289,7 +321,9 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
                 f"{{\\fn{base_font}\\i0\\fs{base_size}\\c{white_tag}}}")
 
     for gi, card in enumerate(groups):
-        nxt_start = groups[gi + 1][0].start if gi + 1 < len(groups) else None
+        # The next card appears CAPTION_LEAD_S before its word; this card must be gone by then, or two cards draw
+        # in one place for a few frames (Video_2: "process" over the next card left a stray "p").
+        nxt_start = groups[gi + 1][0].start - CAPTION_LEAD_S if gi + 1 < len(groups) else None
         card_end = card[-1].end + HOLD_AFTER_S
         if nxt_start is not None:
             card_end = min(card_end, nxt_start) if nxt_start - card[-1].end < 0.3 else card_end
@@ -302,13 +336,15 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
             # A moment's type for this card: whisper = smaller, lower case, no accent (the voice drops, so does the
             # type); punch = larger, every word in the accent (the payoff lands on screen too).
             t0, t1 = max(card[0].start - CAPTION_LEAD_S, 0.0), card_end
-            if t1 <= t0 or in_quiet(t0, t1):
+            ho = handoff(t0, t1) if t1 > t0 else None
+            if ho is None:
                 continue
+            t0, t1, fade = ho
             if moment_style == "tag":
                 # The label carries the words in caps on the alert box; no accent inside it (the box is the accent).
                 words_up = " ".join(_escape(display_text(w.text, "upper", punct)) for w in card)
                 tag_style = "Telugu" if style == "Telugu" else "Tag"
-                events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{tag_style},,0,0,0,,{dock(t0)}{pop}{words_up}")
+                events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{tag_style},,0,0,0,,{dock(t0)}{fade or pop}{words_up}")
                 continue
             parts = []
             for w in card:
@@ -323,8 +359,35 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
                 # showed (found in frame review).
                 start = round(punch * 0.88)
                 size = f"{{\\fscx{start}\\fscy{start}\\t(0,110,\\fscx{punch}\\fscy{punch})}}"
-            lead = dock(t0) + blur + size
+            lead = dock(t0) + blur + fade + size
             events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{lead}{' '.join(parts)}")
+            continue
+        if display == "key_phrases":
+            # Only the cards that carry a key word, shown as that word (plus its Telugu case ending when it is the
+            # next word), larger, with the pop: the viewer reads the point, not the transcript. The opening card
+            # always shows, so there is something to read in the first second.
+            key = next((w for w in card if w.id in emphasis), None) if emphasis else key_word(card, glossary)
+            t0, t1 = max(card[0].start - CAPTION_LEAD_S, 0.0), card_end
+            ho = handoff(t0, t1) if t1 > t0 and not (key is None and gi > 0) else None
+            if ho is None:
+                continue
+            t0, t1, fade = ho
+            shown = [key] if key else card
+            if key is not None:
+                k = card.index(key)
+                if k + 1 < len(card) and is_telugu(card[k + 1].text) and len(card[k + 1].text) <= 3:
+                    shown = [key, card[k + 1]]
+            parts = []
+            for w in shown:
+                text = _escape(display_text(w.text, case, punct))
+                if w is key:
+                    parts.append(accented(w, text, style))
+                    continue
+                if style == "Telugu" and not is_telugu(w.text):
+                    text = f"{{\\fn{latin_font}}}{text}{{\\fn{telugu_font}}}"
+                parts.append(text)
+            size = r"{\fscx106\fscy106\t(0,120,\fscx120\fscy120)}" if pop and not fade else r"{\fscx120\fscy120}"
+            events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{dock(t0)}{blur}{fade}{size}{' '.join(parts)}")
             continue
         if keywords:
             # One event per card; only its key word carries the accent (plan emphasis, else key_word()).
@@ -333,8 +396,10 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
             else:
                 key = key_word(card, glossary)
             t0, t1 = max(card[0].start - CAPTION_LEAD_S, 0.0), card_end
-            if t1 <= t0 or in_quiet(t0, t1):
+            ho = handoff(t0, t1) if t1 > t0 else None
+            if ho is None:
                 continue
+            t0, t1, fade = ho
             parts = []
             for w in card:
                 text = _escape(display_text(w.text, case, punct))
@@ -344,7 +409,7 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
                 if style == "Telugu" and not is_telugu(w.text):
                     text = f"{{\\fn{latin_font}}}{text}{{\\fn{telugu_font}}}"
                 parts.append(text)
-            events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{dock(t0)}{blur}{pop}{' '.join(parts)}")
+            events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{dock(t0)}{blur}{fade or pop}{' '.join(parts)}")
             continue
         for wi, active in enumerate(card):
             t0 = active.start
@@ -357,9 +422,11 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
                 if style == "Telugu" and not is_telugu(w.text):
                     text = f"{{\\fn{latin_font}}}{text}{{\\fn{telugu_font}}}"
                 parts.append(f"{{\\c{accent_tag}}}{text}{{\\c{white_tag}}}" if w is active else text)
-            if in_quiet(t0, t1):
-                # suppress_during_inserts: a full-frame card carries the words itself; captions on top read twice.
+            # suppress_during_inserts: a full-frame card carries the words itself; captions on top read twice.
+            ho = handoff(t0, t1)
+            if ho is None:
                 continue
-            lead = dock(t0) + blur + (pop if wi == 0 else "")
+            t0, t1, fade = ho
+            lead = dock(t0) + blur + (fade or (pop if wi == 0 else ""))
             events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{lead}{' '.join(parts)}")
     return "\n".join(head + events) + "\n"

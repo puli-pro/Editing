@@ -264,6 +264,98 @@ def row_icon(label: str) -> str:
     return next((ic for key, ic in ROW_ICONS if key in low), "settings")
 
 
+# --- surfaces: the paint under a UI demo, separate from its layout ------------------------------------------------
+# Creator, 2026-12-10: the reference's orange ribbed screen was stamped on every tutorial, so every reel looked
+# recycled. A reference gives LAYOUT (panel, rows, cursor taps); the SURFACE is chosen per video. The default keeps
+# the speaker's own footage behind the panel (blurred under a dark scrim), so the graphic belongs to this video and
+# the cut into it reads as a blur-through, not a hard cut to an opaque card.
+SURFACES = ("glass_dark", "clean_light", "minimal_card", "ribbed")
+SURFACE_DEFAULT = "glass_dark"
+_BG_CSS = ("  .bg { position: absolute; inset: 0; overflow: hidden; z-index: 0; }\n"
+           "  .bg video { width: 1080px; height: 1920px; object-fit: cover; display: block; }\n"
+           "  .bg::after { content: \"\"; position: absolute; inset: 0; opacity: 0; background: SCRIM; }\n"
+           "  @keyframes bg-in { to { filter: blur(36px) saturate(.8); transform: scale(1.08); } }\n"
+           "  @keyframes bg-out { from { filter: blur(36px) saturate(.8); transform: scale(1.08); } "
+           "to { filter: none; transform: none; } }\n"
+           "  @keyframes scrim-in { to { opacity: 1; } } @keyframes scrim-out { from { opacity: 1; } to { opacity: 0; } }\n")
+
+
+def surface_css(surface: str, total: float) -> tuple[str, bool]:
+    """CSS that paints the UI demo's ground for one surface; True when it needs the speaker clip behind it."""
+    if surface not in SURFACES:
+        raise ValueError(f"surface must be one of {SURFACES}")
+    if surface == "ribbed":                         # the template's own fluted theme gradient (opt-in only)
+        return "", False
+    back = max(total - 0.34, 0.5)
+    timing = (f"  .bg video {{ animation: bg-in .2s {EASE} 0s forwards, bg-out .3s ease-in {back:.2f}s forwards; }}\n"
+              f"  .bg::after {{ animation: scrim-in .2s {EASE} 0s forwards, scrim-out .3s ease-in {back:.2f}s forwards; }}\n")
+    flat = "  #root { background: transparent; } #root::before, #root::after { display: none; }\n"
+    if surface == "glass_dark":
+        # Contrast must hold in motion: a bright hand passing behind the blur can lift the backdrop, so the scrim
+        # and the panel are each dense enough alone (tests/test_storytelling.py checks the worst case, pure white).
+        scrim = "linear-gradient(180deg, rgba(8, 9, 12, .66), rgba(8, 9, 12, .8))"
+        panel = ("  .scr { background: rgba(22, 24, 30, .82); color: #F4F4F5;\n"
+                 "         box-shadow: 0 30px 70px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .14); }\n"
+                 "  .scr h3, .r, .typed { color: #F4F4F5; } .chev { color: rgba(255, 255, 255, .35); }\n"
+                 "  .search { background: rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .56); }\n"
+                 "  .crumb { color: #F4F4F5; }\n")
+    elif surface == "clean_light":
+        scrim = "linear-gradient(180deg, rgba(246, 246, 244, .55), rgba(246, 246, 244, .82))"
+        panel = ("  .scr { background: #FFFFFF; box-shadow: 0 24px 60px rgba(20, 20, 24, .18); }\n"
+                 "  .crumb { color: #18181B; }\n")
+    else:                                            # minimal_card: no scrim colour, just the card on soft blur
+        scrim = "rgba(0, 0, 0, .28)"
+        panel = ("  .scr { background: {PANEL}; border-radius: 34px; box-shadow: 0 18px 44px rgba(0, 0, 0, .28); }\n"
+                 "  .dots { display: none; } .crumb { color: #F4F4F5; }\n").replace("{PANEL}", "#FBFBFA")
+    return flat + _BG_CSS.replace("SCRIM", scrim) + timing + panel, True
+
+
+SPEAKER_SHAPES = ("rounded", "circle", "pill", "arch", "none")
+SPEAKER_FLOOR = 1500          # the window stays above the app's bottom UI (username, caption overlay)
+SPEAKER_MIN_H = 260           # smaller than this the face stops reading as a person: leave the speaker blurred
+
+
+def speaker_window(shape: str, panel_bottom: int, total: float) -> tuple[str, str]:
+    """The speaker, sharp, in a shaped window in the free space under the panel, so a full card never hides who is
+    talking (creator, 2026-12-10: nothing covers the face; when a graphic needs the frame, the speaker moves into a
+    shape of their own). FACE_X / FACE_Y are filled after the clip is cut (insert.py) so the face sits in the middle
+    of the window. Returns ("", "") when there is no room or the plan asks for none."""
+    if shape not in SPEAKER_SHAPES:
+        raise ValueError(f"speaker must be one of {SPEAKER_SHAPES}")
+    top = panel_bottom + 36
+    h = min(420, SPEAKER_FLOOR - top)
+    if shape == "none" or h < SPEAKER_MIN_H:
+        return "", ""
+    w = h if shape == "circle" else round(h * (1.25 if shape == "pill" else 0.8))
+    radius = {"rounded": "38px", "circle": "50%", "pill": f"{h // 2}px", "arch": f"{w // 2}px {w // 2}px 30px 30px"}[shape]
+    scale = round(h / 700, 4)                      # ~700 px of the frame (head and shoulders) fills the window
+    back = max(total - 0.34, 0.5)
+    css = (f"  .spk {{ position: absolute; z-index: 5; left: {540 - w // 2}px; top: {top}px; width: {w}px; height: {h}px;"
+           f" border-radius: {radius}; overflow: hidden; opacity: 0; transform: translateY(30px) scale(.94);"
+           f" box-shadow: 0 22px 54px rgba(0, 0, 0, .45), 0 0 0 5px rgba(255, 255, 255, .9);"
+           f" animation: spk-in .38s {EASE} .26s forwards, spk-out .26s ease-in {back:.2f}s forwards; }}\n"
+           f"  .spk video {{ position: absolute; width: 1080px; height: 1920px; transform-origin: 0 0;"
+           f" transform: scale({scale}); left: calc({w / 2:.0f}px - {{{{FACE_X}}}}px * {scale});"
+           f" top: calc({h * 0.46:.0f}px - {{{{FACE_Y}}}}px * {scale}); }}\n"
+           "  @keyframes spk-in { to { opacity: 1; transform: none; } }\n"
+           "  @keyframes spk-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.96); } }\n")
+    html_part = (f'<div class="spk"><video src="pip.mp4" muted playsinline class="clip" data-start="0" '
+                 f'data-duration="{total:g}" data-track-index="2"></video></div>')
+    return html_part, css
+
+
+def pick_surface(data: dict, theme: dict) -> str:
+    """The plan's surface, else one decided from the footage: a light, airy backdrop takes clean_light, anything
+    else glass_dark. Never the reference's paint by default."""
+    if data.get("surface"):
+        return str(data["surface"])
+    wall = theme.get("WALL_LUMA")
+    try:
+        return "clean_light" if wall is not None and float(wall) > 0.72 else SURFACE_DEFAULT
+    except (TypeError, ValueError):
+        return SURFACE_DEFAULT
+
+
 def ui_steps(data: dict, at: Resolver, total: float, theme: dict) -> dict:
     screens = data.get("screens") or []
     steps = data.get("steps") or []
@@ -286,7 +378,7 @@ def ui_steps(data: dict, at: Resolver, total: float, theme: dict) -> dict:
 
     # What gets typed into each screen's search field (the step's text, else the screen's own query).
     type_text = {screen_at(t, st): str(st.get("text", "")) for t, st in resolved if st.get("do") == "type"}
-    html_screens, css = [], []
+    html_screens, css, panel_h = [], [], 0
     for si, sc in enumerate(screens):
         rows = [r if isinstance(r, dict) else {"label": r} for r in sc.get("rows") or []]
         search = sc.get("search")
@@ -303,6 +395,7 @@ def ui_steps(data: dict, at: Resolver, total: float, theme: dict) -> dict:
             field = (f'<div class="search">{svg("search")}<span class="ph">{esc(sc.get("placeholder", "Search settings"))}</span>'
                      f'<span class="typed" data-s="{si}">{esc(type_text.get(si, search))}</span></div>')
         dots = '<div class="dots"><i></i><i></i><i></i></div>'
+        panel_h = max(panel_h, top_rows + max(len(rows), 3) * ROW_H + 40)
         html_screens.append(f'<div class="scr scr{si}" style="height:{top_rows + max(len(rows), 3) * ROW_H + 40}px">{dots}'
                             f'<h3>{esc(sc.get("title", ""))}</h3>{field}{"".join(row_html)}</div>')
         t_on = starts.get(si)
@@ -360,11 +453,23 @@ def ui_steps(data: dict, at: Resolver, total: float, theme: dict) -> dict:
             css.append(f"  .scr{si} .ph {{ display: none; }}\n")
     label = data.get("label", "")
     crumb = f'<div class="crumb">{esc(str(label).upper())}</div>' if label else ""
-    body = (f'{crumb}<div class="panel" style="top:{PANEL_TOP}px">{"".join(html_screens)}</div>'
-            f'<div class="cur">{svg("cursor")}</div>')
+    surface = pick_surface(data, theme)
+    paint, needs_clip = surface_css(surface, total)
+    bg = (f'<div class="bg"><video src="pip.mp4" muted playsinline class="clip" data-start="0" '
+          f'data-duration="{total:g}" data-track-index="1"></video></div>') if needs_clip else ""
+    spk_html, spk_css = speaker_window(str(data.get("speaker", "rounded")), PANEL_TOP + panel_h, total) \
+        if needs_clip else ("", "")
+    body = (f'{bg}{crumb}<div class="panel" style="top:{PANEL_TOP}px">{"".join(html_screens)}</div>'
+            f'{spk_html}<div class="cur">{svg("cursor")}</div>')
+    css.append(spk_css)
     back = max(total - 0.3, 0.5)
-    css.append(f"  .panel {{ animation: panel-in .45s {EASE} .05s forwards, panel-out .28s ease-in {back:.2f}s forwards; }}\n")
-    return {"BODY_HTML": body, "DEVICE_CSS": "".join(css)}
+    # The panel arrives 180 ms after the blur starts (eased slide-up), so the move reads as one bridge.
+    css.append(f"  .panel {{ animation: panel-in .4s {EASE} .18s forwards, panel-out .28s ease-in {back:.2f}s forwards; }}\n")
+    css.append(paint)
+    out = {"BODY_HTML": body, "DEVICE_CSS": "".join(css), "FACE_X": "540", "FACE_Y": "760"}
+    if needs_clip:
+        out["NEEDS_CLIP"] = True
+    return out
 
 
 def handle_mark(data: dict, at: Resolver, total: float, theme: dict) -> dict:
@@ -532,6 +637,7 @@ BUILDERS: dict[str, Callable[..., dict]] = {
 }
 
 
+
 def word_refs(data: Any) -> list[str]:
     """Every word ID the data refers to (in `at` fields), so they can be resolved in one pass."""
     out = []
@@ -564,3 +670,7 @@ def make_resolver(offsets: dict[str, float], total: float) -> Resolver:
         return round(min(max(t, lo), hi), 3)
 
     return at
+
+
+# Visual beat primitives live in their own module and register themselves into BUILDERS on import.
+import reels.render.beats_html  # noqa: E402,F401

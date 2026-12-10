@@ -34,6 +34,10 @@ This repo turns raw 9:16 talking-head takes into finished Reels/Shorts.
   timing) must read as one composition and be **decided from the content**: subject, motion, words, footage colour.
 - Nothing creative is hard-coded when it can be measured or chosen: the theme comes from the footage (`reels look`),
   devices come from what is said (`reels devices`), placement comes from the face and the free space.
+- **Visual storytelling, not assembly** (Revision 6): plan what the viewer SEES for every idea (`reels beats`),
+  6-10 beats per 45-60 s tutorial, one focal graphic at a time; captions selective (`captions.display: hybrid`) in
+  the caption band (~73%); zoom holds 1.00 with a slow push on the hook and clean punches only on topic shifts. A
+  reference gives layout, never paint: surfaces and colours come from this video.
 - Full rules and the device grammar: `docs/creative-direction.md`. Data model (references, recipe atoms,
   techniques, relations, evaluations, decisions): `docs/creative-intelligence-schema.md`.
 - Creative knowledge accumulates in `library/techniques/` (one structured, evidenced entry per technique). Plan from
@@ -64,6 +68,8 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 | `reels techniques search\|list\|show\|validate\|index\|promote` / `reels refs extract <ref-id>` | Search the technique library, status advice / add a reference's evidence and relations | 10-11 |
 | `reels techniques rate <slug> --good --bad --recipe` | Explicit evaluation (creator or frame review) that the ranking learns from | 11 |
 | `reels techniques blueprint <slug>`, `reels recipes ...`, `reels relations ...`, `reels refs atomize <ref-id>` | Editing blueprint from recipe atoms; creative atoms from references; the relation graph; extract atoms | 12 |
+| `reels asr-fix <slug> [--apply]` | Misheard English loanwords: sure fixes into `word_overrides` (marked `auto`, listed for veto), ambiguous ones asked | 14 |
+| `reels beats <slug>` | Visual Beat Script: one picture per idea every 4-6 s (flow, code pill, strike, stat split, checklist, UI mockup), analysis/beats.md | 14 |
 | `reels devices <slug>` | Suggest editorial devices and built `kinetic-text` animations the words earn (excluding `latin_only` on Telugu); library/devices.yaml, library/techniques/text_animations.yaml | 9 / 13 |
 | `reels learn <slug>` | Record the creator's corrections (from the first rendered draft to the approved plan), caption fixes into learnings/glossary.yaml; then `/reels-learn` writes LESSONS.md | 8 |
 | `reels cover <slug> --text "..."` | Reels grid cover: clearest face frame, mouth closed, hook line off the face | 8 |
@@ -74,7 +80,7 @@ A command from a later phase prints which phase builds it and exits with code 2.
 
 ## Where things are
 - **Creative reference for every final export: https://santoshclaudeskill.pages.dev/** — read `docs/creative-direction.md` before choosing a look, a preset or an insert. Our hard rules (nothing on the face, safe zone, licences) win over it.
-- Plan of record: `docs/plan.md` (later revisions win on conflicts; Revision 5 is the newest). Test-run records: `docs/test-runs/` (prove each phase on an unseen real clip). Phase status: `docs/phases.md`. Architecture: `docs/architecture.md`.
+- Plan of record: `docs/plan.md` (later revisions win on conflicts; Revision 6 is the newest). Test-run records: `docs/test-runs/` (prove each phase on an unseen real clip). Phase status: `docs/phases.md`. Architecture: `docs/architecture.md`.
 - Per video: `projects/<slug>/` (brief.yaml, raw/, analysis/, plan.md, edit_plan.json, approved.json, qa_patch.json, inserts/, renders/, qa/, covers/, history/). One project per video: every file in raw/ is a take.
 - Current state, numbers and pending work: `HANDOFF.md` §3 and §7.
 - Looks: `presets/`. Platform specs and safe zones: `platforms/`. Lessons: `learnings/LESSONS.md` (read before planning) and `learnings/glossary.yaml`. Security and pins: `docs/security.md`, `tools.lock.yaml`.

@@ -35,6 +35,11 @@ SAMPLES = {
                            {"do": "toggle", "row": "Mono audio", "at": "w_0003"}]},
     "handle-mark": {"handle": "@techsravan"},
     "kinetic-text": {"effect": "marker-highlight", "text": "Turn off scanning", "emph": "scanning", "at": "w_0002"},
+    "flow-diagram": {"nodes": [{"label": "Credit card", "icon": "card"}, {"label": "App", "icon": "phone", "at": "w_0002"},
+                               {"label": "Bank", "icon": "bank", "at": "w_0003"}]},
+    "search-pill": {"text": "HS100", "kind": "code", "at": "w_0002"},
+    "comparison-strike": {"old": {"text": "2% fee", "at": "w_0002"}, "new": {"text": "Zero fee", "at": "w_0003"}},
+    "stat-split": {"sides": [{"value": "50", "label": "discount"}, {"value": "50", "label": "wallet", "at": "w_0002"}]},
 }
 OFFSETS = {"w_0001": 0.5, "w_0002": 1.0, "w_0003": 1.6}
 

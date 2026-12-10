@@ -168,7 +168,8 @@ def theme_tokens(project: Project, accent: str) -> dict[str, str]:
     th = look_theme(look, accent)
     return {"THEME_ACCENT": th["accent"], "DEEP": th["deep"], "DEEP_2": th["deep_2"], "ON_DEEP": th["on_deep"],
             "PANEL": th["panel"], "INK": th["ink"], "PURPLE": th["deep"], "PURPLE_LIGHT": th["accent"],
-            **({"PAPER": look["paper"]} if look.get("paper") else {})}
+            **({"PAPER": look["paper"]} if look.get("paper") else {}),
+            **({"WALL_LUMA": str(look["wall_luma"])} if look.get("wall_luma") is not None else {})}
 
 
 def build_insert(slug: str, insert_id: str, template: str | None = None, text: str | None = None,
@@ -234,7 +235,8 @@ def build_insert(slug: str, insert_id: str, template: str | None = None, text: s
         if device.pop("NEEDS_CLIP", False):
             from reels.render.run import card_clip
 
-            card_clip(slug, insert_id, total, work / "pip.mp4")      # the speaker, blurred behind the card
+            _, face = card_clip(slug, insert_id, total, work / "pip.mp4")   # the speaker: blurred behind, sharp in a window
+            device["FACE_X"], device["FACE_Y"] = f"{face[0]:.0f}", f"{face[1]:.0f}"
     values = {**BRAND, **theme_tokens(project, accent), **device, "TEXT": html.escape(text), "ACCENT": accent, "WIDTH": str(size[0]), "HEIGHT": str(size[1]),
               "WORDS_HTML": word_spans(text, emph), "NUMBER": html.escape(number or "01"),
               "STEPS_HTML": step_spans(text),

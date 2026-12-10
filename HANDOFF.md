@@ -15,7 +15,7 @@ context loss and never re-litigates a settled decision.
    2. `CLAUDE.md` (hard rules, core development rules, creative principles, commands)
    3. `docs/test-runs/2026-12-video-2.md` (the latest real run: what broke, what is open)
    4. `docs/phases.md` (status log)
-   5. `docs/plan.md` (plan of record; Revision 5 is the newest and wins)
+   5. `docs/plan.md` (plan of record; Revision 6 is the newest and wins)
    6. `docs/creative-direction.md` and `docs/creative-intelligence-schema.md` (what good looks like; the data model)
    7. `docs/architecture.md`
 3. Shell (PowerShell; refresh PATH in old shells):
@@ -85,13 +85,11 @@ for any video, with the creator approving every final. Telugu, English and Tengl
 ## 3. State on 2026-12-10
 
 ### Branches and remote
-- Remote `origin` = https://github.com/puli-pro/Editing. `origin/main` = Phase 11 (`30c5061`).
-- Not merged, stacked:
-  - `phase-12-recipes`, pushed.
-  - `phase-13-kinetic-text`: Phase 13 was pushed by another session. On top of it are local commits, not pushed:
-    `e82270b` (Video_2 fixes), `c50004c` (cover), `c1058ae` (learning fix + docs), and the docs refresh.
-  - Merging `phase-13-kinetic-text` fast-forwards `main` through 12, 13 and 13b. Push and merge only when the user
-    says so.
+- Remote `origin` = https://github.com/puli-pro/Editing.
+- `main` holds Phases 0-14 (Phase 12 recipes, 13 kinetic text, 13b Video_2 fixes, 14 visual storytelling), merged by
+  fast-forward from `phase-13-kinetic-text` and pushed on 2026-12-10 at the creator's request. Start new work on a
+  new branch from `main`; push and merge only when the user says so.
+- `phase-12-recipes` and `phase-13-kinetic-text` are merged and can be deleted.
 - Older branches (`phase-1`..`phase-8`, `director-pass`, `phase-9-devices`, `hardening`, `creative-pass`,
   `real-clip-fixes`, `plan-binding-tenglish`, `cleanup-docs-cli`) are merged and can be deleted.
 
@@ -105,13 +103,14 @@ for any video, with the creator approving every final. Telugu, English and Tengl
 | creative pass | tighten pauses, one key word per caption card, retention QA |
 | 7 | text behind the head: RVM matte in an isolated GPU worker, MediaPipe fallback |
 | 8 | `reels learn` + `/reels-learn`, glossary, plan history, `tools.lock.yaml`, golden fingerprints, security review, cover |
-| director pass | seamless audio on picture-only cuts, eased zooms, moments (one beat drives zoom, music, sound, type), voice-first mix, speaker circle on cards, adaptive look, CTA chip in the caption band |
+| director pass | seamless audio on picture-only cuts, eased zooms, moments (one beat drives zoom, music, sound, type), voice-first mix, speaker circle (now any shape: rounded, circle, pill, arch) on cards, adaptive look, CTA chip in the caption band |
 | 9 | theme from the footage, device library + `reels devices`, word-timed device templates, serif/colour key words, docked captions, alert tag, flash transition |
 | 10 | Reference Intelligence v2: technique library, `reels profile`, `techniques select/check/search`, `refs extract`, soft-transition measurement |
 | 11 | Creative Compatibility Engine (character, footage direction, combination memory, attention cap, motion consistency, tiers, decision log); evaluated learning (`rate`, `promote`, capped +-25%); cinematic techniques |
 | 12 | Creative Intelligence Schema v2: recipe atoms per reference, reference index, typed relation graph with basis, `techniques blueprint` |
 | 13 | kinetic text (one template, 8 built effects, 12 candidates, `slot: text.animation`), `latin_only` script guard, `insert_effect` |
 | 13b | Video_2 whole-pipeline run to an approved final; 18 generalisation fixes plus the cover and learning-baseline fixes (record: `docs/test-runs/2026-12-video-2.md`) |
+| 14 | Visual storytelling engine (creator's review of the Video_2 final, `docs/plan.md` Revision 6): `reels beats` (Visual Beat Script), beat primitives (flow-diagram, search-pill, comparison-strike, stat-split), surfaces (glass_dark default, clean_light, minimal_card; ribbed opt-in), caption band (~73%) and `captions.display` (hybrid default), natural zoom warnings, blur-through UI entry, `reels asr-fix` (auto near-miss fixes), blueprint paint split. Round 2: ASR timestamps, speaker in a shaped window during full cards, 2-in-a-row cap with face check-ins, frame-clean caption handoffs, glass contrast tests, motion checks in the frame review. Not yet proven in a rendered reel |
 
 ### Library numbers (2026-12-10)
 - **Techniques:** 96 (25 proven, 46 built, 25 candidate).
@@ -119,7 +118,7 @@ for any video, with the creator approving every final. Telugu, English and Tengl
 - **Relations:** 593.
 - **Profile signals:** 41.
 - **Library entries:** 20 device entries, 7 moment types.
-- **Templates and presets:** 19 HyperFrames templates, 5 presets.
+- **Templates and presets:** 23 HyperFrames templates (4 beat primitives added in Phase 14), 5 presets.
 - **Lessons:** `learnings/LESSONS.md` has none confirmed yet.
 - **Ratings:** one review rating (`caption-dock-on-demo`, Video_2).
 
@@ -128,12 +127,14 @@ for any video, with the creator approving every final. Telugu, English and Tengl
 2. A provisional whole-take plan (the analysis commands need a valid plan).
 3. `reels look` → `reels techniques select` (profile + recipe) → `reels techniques blueprint`.
 4. `reels moments` + `reels devices`.
-5. Claude writes `edit_plan.json` + `plan.md`, then `reels techniques check` and `reels plan validate`.
-6. `reels captions`: propose fixes; the user confirms.
-7. When asked: `reels insert` per device → `reels render --draft` → `reels qa --fix --no-drift` → frame-qa →
+5. `reels beats` (Visual Beat Script) and `reels asr-fix --apply` (sure caption fixes, marked auto).
+6. Claude writes `edit_plan.json` + `plan.md` (beats as inserts, `captions.display`), then `reels techniques check`
+   and `reels plan validate` (no zoom warnings).
+7. `reels captions`: propose the remaining fixes; the user confirms.
+8. When asked: `reels insert` per device → `reels render --draft` → `reels qa --fix --no-drift` → frame-qa →
    `reels techniques rate --source review`.
-8. **The user** runs `reels approve`.
-9. `reels render --final` → `reels qa` (full, with sync) → `reels cover` → `reels golden snapshot` → `reels learn`
+9. **The user** runs `reels approve`.
+10. `reels render --final` → `reels qa` (full, with sync) → `reels cover` → `reels golden snapshot` → `reels learn`
    → the creator's verdict via `reels techniques rate --source human`.
 
 ### Repo map
@@ -148,7 +149,7 @@ src/reels/  cli doctor env ff paths project winenv maintain look golden lockfile
             cutout/  setup run rvm_worker
             learn/   history corrections glossary
 .claude/    settings.json, hooks/, agents/ (frame-qa, insert-builder, ref-analyst), skills/ (reels-plan, reels-edit, reels-style, reels-learn)
-hyperframes/templates/  19 templates; each has template.json (size, mode, builder, zone)
+hyperframes/templates/  23 templates; each has template.json (size, mode, builder, zone)
 library/    techniques/ (yaml + evidence.json + combinations.json + INDEX.md), recipes/, relations.json,
             references.json, schema/, devices.yaml, moments.yaml, refs/ (cards), patterns.md, TEMPLATE.md
 docs/       plan, phases, architecture, creative-direction, creative-intelligence-schema, creative-audit,
@@ -181,8 +182,12 @@ References in `refs/`:
   - enlarged captions growing into a low chin
   - a cover chosen on jawOpen alone, which shows teeth for this speaker
   - learning that counted Claude's own planning as the creator's corrections
-- **Still true:** 14 English words were misheard and stay wrong until confirmed; the music bed blocks tightening
-  (49.6 s against a 45 s target); 1080p punch-ins are soft.
+- **Still true:** the music bed blocks tightening (49.6 s against a 45 s target); 1080p punch-ins are soft.
+- **The creator's review of the final (2026-12-10)** found it assembled, not edited: two graphics in 50 s, every
+  word captioned on the chest, micro-zooms on every cut, hard cuts into cards, the reference's orange UI surface
+  copied, and misheard English left in. Phase 14 answers each (`docs/plan.md` Revision 6). On Video_2,
+  `reels beats` now proposes 6 beats and `reels asr-fix` 11 sure fixes plus 14 questions
+  (`projects/video-2/analysis/beats.md`, `asr_fixes.md`). The approved plan is unchanged.
 
 ---
 
@@ -211,6 +216,11 @@ References in `refs/`:
 | Learning | only explicit ratings and manual corrections move rankings; shrink n/(n+3); cap ±25%; corrections start at the first rendered draft; nothing recorded without one | user: no self-confirming learning; Video_2 |
 | Testing | every phase proven on an unseen real clip, whole chain, final only after approval | Revision 5 |
 | Approval | the creator runs `reels approve` even when they ask Claude to | hard rule 1 |
+| Storytelling | plan what the viewer sees per idea (`reels beats`), 6-10 beats per 45-60 s, one focal graphic at a time | Revision 6 |
+| Captions | selective (`captions.display: hybrid`), in the caption band (~73%), below hands and chest | Revision 6 |
+| Zoom | 1.00 baseline, slow push <= 1.12 on the hook, punch 1.18-1.22 only on shifts; no micro-zooms | Revision 6 |
+| References | layout is adapted, paint is never copied; surfaces and colours from this video | Revision 6 |
+| Caption fixes | sure near misses auto-applied (marked `auto`, vetoable); ambiguous ones asked | Revision 6 (creator, 2026-12-10) |
 
 ---
 
@@ -245,11 +255,11 @@ References in `refs/`:
 ## 7. Pending
 
 ### Waiting on the user
-1. Their feedback on the Video_2 final (promised). Then rate it:
-   `uv run reels techniques rate video-2 --source human --good ... --bad ... --recipe good|bad --note "..."`.
-2. Confirm the 14 Video_2 caption fixes and answer the three questions in `projects/video-2/plan.md` (the spoken
-   code, "ఫైపస్", the cut aside). Any change needs a new approval and a new final.
-3. Push `phase-13-kinetic-text` and merge Phases 12-13 into `main` (ask first).
+1. Feedback received (2026-12-10) and built as Phase 14. Next: the go-ahead to re-plan Video_2 with beats,
+   `captions.display: hybrid`, natural zoom and the auto caption fixes, then a draft, then a new approval.
+2. Answer the ambiguous caption questions in `projects/video-2/analysis/asr_fixes.md` (the spoken code: "HS100"?,
+   "ఫైపస్", complete/computer, discount/design, next/night...).
+3. (Done 2026-12-10: Phases 12-14 pushed and merged into `main`.)
 4. Caption questions in `projects/my-first-reel/plan.md`; re-plan my-first-reel with the new recipe when asked.
 5. `handle` (and optionally `brand_colors`) in briefs for follow-profile and handle-mark.
 6. Permission to download an OFL condensed display face (e.g. Anton) for headers and numerals.
@@ -259,7 +269,7 @@ References in `refs/`:
 
 ### Engineering backlog (by value)
 1. **From Video_2** (`docs/test-runs/2026-12-video-2.md` §4):
-   - `reels captions` proposes near-miss loanword fixes (క్లీడ్ → click) for the creator to tick
+   - (done in Phase 14: `reels asr-fix`)
    - payoff detection for moments (the hook's promise words returning)
    - currency detection for count-ups
    - UI demos only show spoken labels plus neutral filler (now a skill rule; enforce in code)
@@ -269,12 +279,15 @@ References in `refs/`:
    - insert render cache
    - analysis commands that do not need a provisional plan
    - NVENC driver update
-2. 25 candidate techniques (whip/slide and directional reveal, lock-screen demo, waveform, floating cards, condensed
+2. **From the Phase 14 review:** beats written straight into plan inserts (labels still need Claude);
+   multi-word key phrases for `key_phrases`; automatic whoosh/pop on beat entries; prove the primitives in a
+   rendered reel; a `reels beats` rating loop (which primitive worked) feeding the technique stats.
+3. 25 candidate techniques (whip/slide and directional reveal, lock-screen demo, waveform, floating cards, condensed
    display and minimal serif type, slow cinematic reveal, parallax, warm-neutral grade, riser, speed ramps, 12
    kinetic effects).
-3. Vision signals for `reels profile` (gestures, energy, objects in frame).
-4. Noisy-room silence threshold clamp (`docs/creative-audit.md`).
-5. Loop ending (`ending: loop` unused); Telugu decoding speed (~real time).
+4. Vision signals for `reels profile` (gestures, energy, objects in frame).
+5. Noisy-room silence threshold clamp (`docs/creative-audit.md`).
+6. Loop ending (`ending: loop` unused); Telugu decoding speed (~real time).
 
 ---
 

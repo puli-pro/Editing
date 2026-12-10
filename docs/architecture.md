@@ -18,8 +18,12 @@ raw takes (9:16)
   │  reels profile                the video as measured signals (list? steps? close-up? flat light? language?)
   │  reels techniques select      Creative Compatibility Engine: retrieve, filter by footage, complement,
   │                               evaluate (attention, motion, colour), declutter, decision log
+  │  reels asr-fix [--apply]      misheard English loanwords: sure ones into word_overrides ("auto"), the rest asked
   │  reels moments / devices      beats and graphics the words earn, as word windows
+  │  reels beats                  Visual Beat Script: one picture per idea every 4-6 s (flow, code pill, strike,
+  │                               stat split, checklist, UI mockup); hook/CTA on the face; 2 in a row, then a ~1.5 s face check-in
   │  reels techniques blueprint   best recipe atom per technique for this video + word windows + relations
+  │                               (layout to adapt; the reference's paint shown as "do not copy")
   ▼
 reels-plan skill                  Claude writes plan.md + edit_plan.json (word IDs) from the recipe
   │  reels techniques check       the combination holds together; qa/visual_checklist.md
@@ -38,6 +42,21 @@ reels learn                       corrections (from the first rendered draft to 
                                   lessons; manual corrections → ranking (capped)
 ```
 
+## Visual storytelling layer (Revision 6)
+
+| Concern | Where | Rule |
+|---|---|---|
+| What the viewer sees per idea | `plan/beats.py` → `analysis/beats.md` | 6-10 beats per 45-60 s, one focal graphic at a time |
+| Beat primitives | `render/beats_html.py` + `hyperframes/templates/{flow-diagram,search-pill,comparison-strike,stat-split}` | layout only; surface `glass_dark` / `clean_light` / `minimal_card` |
+| UI demo paint | `render/devices_html.py` `SURFACES`, `pick_surface` | speaker blurred behind by default; `ribbed` opt-in |
+| Caption display | `captions.display` (plan, else preset) | `hybrid` default, `key_phrases`, `full` |
+| Caption handoff | `captions_ass.handoff` | leave one frame before a graphic enters; resume on its exit frame with a 100 ms fade |
+| Speaker during a full card | `devices_html.speaker_window` | sharp, in a shaped window under the panel (rounded default); face from faces.json |
+| Contrast in motion | `tests/test_storytelling.py` MotionContrastTests | every surface holds text over pure white and black (overlays have no backdrop blur) |
+| Caption position | platform `caption_band` → `captions_ass.caption_zone` | text centre ~73%; graphics stay above it |
+| Zoom | `plan/schema.py` `zoom_warnings`, `JUMP_ZOOM` | 1.00 baseline, slow push ≤ 1.12, punch 1.18-1.22 on shifts |
+| ASR near misses | `plan/asr_fix.py` | auto-apply sure fixes (`"auto": true`), ask ambiguous; every row has reel and source timestamps |
+
 ## Files that carry state (per project)
 
 | File | Written by | Rule |
@@ -45,6 +64,7 @@ reels learn                       corrections (from the first rendered draft to 
 | `analysis/words.json` | ASR adapter | Immutable. Same schema for every engine |
 | `analysis/look.json` | `reels look` | Measured theme; templates and captions read it |
 | `analysis/profile.json`, `techniques.json/.md` | `reels profile`, `reels techniques select` | The recipe the plan follows |
+| `analysis/beats.md/.json`, `asr_fixes.md` | `reels beats`, `reels asr-fix` | Proposals; Claude chooses, the plan records |
 | `edit_plan.json` | Claude (reels-plan / reels-edit) | Word IDs, never seconds. Caption fixes in `word_overrides`. Inserts carry `template` + `data` |
 | `approved.json` | `reels approve`, run by you | Claude may not write it (hook + `permissions.deny`) |
 | `qa_patch.json` | QA loop | Only whitelisted mechanical fields, bound to the plan hash |

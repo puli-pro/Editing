@@ -318,7 +318,9 @@ def check_captions(render_info: dict, platform: dict, faces: dict, probes: dict,
     events = parse_ass_events(Path(ass))
     mids = sorted({round((s + e) / 2, 2) for s, e in events if e - s > 0.05})
     boxes = [(t, b) for t, b in caption_boxes(Path(ass), fonts_dir, mids) if b]
-    zone = platform.get("safe_zone") or {"x": [65, 1015], "y": [270, 1250]}
+    from reels.render.captions_ass import caption_zone
+
+    zone = caption_zone(platform)
     found: list[Finding] = []
 
     outside = [(t, b) for t, b in boxes

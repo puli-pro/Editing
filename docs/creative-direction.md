@@ -17,7 +17,7 @@ Read this before choosing a look, writing a preset, building an insert template 
 | Full-screen cards | light grey paper, black bold lowercase word, small purple sparkles; "editorial serif moments" | `hook-card`, `section-card` (paper tinted to the footage, Instrument Serif italic for one word, speaker in a circle), `chapter-card` (speaker blurred behind), `ui-steps` (themed surface) |
 | Spec chips | numbers flying in as chips while talking ("30fps", purple tile) | `spec-chip`, plus props that move on their word (`prop-meter`, `prop-toggles`, `prop-tap`) |
 | Pacing | "cut every pause and breath", "graphics land on the word" | word-ID cuts and inserts already land on words; `editorial` pause cuts at 120-200 ms |
-| Zoom | "Zoom in 104%" | `editorial` punch-in 1.04-1.08 |
+| Zoom | "Zoom in 104%" | Revision 6 replaced the copy: 1.00 baseline, slow push ≤ 1.12 on the hook, punch 1.18-1.22 on topic shifts; micro-zooms read as wobble on a locked shot |
 | Sound | "music 18 dB under the voice", "a sound on every move" | Phase 6 (SFX cue sheet, music gate, mix at -18 dB) |
 | Workflow | send 3-4 loved reels, it learns the taste; nothing exports without your OK | Reference Intelligence (Phase 5) + approval gate (Phase 1-3): same idea, already ours |
 | Page system | background `#0B0B0C`, text `#F4F4F5` / 66% / 42%, SF Pro 600 with tight tracking, SF Mono labels, ease `cubic-bezier(.22,1,.36,1)` | use these tokens in insert templates and any review page |
@@ -31,7 +31,10 @@ Read this before choosing a look, writing a preset, building an insert template 
 ## Rules for our output
 
 1. **Our hard rules win over the reference.** Its signature look puts big type "over my face"; ours never puts an
-   insert or caption on a face. Big type goes behind the head (Phase 7 matte) or on a full-screen card.
+   insert or caption on a face. Big type goes behind the head (Phase 7 matte) or on a full-screen card. When a
+   graphic needs the whole frame, the speaker moves into a shaped window of their own in the free space (rounded,
+   circle, pill or arch; `ui-steps` data `speaker`), sharp, never hidden under the card (creator, 2026-12-10).
+   A reference gives layout, never paint: its colours and surfaces stay with that video (Revision 6).
 2. Captions stay inside the platform safe zone and pass QA contrast; the accent (whatever hue the footage gets) must read at 4.5:1 and as a colour, not a paler white.
 3. Licence-clean only: OFL fonts (Inter, Instrument Serif, Noto Sans Telugu), our own templates, no assets from the
    reference site in the repo or in any output.

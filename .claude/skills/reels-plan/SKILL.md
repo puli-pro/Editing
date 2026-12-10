@@ -43,17 +43,26 @@ from this footage: theme from `reels look`, techniques from `reels techniques se
    clean take; cut dead air and filler between lines; never inside a word.
 7. **Shape and pace.** The hook's first word within 0.3 s; build, payoff, then a loop or one ask at the end. Drop
    repeats. Aim inside `target_seconds`. Something changes every 2.5-4 s, no hold past the preset's limit: split at
-   sentence breaks and alternate zoom on idea changes (1.04-1.08 on 1080p sources; they upscale); a slow `push`
-   (1.04) on long holds.
+   sentence breaks. Natural zoom (Revision 6): hold 1.00; a slow `push` up to 1.12 on the hook or an emotional
+   beat; a punch-in of 1.18-1.22 only on a topic shift, a return from a graphic or a jump cut (less on 1080p
+   sources; they upscale). Never alternate small zooms cut after cut: `plan validate` warns on it.
 8. **Retrieve techniques.** `uv run reels look <slug>`, then `uv run reels techniques select <slug>` (profile in
    `analysis/profile.json`, recipe in `analysis/techniques.md`): only what this video's signals earn, judged as a
    combination against this footage. Then `uv run reels techniques blueprint <slug>` (`analysis/blueprint.md`): the
    best recipe atom per technique (parameters to adapt, from which reference), word windows, relations with their
    basis (validated > observed > curated > predicted). Plan from the blueprint; depart from it only with a reason in
    plan.md. More: `uv run reels techniques search <words> --for <slug>`.
-9. **Beats and graphics.** `uv run reels moments <slug>` (beats: secret, reveal, question, warning, number, ask,
-   pause) and `uv run reels devices <slug>` (header, chapter cards, props, UI demo, recap, follow, kinetic text).
-   Choose few, as an editor would: one device on screen at a time, one per idea, each on its word
+9. **Visual Beat Script, then graphics.** First `uv run reels beats <slug>` (`analysis/beats.md`): what the viewer
+   SEES for every idea, every 4-6 s, from the primitives `flow_diagram`, `code_or_search_pill`, `comparison_strike`,
+   `stat_split_card`, `step_checklist`, `ui_mockup`. A tutorial of 45-60 s carries 6-10 beats; the hook and the
+   call to action stay on the face; after 2 graphics in a row the face checks in (~1.5 s); one focal graphic at a time;
+   nothing ever covers the face (a full card shows the speaker in a shaped window: data `speaker`). Fill every `?`
+   from the words (exact labels, the real code) or ask; pick the surface from this video (`glass_dark` default,
+   `clean_light` in a light room, `minimal_card`), never the reference's paint. Graphics enter with a bridge
+   (blur-through for UI cards, an eased 180 ms slide with a soft pop for overlays). Then
+   `uv run reels moments <slug>` (beats: secret, reveal, question, warning, number, ask,
+   pause) and `uv run reels devices <slug>` (header, chapter cards, props, UI demo, recap, follow, kinetic text)
+   for what the beat script did not cover. One device on screen at a time, one per idea, each on its word
    ([references/creative-pass.md](references/creative-pass.md) 4b-4d). A payoff the hook promised may earn a moment
    with no cue word: add it with a reason (`techniques check` will name it as your judgment). UI demos show only the
    labels the speaker names plus neutral filler ("Other"); never imitate a real app's screens.
@@ -65,9 +74,13 @@ from this footage: theme from `reels look`, techniques from `reels techniques se
 11. **Check and validate.** `uv run reels techniques check <slug>` (conflicts, density, one ask, bookends, contrast;
     writes `qa/visual_checklist.md`), then `uv run reels plan validate <slug>` until `plan is valid` with no pacing
     warnings. Wrong text means a wrong word ID.
-12. **Review captions.** `uv run reels captions <slug>`: find misheard words (English written phonetically in
-    Telugu, names, brands; Video_2 had 14). Put a table `w_id: was -> text` in plan.md and ask the user to confirm
-    before writing any override. Copy `was` from words.json. Any plan change sets the old qa_patch aside.
+12. **Review captions.** `uv run reels asr-fix <slug> --apply` first: high-confidence English near misses
+    (సెలెట్ → select) go into `word_overrides` marked `"auto": true` (the creator's rule, 2026-12-10); list them in
+    plan.md under "Applied automatically (veto any)". Every near miss you report, applied or asked, carries its reel
+    time and source time (the creator's rule, 2026-12-10); copy the rows from `analysis/asr_fixes.md`. Then `uv run reels captions <slug>` for the rest (names,
+    brands, the ambiguous near misses from `analysis/asr_fixes.md`): a table `w_id: was -> text` in plan.md, and ask
+    before writing those. Copy `was` from words.json. Choose `captions.display`: `hybrid` (default: captions on
+    talking-head bridges only), `key_phrases`, or `full` when asked. Any plan change sets the old qa_patch aside.
 13. **First draft (when asked).** `uv run reels insert <slug> <id>` for each insert, `uv run reels render <slug>
     --draft`, `uv run reels qa <slug> --fix --no-drift`, `frame-qa` on `qa/sheet.jpg` + `qa/visual_checklist.md`,
     then `uv run reels techniques rate <slug> --source review --good ... --bad ...`. Reading QA and fixing it is
@@ -79,8 +92,10 @@ from this footage: theme from `reels look`, techniques from `reels techniques se
 - `captions.mode`: `te-mixed` (default for `te-en`: Telugu script, English loanwords in English), `tenglish`
   (all Latin letters), `te-script` (everything as spoken), `english` (English speech only; no translation).
   The plan's mode wins, then the brief's `caption_mode`, then the language default.
-- Loanwords (card, bank, store, app, transfer...) are recovered from Telugu script automatically; words the model
-  misheard (క్లీడ్ for click) are not: they need confirmed overrides.
+- Loanwords (card, bank, store, app, transfer...) are recovered from Telugu script automatically; near misses
+  (సెలెట్ for select) are fixed by `reels asr-fix --apply` when sure, asked when ambiguous (క్లీడ్: click or code?).
+- `captions.display` (what shows) is separate from `captions.mode` (which script). Captions sit in the platform's
+  `caption_band` (~73% of the height, below hands and chest); graphics stay above it.
 - Add names and brand words to the brief's `glossary`: they help transcription and te-mixed recognition.
 - Framing follows the person talking in each segment; set `center` only to override it.
 - For real accuracy numbers: `uv run reels reference init <slug>`, the user corrects `reference.txt`, then
