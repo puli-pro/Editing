@@ -45,13 +45,14 @@ flowchart LR
 
 | Phase | Deliverable | Impact / cost |
 |---|---|---|
-| 14.5 | Quick wins: `wyzowl/sfx-kit` loader, HyperFrames upgrade with template parity check, `framecheck` + `readcheck` in QA, render free-space guard, caption band vs safe zone check on a real upload | high / low |
-| 15 | Story Graph (`reels story`) + prosody (`reels prosody`): idea units on word IDs, roles, relations, emphasis, visual intent, hook and loop candidates; `reels beats` consumes it | very high / medium |
+| 14.5 | Quick wins: insert cache (content hash), `wyzowl/sfx-kit` loader, HyperFrames upgrade with template parity check, `framecheck` + `readcheck` (reading-speed hold) in QA, render free-space guard, caption band vs safe zone check on a real upload | high / low |
+| 15 | Story Graph (`reels story`) + minimal prosody (`reels prosody`: RMS energy, rate, pauses; no pitch tracker): idea units on word IDs, roles, relations, emphasis, visual intent, hook formula, open loop, energy target; eye points stored at ingest; `reels beats` consumes it | very high / medium |
+| gate | **After 15 + 16: render and rate 2-3 unseen real clips before Phase 17** (see Revision 7 §7.6) | required |
 | 16 | Visual Plan (`reels visuals`) + primitive library: registry primitives, user assets, annotation, timeline, chart, before/after, slideshow-risk validator | very high / medium-high |
 | 17 | Compositor: `layout_mode`, caption zone routing, typed transitions, matte as a general layer | high / high |
 | 18 | Sound: sfx-kit metadata, automatic cues on beat entries, room tone, take leveling, music-aware tightening | medium-high / medium |
-| 19 | Story and motion QA, per-insert and per-segment render cache | high / medium |
-| 20 | Notes ledger, review rubric, `reels variants`, `reels refs fetch`, sparse vision pass | medium-high / medium-high |
+| 19 | Story and motion QA (incl. eye-line jump, skin tone, mute test, hook payoff, pacing arc), per-segment draft cache | high / medium |
+| 20 | Notes ledger, review rubric, `reels variants` (hook formulas, cover frame). Deferred until 15-18 produce publishable reels: `reels refs fetch`, sparse vision pass | medium-high / medium |
 
 ## Phases 15-20: planned scope and exit tests (Revision 7)
 
@@ -64,12 +65,16 @@ asset, a new dependency or an upgrade is asked first; a ported file carries its 
 - [ ] HyperFrames bump in a branch; all 23 templates still render as stills identically (or the diff is explained)
 - [ ] `framecheck` (flicker, seek determinism) and `readcheck` (text clipping, minimum reading time) as `reels qa` checks
 - [ ] render free-space guard (project drive and temp) in `insert` and `doctor`
-- Exit: unit tests for each; QA flags a planted 1-frame flash and a clipped label; the SFX timing check still passes
+- [ ] insert cache in `render/insert.py`: key = sha256(template bytes + data + look + duration + HyperFrames version); hit skips the render; `reels clean` can empty it
+- [ ] `readcheck` also enforces the reading hold (~0.35 s/word + 0.5 s, min ~1.4 s) and no blank opening frame
+- Exit: unit tests for each; QA flags a planted 1-frame flash, a clipped label and a too-short card; an unchanged insert is a cache hit and a changed `data` field a miss; the SFX timing check still passes
 
 ### Phase 15: Story Graph and prosody
 - [ ] `analysis/story.json` schema + validator (full coverage of kept words, one hook, legal role order, relations resolve, no seconds)
 - [ ] `reels story <slug>`: prints the packed script for Claude, validates what Claude writes, derives priors from cue families
-- [ ] `reels prosody <slug>`: per-word energy, pitch movement, rate, pauses (numpy only); stressed word per idea
+- [ ] `reels prosody <slug>`: per-word RMS energy, rate change, pause before and after (ffmpeg + numpy, no pitch tracker); stressed word per idea
+- [ ] Story Graph fields: `hook_formula` enum (curiosity_gap, contrarian, result_first, callout, loss_aversion, mid_action), `open_loop_id` to `payoff_id`, `energy_target` per unit (fast hook, build, slow valley, peak, tight or loop ending)
+- [ ] ingest stores eye points (Face Landmarker already runs) for Phases 17 and 19
 - [ ] `reels beats` reads `story.json` (idea-bound windows); old windows remain the fallback
 - [ ] profile signals from the story (contrast present, step count, proof, payoff); Compatibility Engine uses delivery energy
 - Exit: on Video_2 and an unseen clip the story validates; every idea has a role and intent; the stressed word differs from the heuristic key word where the speaker stressed another
@@ -78,31 +83,37 @@ asset, a new dependency or an upgrade is asked first; a ported file carries its 
 - [ ] `reels visuals`: intent to primitive or asset, with a reason and a fallback chain
 - [ ] new primitives: annotation (arrow or ring on a screen region), timeline, chart story, before/after wipe, definition card, count-up variants (registry blocks where the licence and parity check allow)
 - [ ] `assets/` library: screen recordings, product shots, B-roll with a tag sidecar and a licence row; placement never on a face
-- [ ] pre-compose validator: assets exist, durations fit, slideshow-risk score (static holds, repeated primitive, uncovered ideas)
+- [ ] pre-compose validator: assets exist, durations fit, slideshow-risk score (static holds, repeated primitive, uncovered ideas), focal-point cap (kinetic title, caption pop and punch-in never peak on one frame)
 - Exit: a tutorial and a non-tutorial clip get different picture families; no primitive twice in a row; validator catches a planted slideshow
+- **Gate before Phase 17:** 2-3 unseen real clips rendered with Phases 15-16, reviewed by the creator, ratings recorded, friction written to `docs/test-runs/`
 
 ### Phase 17: Compositor
 - [ ] `layout_mode` in schema and `render/graph.py`; stills for each mode; face rule holds in every mode
 - [ ] caption zone routing; typed transitions with frame-snapped junctions
 - [ ] RVM matte as a layer: `cutout_foreground`, silhouette hook (windowed, GPU one step at a time)
+- [ ] 9:16 grid: eye-line lock (~33-38% of height), punch-in pivot on the eyes, consistent headroom, lead-room placement of chips
+- [ ] optional `video_in`/`video_out` offsets (150-300 ms) for J/L-cuts on cards and B-roll
 - Exit: golden fingerprints of existing projects unchanged when `layout_mode` is absent
 
 ### Phase 18: Sound
 - [ ] beat entry, exit and emphasis cues chosen from the beat grammar and the sfx-kit metadata; none during runs under 1 s
-- [ ] room-tone fill and per-take leveling across jump cuts
+- [ ] room-tone fill (-45 to -50 dB) and per-take leveling across jump cuts
+- [ ] music path: `equalizer` dip (-3 to -4 dB, 1-3.5 kHz) so speech stays clear on phones (voice high-pass at 80 Hz already exists)
+- [ ] audio side of J/L-cuts
 - [ ] tightening with a music bed (crossfade at cuts) or a voice-only recommendation printed at ingest
 - Exit: SFX timing within one frame; seam dips measured no worse than the source's own
 
 ### Phase 19: Story and motion QA, caches
-- [ ] story QA: beat coverage, variety, visual changes per 10 s against measured references
-- [ ] insert cache by data hash; per-segment cache for the draft
-- Exit: one beat edit re-renders without rebuilding unchanged inserts; QA fails a planted uncovered idea
+- [ ] story QA: beat coverage, variety, visual changes per 10 s against measured references, hook promise paid (`open_loop_id` to `payoff_id`), pacing against `energy_target`
+- [ ] eye `y` jump between adjacent talking-head cuts (> 60-80 px), skin-tone hue shift after grading, mute-test question in `agents/frame-qa.md`
+- [ ] per-segment cache for the draft (the insert cache is already in 14.5)
+- Exit: one beat edit re-renders without rebuilding unchanged segments; QA fails a planted uncovered idea and an unpaid hook
 
 ### Phase 20: Notes ledger, rubric, variants, references
 - [ ] `learnings/notes.jsonl` and `reels note`: every creator note typed and linked to where it went
 - [ ] rubric ratings (hook, coherence, emotion, value density, payoff) feeding technique stats
-- [ ] `reels variants` (hook copy, layout, zoom, accent) from cached ingest; `reels refs fetch` after install permission
-- [ ] sparse vision pass signals (gesture, held object, screen) for action-aligned cuts
+- [ ] `reels variants` (hook formula, hook copy, layout, zoom, accent) from cached ingest; `render/cover.py` gains an eyes-open check
+- [ ] deferred until Phases 15-18 yield publishable reels: `reels refs fetch` (terms of service, install permission), sparse vision pass (gesture, held object, screen; cut nudging off mid-gesture or mid-blink)
 - Exit: three variants of one reel render from one ingest; every note in a session appears in the ledger with its destination
 
 ## Phase 0

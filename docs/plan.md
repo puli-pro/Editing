@@ -517,6 +517,41 @@ takes_packed + prosody + (optional) sparse vision
 - Several repo claims (HyperFrames 0.10.31 and its registry, ghost-editor module contents, sfx-kit schema) come from
   the research notes and were not re-fetched in this pass; verify before the phase that adopts them.
 
+### 7.6 Adjustments and real-editor craft (creator review of this roadmap, 2026-12-10; still Revision 7)
+
+Each item was checked against the code first. Verdicts: ACCEPT (valid, added), ADAPT (valid, changed to fit what exists), SKIP.
+
+**Sequencing and scope**
+
+| # | Adjustment | Verdict and reason |
+|---|---|---|
+| A1 | Insert cache moves from Phase 19 to 14.5 | ACCEPT. `render/insert.py` has no cache, so every test in Phases 15-18 would pay 25-45 s per insert. Key = sha256 of template file bytes + data + look + duration + pinned HyperFrames version (the version matters: a bump must invalidate). The per-segment draft cache stays in Phase 19 |
+| A2 | Hard checkpoint after Phases 15+16: render and rate 2-3 real clips before the compositor | ACCEPT. `LESSONS.md` is 277 bytes and `ratings.jsonl` holds one row. Rule: Phase 17 does not start until 2-3 unseen real clips are rendered with Story Graph + Visual Plan, reviewed by the creator, ratings recorded (`reels techniques rate`), and the friction written into `docs/test-runs/`. The same gate (1 clip) follows 14.5, 17 and 18. This is the one place the "no renders during development" rule yields, and only when the creator asks for the test video |
+| A3 | `reels prosody` stays minimal | ACCEPT. Per-word RMS energy, speech-rate change, pause before and after, from the speech wav with numpy. No pitch tracker, no new dependency. Pitch is a later add only if the stressed-word check fails on real clips |
+| A4 | Phase 20 trimmed | ACCEPT. Phase 20 = notes ledger + rubric + `reels variants` + cover/hook variants. Deferred until Phases 15-18 produce reels the creator wants to publish: `reels refs fetch` (platform terms and scraping risk, plus an install) and the sparse vision pass (with gesture/blink cut nudging) |
+
+**Craft rules from `My_suggestions.md` (lines 190-295), with status in the repo**
+
+| Principle | Repo status found | Placed in |
+|---|---|---|
+| Reading-speed hold: ~0.35 s/word + 0.5 s, min ~1.4 s; no blank opening frame | No such check | 14.5 (`readcheck`) |
+| Hook formula enum (`curiosity_gap`, `contrarian`, `result_first`, `callout`, `loss_aversion`, `mid_action`) and `open_loop_id` to `payoff_id` edge | `library/techniques/hook.yaml` exists; no plan field, no check that the promise is paid | 15 (Story Graph) + QA edge check in 19 |
+| Macro pacing arc (`energy_target` per idea unit: fast hook, build, slow valley on the core insight, peak, tight or loop ending) | Uniform max-hold QA only | 15 (target) + 19 (check against prosody energy) |
+| One focal point per beat: no kinetic title, caption pop and punch-in peaking on the same frame | Run cap and face check-ins only | 16 (focal-point cap in the validator) |
+| Eye-line lock (eyes at ~33-38% of height), eye-anchored punch-in pivot, headroom, lead-room placement | `crop_for` centres on the face with `FACE_TARGET_Y`; punch pivot is frame centre; `faces.py` runs the Face Landmarker but stores no eye points | 15 prerequisite: store eye points at ingest; 17 uses them; 19 checks eye `y` jump (> 60-80 px) between adjacent talking-head cuts |
+| J-cut / L-cut (audio 150-300 ms ahead of or behind a card) | One-pass graph cuts audio and video together | 17 (`video_in`/`video_out` offsets, optional field) + 18 (audio side) |
+| Room tone (-45 to -50 dB) under drops | Planned already (Phase 18) | 18 |
+| Voice high-pass ~80 Hz | **Already done**: `graph.py` voice chain starts with `highpass=f=80` | nothing to add |
+| Music EQ dip 1-3.5 kHz (-3 to -4 dB) | Music is ducked in volume only | 18 (one `equalizer` filter on the music path) |
+| Skin-tone protection after grade | `reels look` grades, no hue check | 19 (hue shift check on sampled faces) |
+| Mute test: could a viewer on mute get the topic in 3 s | Not in `frame-qa` | 19 (one rubric question in `agents/frame-qa.md`) |
+| Cover frame: sharp, eyes open, hook title off the face | **`render/cover.py` exists** (clearest face frame, mouth closed, text off the face) | 20: add eyes-open (from the stored eye points) and hook-variant covers; not a new module |
+| Cut on motion (gesture and blink boundaries) | Not possible without the vision pass | Deferred with the vision pass (A4) |
+
+Notes: nothing here changes the plan contract. `hook_formula`, `open_loop_id`, `payoff_id`, `energy_target`, `video_in`/`video_out`
+and `layout_mode` are all optional fields. The creator's cue, from the review: audio craft is the cheapest "feels human" win,
+so Phase 18 is not to be cut when time is short; and gesture/blink cutting stays out of Phases 15-18 to keep them deterministic.
+
 ## Conclusion
 
 The new evidence changes where the plan's risk sits. The creative layer is not the hard part: tenfoldmarc's results come mostly from careful SKILL.md rules on top of faster-whisper, ffmpeg and HyperFrames, and those rules can be re-implemented. The hard parts are the Windows plumbing (the cublas crash, Smart App Control and `sharp`, HarfBuzz shaping) and licences that change without warning, as claude-video-effects showed one day before this research. So the CLI's `doctor`, `tools.lock.yaml` and licence logs are core features, not chores.

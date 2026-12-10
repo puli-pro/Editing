@@ -291,22 +291,23 @@ References in `refs/`:
 
 ### Roadmap, Phases 15-20 (planned 2026-12-10, nothing built; `docs/plan.md` Revision 7, `docs/phases.md`)
 Why: the pipeline matches cue words and windows of 4-6 s; it does not understand the script. Order = impact over cost.
-0. **Quick wins first (small, separate commits, each with tests):** `wyzowl/sfx-kit` loader (CC0, ~67 MB: ask before
+0. **Quick wins first (small, separate commits, each with tests):** insert cache (content hash incl. HyperFrames version); `wyzowl/sfx-kit` loader (CC0, ~67 MB: ask before
    download); HyperFrames upgrade 0.10.2 to the research's 0.10.31 in a branch with a parity check of the 23
    templates; `framecheck` and `readcheck` ports into `reels qa`; render free-space guard; reconcile the caption band
    (y 1340-1470) with the safe zone (y <= 1250) and confirm it on a real Reels upload.
-1. **Phase 15 Story Graph + prosody** (`reels story`, `reels prosody`): idea units on word IDs, roles, relations,
-   emphasis, visual intent, hook and loop candidates; `reels beats` reads it (cue families stay as priors/fallback).
+1. **Phase 15 Story Graph + minimal prosody** (`reels story`, `reels prosody`: RMS, rate, pauses, no pitch tracker): idea units on word IDs, roles, relations,
+   emphasis, visual intent, hook formula, open loop to payoff, energy target; eye points stored at ingest; `reels beats` reads it (cue families stay as priors/fallback).
 2. **Phase 16 Visual Plan + primitive library** (`reels visuals`): intent to primitive or asset; registry primitives,
    user assets (screen recordings, B-roll), annotation, timeline, chart, before/after; slideshow-risk validator.
+   **GATE: after 15 + 16, render and rate 2-3 unseen real clips before Phase 17 (docs/plan.md §7.6).**
 3. **Phase 17 Compositor:** `layout_mode` (lower_stage, split_50_50, cutout_foreground, before_after_canvas), caption
    zone routing, typed transitions, matte as a general layer.
 4. **Phase 18 Sound:** sfx-kit metadata (sync, ducking), automatic cues on beat entries, room tone and take leveling,
    music-aware tightening.
-5. **Phase 19 Story and motion QA + caches:** beat coverage, variety, visual changes per 10 s, text clipping and
-   reading time, flicker, per-insert and per-segment render cache.
-6. **Phase 20 Notes ledger, rubric, variants, reference fetch:** `learnings/notes.jsonl`, hook/coherence/emotion/
-   value/payoff rubric, `reels variants`, `reels refs fetch` (needs yt-dlp install permission), sparse vision pass.
+5. **Phase 19 Story and motion QA + draft cache:** beat coverage, variety, visual changes per 10 s, text clipping and
+   reading time, flicker, hook payoff, pacing arc, eye-line jump, skin tone, mute test.
+6. **Phase 20 Notes ledger, rubric, variants:** `learnings/notes.jsonl`, hook/coherence/emotion/value/payoff rubric,
+   `reels variants` + eyes-open cover. Deferred until 15-18 make publishable reels: `reels refs fetch`, sparse vision pass.
 Each phase is proven on an unseen real clip (Revision 5) and starts only with the creator's go-ahead.
 Ask the creator before: any download, any dependency, the HyperFrames bump, merging to `main`.
 
