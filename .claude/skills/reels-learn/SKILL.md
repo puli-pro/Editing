@@ -16,9 +16,14 @@ disable-model-invocation: true
 5. Caption fixes go to the glossary through `reels learn` only (it takes confirmed overrides from the plan).
 
 ## Steps
-1. `uv run reels learn <slug>`: snapshots the plan, diffs every plan version (segments cut or trimmed, zoom,
-   padding, look, inserts, sound), merges the confirmed caption fixes into `learnings/glossary.yaml`, and prints
-   candidate lessons. The full record is in `learnings/corrections/<slug>.json`.
+1. `uv run reels learn <slug>`: snapshots the plan, diffs the versions from the **first rendered draft** to the
+   approved plan (Claude's own planning before the first draft never counts; with no rendered draft nothing is
+   recorded), lists segments cut or trimmed, zoom, padding, look, inserts and sound, records techniques the creator
+   removed or added (`learnings/technique_stats.json`), merges confirmed caption fixes into `learnings/glossary.yaml`
+   and prints candidate lessons. The full record is in `learnings/corrections/<slug>.json`. If it reports 0 changes
+   it may still rewrite glossary.yaml's line endings: `git checkout -- learnings/glossary.yaml`.
+1b. Ask for the creator's verdict on the reel and record it:
+   `uv run reels techniques rate <slug> --source human --good <ids> --bad <ids> --recipe good|bad --note "..."`.
 2. Read `projects/<slug>/plan.md` for the creator's ticks and notes, and `learnings/LESSONS.md` for what is
    already known.
 3. Propose up to 5 rules, each with its evidence in brackets, for example:

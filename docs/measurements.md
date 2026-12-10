@@ -102,3 +102,18 @@ are, and the hand-over point should follow them. Speed: about real time (RTF ~1.
 - Telugu accuracy on your own talking-head speech (needs your recordings)
 - NVENC encode time (needs driver 610+)
 - Face analysis on 4K phone footage
+
+## Whole-pipeline timings on a real clip (Video_2, 2026-12-05..10)
+
+51.7 s source (1080x1920, 30 fps, Telugu-English, music bed), RTX 3050 6 GB, libx264 (NVENC needs driver 610+):
+
+| Step | Time |
+|---|---|
+| `reels ingest` (Telugu IndicWhisper windowed, faces, diagnostics) | 91 s |
+| `reels look`, `profile`, `techniques select`, `blueprint`, `devices`, `moments` | a few seconds each (profile reads frames for picture motion) |
+| `reels insert` (two HyperFrames inserts: 4.0 s card, 2.4 s overlay) | 62 s together |
+| `reels render --draft` (12 segments, 2 inserts, captions, SFX) | 25-27 s |
+| `reels render --final` | 76 s |
+| `reels qa --no-drift` / full `reels qa` (re-transcription) | ~20 s / 2-3 min |
+| `reels cover` (candidate frames checked, HyperFrames type) | ~40 s |
+| Test suite | ~45 s warm; ~7 min cold (MediaPipe cutout tests) |

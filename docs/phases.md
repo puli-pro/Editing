@@ -1,6 +1,7 @@
 # Phases
 
-Each phase ends with an exit test and your approval before the next one starts.
+Each phase ends with an exit test and your approval before the next one starts. Numbers inside a phase section are
+as of that phase (the library has grown since); the current numbers and state are in `HANDOFF.md` §3.
 Durations are estimates. Full detail: [plan.md](plan.md), "Phased build plan".
 
 | Phase | Deliverable | Status |
@@ -221,7 +222,7 @@ re-plan; the skill says so. All three needed the backing box (beige shirt). Not 
 ### End-of-phase demo and review
 Demo: `projects/preset-test/phase5-demo.mp4` (copy of my-first-reel; calm-story, push-in, FOLLOW chip on the closing ask).
 QA PASS: -14.0 LUFS, sync offset -3 ms (full check on the first demo render; audio unchanged after), 193 cards inside the safe zone, no caption or insert on a face.
-Reference demo: your original upload as `refs/creator-tips` -> 0 cuts (one take), -23 LUFS, no clear beat; card `library/refs/creator-tips.md`.
+Reference demo: your original upload as `refs/creator-tips` -> 0 cuts (one take), -23 LUFS, no clear beat; card `library/refs/creator-tips.md` (later dropped: the unedited take is not a style reference).
 
 Refined after review:
 | Found | Fix |

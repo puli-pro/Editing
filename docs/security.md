@@ -1,4 +1,4 @@
-# Security and supply-chain review (Phase 8, 2026-12-01)
+# Security and supply-chain review (Phase 8, 2026-12-01; re-checked 2026-12-10)
 
 Every third-party piece the pipeline runs, what it can reach, and how it is pinned. Re-read this before adding a
 tool, skill, plugin or MCP server, and add a row.
@@ -32,3 +32,9 @@ prints it; Claude never reads it (deny rule). No token is needed by any step tha
 ## Drift
 `reels lock` records versions and hashes; `reels doctor` warns on any drift (`tool lock`). `reels golden check`
 proves a reel's cuts, captions, graph, inserts and sound are unchanged after code or skill changes.
+
+## Re-check 2026-12-10 (Phases 9-13b)
+No new third-party components: the device and kinetic templates, technique library, recipes, relations, blueprint
+and cover changes are our own code and data. HyperFrames is still 0.10.2 with telemetry opt-outs on every call;
+templates stay CSS-only (no network at render time). A GitHub remote now exists (`origin`, puli-pro/Editing);
+footage, models, `.env` and `.platform.json` stay gitignored.

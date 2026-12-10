@@ -8,7 +8,7 @@ is the name stored in the file (libass matches on it).
 |---|---|---|---|
 | `Inter-SemiBold.ttf` | Inter SemiBold | Latin | `editorial` captions (open stand-in for SF Pro, which is Apple-licensed) |
 | `NotoSansTelugu-SemiBold.ttf` | Noto Sans Telugu SemiBold | Telugu | `editorial` captions, matching Inter's weight |
-| `InstrumentSerif-Italic.ttf` | Instrument Serif (Italic) | Latin | editorial serif moments in insert cards |
+| `InstrumentSerif-Italic.ttf` | Instrument Serif (Italic) | Latin | the italic key word in captions (`emphasis_style: auto`), serif moments in cards and covers |
 | `Montserrat-ExtraBold.ttf` | Montserrat Thin ExtraBold | Latin | `clean-punch`, `high-energy`, `calm-story` captions |
 | `NotoSansTelugu-Bold.ttf` | Noto Sans Telugu (Bold) | Telugu | `clean-punch`, `high-energy`, `calm-story` captions |
 

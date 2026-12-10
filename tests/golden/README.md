@@ -1,7 +1,10 @@
-# Golden clips
+# Golden clips and fingerprints
 
-Three short clips you record once and keep. Every change to prompts, presets or render code is
-tested against them. Media is gitignored; keep the files here locally.
+**Fingerprints** (`reels golden snapshot <slug>` / `reels golden check <slug>`): a reel's cuts, captions,
+filtergraph, inserts and sound, fingerprinted so a code or skill change can be proven not to alter it. Stored in
+`fingerprints/` (gitignored, machine-local). Current: `preset-test`, `my-first-reel`, `video-2`.
+
+**Golden clips** (still to record, by the creator). Three short clips kept locally (media gitignored):
 
 | File | What to record | Tests |
 |---|---|---|
@@ -9,5 +12,5 @@ tested against them. Media is gitignored; keep the files here locally.
 | `retakes.mp4` | 45-60 s, flub and repeat at least 5 lines | Take selection |
 | `noisy.mp4` | 30 s near a fan or traffic | Speech-to-text and loudness under noise |
 
-Speak the way you will on camera (Telugu or Tenglish). For the Phase 0 bake-off, also keep
-a **2-minute** sample, `bakeoff.mp4`, with a mix of names, numbers and English words.
+Speak the way you will on camera (Telugu or Tenglish). Also useful: a 2-minute `bakeoff.mp4` with names, numbers
+and English words. Until these exist, real clips (`my-first-reel`, `video-2`) are the regression set.

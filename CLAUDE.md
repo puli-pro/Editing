@@ -9,7 +9,8 @@ This repo turns raw 9:16 talking-head takes into finished Reels/Shorts.
 ## Hard rules
 1. Never render final output without approval. `reels render --final` needs `approved.json`
    to match `edit_plan.json`. Never create, edit or delete `approved.json`; only the user runs `reels approve`,
-   in their own terminal. Never run it, pipe input to it, or type it through a terminal tool.
+   in their own terminal. Never run it, pipe input to it, or type it through a terminal tool. If the user asks Claude
+   to run it, explain that the hook refuses it by design and ask them to run it themselves.
 2. Never put timings in seconds into `edit_plan.json`. Reference word IDs (`w_042`).
 3. Never edit `analysis/words.json`. Caption text fixes go in `edit_plan.json` → `word_overrides`.
 4. QA fixes go in `qa_patch.json`, whitelisted fields only. Anything else needs a new plan and re-approval.
@@ -54,8 +55,9 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 | `reels render <slug> --draft / --final` | One-pass FFmpeg render | 1 |
 | `reels captions <slug>` | Every caption word with ID, confidence and flags, for proposing fixes | 3+ |
 | `reels clean <slug>` / `reels reference init\|score <slug>` | Remove old drafts / score the transcript against a corrected one | 3+ |
-| `reels qa <slug> [--fix]` | Spec, loudness, safe zone, face cover, sync; sheet.jpg; --fix patches and re-drafts | 3 |
-| `reels refs analyze\|sheet\|aggregate\|promote` | Reference Intelligence: measure, one sheet, patterns, draft preset | 5 |
+| `reels qa <slug> [--fix] [--no-drift]` | Spec, loudness, safe zone, captions/inserts on faces, contrast, SFX timing, behind-text, retention, caption sync; sheet.jpg; --fix patches and re-drafts | 3+ |
+| `reels refs analyze\|sheet\|extract\|atomize\|aggregate\|promote` | Reference Intelligence: measure (hard cuts, soft changes, cutaways), one sheet, evidence + relations, recipe atoms, patterns, draft preset | 5-12 |
+| `reels look <slug>` / `reels moments <slug>` | Theme, halo, grade and vignette from the footage / beats (secret, reveal, warning...) the words earn | 9 / director |
 | `reels insert <slug> <id>` | HyperFrames insert (transparent .mov), placed by word IDs, never on a face; template and data from the plan entry | 5 |
 | `reels profile <slug>` | The video as signals (list? spoken steps? close-up? flat light? language?) in analysis/profile.json | 10 |
 | `reels techniques select\|check <slug>` | Recipe of techniques this video earns (analysis/techniques.md) / does the plan's combination hold together + qa/visual_checklist.md | 10 |
@@ -63,7 +65,7 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 | `reels techniques rate <slug> --good --bad --recipe` | Explicit evaluation (creator or frame review) that the ranking learns from | 11 |
 | `reels techniques blueprint <slug>`, `reels recipes ...`, `reels relations ...`, `reels refs atomize <ref-id>` | Editing blueprint from recipe atoms; creative atoms from references; the relation graph; extract atoms | 12 |
 | `reels devices <slug>` | Suggest editorial devices and built `kinetic-text` animations the words earn (excluding `latin_only` on Telugu); library/devices.yaml, library/techniques/text_animations.yaml | 9 / 13 |
-| `reels learn <slug>` | Record your corrections: plan changes, caption fixes into learnings/glossary.yaml; then `/reels-learn` writes LESSONS.md | 8 |
+| `reels learn <slug>` | Record the creator's corrections (from the first rendered draft to the approved plan), caption fixes into learnings/glossary.yaml; then `/reels-learn` writes LESSONS.md | 8 |
 | `reels cover <slug> --text "..."` | Reels grid cover: clearest face frame, mouth closed, hook line off the face | 8 |
 | `reels lock` / `reels golden snapshot\|check <slug>` | Pin tools and asset hashes (doctor checks drift) / prove a reel renders identically | 8 |
 | `reels setup --cutout` / `reels cutout <slug> <id>` | Matting models into models/ (RVM GPL-3.0, never committed) / matte one behind-the-head window | 7 |
@@ -73,7 +75,8 @@ A command from a later phase prints which phase builds it and exits with code 2.
 ## Where things are
 - **Creative reference for every final export: https://santoshclaudeskill.pages.dev/** — read `docs/creative-direction.md` before choosing a look, a preset or an insert. Our hard rules (nothing on the face, safe zone, licences) win over it.
 - Plan of record: `docs/plan.md` (later revisions win on conflicts; Revision 5 is the newest). Test-run records: `docs/test-runs/` (prove each phase on an unseen real clip). Phase status: `docs/phases.md`. Architecture: `docs/architecture.md`.
-- Per video: `projects/<slug>/` (brief.yaml, analysis/, plan.md, edit_plan.json, approved.json, qa_patch.json, renders/, qa/).
+- Per video: `projects/<slug>/` (brief.yaml, raw/, analysis/, plan.md, edit_plan.json, approved.json, qa_patch.json, inserts/, renders/, qa/, covers/, history/). One project per video: every file in raw/ is a take.
+- Current state, numbers and pending work: `HANDOFF.md` §3 and §7.
 - Looks: `presets/`. Platform specs and safe zones: `platforms/`. Lessons: `learnings/LESSONS.md` (read before planning) and `learnings/glossary.yaml`. Security and pins: `docs/security.md`, `tools.lock.yaml`.
 
 ## Working style

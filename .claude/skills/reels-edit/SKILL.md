@@ -27,7 +27,8 @@ description: Revises, checks and finishes any reel that already has an edit_plan
    --good <ids that passed their checklist lines> --bad <ids that failed>`; when the creator gives a verdict, rate
    again with `--source human` (and `--recipe good|bad` for the combination). Never rate what nobody evaluated.
 7. **Report in four lines:** what changed (segment ids and why), new length, QA result (the one number that matters), draft path.
-8. **Hand over.** Ask the user to watch the draft and either send notes or run in their own terminal `uv run reels approve <slug>` then `uv run reels render <slug> --final`. After the final: `uv run reels qa <slug>`, then `uv run reels clean <slug>`.
+8. **Hand over.** Ask the user to watch the draft, confirm any caption fixes, and either send notes or run in their own terminal `uv run reels approve <slug>` (if they ask Claude to run it: the hook refuses by design; prepare everything and ask them to run it).
+9. **Finish (after the user approved).** `uv run reels render <slug> --final`, `uv run reels qa <slug>` (full, with sync), `uv run reels cover <slug> --text "<hook line>" --emph <word>`, `uv run reels golden snapshot <slug>`, `uv run reels learn <slug>`, `uv run reels clean <slug>`; send the final and the cover; ask for their verdict and record it with `reels techniques rate --source human`.
 
 ## Different footage, same loop
 - Source softness, wrong person framed, no-face crops and language limits come from the footage, not from your change: report them as facts and offer the plan-level option (lower `zoom`, set `center`, caption mode), never silently "fix" them.

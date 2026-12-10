@@ -1,124 +1,140 @@
 # HANDOFF: reels (Claude-directed 9:16 reel editor)
 
-Updated 2026-12-10 after Phases 0-13 and the first whole-pipeline test on an unseen real clip (Video_2).
-Read this first, then `CLAUDE.md`. Latest session record: `docs/test-runs/2026-12-video-2.md`.
-Goal of this file: a new session continues with zero context loss and never re-litigates a settled decision.
+Updated 2026-12-10 after Phases 0-13 and the first whole-pipeline run on an unseen real clip (Video_2), which
+ended in a creator-approved final. Read this first, then `CLAUDE.md`. Goal: a new session continues with zero
+context loss and never re-litigates a settled decision.
 
 ---
 
 ## 0. Start here (new session checklist)
 
-1. **Start Claude Code in `E:\Editing\reels`**, not in `E:\Editing`. Hooks, permission rules, skills and subagents
-   load only from this folder. Proof: the session prints `reels: project hooks loaded (approval guard active).`
-   at startup. No line, restart in the repo folder.
-2. Read, in order: this file → `CLAUDE.md` (hard rules, **core development rules**, creative principles) →
-   `docs/phases.md` (status log per phase) → `docs/creative-direction.md` (what good looks like, the device grammar,
-   Reference Intelligence v2) → `docs/plan.md` (plan of record; later revisions win) → `docs/architecture.md`.
+1. **Start Claude Code in `E:\Editing\reels`**, not `E:\Editing`. Hooks, permission rules, skills and subagents load
+   only from this folder. Proof: the session prints `reels: project hooks loaded (approval guard active).`
+2. Read, in order:
+   1. this file
+   2. `CLAUDE.md` (hard rules, core development rules, creative principles, commands)
+   3. `docs/test-runs/2026-12-video-2.md` (the latest real run: what broke, what is open)
+   4. `docs/phases.md` (status log)
+   5. `docs/plan.md` (plan of record; Revision 5 is the newest and wins)
+   6. `docs/creative-direction.md` and `docs/creative-intelligence-schema.md` (what good looks like; the data model)
+   7. `docs/architecture.md`
 3. Shell (PowerShell; refresh PATH in old shells):
    ```powershell
    $env:PYTHONUTF8='1'; $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
    ```
    Everything runs through uv: `uv run reels <command>`; tests: `uv run python -m unittest discover -s tests`.
-4. Sanity: `uv run reels doctor` (1 WARN expected: NVENC needs NVIDIA driver 610+) and the tests (286 pass; about
-   45 s warm, up to 7 min cold because the MediaPipe cutout tests load models).
-5. **Never render a video unless the user asks for one** (core development rule, 2026-12-02). Verify code with
-   unit tests and templates as still pages in the browser.
-6. **If the user asks Claude to run `reels approve`**, explain that the hook and the console check refuse it by design
-   and ask them to run `uv run reels approve <slug>` in their own terminal; prepare everything else first (it happened
-   on 2026-12-10: the user ran it, then the final was rendered).
+4. Sanity: `uv run reels doctor` (ready, 1 WARN expected: NVENC needs NVIDIA driver 610+). Tests: 286 pass (about 45 s
+   warm; up to 7 min cold, because the MediaPipe cutout tests load models).
+5. **No video renders unless the user asks for one** (core development rule). Verify code with unit tests and
+   templates as still pages in the browser (`E:\Editing\.claude\launch.json` serves `.preview-devices/`).
+6. **If the user asks Claude to run `reels approve`**: explain that the hook and the console check refuse it by
+   design, prepare everything else, and ask them to run `uv run reels approve <slug>` in their own terminal.
+   (2026-12-10: exactly this happened; the user ran it and the final was rendered.)
 
 ---
 
-## 1. The user and how they want to work
+## 1. The user and how they work
 
-- **Who:** a Telugu-speaking creator in India who makes talking-head phone videos in Telugu, English and Tenglish
-  (Telugu with English tech words). Their real clip: a 64.6 s "3 phone settings" tips video with a music bed.
-- **Global preferences** (`C:\Users\pulip\.claude\CLAUDE.md`): design craft standard (crafted by a human designer,
-  never generic or AI-made); review like an art director and check the real output; verify before presenting;
-  never change business logic when restyling; no new dependencies without need; short replies (what changed, what
-  was and was not verified, then ask).
-- **Working rules they set in this project:**
-  - No video generation during development or after each change; render only when explicitly asked.
-  - Build a universal pipeline: examples are principles to generalise into adaptive rules, never hard-coded styles.
-  - Build a whole phase, then (only if asked) one demo, review, refine.
-  - Replies contain only the important things.
-  - Nothing ever sits on a face.
-- **Git:** conventional commits, one feature per commit, a branch per phase or pass, fast-forward merge into `main`
-  when the user approves. Every commit ends with the attribution line the harness gives for the current model.
-- **They review in files** (`projects/<slug>/plan.md` with marks and notes) and like being challenged: evaluate
-  their suggestions honestly.
+- **Who:** a Telugu-speaking creator in India making talking-head phone videos in Telugu, English and Tenglish
+  (Telugu with English tech words). GitHub `puli-pro`; another Claude session committed as `pavan-works`.
+- **Global preferences** (`C:\Users\pulip\.claude\CLAUDE.md`): designer-grade craft, never generic; review like an
+  art director against the real output; verify before presenting; never change business logic when restyling; no new
+  dependencies without need; short replies (what changed, what was and was not verified, then ask).
+- **Rules they set here:**
+  - no video generation during development or after each change, only when asked
+  - a universal pipeline: examples are principles to generalise, never hard-coded styles
+  - one phase at a time
+  - replies contain only the important things
+  - nothing ever sits on a face
+  - prove work on unseen clips
+- **Git:** conventional commits, a branch per phase or pass, fast-forward merge into `main` when the user approves,
+  ask before pushing. Every commit ends with the attribution line the harness gives for the current model.
+- **They review in files** (`projects/<slug>/plan.md`) and like being challenged: evaluate suggestions honestly.
+  They often paste suggestions from other AI tools: check each against the code before agreeing.
+- **Next:** they said they will send more insights, feedback and corrections on the Video_2 final; fold them into
+  this file, `docs/plan.md` and the test-run record.
 
 ---
 
-## 2. Product goal and the principles behind every choice
+## 2. Product goal and principles
 
-**Goal:** raw talking-head takes in → a finished 9:16 Reel / Short out that feels directed by an expert human
-editor, for any video, with the creator approving every final render. Telugu, English and Tenglish first-class.
+**Goal:** raw talking-head takes in, a finished 9:16 Reel / Short out that feels directed by an expert human editor,
+for any video, with the creator approving every final. Telugu, English and Tenglish first-class.
 
-1. **Code measures and executes; Claude judges and plans; the user approves.** What must always hold lives in the
-   CLI or a hook, never only in skill prose.
-2. **Decide from the content, never from constants.** Theme colour from the footage (`reels look`), graphics from
-   what is said (`reels devices`), techniques from the video's measured profile (`reels techniques select`),
-   placement from the face and the free space.
-3. **Creative knowledge accumulates as data.** `library/techniques/` holds evidenced, structured techniques that
-   every reference makes richer and every reel's outcome re-ranks (Reference Intelligence v2).
-4. **Evidence over assumption.** Measure against ground truth; when a fix helps one case and hurts another,
-   isolate variables. Never ship a regression silently.
-5. **Word IDs, not seconds.** Plans are word ranges; every graphic move is timed by a word ID.
-6. **Approval is sacred.** Only the user runs `reels approve` in their own terminal (CLI console check, a
-   PreToolUse hook, `permissions.deny`). Never run it, pipe to it or type it through a terminal tool.
-7. **Mechanical vs creative changes.** QA may patch whitelisted mechanical fields (`qa_patch.json`, bound to the plan
-   hash); anything creative is a new plan and a new approval.
-8. **Deterministic QA first, then one image** (a 12-frame sheet through the `frame-qa` subagent, plus the visual
-   checklist of the techniques used).
-9. **Licence-clean.** GPL / non-commercial tools stay optional and outside Git (RVM in `models/`).
-10. **Honest reporting:** what failed, what was not verified, what was traded off.
+1. **Code measures and executes; Claude judges and plans; the user approves.** What must always hold lives in the CLI
+   or a hook.
+2. **Decide from the content, never from constants:**
+   - theme from the footage (`reels look`)
+   - graphics from the words (`reels devices`)
+   - techniques from the measured profile (`reels techniques select`)
+   - placement and sizes from the face and the free space
+3. **Creative knowledge accumulates as data** (technique library, recipe atoms, relation graph), and is re-ranked
+   only by explicit evaluations.
+4. **Evidence over assumption.** Measure against ground truth; isolate variables; never ship a regression silently.
+5. **Word IDs, not seconds.** Every cut and every graphic move is timed by a word ID.
+6. **Approval is sacred** (CLI console check + PreToolUse hook + `permissions.deny`).
+7. **Mechanical vs creative changes:** QA patches whitelisted fields (`qa_patch.json`); anything creative is a new
+   plan and a new approval.
+8. **Deterministic QA first, then one image** (12-frame sheet via `frame-qa`) plus the techniques' visual checklist.
+9. **Licence-clean:** GPL / non-commercial tools stay outside Git (RVM in `models/`).
+10. **Prove it on an unseen clip:** a clip the library learned from is training data, not a test.
+11. **Honest reporting.**
 
 ---
 
 ## 3. State on 2026-12-10
 
-### Branches and remote (important)
-- Remote: `origin` = https://github.com/puli-pro/Editing (GitHub). `origin/main` = Phase 11 (`30c5061`).
-- Not merged into `main`, stacked in order: `phase-12-recipes` (pushed) → `phase-13-kinetic-text` (Phase 13 pushed by
-  another session as `pavan-works`; the Video_2 fixes, cover fix, learning fix and these docs are local commits on
-  top, not pushed yet). Merging `phase-13-kinetic-text` fast-forwards `main` through Phases 12, 13 and 13b.
+### Branches and remote
+- Remote `origin` = https://github.com/puli-pro/Editing. `origin/main` = Phase 11 (`30c5061`).
+- Not merged, stacked:
+  - `phase-12-recipes`, pushed.
+  - `phase-13-kinetic-text`: Phase 13 was pushed by another session. On top of it are local commits, not pushed:
+    `e82270b` (Video_2 fixes), `c50004c` (cover), `c1058ae` (learning fix + docs), and the docs refresh.
+  - Merging `phase-13-kinetic-text` fast-forwards `main` through 12, 13 and 13b. Push and merge only when the user
+    says so.
 - Older branches (`phase-1`..`phase-8`, `director-pass`, `phase-9-devices`, `hardening`, `creative-pass`,
-  `real-clip-fixes`, `plan-binding-tenglish`, `cleanup-docs-cli`) are merged and can be deleted. Start each new
-  phase on its own branch from `main`.
+  `real-clip-fixes`, `plan-binding-tenglish`, `cleanup-docs-cli`) are merged and can be deleted.
 
-### What each phase added (details and exit tests: `docs/phases.md`)
+### What each phase added (details: `docs/phases.md`)
 | Phase | Added |
 |---|---|
 | 0-3 | doctor, ingest (Telugu ASR, word snapping, faces, diagnostics), captions (te-mixed, tenglish, te-script, english), plan + approval gate, one-pass FFmpeg render, QA + fix loop, hooks |
-| 4 | `reels-edit` and `reels-style` skills, any-footage guide |
+| 4 | `reels-edit`, `reels-style` skills; any-footage guide |
 | 5 | presets (editorial default), HyperFrames inserts on word IDs never on a face, push-in, Reference Intelligence v1 |
 | 6 | Earshot SFX on words, music licence gate, cards, caption suppression during cards |
 | creative pass | tighten pauses, one key word per caption card, retention QA |
 | 7 | text behind the head: RVM matte in an isolated GPU worker, MediaPipe fallback |
-| 8 | `reels learn` + `/reels-learn`, learned glossary, plan history, `tools.lock.yaml`, golden fingerprints, security review, cover |
-| director pass | seamless audio on picture-only cuts, eased zoom moves, moments (one beat drives zoom, music, sound, type), voice-first mix, speaker circle on cards, adaptive look; art-review fixes; captions may give way to a CTA chip (`band`) |
-| 9 | theme from the footage (whole hue wheel, harmony with the backdrop, vignette on flat light), device library + `reels devices`, 10 word-timed device templates, serif/colour key-word treatment, captions dock on cards, alert-red tag, flash transition |
-| 10 | Reference Intelligence v2: technique library, `reels profile`, `reels techniques select/check/search`, `reels refs extract`, soft-transition measurement, outcomes in `reels learn` |
-| 11 | Creative Compatibility Engine: technique character (energy, attention, register), footage direction (picture motion, picture-led, faceless), combination memory, attention cap, motion consistency, tiers (core > demanded > generic), decision log; evaluated learning (`techniques rate`, `promote`, capped +-25%); references store decisions (at, reason, with, applies_when); 7 cinematic techniques |
-| 12 | Creative Intelligence Schema v2 (`docs/creative-intelligence-schema.md`): recipe atoms per reference (`library/recipes/`, `source_reference_id`), reference index, typed relation graph with per-dimension scores and basis (validated/observed/curated/predicted), `reels techniques blueprint`; on branch `phase-12-recipes` |
-| 13 | Kinetic text animations: `kinetic-text` template + builder (`8` built + `12` candidates in `library/techniques/text_animations.yaml`, `slot: text.animation`), `latin_only` script guard (`profile`, `devices`, `techniques`, `kinetic_text`), `insert_effect` matching; on branch `phase-13-kinetic-text` |
-| 13b | Whole-pipeline test on Video_2 (unseen clip) to an approved final; 18 generalisation fixes (loanwords, tutorial cues, metric gate, chapter units, script guard, demo card length, slow push, relations, punch room under the chin, icons, cursor, kinetic default, cover mouth + theme, learning baseline, evidence labels). Record: `docs/test-runs/2026-12-video-2.md` |
+| 8 | `reels learn` + `/reels-learn`, glossary, plan history, `tools.lock.yaml`, golden fingerprints, security review, cover |
+| director pass | seamless audio on picture-only cuts, eased zooms, moments (one beat drives zoom, music, sound, type), voice-first mix, speaker circle on cards, adaptive look, CTA chip in the caption band |
+| 9 | theme from the footage, device library + `reels devices`, word-timed device templates, serif/colour key words, docked captions, alert tag, flash transition |
+| 10 | Reference Intelligence v2: technique library, `reels profile`, `techniques select/check/search`, `refs extract`, soft-transition measurement |
+| 11 | Creative Compatibility Engine (character, footage direction, combination memory, attention cap, motion consistency, tiers, decision log); evaluated learning (`rate`, `promote`, capped +-25%); cinematic techniques |
+| 12 | Creative Intelligence Schema v2: recipe atoms per reference, reference index, typed relation graph with basis, `techniques blueprint` |
+| 13 | kinetic text (one template, 8 built effects, 12 candidates, `slot: text.animation`), `latin_only` script guard, `insert_effect` |
+| 13b | Video_2 whole-pipeline run to an approved final; 18 generalisation fixes plus the cover and learning-baseline fixes (record: `docs/test-runs/2026-12-video-2.md`) |
 
-### Commands (`uv run reels <command>`; full table in `CLAUDE.md`)
-doctor · new · ingest · plan validate · captions · approve (user only) · render --draft/--final · qa [--fix]
-[--no-drift] · sheet · clean · reference · insert · cutout · setup --cutout · cover · golden · lock · look ·
-moments · devices · profile · techniques (select, check, search, rate, promote...) · learn ·
-refs analyze/sheet/extract/aggregate/promote · asr.
+### Library numbers (2026-12-10)
+- **Techniques:** 96 (25 proven, 46 built, 25 candidate).
+- **Recipe atoms:** 40, from 4 references: `creator-edit`, `santosh-after`, `santosh-chips`, `santosh-claude`.
+- **Relations:** 593.
+- **Profile signals:** 41.
+- **Library entries:** 20 device entries, 7 moment types.
+- **Templates and presets:** 19 HyperFrames templates, 5 presets.
+- **Lessons:** `learnings/LESSONS.md` has none confirmed yet.
+- **Ratings:** one review rating (`caption-dock-on-demo`, Video_2).
 
 ### How a reel is made now
-`reels ingest` → `reels look` (theme) → `reels techniques select` (profile + recipe) → `reels moments` and
-`reels devices` (beats and graphics the words earn) → Claude writes `plan.md` + `edit_plan.json` following the
-recipe → `reels techniques blueprint` (recipe atoms to adapt, word windows, relations) →
-`reels techniques check` (combination holds together, visual checklist) → `reels plan validate` →
-(when the user asks) `reels insert` for each device, `reels render --draft`, `reels qa --fix`, frame-qa →
-`reels techniques rate --source review` (frame-review verdicts) → user approves in their terminal →
-`reels render --final` → `reels learn` (corrections) and `reels techniques rate --source human` (the creator's verdict).
+1. `reels new` → `reels ingest`.
+2. A provisional whole-take plan (the analysis commands need a valid plan).
+3. `reels look` → `reels techniques select` (profile + recipe) → `reels techniques blueprint`.
+4. `reels moments` + `reels devices`.
+5. Claude writes `edit_plan.json` + `plan.md`, then `reels techniques check` and `reels plan validate`.
+6. `reels captions`: propose fixes; the user confirms.
+7. When asked: `reels insert` per device → `reels render --draft` → `reels qa --fix --no-drift` → frame-qa →
+   `reels techniques rate --source review`.
+8. **The user** runs `reels approve`.
+9. `reels render --final` → `reels qa` (full, with sync) → `reels cover` → `reels golden snapshot` → `reels learn`
+   → the creator's verdict via `reels techniques rate --source human`.
 
 ### Repo map
 ```
@@ -132,77 +148,79 @@ src/reels/  cli doctor env ff paths project winenv maintain look golden lockfile
             cutout/  setup run rvm_worker
             learn/   history corrections glossary
 .claude/    settings.json, hooks/, agents/ (frame-qa, insert-builder, ref-analyst), skills/ (reels-plan, reels-edit, reels-style, reels-learn)
-hyperframes/templates/  19 templates (cards, overlays, devices, kinetic-text); each has template.json (size, mode, builder, zone)
-library/    techniques/ (the technique library), recipes/ (creative atoms per reference), relations.json (graph),
-            references.json (reference index), schema/ (JSON Schemas), devices.yaml, moments.yaml, refs/ (cards), patterns.md, TEMPLATE.md
-presets/ platforms/ fonts/ sfx/ music/ learnings/ refs/ (reference media, gitignored) docs/ tests/ scripts/
+hyperframes/templates/  19 templates; each has template.json (size, mode, builder, zone)
+library/    techniques/ (yaml + evidence.json + combinations.json + INDEX.md), recipes/, relations.json,
+            references.json, schema/, devices.yaml, moments.yaml, refs/ (cards), patterns.md, TEMPLATE.md
+docs/       plan, phases, architecture, creative-direction, creative-intelligence-schema, creative-audit,
+            test-runs/, security, measurements, asr-bakeoff, windows-setup, decisions/
+presets/ platforms/ fonts/ sfx/ music/ learnings/ refs/ (reference media, gitignored) tests/ scripts/
 ```
-Not in Git: `projects/*` except `_template`, `refs/*/` media, `models/`, `.cache/`, `.env`, `.platform.json`.
+Not in Git: `projects/*` except `_template`, `refs/*/` media, `models/`, `.cache/`, `.env`, `.platform.json`,
+`tests/golden/fingerprints/`, `.preview-devices/`.
 
 ### Projects
 | Slug | What | State |
 |---|---|---|
-| `my-first-reel` | The creator's real clip + `raw/My_Editing_ideas_on_original_video.mp4` (their own hand edit) | 41 confirmed caption fixes; not approved; no renders kept |
-| `preset-test` | A copy of the creator's clip used for demos | Director-pass plan; `director-demo.mp4` is the only rendered video kept; insert files were removed (rebuild with `reels insert` before a render) |
-| `video-2` | Second real clip (credit card to bank transfer tutorial), whole-pipeline test 2026-12-05..10 | **Approved by the creator and rendered final**: `renders/final/video-2.mp4` (49.6 s, QA PASS), cover `covers/video-2-cover.jpg`, golden fingerprint; 14 caption fixes proposed in `plan.md`, not applied; creator's verdict not yet rated |
+| `video-2` | Second real clip: credit card to any bank, zero fee (Telugu-English tutorial, music bed) | **Approved and final**: `renders/final/video-2.mp4` (49.6 s, QA PASS, sync +2 ms), cover `covers/video-2-cover.jpg`, golden fingerprint, `video-2-test-draft.mp4` (pre-approval draft). 14 caption fixes proposed in `plan.md`, not applied; the creator's verdict is not yet rated |
+| `my-first-reel` | First real clip ("3 settings") + the creator's own hand edit (`raw/My_Editing_ideas_on_original_video.mp4`, also `refs/creator-edit`) + a copy of `Video_2.mp4` | 41 confirmed caption fixes; not re-planned with the new recipe; not approved |
+| `preset-test` | Copy of the first clip used for demos | `director-demo.mp4` kept; insert files removed (rebuild with `reels insert` before a render) |
 | `real-nasa`, `real-portrait`, `demo-synthetic`, `demo-telugu`, `tight-test` | Test footage (NASA public domain, synthetic) | Raw only |
 
-References in `refs/`: `santosh-after`, `santosh-chips`, `santosh-claude` (the creative reference's examples),
-`creator-edit` (the creator's hand edit, the richest card), `creator-tips` (the unedited take; not a style reference).
+References in `refs/`:
+- `santosh-after`, `santosh-chips`, `santosh-claude`: the creative reference's examples.
+- `creator-edit`: the creator's hand edit, the richest card (25 technique links with params).
+- `creator-tips`: the unedited take; not a style reference.
 
-### Disk housekeeping
-2026-12-02: all draft renders, work folders, old demos, matte caches and insert renders were deleted at the user's
-request (about 1.3 GB). Since then: `projects/video-2/` holds its final, cover, inserts, the last two drafts
-(`reels clean` ran) and `video-2-test-draft.mp4` (the pre-approval test draft sent to the user).
-
-### Latest video findings (Video_2, details in `docs/test-runs/2026-12-video-2.md`)
-- Same speaker and room as the first reel, but a teal patterned shirt, a lower seated posture and a different topic
-  (payments). The theme engine chose orange against the teal shirt with the halo on; the result held up.
-- The first clip's vocabulary did not generalise: loanwords, step cues and demo icons were Settings-shaped. Fixed.
-- A speaker who sits low leaves little room under the chin: enlarged captions must adapt (`punch_room`).
-- This speaker talks with lips apart and the jaw nearly closed: jawOpen alone cannot pick a closed-mouth cover.
-- 14 English words were misheard by the Telugu model; they stay wrong in the final until the creator confirms fixes.
-- Music under the voice blocks tightening, so the reel stays 49.6 s against a 45 s target.
+### Latest video findings (Video_2)
+- **Shot:** same speaker and room as the first reel, but a teal shirt, a lower seated posture, a payments topic,
+  176 wpm, and a music bed with 0% silence.
+- **What held:** the theme (orange against teal, halo on), the UI demo with docked captions, the ₹50 counter on the
+  metric, seamless audio, -14 LUFS, and SFX within one frame.
+- **What broke, all fixed:**
+  - vocabulary shaped by the first (Settings) video: loanwords, step cues, demo icons
+  - enlarged captions growing into a low chin
+  - a cover chosen on jawOpen alone, which shows teeth for this speaker
+  - learning that counted Claude's own planning as the creator's corrections
+- **Still true:** 14 English words were misheard and stay wrong until confirmed; the music bed blocks tightening
+  (49.6 s against a 45 s target); 1080p punch-ins are soft.
 
 ---
 
-## 4. Key decisions (settled, with evidence; do not re-open without new evidence)
+## 4. Key decisions (settled; do not re-open without new evidence)
 
-| Area | Decision | Why (measured or set by the user) |
+| Area | Decision | Why |
 |---|---|---|
-| Architecture | One `reels` CLI + coarse skills | Anthropic skill guidance; the user's review |
-| Dependencies | stdlib argparse, pyyaml core, extras `asr`, `vision`; uv with `uv.lock` | No dependency without need |
-| Telugu ASR | IndicWhisper medium, 10 s windows overlapping 5 s, handed over at pauses | Creator's clip 129 → 197 words; FLEURS CER 10.6% (ADR 0001) |
-| English ASR | faster-whisper large-v3-turbo, `condition_on_previous_text=False`, hallucination guard | Without it a warm run invented ~50 words |
-| Word timing | snap edges to silences | after-pause words were ~360 ms early; now ~30 ms |
+| Architecture | one `reels` CLI + coarse skills | skill guidance; the user's review |
+| Dependencies | stdlib argparse, pyyaml; extras `asr`, `vision`; uv + `uv.lock` | no dependency without need |
+| Telugu ASR | IndicWhisper medium, 10 s windows overlapping 5 s, handed over at pauses | creator's clip 129 → 197 words; FLEURS CER 10.6% (ADR 0001) |
+| English ASR | faster-whisper large-v3-turbo, `condition_on_previous_text=False`, hallucination guard | a warm run invented ~50 words otherwise |
+| Word timing | snap edges to silences | after-pause words ~360 ms early → ~30 ms |
 | Framing | per-segment crop on the talking face, tiled detection | detection 30% → 96% on wide frames |
-| Captions | editorial: Inter SemiBold + Noto Sans Telugu SemiBold, 1-2 words, as spoken, soft shadow, size 1.15, one key word per card (serif italic for Latin, colour for Telugu), halo when white would read under 4.5:1 | creative reference + art reviews |
-| Colour | theme measured per video (`reels look`); brand colours only as a brief preference | user: colours must adapt; engine picks the creator's own orange on their footage |
-| Audio | no fades on picture-only cuts; voice polish; SFX sidechained under the voice; whooshes peak 180 ms before the word | seam dips -25.4 → -17.3 dB (source -19.7) |
-| Motion | zoom changes glide 0.33 s on continuous speech; moments drive zoom, music, sound and type together | user: "separate clips glued together" |
-| Cards | speaker kept in a circle (radius 240) or blurred behind (chapter card); captions hidden or docked | user note; art review |
+| Captions | editorial: Inter SemiBold + Noto Sans Telugu SemiBold, 1-2 words, as spoken, soft shadow, size 1.15, one key word (serif italic for Latin, colour for Telugu), halo when white reads under 4.5:1 | creative reference + art reviews |
+| Loanwords | consonant ending ↔ consonant ending; Telugu's added u after a cluster = English consonant end; soft g = j; word-initial యా = a; plural లు; native guards (మీకు, అది, తెలుసు, యాభై) | Video_2 |
+| Colour | theme measured per video; brand colours only as a brief preference; cover uses the theme too | user; engine picks the creator's own orange |
+| Audio | no fades on picture-only cuts; voice polish; SFX sidechained; whooshes peak 180 ms before the word | seam dips -25.4 → -17.3 dB |
+| Motion | eased zoom glides on continuous speech; moments drive every channel together | "separate clips glued together" |
+| Sizes near faces | enlarged captions and graphics take the room the face leaves in that moment (`punch_room`, `free_spot`) | Video_2 QA failure |
+| Cards | speaker in a circle or blurred behind; captions hidden or docked; docked demo cards up to 9 s | user notes; Video_2 |
 | Inserts | never on a face or hair; render refuses and prints a free spot; CTA chips may take the caption band | user rule |
-| Behind the head | RVM fp16 in an isolated `uv run --isolated` worker, 720x1280, ~25 fps; MediaPipe fallback; pre-roll + frame parity | Phase 7 guardrails |
+| Behind the head | RVM fp16 in an isolated worker, MediaPipe fallback, pre-roll + frame parity | Phase 7 guardrails |
 | HyperFrames | 0.10.2, CSS-only templates, telemetry opt-outs always set | security review |
-| Technique selection | relevance gates → evidence (one vote per source) + specificity + pairs + outcomes → slots, conflicts, requires, density budget (1 unit per 6 s) | Phase 10; recipe rebuilds the creator's edit |
-| Reference measurement | hard cuts plus soft visual changes (spread over the frame) and cutaway share | creator edit: 1 hard cut, 15 visual changes, 50% cutaways |
-| Compatibility | judge the combination against the input footage: energy filter, register fit, 1 primary per 12 s, camera moves within one energy step, combinations from references and ratings | generalisation check on unseen clips (Phase 11) |
-| Learning | only explicit evaluations and manual corrections move rankings; shrink n/(n+3); cap +-25% of base; promotion is advice the creator approves | user: avoid style lock-in, no self-confirming learning |
-| Learning baseline | corrections are diffs from the first rendered draft to the approved plan; Claude's planning before the first draft never counts; no rendered draft, nothing recorded | Video_2: the provisional scaffold was misread as 6 creator additions |
-| Testing | every phase is proven on an unseen real clip (whole chain, final only after approval); clips the library learned from are training data | Video_2 found 18 gaps a familiar clip could not show |
-| Sizes near faces | enlarged captions and graphics take the room the face leaves in that moment, never a fixed scale | Video_2 QA failure (punch captions into the chin) |
-| Approval | the creator runs `reels approve` even when they ask Claude to; Claude explains and prepares | hard rule 1; hook + console check |
+| Technique selection | relevance gates → tiers (core > demanded > generic) → evidence (one vote per source), specificity, pairs, relations, capped learning → slots, conflicts, requires, density budget, attention cap, motion consistency | Phases 10-11 |
+| Device triggers | generic app-step cues; count-up only on a metric (≥ 10 or a percentage); ordinals alone, never before a unit; the plan's caption mode governs the script guard | Video_2 |
+| Learning | only explicit ratings and manual corrections move rankings; shrink n/(n+3); cap ±25%; corrections start at the first rendered draft; nothing recorded without one | user: no self-confirming learning; Video_2 |
+| Testing | every phase proven on an unseen real clip, whole chain, final only after approval | Revision 5 |
+| Approval | the creator runs `reels approve` even when they ask Claude to | hard rule 1 |
 
 ---
 
 ## 5. How I think about this project
 
-- Measure against ground truth, not proxies; when a number looks too good or too bad, suspect the measurement.
-- Isolate variables; prefer the smallest change at the root cause; record the finding in the code comment.
-- Check the look, not just the numbers (but as still pages and unit tests now; no renders unless asked).
-- Read the user's examples as principles: what is the editor's reason behind it, and what measurable signal
-  should trigger it on any video?
-- Fail loudly, never silently.
+- Measure against ground truth; when a number looks too good or too bad, suspect the measurement.
+- Isolate variables; fix the root cause, not the symptom (e.g. punch size from the face, not a smaller constant).
+- Read the user's examples as principles: what is the editor's reason, and what measurable signal triggers it?
+- When a fix comes from one clip, ask whether it generalises; add the regression test from that clip.
+- Fail loudly, never silently; say what was not verified.
 
 ---
 
@@ -210,55 +228,53 @@ request (about 1.3 GB). Since then: `projects/video-2/` holds its final, cover, 
 
 - `sys.stdin.isatty()` is True for NUL; the approval guard also requires `GetConsoleMode`.
 - PowerShell pipes a UTF-8 BOM to native programs; hooks decode `utf-8-sig`. Always `encoding="utf-8"`.
-- Bash heredocs and Python escapes corrupt `\f`, `\t`, `\b` in ASS tags and regexes: write patch scripts with the
-  Write tool, use raw strings, and re-read the changed line.
-- FFmpeg 9.1: `-/filter_complex` (no `-filter_complex_script`); filter paths relative with `cwd=work`.
-- NVENC needs NVIDIA driver ≥ 610 (current 581.95): libx264 fallback.
-- onnxruntime-gpu needs `preload_dlls()` and the NVIDIA bin folders on PATH; it runs in an isolated uv env.
-- YAML 1.1 reads `on:` as `true` (moment recipes use `land`). Quote YAML values containing `: `.
-- The desktop browser pane opens `file://` pages as static snapshots: serve previews over a local http server.
-- The shell refuses `rm` with directory-traversing globs: list exact paths, then delete those.
-- Project agents need the session started in the repo; fallback: a general-purpose subagent told to follow the
-  agent file.
-- A plan snapshot is skipped when the hash is unchanged; renders now mark the existing snapshot (`reason` gets
-  "draft render") so learning knows what the creator saw.
-- `reels learn` rewrites `learnings/glossary.yaml` even with 0 changes (line endings only): restore it with
-  `git checkout -- learnings/glossary.yaml` when nothing was learned.
+- Bash heredocs and Python escapes corrupt `\f`, `\t`, `\b` and `|` escapes: write patch scripts with the Write tool,
+  use raw strings, re-read the changed line.
+- FFmpeg 9.1: `-/filter_complex`; filter paths relative with `cwd=work`. NVENC needs driver ≥ 610 (current 581.95).
+- onnxruntime-gpu needs `preload_dlls()` and the NVIDIA bin folders on PATH; isolated uv env.
+- YAML 1.1 reads `on:` as true (moment recipes use `land`); quote values containing `: `.
+- The browser pane shows `file://` pages as static snapshots: serve previews over local http.
+- The shell refuses `rm` with directory-traversing globs: list exact paths, delete those.
+- Plan snapshots are deduplicated by hash; renders now mark the existing snapshot ("draft render").
+- `reels learn` rewrites `learnings/glossary.yaml` even with no change (line endings): `git checkout --` it.
+- `tests/golden/fingerprints/` is gitignored: golden fingerprints are machine-local.
+- Project agents need the session started in the repo; fallback: a general-purpose subagent told to follow the file.
 
 ---
 
 ## 7. Pending
 
 ### Waiting on the user
-0. Their additional insights, feedback and corrections on the Video_2 final (they said they will send them);
-   then: fold them into this file, `docs/plan.md` and the test-run record, and rate:
+1. Their feedback on the Video_2 final (promised). Then rate it:
    `uv run reels techniques rate video-2 --source human --good ... --bad ... --recipe good|bad --note "..."`.
-0b. Tick the 14 Video_2 caption fixes in `projects/video-2/plan.md` and answer its three questions (the spoken code,
-   "ఫైపస్", the cut aside). Any change to the plan needs a new approval and a new final.
-0c. Merge and push: `phase-12-recipes` and `phase-13-kinetic-text` into `main` (ask before pushing).
-1. Rate the first real reels (`reels techniques rate`) so the ranking starts learning from explicit verdicts.
-2. Caption questions in `projects/my-first-reel/plan.md` (w_0063, w_0195, w_0092, w_0153).
-3. Decide the reel length (64.6 s vs the 55-60 s target) and plan my-first-reel with the new recipe when they ask.
-4. Add `handle` (and optionally `brand_colors`) to briefs for the follow-profile and handle-mark devices.
-5. Permission to download an OFL condensed display face (e.g. Anton) for headers and numerals.
-6. Golden clips (clean, retake-heavy, noisy) and a corrected reference transcript.
-7. More references, including the media of "Reference Reel #001" (luxury real estate): each goes through
-   `refs analyze` → `refs sheet` → ref-analyst card (technique ids with at, reason, with, applies_when) → `refs extract`.
+2. Confirm the 14 Video_2 caption fixes and answer the three questions in `projects/video-2/plan.md` (the spoken
+   code, "ఫైపస్", the cut aside). Any change needs a new approval and a new final.
+3. Push `phase-13-kinetic-text` and merge Phases 12-13 into `main` (ask first).
+4. Caption questions in `projects/my-first-reel/plan.md`; re-plan my-first-reel with the new recipe when asked.
+5. `handle` (and optionally `brand_colors`) in briefs for follow-profile and handle-mark.
+6. Permission to download an OFL condensed display face (e.g. Anton) for headers and numerals.
+7. Golden clips (clean, retake-heavy, noisy) and a corrected reference transcript.
+8. More references, including "Reference Reel #001" (luxury real estate) media, so the cinematic techniques get
+   measured evidence.
 
 ### Engineering backlog (by value)
-0. From the Video_2 run (`docs/test-runs/2026-12-video-2.md` section 4): near-miss caption fix proposals in
-   `reels captions`; payoff detection for moments; currency detection for count-ups; UI demos show only spoken labels
-   plus neutral filler; music-aware tightening or voice-only recording advice; automatic punch-in cap on 1080p
-   sources; mark Claude's own QA re-renders apart from drafts handed to the creator; insert render cache; NVENC
-   driver update.
-1. Candidate techniques not built (14): whip/slide and directional reveal transitions, lock-screen demo, waveform
-   prop, floating cards around the head, condensed display and minimal serif type, slow cinematic reveal, parallax,
-   warm-neutral grade intent, atmospheric riser, speed ramps (never on speech).
-2. Vision-based profile signals (gestures, energy, objects in frame).
-3. Toggle device suggestions sometimes come as two nearby windows: merge clusters that share a strike word.
-4. Noisy-room silence threshold clamp (docs/creative-audit.md): measure on a noisy golden clip first.
-5. Loop ending (`ending: loop` in presets is unused).
-6. Telugu decoding speed (~real time).
+1. **From Video_2** (`docs/test-runs/2026-12-video-2.md` §4):
+   - `reels captions` proposes near-miss loanword fixes (క్లీడ్ → click) for the creator to tick
+   - payoff detection for moments (the hook's promise words returning)
+   - currency detection for count-ups
+   - UI demos only show spoken labels plus neutral filler (now a skill rule; enforce in code)
+   - music-aware tightening, or voice-only recording advice
+   - automatic punch-in cap on 1080p sources
+   - mark Claude's own QA re-renders apart from drafts handed to the creator (`--handover`)
+   - insert render cache
+   - analysis commands that do not need a provisional plan
+   - NVENC driver update
+2. 25 candidate techniques (whip/slide and directional reveal, lock-screen demo, waveform, floating cards, condensed
+   display and minimal serif type, slow cinematic reveal, parallax, warm-neutral grade, riser, speed ramps, 12
+   kinetic effects).
+3. Vision signals for `reels profile` (gestures, energy, objects in frame).
+4. Noisy-room silence threshold clamp (`docs/creative-audit.md`).
+5. Loop ending (`ending: loop` unused); Telugu decoding speed (~real time).
 
 ---
 
@@ -271,7 +287,7 @@ request (about 1.3 GB). Since then: `projects/video-2/` holds its final, cover, 
 - No GPL / non-commercial code or weights in the repo; every font, sound and track needs a `LICENSES.csv` row.
 - Downloads: state source, size and licence, and ask first.
 - GPU steps one at a time (RTX 3050 6 GB). FFmpeg via argument lists.
-- No video renders during development; one phase at a time with the user's approval.
+- No video renders during development; one phase at a time with the user's approval; ask before pushing.
 - Keep CLAUDE.md under ~100 lines; SKILL.md under 500 lines with hard rules at the top.
 
 ---
@@ -280,11 +296,11 @@ request (about 1.3 GB). Since then: `projects/video-2/` holds its final, cover, 
 
 Windows 11 Home · RTX 3050 6 GB Laptop (driver 581.95) · i5-13450HX · 16 GB RAM.
 Python 3.11.9 (uv `.venv`), Node 22.x, FFmpeg 9.1 full (gyan.dev), uv 0.11, HyperFrames 0.10.2.
-Speeds (Video_2, 51.7 s source): ingest 91 s; two HyperFrames inserts 62 s; draft render ~25 s; final render 76 s
-(libx264); full QA with re-transcription 2-3 min; cover ~40 s. English ASR RTF ~0.04; RVM matte ~25 fps.
+Speeds (Video_2, 51.7 s): ingest 91 s; two inserts 62 s; draft render ~25 s; final render 76 s (libx264); full QA
+with re-transcription 2-3 min; cover ~40 s. English ASR RTF ~0.04; RVM matte ~25 fps.
 
 ## 10. Related files outside the repo (`E:\Editing`)
 
 - `PRD_AI_Video_Editing.md` (original product plan), `AI_Video_Editing_Research_and_Toolchain.md` (tool research),
-  `My_suggestions.md` (the user's architecture review), `reports/` (the deep-research report; `docs/plan.md` is
-  the in-repo copy), `.claude/launch.json` (local preview server for template stills).
+  `My_suggestions.md` (the user's architecture review), `reports/` (deep-research report; `docs/plan.md` is the
+  in-repo copy), `.claude/launch.json` (local preview server for template stills).
