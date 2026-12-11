@@ -39,6 +39,7 @@ SAMPLES = {
                                {"label": "Bank", "icon": "bank", "at": "w_0003"}]},
     "search-pill": {"text": "HS100", "kind": "code", "at": "w_0002"},
     "comparison-strike": {"old": {"text": "2% fee", "at": "w_0002"}, "new": {"text": "Zero fee", "at": "w_0003"}},
+    "notification": {"title": "Rs 50 credited", "body": "Cashback added to your wallet", "app": "Wallet", "icon": "rupee", "at": "w_0002"},
     "annotation": {"shape": "ring", "label": "Tap here", "at": "w_0002"},
     "timeline": {"items": [{"label": "Apply", "when": "Day 1", "at": "w_0001"}, {"label": "Verify", "when": "Day 3", "at": "w_0002"},
                            {"label": "Paid", "when": "Day 7", "at": "w_0003"}]},

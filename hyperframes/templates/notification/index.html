@@ -1,0 +1,38 @@
+<!doctype html>
+<!--
+  notification: a visual primitive: a phone notification dropping in over the scene (an alert, an OTP, a credit).
+  Layout only: the surface (glass_dark / clean_light / minimal_card) is chosen per video, never copied.
+  Filled by `reels insert` (builder "notification" in src/reels/render/primitives_html.py writes BODY_HTML and the word-timed
+  DEVICE_CSS). Theme tokens come from `reels look`: THEME_ACCENT (light), DEEP / DEEP_2 (the hue's deep tones),
+  ON_DEEP (ink that reads on DEEP), PANEL (UI white tinted to the footage), INK. Pure CSS animation: renders offline.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Inter"; font-weight: 600; src: url("Inter-SemiBold.ttf"); }
+  @font-face { font-family: "Display"; font-weight: 800; src: url("Montserrat-ExtraBold.ttf"); }
+  @font-face { font-family: "Serif"; font-style: italic; src: url("InstrumentSerif-Italic.ttf"); }
+  @font-face { font-family: "Noto Sans Telugu"; font-weight: 600; src: url("NotoSansTelugu-SemiBold.ttf"); }
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: {{WIDTH}}px; height: {{HEIGHT}}px; overflow: hidden;
+          font-family: "Inter", "Noto Sans Telugu", sans-serif; -webkit-font-smoothing: antialiased; }
+  .layer { position: absolute; inset: 0; }
+  .ic { display: block; }
+  /* the cursor: white arrow, ink outline, tip at the element's origin */
+  .cur { position: absolute; left: 0; top: 0; width: 88px; height: 88px; margin: -11px 0 0 -18px; opacity: 0; z-index: 9;
+         color: #FFFFFF; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .45)); }
+  .cur .ic { width: 100%; height: 100%; }
+  .cur .ic path { stroke: #0B0B0C; stroke-width: 1.3; }
+  @keyframes gone { to { opacity: 0; } }
+  @keyframes come { to { opacity: 1; transform: none; } }
+{{DEVICE_CSS}}
+</style>
+</head>
+<body>
+  <div id="root" data-composition-id="notification" data-start="0" data-duration="{{DURATION}}"
+       data-width="{{WIDTH}}" data-height="{{HEIGHT}}" data-no-timeline>
+    <div class="layer clip" data-start="0" data-duration="{{DURATION}}" data-track-index="0">{{BODY_HTML}}</div>
+  </div>
+</body>
+</html>

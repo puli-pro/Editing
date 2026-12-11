@@ -490,7 +490,7 @@ flowchart LR
 | What the viewer sees per idea | `plan/beats.py` → `analysis/beats.md` | 6-10 beats per 45-60 s, one focal graphic at a time |
 | Beat primitives | `render/beats_html.py` + `hyperframes/templates/{flow-diagram,search-pill,comparison-strike,stat-split}` | layout only; surface `glass_dark` / `clean_light` / `minimal_card` |
 | Visual Plan (Phase 16) | `plan/visuals.py` → `analysis/visuals.md` | intent per story idea → primitive or asset with fallbacks; the planner places each graphic's entry clear of the plan's punch-ins, caption pops and kinetic titles (0.5 s), then the pre-compose check verifies (slideshow risk, focal pile-up, assets) |
-| Phase 16 primitives | `render/primitives_html.py` + `hyperframes/templates/{annotation,timeline,chart-story,before-after,definition-card}` | same contract as the beat primitives; word-timed, surface from the footage |
+| Phase 16 primitives | `render/primitives_html.py` + `hyperframes/templates/{annotation,timeline,chart-story,before-after,definition-card,notification}` | same contract as the beat primitives; word-timed, surface from the footage |
 | Asset library | `plan/assets.py`, `assets/`, `projects/<slug>/assets/` | sidecar + licence row; placement is the Phase 17 compositor |
 | UI demo paint | `render/devices_html.py` `SURFACES`, `pick_surface` | speaker blurred behind by default; `ribbed` opt-in |
 | Caption display | `captions.display` (plan, else preset) | `hybrid` default, `key_phrases`, `full` |

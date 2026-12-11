@@ -31,7 +31,7 @@ class PrimitiveTests(unittest.TestCase):
             self.assertEqual(meta["builder"], name)
             self.assertEqual(meta["size"], SIZES[name])
             self.assertTrue((REPO / "hyperframes" / "templates" / name / "index.html").exists())
-        for key, tpl in {"annotation": "annotation", "timeline": "timeline", "chart_story": "chart-story",
+        for key, tpl in {"notification": "notification", "annotation": "annotation", "timeline": "timeline", "chart_story": "chart-story",
                          "before_after_wipe": "before-after", "definition_card": "definition-card"}.items():
             self.assertEqual(beats_html.PRIMITIVES[key], tpl)
 
@@ -46,6 +46,7 @@ class PrimitiveTests(unittest.TestCase):
                ("chart-story", {"items": [{"label": "a", "value": "x"}, {"label": "b", "value": 2}]}),
                ("chart-story", {"items": [{"label": "a", "value": 0}, {"label": "b", "value": 0}]}),
                ("chart-story", {"items": [{"label": "a", "value": 1}, {"label": "b", "value": 2}], "kind": "pie"}),
+               ("notification", {"title": "x"}), ("notification", {"title": "x", "body": "y" * 90}),
                ("before-after", {"before": {"text": "x"}}), ("definition-card", {"term": "x"}),
                ("definition-card", {"term": "x", "meaning": "y" * 120})]
         for name, data in bad:
@@ -58,6 +59,12 @@ class PrimitiveTests(unittest.TestCase):
         self.assertIn("Noto Sans Telugu", d["BODY_HTML"])
         self.assertIn("path", d["BODY_HTML"])
         self.assertIn("Noto Sans Telugu", build("definition-card", {"term": "ఫీజు", "meaning": "రుసుము"})["BODY_HTML"])
+
+    def test_notification_is_timed_and_themed(self):
+        d = build("notification", {"title": "Rs 50 credited", "body": "Cashback added", "app": "Wallet", "icon": "rupee", "at": "w_0002"})
+        self.assertIn("1.00s", d["DEVICE_CSS"])
+        self.assertIn("Wallet", d["BODY_HTML"])
+        self.assertIn("#FFC24A", d["DEVICE_CSS"])                      # the accent comes from the footage's theme tokens
 
     def test_html_is_escaped(self):
         self.assertNotIn("<script>", build("annotation", {"label": "<script>x</script>"})["BODY_HTML"])
@@ -212,6 +219,13 @@ class VisualPlanTests(unittest.TestCase):
         self.assertIsNone(V._key_phrase([("w_1", "ఫీజు", "ఫీజు"), ("w_2", "fees", "fees")], {"emphasis": ["w_2"]}))
         self.assertIsNone(V._key_phrase(toks, {"emphasis": []}))
 
+    def test_notice_words_plan_a_notification(self):
+        toks = [("w_1", "otp", "otp"), ("w_2", "received", "received")]
+        d, conf = V.data_for("notification", [], toks, ["otp", "received"])
+        self.assertEqual(d["at"], "w_1")
+        self.assertTrue(conf)
+        self.assertIsNone(V.data_for("notification", [], toks, ["hello"])[0])
+
     def test_one_tap_is_not_a_screen_demo(self):
         self.assertEqual(V.MIN_TAPS, 2)
 
@@ -286,6 +300,10 @@ class ExitCriteriaTests(unittest.TestCase):
         self.assertIsNone(V.data_for("count_up", [], [("w_1", "10", ""), ("w_2", "20", "")], [])[0])   # two numbers: split card
         built = BUILDERS["kinetic-text"](d, make_resolver({"w_1": 0.4}, 3.0), 3.0, TOKENS)
         self.assertIn("kt-count", built["DEVICE_CSS"])
+
+    def test_a_spoken_alert_plans_a_notification(self):
+        doc, _, _ = self.doc(["this trick saves you money", "you will get an otp alert on your phone shortly", "share this with a friend"])
+        self.assertIn("notification", doc["coverage"]["family_names"])
 
     def test_one_number_clip_plans_a_count_up(self):
         doc, _, _ = self.doc(["this trick saves you money", "you get 50 off today", "share this with a friend"])

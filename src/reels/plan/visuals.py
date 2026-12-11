@@ -23,7 +23,7 @@ from reels.plan import beats as B
 from reels.plan.assets import Asset, match
 from reels.render.primitives_html import NEW_PRIMITIVES  # noqa: F401  (registers the new primitives' templates)
 
-INTENTS = ("process", "quantity", "comparison", "sequence", "definition", "lookup", "emphasis", "none")
+INTENTS = ("process", "quantity", "comparison", "sequence", "definition", "lookup", "notice", "emphasis", "none")
 LAYOUTS = ("full_bleed", "lower_stage", "split_50_50", "blur_chapter", "cutout_foreground", "before_after_canvas")
 PRIM_INTENT = {"flow_diagram": "process", "ui_mockup": "process", "step_checklist": "sequence",
                "code_or_search_pill": "lookup", "stat_split_card": "quantity", "comparison_strike": "comparison"}
@@ -35,10 +35,12 @@ INTENT_CHAIN = {
     "sequence": ["timeline", "step_checklist"],
     "definition": ["definition_card"],
     "lookup": ["code_or_search_pill"],
+    "notice": ["notification"],
     "emphasis": ["kinetic_text"],
     "none": [],
 }
 STOP = {"that", "this", "with", "from", "have", "your", "they", "them", "then", "what", "when", "there", "were", "been", "just", "like", "very"}
+NOTICE_WORDS = {"notification", "notify", "alert", "otp", "sms", "credited", "debited", "received"}
 DEFINE_WORDS = {"means", "called", "stands", "known", "definition", "meaning"}
 DEICTIC = {"here", "this", "these", "tap", "click", "ఇక్కడ"}
 CHECK_IN_S = B.CHECK_IN_S
@@ -71,6 +73,12 @@ def data_for(prim: str, cands: list[dict], toks: list, words_cues: list[str]) ->
         d = by["comparison_strike"]["data"]
         return ({"before": {"text": d["old"]["text"], "at": d["old"]["at"]}, "after": {"text": d["new"]["text"], "at": d["new"]["at"]}},
                 list(by["comparison_strike"]["confirm"]))
+    if prim == "notification":
+        k = next((i for i, t in enumerate(words_cues) if t in NOTICE_WORDS), None)
+        if k is None:
+            return None, []
+        return {"title": "?", "body": "?", "app": "?", "icon": "bell", "at": ids[k]}, \
+               [f"{ids[k]}: what does the notification say (title, one line of body) and from which app?"]
     if prim == "count_up":
         # One number said once: it counts up on its word (kinetic-text `number-count-up`, the existing effect).
         nums = [(i, t) for i, (_, t, _) in enumerate(toks) if re.fullmatch(r"\d{2,}%?", t)]
@@ -147,6 +155,8 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
                           "reason": "hook: the face sells the promise" if n["role"] == "hook" else "call to action: eye contact", "score": 0.0})
             continue
         intent = (PRIM_INTENT.get(cands[0]["primitive"]) if cands else None) or NEED_INTENT.get(n.get("need", ""), None)
+        if intent in (None, "process") and set(cues) & NOTICE_WORDS and not (set(cues) & {"tap", "click", "open", "enter"}):
+            intent = "notice"
         if intent is None and set(cues) & DEFINE_WORDS:
             intent = "definition"
         kin = _key_phrase(toks, n) if intent is None and n["role"] == "claim" else None

@@ -13,6 +13,7 @@ from __future__ import annotations
 from reels.render import beats_html
 from reels.render.beats_html import POP, _base_css, _font, surface_tokens
 from reels.render.devices_html import BUILDERS, EASE, Resolver, _frame_css, esc
+from reels.render.icons import svg
 
 MAX_ITEMS = {"timeline": 5, "chart-story": 5}
 
@@ -209,11 +210,41 @@ def definition_card(data: dict, at: Resolver, total: float, theme: dict) -> dict
     return {"BODY_HTML": body, "DEVICE_CSS": "".join(css)}
 
 
-PRIMITIVE_BUILDERS = {"annotation": annotation, "timeline": timeline, "chart-story": chart_story,
+# --- notification: a phone notification dropping in ("payment received", "OTP", "cashback credited") ----------------
+
+def notification(data: dict, at: Resolver, total: float, theme: dict) -> dict:
+    title, body = str(data.get("title", "")).strip(), str(data.get("body", "")).strip()
+    _need(title and body, "notification needs data.title and data.body")
+    _need(len(body) <= 80, "notification body is one line: keep it under 80 characters")
+    app = str(data.get("app", "")).strip()
+    icon = str(data.get("icon", "bell"))
+    s = surface_tokens(data, theme)
+    t = at(data.get("at"), 0.3)
+    css = [_base_css(s), _frame_css(total),
+           f"  .note {{ display: flex; align-items: center; gap: 26px; width: 860px; box-sizing: border-box; padding: 28px 36px;"
+           f" border-radius: 44px; opacity: 0; transform: translateY(-70px) scale(.94);"
+           f" animation: drop .6s {POP} {t:.2f}s forwards; }}\n"
+           f"  @keyframes drop {{ to {{ opacity: 1; transform: none; }} }}\n"
+           f"  .tile {{ flex: none; width: 92px; height: 92px; border-radius: 24px; display: flex; align-items: center;"
+           f" justify-content: center; background: {s['accent']}; color: {s['on_accent']}; }}\n"
+           f"  .tile .ic {{ width: 52px; height: 52px; }}\n"
+           f"  .txt {{ min-width: 0; flex: 1; }}\n"
+           f"  .top {{ display: flex; justify-content: space-between; align-items: baseline; gap: 20px; font-weight: 600;"
+           f" font-size: 25px; letter-spacing: .06em; text-transform: uppercase; color: {s['dim']}; }}\n"
+           f"  .ttl {{ display: block; margin-top: 6px; font-weight: 600; font-size: 40px; line-height: 1.12; letter-spacing: -.01em; }}\n"
+           f"  .bdy {{ display: block; margin-top: 4px; font-weight: 400; font-size: 33px; line-height: 1.2; color: {s['ink']}; opacity: .86; }}\n"]
+    body_html = (f'<div class="dev"><div class="note card"><div class="tile">{svg(icon)}</div><div class="txt">'
+                 f'<div class="top"><span>{esc(app or "Notification")}</span><span>now</span></div>'
+                 f'<span class="ttl" style="font-family:{_font(title)}">{esc(title)}</span>'
+                 f'<span class="bdy" style="font-family:{_font(body)}">{esc(body)}</span></div></div></div>')
+    return {"BODY_HTML": body_html, "DEVICE_CSS": "".join(css)}
+
+
+PRIMITIVE_BUILDERS = {"notification": notification, "annotation": annotation, "timeline": timeline, "chart-story": chart_story,
                       "before-after": before_after, "definition-card": definition_card}
-NEW_PRIMITIVES = {"kinetic_text": "kinetic-text", "count_up": "kinetic-text", "annotation": "annotation", "timeline": "timeline", "chart_story": "chart-story",
+NEW_PRIMITIVES = {"notification": "notification", "kinetic_text": "kinetic-text", "count_up": "kinetic-text", "annotation": "annotation", "timeline": "timeline", "chart_story": "chart-story",
                   "before_after_wipe": "before-after", "definition_card": "definition-card"}
-SIZES = {"annotation": [700, 360], "timeline": [900, 300], "chart-story": [900, 340], "before-after": [900, 300],
+SIZES = {"notification": [900, 220], "annotation": [700, 360], "timeline": [900, 300], "chart-story": [900, 340], "before-after": [900, 300],
          "definition-card": [860, 320]}
 BUILDERS.update(PRIMITIVE_BUILDERS)
 beats_html.PRIMITIVES.update(NEW_PRIMITIVES)
