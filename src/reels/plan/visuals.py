@@ -118,8 +118,11 @@ def _key_phrase(toks: list, node: dict) -> dict | None:
 
 
 def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, story: dict,
-         assets: list[Asset] | None = None, prosody: dict | None = None) -> dict:
-    """The visual plan: {total_s, target, items: [...], confirm: [...], coverage}."""
+         assets: list[Asset] | None = None, prosody: dict | None = None, emphasis: list[str] | None = None,
+         plan_inserts: list[dict] | None = None) -> dict:
+    """The visual plan: {total_s, target, items: [...], confirm: [...], coverage}.
+    `segments` are the plan's resolved segments: their punch-ins, the caption `emphasis` words and the plan's kinetic
+    inserts are fixed moments the planner works AROUND (a graphic never enters within FOCAL_WINDOW_S of one)."""
     from reels.plan.inserts import output_times
 
     overrides = overrides or {}
@@ -185,6 +188,10 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
         items.append(item)
 
     _restrain(items, total)
+    fixed = focal_events([], plan_inserts, times, segments, emphasis)
+    for it in items:
+        _clear_of(it, fixed, [(w.id, times[w.id][0]) for w in kept if it["from_word"] <= w.id <= it["to_word"]])
+    _assign_zoom(items)
     for it in items:
         it.pop("_conf", None)
         it.pop("_data", None)
@@ -193,6 +200,49 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
     return {"slug": story.get("slug"), "story_status": story.get("status", "draft"), "total_s": total, "target": [lo, hi],
             "items": items, "confirm": confirm, "count": len(graphics), "under_target": len(graphics) < lo,
             "coverage": coverage(items)}
+
+
+def _clamp_ats(data, first: str):
+    """Word-timed moves that would fall before the graphic's (moved) first word start on that word instead."""
+    if isinstance(data, dict):
+        return {k: (first if k == "at" and isinstance(v, str) and v < first else _clamp_ats(v, first)) for k, v in data.items()}
+    if isinstance(data, list):
+        return [_clamp_ats(v, first) for v in data]
+    return data
+
+
+def _clear_of(it: dict, fixed: list[dict], word_starts: list[tuple[str, float]]) -> None:
+    """Planner-side focal rule: move a graphic's entry to the first word that is at least FOCAL_WINDOW_S from every fixed
+    attention grab (punch-in, caption pop, kinetic title); if no such word leaves a graphic worth showing, the idea
+    goes back to the face, whose own punch-in or title carries the moment."""
+    if it["choice"]["type"] == "face":
+        return
+    t0 = it["start"] + it.get("graphic_start_s", 0.0)
+    if it.get("graphic_start_s") and not it.get("graphic_from_word"):      # a face check-in: start on the next word
+        first = next(((wid, t) for wid, t in word_starts if t >= t0), None)
+        if first:
+            it["graphic_from_word"], t0 = first
+            it["graphic_start_s"] = round(t0 - it["start"], 2)
+            if it["choice"]["type"] == "primitive":
+                it["choice"]["data"] = _clamp_ats(it["choice"]["data"], first[0])
+    hit = [e for e in fixed if abs(e["t"] - t0) < FOCAL_WINDOW_S]
+    if not hit:
+        return
+    clear = lambda t: all(abs(e["t"] - t) >= FOCAL_WINDOW_S for e in fixed)
+    new = next(((wid, t) for wid, t in word_starts if t > t0 and clear(t) and it["end"] - t >= MIN_GRAPHIC_S), None)
+    what = ", ".join(sorted({e["kind"].replace("_", " ") for e in hit}))
+    if new is None:
+        it["choice"] = {"type": "face"}
+        it["reason"] = f"a {what} at {hit[0]['t']:.1f} s already holds the eye and no later word leaves room for a graphic: the face keeps this idea"
+        it.pop("graphic_start_s", None)
+        it.pop("graphic_from_word", None)
+        return
+    wid, t = new
+    it["graphic_start_s"] = round(t - it["start"], 2)
+    it["graphic_from_word"] = wid
+    if it["choice"]["type"] == "primitive":
+        it["choice"]["data"] = _clamp_ats(it["choice"]["data"], wid)
+    it["reason"] += f"; entry moved {t - t0:.1f} s to {t:.1f} s, clear of the {what} at {hit[0]['t']:.1f} s"
 
 
 def _name(it: dict) -> str | None:
@@ -239,6 +289,9 @@ def _restrain(items: list[dict], total: float) -> None:
             it["choice"] = {"type": "face"}
             it["reason"] = "third graphic in a row and too short for a check-in: the face holds this idea"
             run = 0
+
+
+def _assign_zoom(items: list[dict]) -> None:
     after_graphic = False
     for it in items:
         if it["choice"]["type"] == "face":
@@ -384,6 +437,8 @@ def markdown(slug: str, doc: dict, res: dict | None = None) -> str:
         lines.append(f"## {i['node']} {i['role']}: {c.get('name') or c.get('asset') or 'face'} ({i['start']:.1f}-{i['end']:.1f} s)")
         lines.append(f"- why: {i['reason']}")
         lines.append(f"- zoom: {i.get('zoom', '1.00')}")
+        if i.get("graphic_from_word"):
+            lines.append(f"- graphic enters on {i['graphic_from_word']} at {i['start'] + i['graphic_start_s']:.1f} s (use it as from_word)")
         if c["type"] == "primitive":
             lines.append(f"- template `{c['template']}`; data: `{c['data']}`")
         if i.get("annotate"):

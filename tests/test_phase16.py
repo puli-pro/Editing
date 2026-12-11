@@ -330,6 +330,82 @@ class FocalFromPlanTests(unittest.TestCase):
         self.assertFalse(any("pile-up" in w for w in res["warnings"]))
 
 
+class PlannerAvoidsFocalConflictsTests(unittest.TestCase):
+    """The planner works around the plan's punch-ins, caption pops and kinetic titles instead of reporting them later."""
+
+    def setUp(self):
+        self.w = narrate(["this trick saves you money", "first open the app then tap settings and select wifi", "share this with a friend"])
+        self.segs = [Resolved("a", "a.mp4", self.w[0].start, self.w[-1].end, 1.0, None, [x.id for x in self.w], "", "", 0)]
+        self.story = S.draft(self.w, self.segs)
+        from reels.plan.inserts import output_times
+        self.times = output_times(self.segs, self.w)
+
+    def graphic(self, **kw):
+        doc = V.plan(self.w, self.segs, {}, (), self.story, **kw)
+        return doc, next(i for i in doc["items"] if i["choice"]["type"] != "face")
+
+    def punch_at(self, t):
+        """A plan whose second segment punches in at output time t (zoom 1.2)."""
+        a, b = self.segs[0], self.segs[0]
+        n = max(1, int(t * 2))
+        ids = [x.id for x in self.w]
+        s1 = Resolved("p1", "a.mp4", 0.0, t, 1.0, None, ids[:n], "", "", int(t * 30))
+        s2 = Resolved("p2", "a.mp4", t, t + 20, 1.2, None, ids[n:], "", "", 600)
+        return [s1, s2]
+
+    def test_clean_plan_is_untouched(self):
+        doc, g = self.graphic()
+        self.assertNotIn("graphic_from_word", g)
+        self.assertNotIn("entry moved", g["reason"])
+
+    def test_entry_moves_off_a_punch_in(self):
+        _, base = self.graphic()
+        t_punch = base["start"] + base.get("graphic_start_s", 0.0) + 0.1
+        segs = self.punch_at(t_punch)
+        doc = V.plan(self.w, segs, {}, (), self.story)
+        g = next(i for i in doc["items"] if i["node"] == base["node"])
+        self.assertIn("entry moved", g["reason"])
+        self.assertTrue(g["graphic_from_word"])
+        t_new = g["start"] + g["graphic_start_s"]
+        self.assertGreaterEqual(abs(t_new - t_punch), V.FOCAL_WINDOW_S)
+        res = V.check(doc, None, None, self.times, segs, [])
+        self.assertFalse([w for w in res["warnings"] if "pile-up" in w])
+
+    def test_caption_pop_and_kinetic_title_are_avoided_too(self):
+        _, base = self.graphic()
+        t0 = base["start"] + base.get("graphic_start_s", 0.0)
+        wid = next(w.id for w in self.w if abs(self.times[w.id][0] - t0) < 0.1)
+        doc, g = self.graphic(emphasis=[wid])
+        self.assertIn("caption pop", g["reason"])
+        doc, g = self.graphic(plan_inserts=[{"id": "k", "template": "kinetic-text", "from_word": wid}])
+        self.assertIn("kinetic", g["reason"])
+
+    def test_no_room_sends_the_idea_back_to_the_face(self):
+        _, base = self.graphic()
+        # a pop on every word of the idea: nowhere clear to enter
+        ids = [w.id for w in self.w if base["from_word"] <= w.id <= base["to_word"]]
+        doc = V.plan(self.w, self.segs, {}, (), self.story, emphasis=ids)
+        node = next(i for i in doc["items"] if i["node"] == base["node"])
+        self.assertEqual(node["choice"]["type"], "face")
+        self.assertIn("already holds the eye", node["reason"])
+        self.assertNotIn("graphic carries", node["zoom"])
+
+    def test_moved_graphic_never_references_earlier_words(self):
+        data = {"nodes": [{"at": "w_0001"}, {"at": "w_0005"}, {"at": "w_0009"}], "deep": {"at": "w_0002"}}
+        out = V._clamp_ats(data, "w_0004")
+        self.assertEqual([n["at"] for n in out["nodes"]], ["w_0004", "w_0005", "w_0009"])
+        self.assertEqual(out["deep"]["at"], "w_0004")
+        self.assertEqual(data["nodes"][0]["at"], "w_0001")                  # the input is not mutated
+
+    def test_check_in_graphics_start_on_a_word(self):
+        w = narrate(SENT * 2)
+        segs = [Resolved("a", "a.mp4", w[0].start, w[-1].end, 1.0, None, [x.id for x in w], "", "", 0)]
+        doc = V.plan(w, segs, {}, (), S.draft(w, segs))
+        for i in doc["items"]:
+            if i.get("graphic_start_s") and i["choice"]["type"] != "face":
+                self.assertTrue(i.get("graphic_from_word"))
+
+
 class RealMediaAssetTests(unittest.TestCase):
     def test_measured_duration_and_unreadable_file(self):
         import subprocess
