@@ -83,10 +83,12 @@ asset, a new dependency or an upgrade is asked first; a ported file carries its 
 - Exit: on Video_2 and an unseen clip the story validates; every idea has a role and intent; the stressed word differs from the heuristic key word where the speaker stressed another
 
 ### Phase 16: Visual Plan and primitive library
-- [ ] `reels visuals`: intent to primitive or asset, with a reason and a fallback chain
-- [ ] new primitives: annotation (arrow or ring on a screen region), timeline, chart story, before/after wipe, definition card, count-up variants (registry blocks where the licence and parity check allow)
-- [ ] `assets/` library: screen recordings, product shots, B-roll with a tag sidecar and a licence row; placement never on a face
-- [ ] pre-compose validator: assets exist, durations fit, slideshow-risk score (static holds, repeated primitive, uncovered ideas), focal-point cap (kinetic title, caption pop and punch-in never peak on one frame)
+- [x] `reels visuals <slug> [--check]` (`plan/visuals.py`): per story idea, intent (process, quantity, comparison, sequence, definition, lookup, emphasis) to a primitive or an asset, with a reason, a fallback chain, a layout mode and the pre-compose check; writes `analysis/visuals.{json,md}`. Follows the story, so picture length = idea length
+- [x] new primitives (`render/primitives_html.py`, templates `annotation`, `timeline`, `chart-story`, `before-after`, `definition-card`; stills checked on the contact sheet, fixed a clipped tag, a crowded timeline edge and a leftover wipe edge). Key-phrase `kinetic-text` is also a planner choice (Latin only).
+  - NOT done: registry blocks and count-up variants (a registry download needs your OK and a licence check; `kinetic-text` already has `number-count-up`)
+- [x] `assets/` library (`plan/assets.py`, `reels assets <slug> [--check]`, `assets/README.md`, `assets/LICENSES.csv`): sidecar `kind`, `tags`, `licence`; duration and size measured by ffprobe; shared files need a licence row, a video's own recordings (`projects/<slug>/assets/`) are `own`. Empty today: no asset has been added yet. Placing an asset is Phase 17: the planner marks it `lower_stage` and the validator rejects a full-bleed asset
+- [x] pre-compose validator (`visuals.check`, runs inside `reels visuals`): assets exist and are clean, durations fit, layout legal, slideshow-risk score 0-10 (repeats, one family, static holds, uncovered ideas, no pictures), focal pile-up (graphic, punch-in and kinetic title within 0.5 s of each other). Caption pops are not counted yet (Phase 17 owns caption timing)
+- Built 2026-12-11 on branch `phase-16`. Exit on drafts: video-2 (tutorial) gets 5 families (flow, pill, UI demo, strike, stat split); real-nasa (a story) gets key-phrase text and a checklist; real-portrait (6 s) none; a planted slideshow scores `high`. Not yet judged by you on a rendered reel: that is the gate below.
 - Exit: a tutorial and a non-tutorial clip get different picture families; no primitive twice in a row; validator catches a planted slideshow
 - **Gate before Phase 17:** 2-3 unseen real clips rendered with Phases 15-16, reviewed by the creator, ratings recorded, friction written to `docs/test-runs/`
 

@@ -238,3 +238,7 @@ PRIMITIVES = {"flow_diagram": "flow-diagram", "code_or_search_pill": "search-pil
               "comparison_strike": "comparison-strike", "stat_split_card": "stat-split",
               "step_checklist": "checklist", "ui_mockup": "ui-steps"}
 BUILDERS.update(BEAT_BUILDERS)
+
+
+# The Phase 16 primitives register themselves into BUILDERS and PRIMITIVES (they import the helpers above).
+import reels.render.primitives_html  # noqa: E402,F401

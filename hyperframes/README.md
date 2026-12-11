@@ -8,7 +8,7 @@ update-check and auto-install opt-outs always set, secrets scrubbed from its env
 hook-card, section-card, section-chip, follow-cta, spec-chip, breadcrumb, behind-word, cover, and the data-driven
 devices title-header, word-swap, chapter-card, prop-meter, prop-toggles, prop-tap, checklist, follow-profile,
 ui-steps (surfaces glass_dark / clean_light / minimal_card / ribbed; the speaker in a shaped window), handle-mark,
-kinetic-text (8 effects), and the visual beat primitives flow-diagram, search-pill, comparison-strike, stat-split
+kinetic-text (8 effects), and the visual beat primitives flow-diagram, search-pill, comparison-strike, stat-split, annotation, timeline, chart-story, before-after, definition-card
 (builders in `src/reels/render/beats_html.py`). Device builders live in `src/reels/render/devices_html.py`; icons are
 hand-drawn in `src/reels/render/icons.py`.
 

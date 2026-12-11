@@ -14,7 +14,7 @@ from reels import __version__
 
 EXIT_NOT_BUILT = 2
 BUILT = {"ingest", "plan validate", "approve", "render", "qa", "sheet", "insert", "cutout",
-         "prosody", "story", "eyes", "refs analyze", "refs sheet", "refs aggregate", "refs promote", "refs extract", "refs atomize"}
+         "prosody", "story", "eyes", "visuals", "assets", "refs analyze", "refs sheet", "refs aggregate", "refs promote", "refs extract", "refs atomize"}
 
 # command name -> (phase that builds it, one-line help)
 PLANNED: dict[str, tuple[int, str]] = {
@@ -142,6 +142,12 @@ def _build_parser() -> argparse.ArgumentParser:
     af.add_argument("--apply", action="store_true", help="write the high-confidence fixes into edit_plan.json (marked auto)")
     bt = sub.add_parser("beats", help="Visual Beat Script: one picture for every idea, every 4-6 s (analysis/beats.md)")
     bt.add_argument("slug")
+    vs = sub.add_parser("visuals", help="Visual Plan: what the viewer sees for every idea of the story, with a pre-compose check")
+    vs.add_argument("slug")
+    vs.add_argument("--check", action="store_true", help="Exit 1 when the pre-compose check finds errors")
+    asx = sub.add_parser("assets", help="List the B-roll, screen recordings and product shots a video can use")
+    asx.add_argument("slug")
+    asx.add_argument("--check", action="store_true", help="Exit 1 when an asset has problems")
     ey = sub.add_parser("eyes", help="Re-run face detection only (no speech-to-text) to add eye points to faces.json")
     ey.add_argument("slug")
     pr = sub.add_parser("prosody", help="How each word was said: loudness, pace, pauses, stress (analysis/prosody.json)")
@@ -534,6 +540,65 @@ def _beats(args: argparse.Namespace) -> int:
     print(md)
     print(f"Written to {out}")
     return 0
+
+
+def _assets(args: argparse.Namespace) -> int:
+    from reels.plan.assets import load
+    from reels.project import Project, ProjectError
+
+    try:
+        found = load(Project.open(args.slug))
+    except ProjectError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    if not found:
+        print("no assets yet: put files with a sidecar .json in assets/ (shared) or projects/<slug>/assets/ (see assets/README.md)")
+        return 0
+    bad = 0
+    for a in found:
+        dur = f"{a.duration_s:.1f} s" if a.duration_s else "still"
+        print(f"{a.id:48} {a.kind:17} {dur:>8}  tags: {', '.join(a.tags) or '-'}")
+        for p in a.problems:
+            bad += 1
+            print(f"    PROBLEM: {p}")
+    return 1 if (bad and args.check) else 0
+
+
+def _visuals(args: argparse.Namespace) -> int:
+    import json as _json
+
+    from reels.plan import story as st
+    from reels.plan import visuals as vz
+    from reels.plan.assets import load as load_assets
+    from reels.plan.inserts import output_times
+    from reels.plan.load import load_and_validate, load_words
+    from reels.plan.prosody import load as load_prosody
+    from reels.plan.schema import overrides_map
+    from reels.project import Project, ProjectError
+    from reels.render.run import _glossary
+
+    try:
+        project = Project.open(args.slug)
+        _, result, _, _ = load_and_validate(project)
+        words = load_words(project)
+    except ProjectError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    plan = _json.loads(project.plan_path.read_text(encoding="utf-8"))
+    story = st.load(project)
+    if story is None:
+        print("note: no analysis/story.json; using a fresh draft (run `reels story` and review it first)")
+        story = st.draft(words, result.segments, overrides_map(plan), _glossary(project), load_prosody(project))
+    story = {**story, "slug": args.slug}
+    assets = load_assets(project)
+    doc = vz.plan(words, result.segments, overrides_map(plan), _glossary(project), story, assets)
+    res = vz.check(doc, assets, plan.get("inserts") or [], output_times(result.segments, words))
+    md = vz.markdown(args.slug, doc, res)
+    (project.analysis / "visuals.md").write_text(md, encoding="utf-8")
+    (project.analysis / "visuals.json").write_text(_json.dumps({**doc, "check": res}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(md)
+    print(f"Written to {project.analysis / 'visuals.md'}")
+    return 1 if (res["errors"] and args.check) else 0
 
 
 def _prosody(args: argparse.Namespace) -> int:
@@ -1154,6 +1219,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"error: {exc}", file=sys.stderr)
             return 1
         return 0
+    if args.command == "visuals":
+        return _visuals(args)
+    if args.command == "assets":
+        return _assets(args)
     if args.command == "prosody":
         return _prosody(args)
     if args.command == "story":

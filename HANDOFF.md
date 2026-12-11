@@ -307,7 +307,7 @@ Why: the pipeline matches cue words and windows of 4-6 s; it does not understand
    (y 1340-1470) with the safe zone (y <= 1250) and confirm it on a real Reels upload.
 1. **Phase 15 Story Graph + minimal prosody (BUILT and merged 2026-12-11: story signals, `reels eyes` backfill, delivery energy in the engine; the real test of the story's judgement is the Phase 16 gate clips)** (`reels story`, `reels prosody`: RMS, rate, pauses, no pitch tracker): idea units on word IDs, roles, relations,
    emphasis, visual intent, hook formula, open loop to payoff, energy target; eye points stored at ingest; `reels beats` reads it (cue families stay as priors/fallback).
-2. **Phase 16 Visual Plan + primitive library** (`reels visuals`): intent to primitive or asset; registry primitives,
+2. **Phase 16 Visual Plan + primitive library (BUILT 2026-12-11 on branch `phase-16`; registry blocks deferred; asset placement is Phase 17)** (`reels visuals`): intent to primitive or asset; registry primitives,
    user assets (screen recordings, B-roll), annotation, timeline, chart, before/after; slideshow-risk validator.
    **GATE: after 15 + 16, render and rate 2-3 unseen real clips before Phase 17 (docs/plan.md §7.6).**
 3. **Phase 17 Compositor:** `layout_mode` (lower_stage, split_50_50, cutout_foreground, before_after_canvas), caption

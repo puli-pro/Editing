@@ -1,0 +1,219 @@
+"""Phase 16 visual primitives: annotation, timeline, chart story, before/after wipe, definition card.
+
+Same contract as beats_html.py (layout only, surface from `reels look`, every move on a word id via the resolver,
+pure CSS animation so HyperFrames renders offline). Each builder returns BODY_HTML and DEVICE_CSS for the shared
+template shell in hyperframes/templates/<name>/index.html.
+
+Why these five (the gaps Revision 7 §7.1 found): a screen needs POINTING at (annotation), a process or a history
+needs an ORDER (timeline), a number needs a SHAPE (chart story), a change needs a before and an after
+(before-after wipe), and a new word needs its MEANING (definition card).
+"""
+from __future__ import annotations
+
+from reels.render import beats_html
+from reels.render.beats_html import POP, _base_css, _font, surface_tokens
+from reels.render.devices_html import BUILDERS, EASE, Resolver, _frame_css, esc
+
+MAX_ITEMS = {"timeline": 5, "chart-story": 5}
+
+
+def _need(cond: bool, msg: str) -> None:
+    if not cond:
+        raise ValueError(msg)
+
+
+# --- annotation: a ring or an arrow that points at one spot on a screen, with a short label -------------------------
+
+def annotation(data: dict, at: Resolver, total: float, theme: dict) -> dict:
+    shape = str(data.get("shape", "ring"))
+    _need(shape in ("ring", "arrow"), "annotation shape must be ring or arrow")
+    label = str(data.get("label", "")).strip()
+    s = surface_tokens(data, theme)
+    t = at(data.get("at"), 0.3)
+    w, h = 700, 360
+    cx, cy = w / 2, 150
+    css = [_base_css(s), _frame_css(total),
+           "  .ann { position: relative; width: 700px; height: 360px; }\n"
+           "  .ann svg { position: absolute; left: 0; top: 0; overflow: visible; }\n"
+           f"  .mark {{ fill: none; stroke: {s['accent']}; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round;"
+           f" stroke-dasharray: 1000; stroke-dashoffset: 1000; filter: drop-shadow(0 4px 10px rgba(0,0,0,.45));"
+           f" animation: draw .62s {EASE} {t:.2f}s forwards; }}\n"
+           f"  .tag {{ position: absolute; left: 50%; top: 262px; transform: translateX(-50%); opacity: 0;"
+           f" padding: 16px 32px; border-radius: 999px; font-weight: 600; font-size: 38px; white-space: nowrap;"
+           f" animation: pop .4s {POP} {t + 0.45:.2f}s forwards; }}\n"]
+    if shape == "ring":
+        mark = f'<ellipse class="mark" cx="{cx}" cy="{cy}" rx="150" ry="104" transform="rotate(-4 {cx} {cy})"/>'
+    else:                                       # a hand-drawn feeling arrow: a shaft and an open head, tip at the target
+        mark = (f'<path class="mark" d="M{cx - 150} {cy - 100} C{cx - 90} {cy - 40} {cx - 50} {cy - 10} {cx - 8} {cy + 10}'
+                f' M{cx - 8} {cy + 10} L{cx - 58} {cy + 6} M{cx - 8} {cy + 10} L{cx - 30} {cy - 36}"/>')
+    tag = f'<div class="tag card" style="font-family:{_font(label)}">{esc(label)}</div>' if label else ""
+    body = f'<div class="dev"><div class="ann"><svg width="{w}" height="{h}">{mark}</svg>{tag}</div></div>'
+    return {"BODY_HTML": body, "DEVICE_CSS": "".join(css)}
+
+
+# --- timeline: 2-5 moments on a line, each lighting on the word that names it --------------------------------------
+
+def timeline(data: dict, at: Resolver, total: float, theme: dict) -> dict:
+    items = data.get("items") or []
+    _need(2 <= len(items) <= MAX_ITEMS["timeline"], "timeline needs 2-5 items: [{label, when?, at?}]")
+    s = surface_tokens(data, theme)
+    n = len(items)
+    step = 680 / (n - 1)
+    css = [_base_css(s), _frame_css(total),
+           "  .tl { position: relative; width: 900px; height: 300px; }\n"
+           f"  .rail {{ position: absolute; left: 110px; top: 120px; width: 680px; height: 6px; border-radius: 3px;"
+           f" background: {s['line']}; }}\n"
+           f"  .fill {{ position: absolute; left: 110px; top: 120px; width: 680px; height: 6px; border-radius: 3px;"
+           f" background: {s['accent']}; transform-origin: left; transform: scaleX(0); }}\n"
+           f"  .dot {{ position: absolute; top: 105px; width: 36px; height: 36px; margin-left: -18px; border-radius: 50%;"
+           f" box-sizing: border-box; border: 6px solid {s['accent']}; background: {s['card']}; opacity: 0; }}\n"
+           f"  .cap {{ position: absolute; width: {min(int(step) - 12, 220)}px; margin-left: -{min(int(step) - 12, 220) // 2}px;"
+           f" text-align: center; opacity: 0; }}\n"
+           f"  .cap b {{ display: block; font: 800 34px/1.1 'Display'; color: {s['accent']}; letter-spacing: -.02em; }}\n"
+           f"  .cap span {{ display: block; margin-top: 8px; font-weight: 600; font-size: 30px; line-height: 1.15; color: {s['ink']};"
+           f" text-shadow: 0 2px 10px rgba(0,0,0,.35); }}\n"]
+    parts = ['<div class="rail"></div><div class="fill f"></div>']
+    t_prev = 0.15
+    for k, it in enumerate(items):
+        it = it if isinstance(it, dict) else {"label": str(it)}
+        t = max(at(it.get("at"), 0.2 + 0.5 * k), t_prev)
+        t_prev = t + 0.15
+        x = round(110 + k * step)
+        above = k % 2 == 0                       # captions alternate above and below the line so neighbours never touch
+        lab, when = str(it.get("label", "")), str(it.get("when", ""))
+        parts.append(f'<i class="dot d{k}" style="left:{x}px"></i>')
+        parts.append(f'<div class="cap c{k}" style="left:{x}px;top:{4 if above else 158}px;font-family:{_font(lab)}">'
+                     f'{f"<b>{esc(when)}</b>" if when else ""}<span>{esc(lab)}</span></div>')
+        css.append(f"  .d{k} {{ animation: pop .36s {POP} {t:.2f}s forwards; }}\n"
+                   f"  .c{k} {{ animation: pop .4s {POP} {t + 0.08:.2f}s forwards; }}\n")
+    t_last = max(at(items[-1].get("at") if isinstance(items[-1], dict) else None, 0.2 + 0.5 * (n - 1)), 0.4)
+    css.append(f"  .f {{ animation: grow {max(t_last - 0.15, 0.3):.2f}s {EASE} 0.15s forwards; }}\n")
+    return {"BODY_HTML": f'<div class="dev"><div class="tl">{"".join(parts)}</div></div>', "DEVICE_CSS": "".join(css)}
+
+
+# --- chart story: bars that grow (or a line that draws) with the last value in the accent --------------------------
+
+def chart_story(data: dict, at: Resolver, total: float, theme: dict) -> dict:
+    items = data.get("items") or []
+    _need(2 <= len(items) <= MAX_ITEMS["chart-story"], "chart-story needs 2-5 items: [{label, value, at?}]")
+    kind = str(data.get("kind", "bars"))
+    _need(kind in ("bars", "line"), "chart-story kind must be bars or line")
+    try:
+        vals = [float(i["value"]) for i in items]
+    except (KeyError, TypeError, ValueError):
+        raise ValueError("chart-story items need a numeric value") from None
+    _need(all(v >= 0 for v in vals) and max(vals) > 0, "chart-story values must be zero or more, and not all zero")
+    unit = str(data.get("unit", ""))
+    s = surface_tokens(data, theme)
+    n, top = len(items), max(vals)
+    css = [_base_css(s), _frame_css(total),
+           f"  .chart {{ position: relative; width: 900px; height: 340px; padding: 28px 40px 18px; box-sizing: border-box;"
+           f" border-radius: 40px; }}\n"]
+    parts = []
+    if kind == "bars":
+        bw = int(min(120, 760 / n - 30))
+        css.append(f"  .bars {{ position: relative; display: flex; align-items: flex-end; justify-content: space-around;"
+                   f" height: 292px; }}\n"
+                   f"  .col {{ display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%;"
+                   f" width: {bw + 30}px; }}\n"
+                   f"  .bar {{ width: {bw}px; border-radius: 16px 16px 6px 6px; background: {s['dim']}; transform-origin: bottom;"
+                   f" transform: scaleY(0); }}\n"
+                   f"  .col:last-child .bar {{ background: {s['accent']}; }}\n"
+                   f"  .num {{ font: 800 40px/1 'Display'; letter-spacing: -.02em; margin-bottom: 10px; opacity: 0; }}\n"
+                   f"  .lab {{ margin-top: 10px; font-weight: 600; font-size: 28px; color: {s['dim']}; opacity: 0; }}\n")
+        for k, it in enumerate(items):
+            t = at(it.get("at"), 0.2 + 0.4 * k)
+            hpx = max(round(vals[k] / top * 190), 8)
+            lab = str(it.get("label", ""))
+            val = f"{vals[k]:g}{unit}"
+            parts.append(f'<div class="col"><span class="num n{k}">{esc(val)}</span><div class="bar b{k}" style="height:{hpx}px"></div>'
+                         f'<span class="lab l{k}" style="font-family:{_font(lab)}">{esc(lab)}</span></div>')
+            css.append(f"  .b{k} {{ animation: up .55s {EASE} {t:.2f}s forwards; }}\n"
+                       f"  .n{k}, .l{k} {{ animation: ch .3s {EASE} {t + 0.3:.2f}s forwards; }}\n")
+        css.append("  @keyframes up { to { transform: scaleY(1); } }\n  @keyframes ch { to { opacity: 1; } }\n")
+        body = f'<div class="chart card"><div class="bars">{"".join(parts)}</div></div>'
+    else:
+        w, h = 820, 190
+        pts = [(round(40 + k * (w - 80) / (n - 1)), round(h - 10 - vals[k] / top * (h - 40))) for k in range(n)]
+        d = "M" + " L".join(f"{x} {y}" for x, y in pts)
+        t0 = at(items[0].get("at"), 0.25)
+        t1 = max(at(items[-1].get("at"), 0.25 + 0.4 * n), t0 + 0.6)
+        css.append(f"  .line {{ fill: none; stroke: {s['accent']}; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round;"
+                   f" stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: draw {t1 - t0 + 0.2:.2f}s {EASE} {t0:.2f}s forwards; }}\n"
+                   f"  .pt {{ fill: {s['card']}; stroke: {s['accent']}; stroke-width: 6; opacity: 0; }}\n"
+                   f"  .cl {{ position: absolute; font-weight: 600; font-size: 28px; color: {s['dim']}; transform: translateX(-50%);"
+                   f" opacity: 0; }}\n"
+                   f"  .cv {{ position: absolute; font: 800 36px/1 'Display'; color: {s['ink']}; transform: translateX(-50%); opacity: 0; }}\n"
+                   "  @keyframes ch { to { opacity: 1; } }\n")
+        dots, caps = [], []
+        for k, (x, y) in enumerate(pts):
+            t = at(items[k].get("at"), t0 + (t1 - t0) * k / (n - 1))
+            lab = str(items[k].get("label", ""))
+            dots.append(f'<circle class="pt p{k}" cx="{x}" cy="{y}" r="13"/>')
+            caps.append(f'<span class="cv v{k}" style="left:{x + 80}px;top:{max(y - 25, 4)}px">{esc(f"{vals[k]:g}{unit}")}</span>'
+                        f'<span class="cl q{k}" style="left:{x + 80}px;top:{h + 38}px;font-family:{_font(lab)}">{esc(lab)}</span>')
+            css.append(f"  .p{k}, .v{k}, .q{k} {{ animation: ch .3s {EASE} {t:.2f}s forwards; }}\n")
+        body = (f'<div class="chart card"><svg width="{w}" height="{h + 20}" style="margin-left:40px;overflow:visible">'
+                f'<path class="line" d="{d}"/>{"".join(dots)}</svg>{"".join(caps)}</div>')
+    return {"BODY_HTML": f'<div class="dev">{body}</div>', "DEVICE_CSS": "".join(css)}
+
+
+# --- before / after wipe: one canvas, the "after" revealed by a moving edge on its word ----------------------------
+
+def before_after(data: dict, at: Resolver, total: float, theme: dict) -> dict:
+    before, after = data.get("before") or {}, data.get("after") or {}
+    before = before if isinstance(before, dict) else {"text": str(before)}
+    after = after if isinstance(after, dict) else {"text": str(after)}
+    _need(before.get("text") and after.get("text"), "before-after needs data.before.text and data.after.text")
+    s = surface_tokens(data, theme)
+    t = at(after.get("at") or data.get("at"), 0.9)
+    css = [_base_css(s), _frame_css(total),
+           f"  .ba {{ position: relative; width: 900px; height: 300px; border-radius: 40px; overflow: hidden; }}\n"
+           f"  .pane {{ position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;"
+           f" justify-content: center; gap: 16px; padding: 0 60px; text-align: center; }}\n"
+           f"  .pane small {{ font-weight: 600; font-size: 26px; letter-spacing: .16em; text-transform: uppercase; color: {s['dim']}; }}\n"
+           f"  .pane span {{ font: 800 76px/1.05 'Display'; letter-spacing: -.02em; }}\n"
+           f"  .after {{ background: {s['accent']}; color: {s['on_accent']}; clip-path: inset(0 100% 0 0);"
+           f" animation: wipe .7s {EASE} {t:.2f}s forwards; }}\n"
+           f"  .after small {{ color: {s['on_accent']}; opacity: .7; }}\n"
+           f"  .edge {{ position: absolute; top: 0; bottom: 0; width: 6px; background: {s['ink']}; left: 0; opacity: 0;"
+           f" animation: sweep .7s {EASE} {t:.2f}s forwards; }}\n"
+           f"  @keyframes sweep {{ 0% {{ opacity: 1; left: 0; }} 92% {{ opacity: 1; }} 100% {{ opacity: 0; left: 906px; }} }}\n"]
+    b, a = str(before["text"]), str(after["text"])
+    body = (f'<div class="dev"><div class="ba card"><div class="pane"><small>{esc(before.get("tag", "Before"))}</small>'
+            f'<span style="font-family:{_font(b)}">{esc(b)}</span></div>'
+            f'<div class="pane after"><small>{esc(after.get("tag", "After"))}</small>'
+            f'<span style="font-family:{_font(a)}">{esc(a)}</span></div><i class="edge"></i></div></div>')
+    return {"BODY_HTML": body, "DEVICE_CSS": "".join(css)}
+
+
+# --- definition card: a term and what it means, the meaning typed on after the term lands ---------------------------
+
+def definition_card(data: dict, at: Resolver, total: float, theme: dict) -> dict:
+    term, meaning = str(data.get("term", "")).strip(), str(data.get("meaning", "")).strip()
+    _need(term and meaning, "definition-card needs data.term and data.meaning")
+    _need(len(meaning) <= 90, "definition-card meaning is read in two seconds: keep it under 90 characters")
+    s = surface_tokens(data, theme)
+    t = at(data.get("at"), 0.25)
+    t2 = max(at(data.get("meaning_at"), t + 0.6), t + 0.45)
+    css = [_base_css(s), _frame_css(total),
+           f"  .def {{ width: 860px; box-sizing: border-box; padding: 44px 56px 48px; border-radius: 40px; }}\n"
+           f"  .term {{ display: block; font: 800 84px/1.05 'Display'; letter-spacing: -.025em; color: {s['accent']}; opacity: 0;"
+           f" animation: pop .42s {POP} {t:.2f}s forwards; }}\n"
+           f"  .rule {{ height: 4px; width: 110px; margin: 22px 0; border-radius: 2px; background: {s['line']}; transform-origin: left;"
+           f" transform: scaleX(0); animation: grow .4s {EASE} {t + 0.3:.2f}s forwards; }}\n"
+           f"  .mean {{ display: block; font-weight: 600; font-size: 44px; line-height: 1.22; color: {s['ink']}; opacity: 0;"
+           f" animation: pop .45s {POP} {t2:.2f}s forwards; font-family: {_font(meaning)}; }}\n"]
+    body = (f'<div class="dev"><div class="def card"><span class="term" style="font-family:{_font(term)}">{esc(term)}</span>'
+            f'<div class="rule"></div><span class="mean">{esc(meaning)}</span></div></div>')
+    return {"BODY_HTML": body, "DEVICE_CSS": "".join(css)}
+
+
+PRIMITIVE_BUILDERS = {"annotation": annotation, "timeline": timeline, "chart-story": chart_story,
+                      "before-after": before_after, "definition-card": definition_card}
+NEW_PRIMITIVES = {"kinetic_text": "kinetic-text", "annotation": "annotation", "timeline": "timeline", "chart_story": "chart-story",
+                  "before_after_wipe": "before-after", "definition_card": "definition-card"}
+SIZES = {"annotation": [700, 360], "timeline": [900, 300], "chart-story": [900, 340], "before-after": [900, 300],
+         "definition-card": [860, 320]}
+BUILDERS.update(PRIMITIVE_BUILDERS)
+beats_html.PRIMITIVES.update(NEW_PRIMITIVES)

@@ -39,6 +39,12 @@ SAMPLES = {
                                {"label": "Bank", "icon": "bank", "at": "w_0003"}]},
     "search-pill": {"text": "HS100", "kind": "code", "at": "w_0002"},
     "comparison-strike": {"old": {"text": "2% fee", "at": "w_0002"}, "new": {"text": "Zero fee", "at": "w_0003"}},
+    "annotation": {"shape": "ring", "label": "Tap here", "at": "w_0002"},
+    "timeline": {"items": [{"label": "Apply", "when": "Day 1", "at": "w_0001"}, {"label": "Verify", "when": "Day 3", "at": "w_0002"},
+                           {"label": "Paid", "when": "Day 7", "at": "w_0003"}]},
+    "chart-story": {"items": [{"label": "Before", "value": 12, "at": "w_0001"}, {"label": "Now", "value": 50, "at": "w_0003"}], "unit": "%"},
+    "before-after": {"before": {"text": "2% fee"}, "after": {"text": "Zero fee", "at": "w_0003"}},
+    "definition-card": {"term": "Convenience fee", "meaning": "What the app charges you for paying by card", "at": "w_0001"},
     "stat-split": {"sides": [{"value": "50", "label": "discount"}, {"value": "50", "label": "wallet", "at": "w_0002"}]},
 }
 OFFSETS = {"w_0001": 0.5, "w_0002": 1.0, "w_0003": 1.6}
