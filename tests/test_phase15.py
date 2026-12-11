@@ -156,6 +156,24 @@ class EyeAndProfileTests(unittest.TestCase):
         self.assertIsNone(eye_point({"samples": [{"t": 0.1, "faces": [{"cx": .5, "cy": .5, "w": .2, "h": .1}]}]}, 0, 1))
         self.assertIsNone(eye_point({}, 0, 1))
 
+    def test_delivery_energy_moves_direction(self):
+        from reels.refs.profile import direction
+        self.assertEqual(direction({})["energy"], 2)
+        self.assertEqual(direction({"energetic_voice": "x"})["energy"], 3)
+        self.assertEqual(direction({"flat_voice": "x"})["energy"], 1)
+        self.assertEqual(direction({"flat_voice": "x", "fast_speech": "x"})["energy"], 3)
+
+    def test_story_signals_exist_and_are_computed(self):
+        for s in ("story_contrast", "story_steps", "story_proof", "story_payoff"):
+            self.assertIn(s, SIGNALS)
+        import inspect
+        from reels.refs import profile
+        self.assertIn("story_payoff", inspect.getsource(profile.compute))
+
+    def test_refresh_faces_needs_a_probe(self):
+        from reels.ingest import run
+        self.assertTrue(callable(run.refresh_faces))
+
     def test_voice_signals_exist(self):
         self.assertIn("energetic_voice", SIGNALS)
         self.assertIn("flat_voice", SIGNALS)

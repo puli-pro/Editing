@@ -76,10 +76,10 @@ asset, a new dependency or an upgrade is asked first; a ported file carries its 
 - [x] `reels story <slug> [--check] [--redraft]`: a draft from sentence edges, cue families and stressed words (marked `draft`); Claude edits and marks `reviewed`; `--check` validates
 - [x] `reels prosody <slug>`: per-word RMS (relative to the speaker's median), local pace, pause before, `stress` and `after_pause` flags (wav + numpy, no pitch tracker); stressed words become each idea's emphasis. "Pause after" is the next word's pause before
 - [x] Story Graph fields: `hook_formula` enum (curiosity_gap, contrarian, result_first, callout, loss_aversion, mid_action), `open_loop_id` to `payoff_id`, `energy_target` per unit (fast hook, build, slow valley, peak, tight or loop ending)
-- [x] ingest stores eye points (iris midpoint from the Face Landmarker, `faces.json` sample `eye`; `faces.eye_point()` gives the median over a window). New ingests only: Video_2 and older projects have none until re-ingested (`--force` re-runs ASR; a faces-only refresh is a Phase 17 task)
+- [x] ingest stores eye points (iris midpoint from the Face Landmarker, `faces.json` sample `eye`; `faces.eye_point()` gives the median over a window). `reels eyes <slug>` re-runs face detection only (no ASR) to backfill older projects; checked on a Video_2 still: the point sits between the eyes
 - [x] `reels beats` reads `story.json`: windows end where an idea ends, hook and cta roles come from the story; no story = the old windows
-- [~] profile signals: `energetic_voice` / `flat_voice` from prosody are in. Story-derived signals (contrast present, step count, proof, payoff) and the Compatibility Engine using delivery energy are not yet: do them with Phase 16 when the planner reads the story
-- Built 2026-12-11 on branch `phase-15`: 13 tests; Video_2 draft validates (12 ideas, stressed words found). Real-clip exit still open.
+- [x] profile signals: `energetic_voice` / `flat_voice` (prosody) and `story_contrast`, `story_steps`, `story_proof`, `story_payoff` (from story.json); the Compatibility Engine's `direction().energy` moves up for an energetic voice and down for a flat, slow one
+- Built 2026-12-11 on branch `phase-15`: 13 tests; Video_2 draft validates (12 ideas, stressed words found). `reels prosody` + `reels story` + `--check` also ran clean on real-portrait (1 idea), real-nasa (4), demo-telugu (8) and my-first-reel (16). Drafts are first guesses: checking roles and emphasis against the speaker's intent happens on the Phase 16 gate clips.
 - Exit: on Video_2 and an unseen clip the story validates; every idea has a role and intent; the stressed word differs from the heuristic key word where the speaker stressed another
 
 ### Phase 16: Visual Plan and primitive library

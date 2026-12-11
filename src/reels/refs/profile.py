@@ -38,6 +38,11 @@ SIGNALS: dict[str, str] = {
     "calm_speech": "under 120 words a minute",
     "energetic_voice": "loudness varies 14 dB or more across words, with clear stress (measured, not guessed)",
     "flat_voice": "loudness varies under 8 dB: a level, even delivery",
+    # story (from analysis/story.json)
+    "story_contrast": "an idea turns on a contrast or reveal (role turn)",
+    "story_steps": "three or more ideas are steps in a how-to",
+    "story_proof": "an idea carries proof: a number, a result, an example",
+    "story_payoff": "a question is raised early and answered later (open loop with a payoff)",
     "many_pauses": "more than one pause over 0.5 s every 10 s",
     "music_bed": "music under the voice in the source",
     "noisy_room": "noise floor above -45 dB",
@@ -106,6 +111,10 @@ def direction(signals: dict) -> dict:
         energy = 3
     if "calm_speech" in signals or "calm_footage" in signals or "visual_led" in signals:
         energy = 1 if "fast_speech" not in signals and "dynamic_footage" not in signals else 2
+    if "energetic_voice" in signals:               # delivery energy: how it is SAID, not only how fast
+        energy = min(3, energy + 1)
+    elif "flat_voice" in signals and "fast_speech" not in signals:
+        energy = max(1, energy - 1)
     registers = []
     if signals.keys() & {"list_content", "tutorial_steps", "spoken_levels"}:
         registers.append("informational")
@@ -204,6 +213,19 @@ def compute(project) -> dict:
             on("energetic_voice", f"dynamics {pros['dynamics_db']} dB")
         elif pros["dynamics_db"] < 8:
             on("flat_voice", f"dynamics {pros['dynamics_db']} dB")
+    from reels.plan.story import load as load_story
+
+    sj = load_story(project)
+    if sj and sj.get("nodes"):
+        roles = [n.get("role") for n in sj["nodes"]]
+        if "turn" in roles:
+            on("story_contrast", f"{roles.count('turn')} turning idea(s)")
+        if roles.count("step") >= 3:
+            on("story_steps", f"{roles.count('step')} step ideas")
+        if "proof" in roles:
+            on("story_proof", f"{roles.count('proof')} proof idea(s)")
+        if any(n.get("payoff_id") for n in sj["nodes"]):
+            on("story_payoff", "an open loop is paid off")
     if speech_s / max(total, 1.0) < 0.4:
         on("visual_led", f"speech {speech_s / max(total, 1.0):.0%} of the time")
     diag_p = project.analysis / "diagnostics.json"

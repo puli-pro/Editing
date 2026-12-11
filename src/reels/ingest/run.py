@@ -30,6 +30,25 @@ def _manifest(project: Project, sources: list[Path], settings: dict) -> dict:
     }
 
 
+def refresh_faces(slug: str, log=print) -> Path:
+    """Re-run only face detection (no speech-to-text): adds eye points to a project ingested before they existed."""
+    project = Project.open(slug)
+    probe_p = project.analysis / "probe.json"
+    if not probe_p.exists():
+        raise FileNotFoundError(f"No analysis/probe.json: run `reels ingest {slug}` first")
+    probes = project.read_json(probe_p)
+    faces = {}
+    for src in project.sources():
+        p = probes[src.name]
+        faces[src.name] = detect_faces(src, p["width"], p["height"], p["video_offset"])
+        f = faces[src.name]
+        log(f"faces  {src.name}: " + (f"{f['coverage']:.0%} of sampled frames" if f.get("available")
+                                       else f.get("reason", "skipped")))
+    out = project.analysis / "faces.json"
+    project.write_json(out, faces)
+    return out
+
+
 def run_ingest(slug: str, force: bool = False, log=print) -> Path:
     project = Project.open(slug)
     sources = project.sources()

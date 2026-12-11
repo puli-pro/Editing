@@ -305,7 +305,7 @@ Why: the pipeline matches cue words and windows of 4-6 s; it does not understand
    download); HyperFrames upgrade 0.10.2 to the research's 0.10.31 in a branch with a parity check of the 23
    templates; `framecheck` and `readcheck` ports into `reels qa`; render free-space guard; reconcile the caption band
    (y 1340-1470) with the safe zone (y <= 1250) and confirm it on a real Reels upload.
-1. **Phase 15 Story Graph + minimal prosody (BUILT 2026-12-11 on branch `phase-15`, not merged; remaining: story-derived profile signals, faces-only eye backfill, real-clip exit)** (`reels story`, `reels prosody`: RMS, rate, pauses, no pitch tracker): idea units on word IDs, roles, relations,
+1. **Phase 15 Story Graph + minimal prosody (BUILT and merged 2026-12-11: story signals, `reels eyes` backfill, delivery energy in the engine; the real test of the story's judgement is the Phase 16 gate clips)** (`reels story`, `reels prosody`: RMS, rate, pauses, no pitch tracker): idea units on word IDs, roles, relations,
    emphasis, visual intent, hook formula, open loop to payoff, energy target; eye points stored at ingest; `reels beats` reads it (cue families stay as priors/fallback).
 2. **Phase 16 Visual Plan + primitive library** (`reels visuals`): intent to primitive or asset; registry primitives,
    user assets (screen recordings, B-roll), annotation, timeline, chart, before/after; slideshow-risk validator.

@@ -14,7 +14,7 @@ from reels import __version__
 
 EXIT_NOT_BUILT = 2
 BUILT = {"ingest", "plan validate", "approve", "render", "qa", "sheet", "insert", "cutout",
-         "prosody", "story", "refs analyze", "refs sheet", "refs aggregate", "refs promote", "refs extract", "refs atomize"}
+         "prosody", "story", "eyes", "refs analyze", "refs sheet", "refs aggregate", "refs promote", "refs extract", "refs atomize"}
 
 # command name -> (phase that builds it, one-line help)
 PLANNED: dict[str, tuple[int, str]] = {
@@ -142,6 +142,8 @@ def _build_parser() -> argparse.ArgumentParser:
     af.add_argument("--apply", action="store_true", help="write the high-confidence fixes into edit_plan.json (marked auto)")
     bt = sub.add_parser("beats", help="Visual Beat Script: one picture for every idea, every 4-6 s (analysis/beats.md)")
     bt.add_argument("slug")
+    ey = sub.add_parser("eyes", help="Re-run face detection only (no speech-to-text) to add eye points to faces.json")
+    ey.add_argument("slug")
     pr = sub.add_parser("prosody", help="How each word was said: loudness, pace, pauses, stress (analysis/prosody.json)")
     pr.add_argument("slug")
     st = sub.add_parser("story", help="Story Graph: what each stretch of speech is for (analysis/story.json)")
@@ -1142,6 +1144,16 @@ def main(argv: list[str] | None = None) -> int:
         return _asr_fix(args)
     if args.command == "beats":
         return _beats(args)
+    if args.command == "eyes":
+        from reels.ingest.run import refresh_faces
+        from reels.project import ProjectError
+
+        try:
+            print(f"Wrote {refresh_faces(args.slug)}")
+        except (ProjectError, FileNotFoundError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+        return 0
     if args.command == "prosody":
         return _prosody(args)
     if args.command == "story":

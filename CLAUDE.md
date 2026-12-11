@@ -70,6 +70,7 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 | `reels techniques rate <slug> --good --bad --recipe` | Explicit evaluation (creator or frame review) that the ranking learns from | 11 |
 | `reels techniques blueprint <slug>`, `reels recipes ...`, `reels relations ...`, `reels refs atomize <ref-id>` | Editing blueprint from recipe atoms; creative atoms from references; the relation graph; extract atoms | 12 |
 | `reels asr-fix <slug> [--apply]` | Misheard English loanwords: sure fixes into `word_overrides` (marked `auto`, listed for veto), ambiguous ones asked | 14 |
+| `reels eyes <slug>` | Re-run face detection only to add eye points (no speech-to-text) | 15 |
 | `reels prosody <slug>` / `reels story <slug> [--check]` | How each word was said (loudness, pace, pauses, stress) / Story Graph: what each idea is for (hook, claim, step, proof, turn, cta), emphasis, need; Claude reviews the draft; `beats` follows it | 15 |
 | `reels beats <slug>` | Visual Beat Script: one picture per idea every 4-6 s (flow, code pill, strike, stat split, checklist, UI mockup), analysis/beats.md | 14 |
 | `reels devices <slug>` | Suggest editorial devices and built `kinetic-text` animations the words earn (excluding `latin_only` on Telugu); library/devices.yaml, library/techniques/text_animations.yaml | 9 / 13 |
