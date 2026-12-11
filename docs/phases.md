@@ -93,11 +93,22 @@ asset, a new dependency or an upgrade is asked first; a ported file carries its 
 - Exit: a tutorial and a non-tutorial clip get different picture families; no primitive twice in a row; validator catches a planted slideshow
 - **Gate before Phase 17:** 2-3 unseen real clips rendered with Phases 15-16, reviewed by the creator, ratings recorded, friction written to `docs/test-runs/`
 
+### Phase 16.5: Primitive set 2 (creative benchmark, planned)
+From `docs/creative-benchmark.md` (the creator's mock-up and a before/after reel). Same rules as Phase 16: our own style, tokens from the footage, word-timed, stills checked.
+- [ ] primitives: `series-title` (persistent title with accent numeral), `step-chips` (progress for chapter cards), `meter` (volume, battery, progress bar driven by the words), `counter-stack` (stacking stat chips), `icon-state` (icon with an OFF or ON badge, like/save/share), `recap-pills`, `cta-pill` (follow or button with a cursor tap), `device-screen` (lock screen with a notification), `waveform` (from the speaker's audio)
+- [ ] `plan/visuals.py`: a series title for tutorials with a "N things" promise, one widget per result noun, a recap built from the video's own parts, a CTA pill when the call to action is said; all still under the restraint rules (no repeat, max 2 in a row)
+- [ ] tests and stills for each; the checks (slideshow risk, focal pile-ups) understand persistent titles (they do not count as a graphic)
+- Exit: my-first-reel's plan reproduces the moves in reference A's first 17 s and last 6 s from its own words, without any hand-written entry
+
 ### Phase 17: Compositor
 - [ ] `layout_mode` in schema and `render/graph.py`; stills for each mode; face rule holds in every mode
 - [ ] caption zone routing; typed transitions with frame-snapped junctions
 - [ ] RVM matte as a layer: `cutout_foreground`, silhouette hook (windowed, GPU one step at a time)
 - [ ] 9:16 grid: eye-line lock (~33-38% of height), punch-in pivot on the eyes, consistent headroom, lead-room placement of chips
+- [ ] `speaker_transform` per segment (position, scale, easing between segments) so the speaker is never locked: slides aside to make room for a graphic, returns on the next idea; graphics laid out around the speaker from the free space (`compose_slots`); face rule holds at every position
+- [ ] cut-out on a clean generated background (colour from the footage) and a silhouette opener; `before_after_canvas` with a small raw clip (reference B)
+- [ ] voice-over card (no speaker window) only if the creator allows it: at most 13 s, starts and ends on the speaker
+- [ ] from the gate: the compositor chooses overlay placement (pop-ups above the head or in free space; hands and body, not only the face)
 - [ ] optional `video_in`/`video_out` offsets (150-300 ms) for J/L-cuts on cards and B-roll
 - Exit: golden fingerprints of existing projects unchanged when `layout_mode` is absent
 
@@ -113,6 +124,7 @@ asset, a new dependency or an upgrade is asked first; a ported file carries its 
 - [ ] story QA: beat coverage, variety, visual changes per 10 s against measured references, hook promise paid (`open_loop_id` to `payoff_id`), pacing against `energy_target`
 - [ ] eye `y` jump between adjacent talking-head cuts (> 60-80 px), skin-tone hue shift after grading, mute-test question in `agents/frame-qa.md`
 - [ ] per-segment cache for the draft (the insert cache is already in 14.5)
+- [ ] benchmark QA: a persistent title spans its promise, no 10 s window without a visual change, the speaker's position never jumps within a segment
 - Exit: one beat edit re-renders without rebuilding unchanged segments; QA fails a planted uncovered idea and an unpaid hook
 
 ### Phase 20: Notes ledger, rubric, variants, references
