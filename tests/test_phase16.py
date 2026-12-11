@@ -151,7 +151,7 @@ class VisualPlanTests(unittest.TestCase):
     def test_hook_and_cta_stay_on_the_face(self):
         doc = self.plan()
         self.assertEqual(doc["items"][0]["choice"]["type"], "face")
-        self.assertEqual(doc["items"][-1]["choice"]["type"], "face")
+        self.assertIn(doc["items"][-1]["choice"].get("name", "face"), ("face", "follow_pill"))   # a follow pill taps on the ask
 
     def test_every_idea_is_covered_in_order(self):
         doc = self.plan()

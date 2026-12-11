@@ -594,9 +594,20 @@ def _visuals(args: argparse.Namespace) -> int:
     times = output_times(result.segments, words)
     emphasis = (plan.get("captions") or {}).get("emphasis") or []
     doc = vz.plan(words, result.segments, overrides_map(plan), _glossary(project), story, assets,
-                  emphasis=emphasis, plan_inserts=plan.get("inserts") or [])
+                  prosody=load_prosody(project), emphasis=emphasis, plan_inserts=plan.get("inserts") or [],
+                  handle=(project.brief().get("handle") or None))
     res = vz.check(doc, assets, plan.get("inserts") or [], times, result.segments, emphasis)
+    from reels.plan import caption_impact as ci
+
+    cap_plan = ci.plan(words, result.segments, overrides_map(plan), _glossary(project), story, load_prosody(project))
+    warn = ci.check(plan.get("captions") or {}, sum(len(s.word_ids) for s in result.segments))
+    doc["captions"] = {**cap_plan, "warnings": warn}
     md = vz.markdown(args.slug, doc, res)
+    md += ("\n## Captions: pick out the key things\n"
+           "Put this in edit_plan.json `captions` (edit the words if Claude judges differently):\n\n"
+           f"```json\n{_json.dumps(cap_plan['captions'], ensure_ascii=False)}\n```\n\n"
+           + "".join(f"- {p['id']} `{p['text']}` at {p['at']} s ({p['why']})\n" for p in cap_plan["picks"])
+           + "".join(f"- warning: {w}\n" for w in warn))
     (project.analysis / "visuals.md").write_text(md, encoding="utf-8")
     (project.analysis / "visuals.json").write_text(_json.dumps({**doc, "check": res}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(md)

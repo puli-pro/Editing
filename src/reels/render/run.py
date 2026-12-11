@@ -287,6 +287,10 @@ def caption_text_for(project, plan: dict, result, preset: dict, platform: dict, 
     look_halo = (preset.get("captions") or {}).get("halo") is True
     if caps.get("words_per_card"):
         preset = {**preset, "captions": {**(preset.get("captions") or {}), "words_per_card": caps["words_per_card"]}}
+    # The plan may set how key words are picked out (Phase 16.5): highlight, emphasis_style, emphasis_scale.
+    style = {k: caps[k] for k in ("highlight", "emphasis_style", "emphasis_scale") if k in caps}
+    if style:
+        preset = {**preset, "captions": {**(preset.get("captions") or {}), **style}}
     mode = caption_mode(plan, project.brief().get("speech_language"), project.brief().get("caption_mode"))
     return build_ass(result.segments, load_words(project), overrides_map(plan), preset, platform, mode=mode,
                      y_offset=int(patch.get("caption_y_px", 0)), glossary=_glossary(project),

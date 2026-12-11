@@ -93,12 +93,12 @@ asset, a new dependency or an upgrade is asked first; a ported file carries its 
 - Exit: a tutorial and a non-tutorial clip get different picture families; no primitive twice in a row; validator catches a planted slideshow
 - **Gate before Phase 17:** 2-3 unseen real clips rendered with Phases 15-16, reviewed by the creator, ratings recorded, friction written to `docs/test-runs/`
 
-### Phase 16.5: Primitive set 2 (creative benchmark, planned)
+### Phase 16.5: Primitive set 2 and caption impact (creative benchmark, built 2026-12-12 on branch `phase-16.5`)
 From `docs/creative-benchmark.md` (the creator's mock-up and a before/after reel). Same rules as Phase 16: our own style, tokens from the footage, word-timed, stills checked.
-- [ ] primitives: `series-title` (persistent title with accent numeral), `step-chips` (progress for chapter cards), `meter` (volume, battery, progress bar driven by the words), `counter-stack` (stacking stat chips), `icon-state` (icon with an OFF or ON badge, like/save/share), `recap-pills`, `cta-pill` (follow or button with a cursor tap), `device-screen` (lock screen with a notification), `waveform` (from the speaker's audio)
-- [ ] `plan/visuals.py`: a series title for tutorials with a "N things" promise, one widget per result noun, a recap built from the video's own parts, a CTA pill when the call to action is said; all still under the restraint rules (no repeat, max 2 in a row)
-- [ ] caption impact (gate review, real-nasa): the planner writes `captions.display: hybrid` and per-word emphasis (colour, size, accent face, boxed highlight) from story emphasis and prosody stress, so captions pick out the key things instead of only following the speech
-- [ ] tests and stills for each; the checks (slideshow risk, focal pile-ups) understand persistent titles (they do not count as a graphic)
+- [x] primitives: four NEW (`counter-stack`, `recap-pills`, `device-screen`, `waveform`; stills checked). The gap map was wrong on five others: the Phase 9 device layer already has `title-header` (series title), `chapter-card` (progress chips), `meter`, `toggles` (icon with ON/OFF badge) and `profile` (follow pill with cursor). The real gap was that the Visual Plan never chose them: now it does (`state_toggles`, `level_meter`, `follow_pill`, `series_title` in `plan/visuals.py`)
+- [x] `plan/visuals.py`: a series title for tutorials with a "N things" promise, one widget per result noun, a recap built from the video's own parts, a CTA pill when the call to action is said; all still under the restraint rules (no repeat, max 2 in a row)
+- [x] caption impact (gate review, real-nasa; `plan/caption_impact.py`): the planner writes `captions.display: hybrid` and per-word emphasis (colour, size, accent face, boxed highlight) from story emphasis and prosody stress, so captions pick out the key things instead of only following the speech
+- [x] tests (`tests/test_phase165.py`) and stills for each; the checks (slideshow risk, focal pile-ups) understand persistent titles (they do not count as a graphic)
 - Exit: my-first-reel's plan reproduces the moves in reference A's first 17 s and last 6 s from its own words, without any hand-written entry
 
 ### Phase 17: Compositor

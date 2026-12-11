@@ -23,7 +23,8 @@ from reels.plan import beats as B
 from reels.plan.assets import Asset, match
 from reels.render.primitives_html import NEW_PRIMITIVES  # noqa: F401  (registers the new primitives' templates)
 
-INTENTS = ("process", "quantity", "comparison", "sequence", "definition", "lookup", "notice", "emphasis", "none")
+INTENTS = ("process", "quantity", "comparison", "sequence", "definition", "lookup", "notice", "emphasis", "state", "level", "sound",
+           "recap", "cta", "none")
 LAYOUTS = ("full_bleed", "lower_stage", "split_50_50", "blur_chapter", "cutout_foreground", "before_after_canvas")
 PRIM_INTENT = {"flow_diagram": "process", "ui_mockup": "process", "step_checklist": "sequence",
                "code_or_search_pill": "lookup", "stat_split_card": "quantity", "comparison_strike": "comparison"}
@@ -44,6 +45,19 @@ NOTICE_WORDS = {"notification", "notify", "alert", "otp", "sms", "credited", "de
 DEFINE_WORDS = {"means", "called", "stands", "known", "definition", "meaning"}
 DEICTIC = {"here", "this", "these", "tap", "click", "ఇక్కడ"}
 CHECK_IN_S = B.CHECK_IN_S
+STATE_ICONS = {"wifi": "wifi", "wi-fi": "wifi", "bluetooth": "bluetooth", "airplane": "airplane", "location": "location"}
+OFF_WORDS, ON_WORDS = {"off", "disable", "disabled", "stop", "ఆఫ్"}, {"on", "enable", "enabled", "ఆన్"}
+LEVEL_KINDS = {"volume": "volume", "sound": "volume", "battery": "battery", "brightness": "brightness", "charge": "battery",
+               "charging": "battery"}
+LEVEL_UP = {"full", "max", "maximum", "increase", "louder", "boost", "charge", "charging"}
+LEVEL_DOWN = {"drain", "drains", "draining", "low", "decrease", "lower"}
+SOUND_WORDS = {"hear", "listen", "louder", "clearer", "audio", "sound"}
+LOCK_WORDS = {"lock", "screen", "display", "always"}
+CTA_ACTIONS = {"follow", "subscribe", "like", "share", "comment", "save"}
+TE_NUMS = {"వన్": 1, "టూ": 2, "త్రీ": 3, "ఫోర్": 4, "ఫైవ్": 5, "సిక్స్": 6, "సెవెన్": 7, "ఒకటి": 1, "రెండు": 2, "మూడు": 3, "నాలుగు": 4,
+           "ఐదు": 5}
+NUM_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
+
 MIN_GRAPHIC_S = B.MIN_BEAT_S
 MIN_TAPS = 2                    # one tap word is not a screen demo: "you" and "now" are not UI
 FOCAL_WINDOW_S = 0.5            # two different attention grabs inside this window fight each other
@@ -128,9 +142,122 @@ def _key_phrase(toks: list, node: dict) -> dict | None:
     return None
 
 
+def _first(toks: list, wanted) -> str | None:
+    """The word ID of the first token that is one of `wanted` (a set of lower-case words or Telugu prefixes)."""
+    for wid, tok, raw in toks:
+        if tok in wanted or any(raw.startswith(w) for w in wanted if not w.isascii()):
+            return wid
+    return None
+
+
+def _levels(span: list, pros: dict, bars: int = 24) -> list[float] | None:
+    """The speaker's own loudness over these words, 0-1, resampled to `bars` (None when too few measured words)."""
+    db = [pros[w.id]["rel_db"] for w in span if w.id in pros and "rel_db" in pros[w.id]]
+    if len(db) < 4:
+        return None
+    vals = [max(0.0, min(1.0, (d + 12) / 24)) for d in db]
+    return [round(vals[min(int(k * (len(vals) - 1) / (bars - 1) + 0.5), len(vals) - 1)], 2) for k in range(bars)]
+
+
+def _extra_picture(role: str, span: list, toks: list, cues: list[str], pros: dict,
+                   has_ui: bool = False) -> tuple[str, str, dict, list[str]] | None:
+    """Phase 16.5: pictures the creative benchmarks use beyond the Phase 16 set. Returns (intent, primitive, data, confirm)."""
+    cset = set(cues) | {t for _, t, _ in toks}
+    nums = [(wid, tok) for wid, tok, raw in toks if any(ch.isdigit() for ch in tok) and len(tok) <= 8]
+    if len(nums) >= 3:                                       # three or more numbers said: proof that accumulates
+        items = []
+        for k, (wid, tok) in enumerate(nums[:4]):
+            nxt = next((t for w, t, _ in toks if w > wid and not any(ch.isdigit() for ch in t) and t not in STOP), "")
+            items.append({"value": tok, "label": nxt, "at": wid})
+        return "quantity", "counter_stack", {"items": items}, []
+    if has_ui:                                               # a UI demo the words really describe wins over the rules below
+        return None
+    icons = [(wid, STATE_ICONS[tok]) for wid, tok, _ in toks if tok in STATE_ICONS]
+    if icons and (cset & (OFF_WORDS | ON_WORDS) or _first(toks, OFF_WORDS | ON_WORDS)):
+        to = "off" if (cset & OFF_WORDS or _first(toks, {"ఆఫ్"})) else "on"
+        seen, items = set(), []
+        for wid, icon in icons:
+            if icon not in seen:
+                seen.add(icon)
+                items.append({"icon": icon, "to": to, "at": wid})
+        return "state", "state_toggles", {"items": items[:3]}, []
+    kind = next((LEVEL_KINDS[t] for _, t, _ in toks if t in LEVEL_KINDS), None)
+    if kind and cset & (LEVEL_UP | LEVEL_DOWN):
+        up = bool(cset & LEVEL_UP) and not (cset & LEVEL_DOWN)
+        p0, p1 = (40, 100) if up and kind != "battery" else (15, 100) if up else (80, 15) if kind == "battery" else (100, 40)
+        at = _first(toks, set(LEVEL_KINDS))
+        return "level", "level_meter", {"kind": kind, "from": p0, "to": p1, "at": at}, \
+            [f"{at}: {kind} meter runs {p0}% to {p1}%: confirm the numbers the speaker means"]
+    if role in ("claim", "step") and cset & SOUND_WORDS:
+        lv = _levels(span, pros)
+        if lv:
+            return "sound", "waveform", {"levels": lv, "at": _first(toks, SOUND_WORDS)}, []
+    return None
+
+
+def _cta_pill(span: list, toks: list, handle: str | None) -> tuple[dict, list[str]] | None:
+    at = _first(toks, CTA_ACTIONS)
+    if not at:
+        return None
+    return {"handle": handle or "?", "at": at}, ([] if handle else [f"{at}: the handle for the follow pill (brief `handle`)"])
+
+
+def _series_title(items: list[dict], toks_of: dict) -> list[dict]:
+    """A persistent title for a "N things" promise in the hook ("3 settings"): stays above the head, returns at the recap."""
+    hook = next((i for i in items if i["role"] == "hook"), None)
+    if not hook:
+        return []
+    toks = toks_of.get(hook["node"], [])
+    for k, (wid, tok, raw) in enumerate(toks[:-1]):
+        n = int(tok) if tok.isdigit() else NUM_WORDS.get(tok) or TE_NUMS.get(raw.strip())
+        noun = next((t for _, t, _ in toks[k + 1:k + 3] if t not in STOP and t.isalpha() and len(t) > 3), None)
+        if n and 2 <= n <= 9 and noun:
+            out = [{"id": "series-title", "template": B.PRIMITIVES["series_title"], "data": {"text": f"{n} {noun}", "at": wid},
+                    "from_word": hook["from_word"], "to_word": hook["to_word"],
+                    "reason": f"the hook promises {n} {noun}: the title stays above the head so the promise stays on screen"}]
+            recap = next((i for i in items if i["intent"] == "recap" and i["choice"]["type"] != "face"), None)
+            if recap:
+                out.append({"id": "series-title-recap", "template": B.PRIMITIVES["series_title"], "data": {"text": f"{n} {noun}", "at": recap["from_word"]},
+                            "from_word": recap["from_word"], "to_word": recap["to_word"],
+                            "reason": "the title comes back with the recap"})
+            return out
+    return []
+
+
+def _recap(items: list[dict], story: dict, by_word: dict, shown_of) -> dict | None:
+    """Closing recap built from the video's own parts: the emphasised word of each step, ticked across the recap idea."""
+    nodes = story.get("nodes") or []
+    steps = [n for n in nodes if n["role"] == "step" and n.get("emphasis")]
+    labels, seen = [], set()
+    for n in steps:
+        w = by_word.get(n["emphasis"][0])
+        lab = shown_of(w) if w else ""
+        if lab and lab.lower() not in seen and lab.lower() not in STOP and len(lab) > 2:
+            seen.add(lab.lower())
+            labels.append(lab)
+    if len(labels) < 3 or len(nodes) < 4 or nodes[-1]["role"] != "cta":
+        return None
+    node = nodes[-2]
+    it = next((i for i in items if i["node"] == node["id"]), None)
+    if not it or it["choice"]["type"] != "face" or node["role"] in ("hook", "cta"):
+        return None
+    ids = [w for w in by_word if node["from_word"] <= w <= node["to_word"]]
+    ids.sort()
+    labels = labels[:4]
+    from reels.render.icons import ICONS, name_of
+    def icon(lab: str) -> str:
+        try:
+            return name_of(lab.lower()) if name_of(lab.lower()) in ICONS else "check"
+        except Exception:
+            return "check"
+    pick = [ids[min(int((k + 1) * len(ids) / (len(labels) + 1)), len(ids) - 1)] for k in range(len(labels))]
+    data = {"items": [{"label": lab, "icon": icon(lab), "at": at} for lab, at in zip(labels, pick)]}
+    return {"node": node["id"], "data": data, "node_item": it}
+
+
 def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, story: dict,
          assets: list[Asset] | None = None, prosody: dict | None = None, emphasis: list[str] | None = None,
-         plan_inserts: list[dict] | None = None) -> dict:
+         plan_inserts: list[dict] | None = None, handle: str | None = None) -> dict:
     """The visual plan: {total_s, target, items: [...], confirm: [...], coverage}.
     `segments` are the plan's resolved segments: their punch-ins, the caption `emphasis` words and the plan's kinetic
     inserts are fixed moments the planner works AROUND (a graphic never enters within FOCAL_WINDOW_S of one)."""
@@ -144,6 +271,10 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
     total = round(sum(s.duration for s in segments), 1)
     nodes = story.get("nodes") or []
     items, confirm = [], []
+    from reels.plan.prosody import by_id as _pros_by_id
+
+    pros = _pros_by_id(prosody)
+    toks_of: dict[str, list] = {}
 
     for n in nodes:
         span = [w for w in kept if n["from_word"] <= w.id <= n["to_word"]] or [by_word[n["from_word"]]]
@@ -154,6 +285,15 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
                  and not (c["primitive"] == "step_checklist" and len(set(c["cues"])) < 2)]   # one "then" is narration, not steps
         base = {"node": n["id"], "role": n["role"], "from_word": span[0].id, "to_word": span[-1].id,
                 "start": round(start, 2), "end": round(end, 2), "text": n.get("claim", "")[:80]}
+        toks_of[n["id"]] = toks
+        if n["role"] == "cta" and (pill := _cta_pill(span, toks, handle)):
+            pdata, pconf = pill
+            confirm += [f"{n['id']}: {c}" for c in pconf]
+            items.append({**base, "intent": "cta", "chain": ["follow_pill"], "score": 0.6, "layout_mode": "full_bleed",
+                          "choice": {"type": "primitive", "name": "follow_pill", "template": B.PRIMITIVES["follow_pill"], "data": pdata},
+                          "reason": "call to action: a follow pill taps on the word that asks, the speaker keeps eye contact",
+                          "_conf": {"follow_pill": pconf}, "_data": {"follow_pill": pdata}})
+            continue
         if n["role"] in ("hook", "cta"):
             items.append({**base, "intent": "none", "choice": {"type": "face"}, "chain": [], "layout_mode": "full_bleed",
                           "reason": "hook: the face sells the promise" if n["role"] == "hook" else "call to action: eye contact", "score": 0.0})
@@ -163,13 +303,18 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
             intent = "notice"
         if intent is None and set(cues) & DEFINE_WORDS:
             intent = "definition"
-        kin = _key_phrase(toks, n) if intent is None and n["role"] == "claim" else None
-        intent = intent or ("emphasis" if kin else "none")
+        extra = _extra_picture(n["role"], span, toks, cues, pros, has_ui=any(c["primitive"] == "ui_mockup" for c in cands))
+        kin = _key_phrase(toks, n) if intent is None and n["role"] == "claim" and not extra else None
+        intent = extra[0] if extra else (intent or ("emphasis" if kin else "none"))
         chain, data_by, conf_by = [], {}, {}
-        if kin:
+        if extra and intent == "notice":
+            extra = None
+        if extra:
+            chain, data_by, conf_by = [extra[1]], {extra[1]: extra[2]}, {extra[1]: extra[3]}
+        elif kin:
             chain, data_by, conf_by = ["kinetic_text"], {"kinetic_text": kin}, {"kinetic_text": []}
             intent = "emphasis"
-        for prim in ([] if kin else INTENT_CHAIN.get(intent, [])):
+        for prim in ([] if (kin or extra) else INTENT_CHAIN.get(intent, [])):
             d, c = data_for(prim, cands, toks, cues)
             if d is not None:
                 chain.append(prim)
@@ -206,6 +351,14 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
         item["_data"] = data_by
         items.append(item)
 
+    rc = _recap(items, story, by_word, lambda w: _tokens([w], overrides, glossary)[0][1] if w else "")
+    if rc:
+        it = rc["node_item"]
+        it.update(intent="recap", chain=["recap_pills"], score=1.4, layout_mode="full_bleed",
+                  choice={"type": "primitive", "name": "recap_pills", "template": B.PRIMITIVES["recap_pills"], "data": rc["data"]},
+                  reason="recap: the video's own parts as a closing list, each ticked on the idea")
+        it["_conf"], it["_data"] = {"recap_pills": []}, {"recap_pills": rc["data"]}
+        confirm.append(f"{rc['node']}: recap labels come from the emphasised word of each step: confirm or rename them")
     _restrain(items, total)
     fixed = focal_events([], plan_inserts, times, segments, emphasis)
     for it in items:
@@ -216,7 +369,8 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
         it.pop("_data", None)
     graphics = [i for i in items if i["choice"]["type"] != "face"]
     lo, hi = B.target_beats(total)
-    return {"slug": story.get("slug"), "story_status": story.get("status", "draft"), "total_s": total, "target": [lo, hi],
+    persistent = _series_title(items, toks_of)
+    return {"persistent": persistent, "slug": story.get("slug"), "story_status": story.get("status", "draft"), "total_s": total, "target": [lo, hi],
             "items": items, "confirm": confirm, "count": len(graphics), "under_target": len(graphics) < lo,
             "coverage": coverage(items)}
 
@@ -292,22 +446,23 @@ def _restrain(items: list[dict], total: float) -> None:
     for it in sorted(graphics, key=lambda x: x["score"])[:max(0, len(graphics) - hi)]:
         it["choice"] = {"type": "face"}
         it["reason"] = "dropped: more graphics than the length carries (the weakest idea goes back to the face)"
-    run = 0
+    streak: list[dict] = []
     for it in items:
         if it["choice"]["type"] == "face":
-            run = 0
+            streak = []
             continue
-        run += 1
-        if run <= B.MAX_RUN:
+        streak.append(it)
+        if len(streak) <= B.MAX_RUN:
             continue
         if it["end"] - it["start"] - CHECK_IN_S >= MIN_GRAPHIC_S:
             it["graphic_start_s"] = CHECK_IN_S
             it["reason"] += f"; face check-in first ({CHECK_IN_S} s on the face, captions on)"
-            run = 1
-        else:
-            it["choice"] = {"type": "face"}
-            it["reason"] = "third graphic in a row and too short for a check-in: the face holds this idea"
-            run = 0
+            streak = [it]
+        else:                                           # too short for a check-in: the weakest of the three goes back to the face
+            victim = min(streak, key=lambda x: (x["score"], -x["start"]))
+            victim["choice"] = {"type": "face"}
+            victim["reason"] = "third graphic in a row and too short for a check-in: the face holds this idea (the weakest of the three)"
+            streak = streak[streak.index(victim) + 1:]
 
 
 def _assign_zoom(items: list[dict]) -> None:
@@ -472,6 +627,11 @@ def markdown(slug: str, doc: dict, res: dict | None = None) -> str:
         lines.append("")
     if doc["confirm"]:
         lines += ["## Needs confirmation", ""] + [f"- {c}" for c in doc["confirm"]] + [""]
+    if doc.get("persistent"):
+        lines += ["## Persistent (stays on screen over its span; not counted as a graphic)", ""]
+        for pe in doc["persistent"]:
+            lines.append(f"- `{pe['id']}` template `{pe['template']}` {pe['from_word']}..{pe['to_word']}: data `{pe['data']}`. {pe['reason']}")
+        lines.append("")
     if res:
         lines += [f"## Pre-compose check: slideshow risk {res['risk']}/10 ({res['level']})", ""]
         lines += [f"- ERROR {e}" for e in res["errors"]] + [f"- {w}" for w in res["warnings"]]

@@ -224,6 +224,7 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
     # italic serif (the creator's edit: "Aa *settings*") and a Telugu-script one in the accent colour, because no
     # italic Telugu face exists; "colour" and "serif" force one treatment.
     emphasis_style = str(cap.get("emphasis_style", "colour"))
+    emph_scale = float(cap.get("emphasis_scale", 1.0))      # the picked word is set larger than its neighbours
     serif_font = ((cap.get("font_serif") or {}).get("family") if isinstance(cap.get("font_serif"), dict) else None) \
         or SERIF_FONT
     zone = caption_zone(platform)
@@ -313,11 +314,14 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
     def accented(w, text: str, style: str) -> str:
         """The key word: italic serif for Latin script under "auto"/"serif", the accent colour otherwise."""
         serif = emphasis_style == "serif" or (emphasis_style == "auto" and not is_telugu(w.text))
-        if not serif:
-            return f"{{\\c{accent_tag}}}{text}{{\\c{white_tag}}}"
         base_font, base_size = (telugu_font, telugu_size) if style == "Telugu" else (latin_font, latin_size)
+        if not serif:
+            if emph_scale > 1.0:
+                return (f"{{\\fs{round(base_size * emph_scale)}\\c{accent_tag}}}{text}"
+                        f"{{\\fs{base_size}\\c{white_tag}}}")
+            return f"{{\\c{accent_tag}}}{text}{{\\c{white_tag}}}"
         # The serif's small x-height needs ~18% more size to sit level with the sans beside it.
-        return (f"{{\\fn{serif_font}\\i1\\b0\\fs{round(base_size * 1.18)}\\c{accent_tag}}}{text}"
+        return (f"{{\\fn{serif_font}\\i1\\b0\\fs{round(base_size * 1.18 * emph_scale)}\\c{accent_tag}}}{text}"
                 f"{{\\fn{base_font}\\i0\\fs{base_size}\\c{white_tag}}}")
 
     for gi, card in enumerate(groups):

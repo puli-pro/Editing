@@ -240,11 +240,140 @@ def notification(data: dict, at: Resolver, total: float, theme: dict) -> dict:
     return {"BODY_HTML": body_html, "DEVICE_CSS": "".join(css)}
 
 
+# --- Phase 16.5 (creative benchmark, docs/creative-benchmark.md): four more shapes the benchmarks use -------------------
+
+def counter_stack(data: dict, at: Resolver, total: float, theme: dict) -> dict:
+    """2-4 stat chips that stack one by one ("292+ worked with", "2,000+ customers"): proof that accumulates."""
+    items = data.get("items") or []
+    _need(2 <= len(items) <= 4, "counter-stack needs 2-4 items: [{value, label?, at?}]")
+    s = surface_tokens(data, theme)
+    css = [_base_css(s), _frame_css(total),
+           "  .stack { position: relative; width: 560px; display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }\n"
+           f"  .chip {{ display: flex; align-items: baseline; gap: 18px; padding: 16px 34px 18px; border-radius: 30px; opacity: 0;"
+           f" background: {s['accent']}; color: {s['on_accent']}; box-shadow: {s['shadow']}; }}\n"
+           "  .chip b { font: 800 66px/1 'Display'; letter-spacing: -.03em; }\n"
+           "  .chip span { font-weight: 600; font-size: 30px; line-height: 1.1; opacity: .78; }\n"]
+    parts, t_prev = [], 0.0
+    for k, it in enumerate(items):
+        it = it if isinstance(it, dict) else {"value": str(it)}
+        val = str(it.get("value", "")).strip()
+        _need(val, "counter-stack items need a value")
+        t = max(at(it.get("at"), 0.3 + 0.5 * k), t_prev + 0.2)
+        t_prev = t
+        lab = str(it.get("label", ""))
+        tilt = (-2.0, 1.5, -1.0, 2.0)[k]
+        parts.append(f'<div class="chip c{k}"><b>{esc(val)}</b><span style="font-family:{_font(lab)}">{esc(lab)}</span></div>')
+        css.append(f"  .c{k} {{ transform: rotate({tilt}deg) translateY(20px) scale(.92); animation: cs .42s {POP} {t:.2f}s forwards; }}\n")
+    css.append("  @keyframes cs { to { opacity: 1; transform: none; } }\n")
+    return {"BODY_HTML": f'<div class="dev" style="align-items:flex-start;justify-content:flex-start;padding:12px 0 0 16px"><div class="stack">{"".join(parts)}</div></div>',
+            "DEVICE_CSS": "".join(css)}
+
+
+def recap_pills(data: dict, at: Resolver, total: float, theme: dict) -> dict:
+    """The video's own parts as a closing list: each pill gets its tick on the word that names it."""
+    items = data.get("items") or []
+    _need(2 <= len(items) <= 4, "recap-pills needs 2-4 items: [{label, icon?, at?}]")
+    s = surface_tokens(data, theme)
+    css = [_base_css(s), _frame_css(total),
+           "  .recap { display: flex; flex-direction: column; gap: 18px; width: 760px; }\n"
+           f"  .rp {{ display: flex; align-items: center; gap: 22px; padding: 16px 28px 16px 18px; border-radius: 999px; opacity: 0;"
+           f" transform: translateY(18px); }}\n"
+           f"  .rp .tile {{ flex: none; width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center;"
+           f" justify-content: center; background: {s['line']}; color: {s['accent']}; }}\n"
+           "  .rp .tile .ic { width: 34px; height: 34px; }\n"
+           "  .rp span { flex: 1; font-weight: 600; font-size: 40px; letter-spacing: -.01em; }\n"
+           f"  .rp .tick {{ flex: none; width: 54px; height: 54px; border-radius: 50%; display: flex; align-items: center;"
+           f" justify-content: center; border: 4px solid {s['line']}; color: transparent; }}\n"
+           "  .rp .tick .ic { width: 30px; height: 30px; }\n"]
+    parts, t_prev = [], 0.0
+    for k, it in enumerate(items):
+        it = it if isinstance(it, dict) else {"label": str(it)}
+        lab = str(it.get("label", "")).strip()
+        _need(lab, "recap-pills items need a label")
+        t = max(at(it.get("at"), 0.3 + 0.55 * k), t_prev + 0.25)
+        t_prev = t
+        parts.append(f'<div class="rp card r{k}"><i class="tile">{svg(str(it.get("icon", "check")))}</i>'
+                     f'<span style="font-family:{_font(lab)}">{esc(lab)}</span><i class="tick k{k}">{svg("check")}</i></div>')
+        css.append(f"  .r{k} {{ animation: pop .4s {POP} {t:.2f}s forwards; }}\n"
+                   f"  .k{k} {{ animation: tick .3s {EASE} {t + 0.35:.2f}s forwards; }}\n")
+    css.append(f"  @keyframes tick {{ to {{ background: {s['accent']}; border-color: {s['accent']}; color: {s['on_accent']}; }} }}\n")
+    return {"BODY_HTML": f'<div class="dev"><div class="recap">{"".join(parts)}</div></div>', "DEVICE_CSS": "".join(css)}
+
+
+def device_screen(data: dict, at: Resolver, total: float, theme: dict) -> dict:
+    """A phone's lock screen (time, date) with one notification arriving on its word."""
+    note = data.get("notification") or {}
+    note = note if isinstance(note, dict) else {"title": str(note)}
+    title = str(note.get("title", "")).strip()
+    _need(title, "device-screen needs data.notification.title")
+    s = surface_tokens(data, theme)
+    t = at(note.get("at") or data.get("at"), 0.6)
+    clock, date = str(data.get("time", "10:24")), str(data.get("date", ""))
+    css = [_base_css(s), _frame_css(total),
+           "  .phone { position: relative; width: 460px; height: 760px; box-sizing: border-box; border-radius: 70px; padding: 18px;"
+           "   background: #0B0B0C; box-shadow: 0 30px 70px rgba(0,0,0,.5); }\n"
+           f"  .scr {{ position: relative; width: 100%; height: 100%; border-radius: 54px; overflow: hidden; display: flex;"
+           f" flex-direction: column; align-items: center; padding-top: 120px; box-sizing: border-box;"
+           f" background: linear-gradient(170deg, {s['accent']} -40%, #101114 62%); color: #F4F4F5; }}\n"
+           "  .scr::before { content: ''; position: absolute; top: 22px; left: 50%; width: 120px; height: 34px; margin-left: -60px;"
+           "   border-radius: 17px; background: #000; }\n"
+           "  .clk { font: 800 118px/1 'Display'; letter-spacing: -.04em; }\n"
+           "  .dt { margin-top: 10px; font-weight: 600; font-size: 28px; opacity: .72; }\n"
+           f"  .nt {{ position: absolute; left: 22px; right: 22px; bottom: 120px; display: flex; gap: 16px; align-items: center;"
+           f" padding: 18px 20px; border-radius: 26px; background: rgba(255,255,255,.16); opacity: 0; transform: translateY(40px) scale(.95);"
+           f" animation: nin .5s {POP} {t:.2f}s forwards; }}\n"
+           "  @keyframes nin { to { opacity: 1; transform: none; } }\n"
+           f"  .nt .tile {{ flex: none; width: 54px; height: 54px; border-radius: 15px; display: flex; align-items: center;"
+           f" justify-content: center; background: {s['accent']}; color: {s['on_accent']}; }}\n"
+           "  .nt .tile .ic { width: 30px; height: 30px; }\n"
+           "  .nt b { display: block; font-weight: 600; font-size: 26px; line-height: 1.15; }\n"
+           "  .nt span { display: block; font-size: 22px; line-height: 1.2; opacity: .75; margin-top: 2px; }\n"]
+    nb = str(note.get("body", ""))
+    body = (f'<div class="dev"><div class="phone"><div class="scr"><div class="clk">{esc(clock)}</div>'
+            f'{f"<div class=dt>{esc(date)}</div>" if date else ""}'
+            f'<div class="nt"><i class="tile">{svg(str(note.get("icon", "message")))}</i><div><b style="font-family:{_font(title)}">{esc(title)}</b>'
+            f'{f"<span style=font-family:{_font(nb)}>{esc(nb)}</span>" if nb else ""}</div></div></div></div></div>')
+    return {"BODY_HTML": body, "DEVICE_CSS": "".join(css)}
+
+
+def waveform(data: dict, at: Resolver, total: float, theme: dict) -> dict:
+    """A sound drawn as bars. `levels` (0-1) come from the speaker's own loudness (planner), never invented here."""
+    levels = data.get("levels") or []
+    _need(isinstance(levels, list) and 6 <= len(levels) <= 48, "waveform needs data.levels: 6-48 numbers from 0 to 1")
+    try:
+        lv = [max(0.08, min(1.0, float(v))) for v in levels]
+    except (TypeError, ValueError):
+        raise ValueError("waveform levels must be numbers") from None
+    s = surface_tokens(data, theme)
+    t = at(data.get("at"), 0.3)
+    n = len(lv)
+    bw = int(min(26, 820 / n * 0.6))
+    gap = (820 - n * bw) / max(n - 1, 1)
+    css = [_base_css(s), _frame_css(total),
+           f"  .wf {{ position: relative; width: 880px; height: 220px; display: flex; align-items: center; justify-content: center;"
+           f" gap: {gap:.1f}px; }}\n"
+           f"  .bar {{ width: {bw}px; border-radius: {bw // 2}px; background: {s['accent']}; transform: scaleY(0);"
+           f" filter: drop-shadow(0 4px 10px rgba(0,0,0,.35)); }}\n"
+           "  @keyframes rise { to { transform: scaleY(1); } }\n"
+           "  @keyframes beat { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(.62); } }\n"]
+    parts = []
+    for k, v in enumerate(lv):
+        h = round(40 + v * 170)
+        parts.append(f'<i class="bar b{k}" style="height:{h}px"></i>')
+        css.append(f"  .b{k} {{ animation: rise .32s {EASE} {t + 0.035 * k:.2f}s forwards, beat {0.5 + (k % 5) * 0.09:.2f}s ease-in-out"
+                   f" {t + 0.035 * k + 0.35:.2f}s infinite; }}\n")
+    return {"BODY_HTML": f'<div class="dev"><div class="wf">{"".join(parts)}</div></div>', "DEVICE_CSS": "".join(css)}
+
+
 PRIMITIVE_BUILDERS = {"notification": notification, "annotation": annotation, "timeline": timeline, "chart-story": chart_story,
-                      "before-after": before_after, "definition-card": definition_card}
+                      "before-after": before_after, "definition-card": definition_card,
+                      "counter-stack": counter_stack, "recap-pills": recap_pills, "device-screen": device_screen, "waveform": waveform}
 NEW_PRIMITIVES = {"notification": "notification", "kinetic_text": "kinetic-text", "count_up": "kinetic-text", "annotation": "annotation", "timeline": "timeline", "chart_story": "chart-story",
-                  "before_after_wipe": "before-after", "definition_card": "definition-card"}
+                  "before_after_wipe": "before-after", "definition_card": "definition-card",
+                  "counter_stack": "counter-stack", "recap_pills": "recap-pills", "device_screen": "device-screen", "waveform": "waveform",
+                  "state_toggles": "prop-toggles", "level_meter": "prop-meter", "follow_pill": "follow-profile", "series_title": "title-header"}
 SIZES = {"notification": [960, 260], "annotation": [700, 360], "timeline": [900, 300], "chart-story": [900, 340], "before-after": [900, 300],
-         "definition-card": [860, 320]}
+         "definition-card": [860, 320], "counter-stack": [600, 640], "recap-pills": [800, 520],
+         "device-screen": [500, 800], "waveform": [900, 240]}
 BUILDERS.update(PRIMITIVE_BUILDERS)
 beats_html.PRIMITIVES.update(NEW_PRIMITIVES)

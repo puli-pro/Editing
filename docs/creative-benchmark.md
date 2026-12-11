@@ -45,6 +45,9 @@ The speaker is a cut-out on a clean paper background and is never locked: they s
 | Before / after canvas with a small raw clip | Planned (`before_after_canvas`) | Phase 17 |
 | Voice-over cards with no speaker window (reference A, 16-29 s) | Conflicts with the face rule | Creator decision (below) |
 
+## Correction after building Phase 16.5 (2026-12-12)
+Five rows above marked "Missing" already existed as Phase 9 devices (`title-header`, `chapter-card`, `meter`, `toggles`, `profile`). What was missing was the Visual Plan choosing them from the words. Built: four new primitives (`counter-stack`, `recap-pills`, `device-screen`, `waveform`), planner rules for state, level, sound, counters, recap, follow pill and the persistent series title, and caption impact (`captions.highlight: keywords`, `emphasis_style: auto`, `emphasis_scale`, picked words from story and prosody).
+
 ## Open decision for the creator
 
 Reference A shows full phone-UI cards with no speaker visible while their voice continues. Our rule (2026-12-10) keeps the speaker in a shaped window. Proposed: keep the window by default, allow a **voice-over card** (no window) only for runs of at most 13 s that start and end on the speaker, and QA warns if a run is longer.

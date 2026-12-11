@@ -343,6 +343,13 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
         v.errors.append(f"captions.emphasis: {', '.join(bad[:5])} not in the reel (word IDs of kept words only)")
     if caps.get("display", "hybrid") not in CAPTION_DISPLAYS:
         v.errors.append(f"captions.display must be one of {CAPTION_DISPLAYS}")
+    if caps.get("highlight", "active") not in ("active", "keywords"):
+        v.errors.append("captions.highlight must be active (the spoken word) or keywords (the picked words)")
+    if caps.get("emphasis_style", "colour") not in ("colour", "serif", "auto"):
+        v.errors.append("captions.emphasis_style must be colour, serif or auto")
+    scale = caps.get("emphasis_scale", 1.0)
+    if not (isinstance(scale, (int, float)) and 1.0 <= scale <= 1.4):
+        v.errors.append("captions.emphasis_scale must be 1.0-1.4")
     wpc = caps.get("words_per_card")
     if wpc is not None and not (isinstance(wpc, int) and 1 <= wpc <= 4):
         v.errors.append("captions.words_per_card must be 1-4")
