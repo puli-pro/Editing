@@ -21,7 +21,7 @@ from reels.paths import find_repo_root
 
 BIG = 200 * 1024 * 1024          # files larger than this are checked by size (hashing them on every doctor is slow)
 ASSET_GLOBS = ("models/rvm/*.onnx", "models/mediapipe/*.tflite", "models/mediapipe/*.task",
-               "models/ct2/*/model.bin", "fonts/*.ttf", "sfx/kit.json", "sfx/*/kit.lock.json")
+               "models/ct2/*/model.bin", "fonts/*.ttf", "sfx/kit.json", "sfx/*/kit.lock.json", "sfx/*/sounds.json")
 PY_PACKAGES = ("faster-whisper", "ctranslate2", "mediapipe", "onnxruntime", "numpy", "pyyaml", "indic-transliteration")
 
 

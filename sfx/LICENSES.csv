@@ -1,2 +1,3 @@
 file,source_url,licence,commercial_use,attribution_required,added
 crisp/*.wav (64 takes; rendered from sfx/kit.json, lock in crisp/kit.lock.json),https://github.com/Leonxlnx/earshot (earshot 1.0.0),Earshot output: free for any use incl. commercial; tool MIT; source recordings public domain / CC0,yes,no,2026-12-01
+wyzowl/ (320 WAVs: sounds/<category>/<id>.wav; catalogue sounds.json with sha256 per file; GUIDE.md, catalogue.md, LICENSE),https://github.com/wyzowl/sfx-kit (commit 92780e7ab0cdfb557497a988089c47f46e8c7412; installed with `reels setup --sfx-kit`),CC0-1.0 (public domain dedication),yes,no,2026-12-11

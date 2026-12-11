@@ -61,7 +61,7 @@ building (stills and unit tests); every phase is proven on an unseen real clip w
 asset, a new dependency or an upgrade is asked first; a ported file carries its licence in `THIRD_PARTY_LICENSES.md`.
 
 ### Phase 14.5: quick wins
-- [ ] `sfx/wyzowl/` loader reading `sounds.json` (`sync.at` placement, `under_voiceover_db` when a cue overlaps a word); `LICENSES.csv` row; `reels lock` entry
+- [x] `sfx/wyzowl/` loader (`plan/sfx_wyzowl.py`, `reels setup --sfx-kit`): `sync.at` placement, all 320 sounds as roles plus our old names as aliases, `under_voiceover_db` opt-in (`sfx.under_voice`); sha256-verified install; `LICENSES.csv` row; `reels lock` entry. No preset uses it yet (needs a listening test)
 - [ ] HyperFrames bump in a branch; all 23 templates still render as stills identically (or the diff is explained)
 - [x] `qa/framecheck.py`: one-frame flicker (planned `flash` chapters excluded) and seek determinism / frame count, in `reels qa`
 - [x] `qa/readcheck.py`: reading hold, blank frame 0, overlay edge clipping read from the insert's alpha (not browser text boxes; a template that clips inside its own box is not caught)

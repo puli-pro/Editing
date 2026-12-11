@@ -10,7 +10,21 @@ row in `LICENSES.csv`.
 | `crisp/kit.lock.json` | each take's file, seed, onset and peak (cues land on these) | yes |
 | `crisp/*.wav` | 64 takes, 24-bit 48 kHz, 13.6 MB | no: regenerate |
 
-Regenerate on a new machine (about 80 s, CPU only):
+## wyzowl kit (CC0, 320 sounds, Phase 14.5)
+
+`sfx/wyzowl/` holds wyzowl/sfx-kit (commit `92780e7`): a catalogue (`sounds.json`, a sha256 per file) and the WAVs
+(66 MB, gitignored). Install on a new machine from a clone of https://github.com/wyzowl/sfx-kit:
+
+    git clone https://github.com/wyzowl/sfx-kit.git <dir>
+    uv run reels setup --sfx-kit <dir> --sfx-commit <sha>
+
+Select it with `sfx: {kit: wyzowl, level_db: -4, auto: {...}}` in a preset. Every one of the 320 sounds is a role under
+its own id (`whoosh-fast-soft`, `data-number-land` ...) and the old names (`pop`, `whoosh.short`, `hit` ...) are aliases
+(`plan/sfx_wyzowl.py`). Placement uses each sound's `sync.at`; `sfx.under_voice: true` also applies the kit's
+`under_voiceover_db` (off by default: the stem is already ducked under speech). No preset switches to it until a
+test reel has been listened to.
+
+Regenerate the crisp kit on a new machine (about 80 s, CPU only):
 
     uv tool install "earshot @ git+https://github.com/Leonxlnx/earshot@7a7f7c5c70d4a763a1eca4b3666af7c77e313f97"
     earshot kit render sfx/kit.json --out sfx/crisp

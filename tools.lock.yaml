@@ -59,3 +59,9 @@ assets:
   sfx/crisp/kit.lock.json:
     bytes: 24905
     sha256: 6629ffe5ebe984ca44fe1c614297061e08287739e165d39cf0c03c02d2fd8338
+  sfx/wyzowl/kit.lock.json:
+    bytes: 1116
+    sha256: 736bb0cd09283f25e18dedae186172741f37214a97c12206411cad7ff754281b
+  sfx/wyzowl/sounds.json:
+    bytes: 659894
+    sha256: 7747ecd61c071c1307d81072aa4e4361cf8bef5f3b9b3b10c4cf026432493981

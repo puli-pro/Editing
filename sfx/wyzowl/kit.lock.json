@@ -1,0 +1,33 @@
+{
+  "kit": "wyzowl",
+  "version": "1.0.0",
+  "source": "https://github.com/wyzowl/sfx-kit",
+  "source_commit": "92780e7ab0cdfb557497a988089c47f46e8c7412",
+  "licence": "CC0-1.0",
+  "catalog": "sounds.json",
+  "catalog_sha256": "7747ecd61c071c1307d81072aa4e4361cf8bef5f3b9b3b10c4cf026432493981",
+  "sounds": 320,
+  "aliases": {
+    "tick": "click-tap-soft",
+    "tick.crisp": "click-button-firm",
+    "tock": "click-clip-soft",
+    "hit": "impact-medium-firm",
+    "land": "impact-heavy-soft",
+    "land.light": "impact-light-soft",
+    "pop": "pop-small-in",
+    "whoosh.short": "whoosh-fast-soft",
+    "whoosh.long": "whoosh-medium-soft",
+    "suck": "reverse-whoosh-short-soft",
+    "riser": "riser-2s-soft",
+    "drop": "bass-sub-drop-short",
+    "key": "keyboard-letter-soft",
+    "key.space": "keyboard-space-soft",
+    "key.return": "keyboard-return-soft",
+    "click": "click-mouse-medium",
+    "click.confirm": "click-toggle-on-soft",
+    "snap": "click-snap-medium",
+    "swell": "riser-1s-soft",
+    "bell": "tone-ding-mid",
+    "text": "keyboard-typing-quick-short"
+  }
+}

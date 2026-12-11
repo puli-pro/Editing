@@ -1,7 +1,7 @@
 """Sound effects on word IDs: explicit cues in the plan plus the preset's "a sound on every move" rules.
 
 The kit is an Earshot render (MIT tool; outputs free for any use) in sfx/<kit>/ with kit.lock.json, which records
-each take's onset and peak. A cue never carries seconds: it names a word, a segment cut or an insert, and the
+each take's onset and peak; `kit: wyzowl` instead loads wyzowl/sfx-kit (CC0, plan/sfx_wyzowl.py). A cue never carries seconds: it names a word, a segment cut or an insert, and the
 take is placed so its onset (ticks, pops) or its peak (whooshes) lands exactly on that moment, as the lock's
 `align` says. All cues are pre-mixed into one stem (sfx_stem.wav) that the render mixes under the voice and QA
 re-measures for timing.
@@ -51,6 +51,10 @@ def load_kit(kit: str, repo: Path | None = None) -> dict:
     if not lock.exists():
         raise FileNotFoundError(f"No SFX kit sfx/{kit}/kit.lock.json. Render it once: {RENDER_HINT.format(kit=kit)}")
     data = json.loads(lock.read_text(encoding="utf-8"))
+    if data.get("kit") == "wyzowl":                      # wyzowl/sfx-kit (CC0): its catalogue is the role table
+        from reels.plan.sfx_wyzowl import load as load_wyzowl
+
+        return load_wyzowl(lock, data)
     roles = {r: v for r, v in (data.get("roles") or {}).items() if v and v.get("takes")}
     missing = [t["file"] for v in roles.values() for t in v["takes"] if not (lock.parent / t["file"]).exists()]
     if missing:
@@ -67,6 +71,18 @@ def _take(kit: dict, role: str, n: int) -> tuple[str, float]:
     offset = take["peak_s"] if spec.get("align") == "peak" else take["onset_s"]
     rel = (kit["dir"] / take["file"]).relative_to(find_repo_root())
     return str(rel).replace("\\", "/"), float(offset)
+
+
+def _under_voice_db(kit: dict, role: str, n: int, start: float, times: dict) -> float:
+    """Opt-in (preset `sfx.under_voice: true`): the kit's recommended level when a sound overlaps speech, e.g. -4 dB
+    for a hard whoosh. Zero when the kit has no figure or the sound sits in a pause."""
+    spec = kit["roles"][role]
+    db = spec.get("under_voiceover_db")
+    if not db:
+        return 0.0
+    take = spec["takes"][n % len(spec["takes"])]
+    end = start + float(take.get("duration_s") or 0.0)
+    return float(db) if any(w0 < end and w1 > start for w0, w1 in times.values()) else 0.0
 
 
 def resolve(plan: dict, segments: list[Resolved], words: list, inserts: list, preset: dict,
@@ -169,6 +185,8 @@ def resolve(plan: dict, segments: list[Resolved], words: list, inserts: list, pr
         counts[role] = n + 1
         file, offset = _take(kit, role, n)
         start = when - offset
+        if cfg.get("under_voice") is True:
+            gain += _under_voice_db(kit, role, n, start, times)
         if start < 0:
             warnings.append(f"sfx {cid}: starts before the reel; its lead-in is cut")
         align = "peak" if kit["roles"][role].get("align") == "peak" else "onset"

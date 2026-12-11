@@ -147,6 +147,9 @@ def _build_parser() -> argparse.ArgumentParser:
     learn.add_argument("--dry-run", action="store_true", help="Show the corrections without updating the glossary")
     setup = sub.add_parser("setup", help="Fetch optional models into models/ (gitignored)")
     setup.add_argument("--cutout", action="store_true", help="RVM (GPL-3.0, models/ only) + MediaPipe segmenter")
+    setup.add_argument("--sfx-kit", metavar="PATH", default=None,
+                       help="Install wyzowl/sfx-kit (CC0) from a local clone into sfx/wyzowl/ (WAVs gitignored; sha256 checked)")
+    setup.add_argument("--sfx-commit", default=None, help="Commit of that clone, recorded in sfx/wyzowl/kit.lock.json")
 
     plan = sub.add_parser("plan", help="Edit plan tools")
     plan_sub = plan.add_subparsers(dest="plan_command", metavar="<plan command>", required=True)
@@ -888,8 +891,22 @@ def _learn(args: argparse.Namespace) -> int:
 
 
 def _setup(args: argparse.Namespace) -> int:
+    if args.sfx_kit:
+        from pathlib import Path
+
+        from reels.paths import find_repo_root
+        from reels.plan.sfx_wyzowl import install
+
+        try:
+            install(Path(args.sfx_kit), find_repo_root(), commit=args.sfx_commit)
+        except (OSError, ValueError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+        print("Use it with `sfx: {kit: wyzowl, ...}` in a preset, or `uv run reels lock` to pin its catalogue hash.")
+        if not args.cutout:
+            return 0
     if not args.cutout:
-        print("Nothing to set up. Use --cutout for the background-matting models.", file=sys.stderr)
+        print("Nothing to set up. Use --cutout for the background-matting models or --sfx-kit PATH.", file=sys.stderr)
         return 1
     from reels.cutout.setup import WORKER_DEPS, setup_cutout
 
