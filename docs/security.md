@@ -40,7 +40,7 @@ check that can schedule a background install, a skills update check, and a `.env
 (`inserts/<id>/`, which has none; it reads nothing above it). All five opt-outs are set and secrets are scrubbed from
 the child environment (tests in `tests/test_phase145.py`). `browser path` now reports the system Chrome 158 (the cached
 headless shell 158.0.8127.88 is also present); the 23 templates render pixel-identically as stills (max difference 5 of
-255). wyzowl/sfx-kit is CC0; every WAV is checked against the catalogue's sha256 at install and the catalogue is pinned
+255) and a real transparent insert render is frame-identical to the 0.10.2 one (`docs/test-runs/2026-12-hyperframes-0.10.34-alpha.md`). wyzowl/sfx-kit is CC0; every WAV is checked against the catalogue's sha256 at install and the catalogue is pinned
 in `tools.lock.yaml`.
 
 ## Re-check 2026-12-10 (Phases 9-13b)

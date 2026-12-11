@@ -61,8 +61,8 @@ building (stills and unit tests); every phase is proven on an unseen real clip w
 asset, a new dependency or an upgrade is asked first; a ported file carries its licence in `THIRD_PARTY_LICENSES.md`.
 
 ### Phase 14.5: quick wins
-- [x] `sfx/wyzowl/` loader (`plan/sfx_wyzowl.py`, `reels setup --sfx-kit`): `sync.at` placement, all 320 sounds as roles plus our old names as aliases, `under_voiceover_db` opt-in (`sfx.under_voice`); sha256-verified install; `LICENSES.csv` row; `reels lock` entry. No preset uses it yet (needs a listening test)
-- [x] HyperFrames 0.10.2 to 0.10.34 on branch `hyperframes-bump`: 23 templates x 3 stills identical (max diff 5/255; baseline noise up to 21 on ui-steps); five opt-outs + scrubbed env (`hyperframes_env`); NOT yet checked: one real `render --format mov` (alpha) on an insert, which needs your OK to run (no video renders in development)
+- [x] `sfx/wyzowl/` loader (`plan/sfx_wyzowl.py`, `reels setup --sfx-kit`): `sync.at` placement, all 320 sounds as roles plus our old names as aliases, `under_voiceover_db` opt-in (`sfx.under_voice`); sha256-verified install; `LICENSES.csv` row; `reels lock` entry. **NOT YET CONNECTED:** no preset uses it until the listening tests are done (see HANDOFF §7 "Not yet done")
+- [x] HyperFrames 0.10.2 to 0.10.34 on branch `hyperframes-bump`: 23 templates x 3 stills identical (max diff 5/255; baseline noise up to 21 on ui-steps); five opt-outs + scrubbed env (`hyperframes_env`); alpha path checked 2026-12-11 on `count-50` (ProRes 4444, 72 frames identical to the 0.10.2 render; `docs/test-runs/2026-12-hyperframes-0.10.34-alpha.md`); a full draft of a reel on 0.10.34 is still unrun
 - [x] `qa/framecheck.py`: one-frame flicker (planned `flash` chapters excluded) and seek determinism / frame count, in `reels qa`
 - [x] `qa/readcheck.py`: reading hold, blank frame 0, overlay edge clipping read from the insert's alpha (not browser text boxes; a template that clips inside its own box is not caught)
 - [x] `diskguard.py`: free-space guard (project drive and temp) before every insert render and `reels render`; `doctor` already warns on the repo drive (< 10 GB)

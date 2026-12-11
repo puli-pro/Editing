@@ -276,6 +276,16 @@ References in `refs/`:
 
 ## 7. Pending
 
+### Not yet done (connect at the exact time)
+1. **wyzowl sfx-kit into the presets.** All 320 sounds are installed and loadable (`sfx/wyzowl/`, `kit: wyzowl`) but NO
+   preset uses them. Connect when: (a) the creator has listened to a test reel with the kit, (b) Phase 18 (Sound) starts,
+   or (c) the creator says so. How: set `sfx: {kit: wyzowl, level_db: -4, auto: {insert_in: pop, card_in: whoosh.short,
+   punch_in: none}}` in one preset first (`editorial`), listen, rate with `reels techniques rate`, then the others;
+   decide `sfx.under_voice` by ear. Aliases for the old role names are in `plan/sfx_wyzowl.py`.
+2. **A full draft render on HyperFrames 0.10.34** (only one insert was rendered): do it with the first real clip of
+   the Phase 15/16 gate, or earlier if the creator asks.
+3. Phase 14.5 remainder: none; next is the Phase 15 go-ahead (Story Graph).
+
 ### Waiting on the user
 1. Feedback received (2026-12-10) and built as Phase 14. Next: the go-ahead to re-plan Video_2 with beats,
    `captions.display: hybrid`, natural zoom and the auto caption fixes, then a draft, then a new approval.
@@ -291,7 +301,7 @@ References in `refs/`:
 
 ### Roadmap, Phases 15-20 (planned 2026-12-10, nothing built; `docs/plan.md` Revision 7, `docs/phases.md`)
 Why: the pipeline matches cue words and windows of 4-6 s; it does not understand the script. Order = impact over cost.
-0. **Quick wins (branch `phase-14.5`; DONE: insert cache, framecheck, readcheck, free-space guard, wyzowl sfx-kit loader (installed, CC0, not yet in any preset); 344 tests pass; HyperFrames bump on branch `hyperframes-bump` (stills parity passed; one alpha insert render still to verify with the creator's OK before merging)):** insert cache (content hash incl. HyperFrames version); `wyzowl/sfx-kit` loader (CC0, ~67 MB: ask before
+0. **Quick wins (branch `phase-14.5`; DONE: insert cache, framecheck, readcheck, free-space guard, wyzowl sfx-kit loader (installed, CC0, not yet in any preset); 344 tests pass; HyperFrames 0.10.34, alpha render verified, merged into main):** insert cache (content hash incl. HyperFrames version); `wyzowl/sfx-kit` loader (CC0, ~67 MB: ask before
    download); HyperFrames upgrade 0.10.2 to the research's 0.10.31 in a branch with a parity check of the 23
    templates; `framecheck` and `readcheck` ports into `reels qa`; render free-space guard; reconcile the caption band
    (y 1340-1470) with the safe zone (y <= 1250) and confirm it on a real Reels upload.
