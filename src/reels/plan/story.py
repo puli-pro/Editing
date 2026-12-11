@@ -25,6 +25,11 @@ from pathlib import Path
 
 ROLES = ("hook", "claim", "step", "proof", "turn", "cta")
 NEEDS = ("face", "demo", "metric", "list", "contrast", "none")
+# What KIND of picture the idea wants, apart from any template name (Phase 16.7). Claude refines the draft's guess:
+#   face_only: emotion, a personal hook, a punchline (graphics would hurt intimacy)   structured_graphic: steps, numbers, a comparison, a UI
+#   real_world_broll: a tangible scene or object that is SAID (battery draining, a bank counter)   custom_diagram: a metaphor no template draws
+#   layout_shift: the speaker moves (split screen, cutout, reframe): Phase 17
+VISUAL_NEEDS = ("face_only", "structured_graphic", "real_world_broll", "custom_diagram", "layout_shift")
 HOOK_FORMULAS = ("curiosity_gap", "contrarian", "result_first", "callout", "loss_aversion", "mid_action")
 ENERGY = ("fast_hook", "build", "valley", "peak", "tight_ending", "loop_ending")
 MIN_NODE_S = 2.0
@@ -96,6 +101,7 @@ def draft(words: list, segments: list, overrides: dict | None = None, glossary: 
                           key=lambda w: -pros[w.id]["rel_db"])[:MAX_EMPHASIS]
         nodes.append({"id": f"n{k + 1:02d}", "role": role, "from_word": g[0].id, "to_word": g[-1].id,
                       "claim": " ".join(shown(w) for w in g), "emphasis": [w.id for w in stressed], "need": need,
+                      "visual_need": "structured_graphic" if need in ("demo", "metric", "list", "contrast") else "face_only",
                       "start": round(start, 2), "end": round(times[g[-1].id][1], 2)})
     return {"status": "draft", "total_s": round(sum(s.duration for s in segments), 1), "nodes": nodes}
 
@@ -135,6 +141,12 @@ def validate(story: dict, words: list, segments: list | None = None) -> list[str
         need = n.get("need")
         if need is not None and not isinstance(need, str):
             errs.append(f"{nid}: need must be text")
+        if n.get("visual_need") is not None and n["visual_need"] not in VISUAL_NEEDS:
+            errs.append(f"{nid}: visual_need {n['visual_need']!r} must be one of {', '.join(VISUAL_NEEDS)}")
+        if n.get("broll_query") is not None and not isinstance(n["broll_query"], str):
+            errs.append(f"{nid}: broll_query must be an English search phrase (stock sites do not search Telugu)")
+        if n.get("visual_need") in ("real_world_broll", "custom_diagram") and not n.get("visual_why"):
+            errs.append(f"{nid}: visual_need {n['visual_need']} needs a one-line `visual_why` (what is shown and why a template cannot)")
     ids = [n.get("id") for n in nodes]
     for i, n in enumerate(nodes):
         nid = n.get("id", "?")
@@ -170,9 +182,9 @@ def markdown(slug: str, story: dict) -> str:
              f"Status: **{story.get('status', 'draft')}**. {story.get('total_s', 0)} s of kept speech, "
              f"{len(story['nodes'])} ideas. Edit analysis/story.json (roles, claims, emphasis, need), set "
              f"`\"status\": \"reviewed\"`, then `reels story {slug} --check`.", "",
-             "| node | time | role | needs | emphasis | claim |", "|---|---|---|---|---|---|"]
+             "| node | time | role | needs | visual | emphasis | claim |", "|---|---|---|---|---|---|---|"]
     for n in story["nodes"]:
-        lines.append(f"| {n['id']} | {n.get('start', 0):.1f}-{n.get('end', 0):.1f} | {n['role']} | {n.get('need', '')} | "
+        lines.append(f"| {n['id']} | {n.get('start', 0):.1f}-{n.get('end', 0):.1f} | {n['role']} | {n.get('need', '')} | {n.get('visual_need', '-')} | "
                      f"{', '.join(n.get('emphasis') or []) or '-'} | {n.get('claim', '')[:70]} |")
     return "\n".join(lines) + "\n"
 

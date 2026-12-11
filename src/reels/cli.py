@@ -600,7 +600,8 @@ def _visuals(args: argparse.Namespace) -> int:
     picks = _json.loads(picks_path.read_text(encoding="utf-8")) if picks_path.exists() else {}
     doc = vz.plan(words, result.segments, overrides_map(plan), _glossary(project), story, assets,
                   prosody=load_prosody(project), emphasis=emphasis, plan_inserts=plan.get("inserts") or [],
-                  handle=(project.brief().get("handle") or None), picks=picks)
+                  handle=(project.brief().get("handle") or None), picks=picks,
+                  opts=project.brief().get("visuals") or {})
     res = vz.check(doc, assets, plan.get("inserts") or [], times, result.segments, emphasis)
     from reels.plan import caption_impact as ci
 

@@ -111,6 +111,15 @@ From `docs/creative-benchmark.md` (the creator's mock-up and a before/after reel
 - [ ] not built: Claude authoring a new template from a gap spec and registering it (the spec and the registry are ready); web search and download (approval flow); an imagery fetcher
 - Exit: a clip with no named templates gets pictures chosen from its content; a creator note in `visual_overrides.json` wins; gaps are listed with options
 
+### Phase 16.7: Picture sources, tiers and opt-ins (built 2026-12-12 on `phase-16.5`; from the creator's "autonomous asset resolution" review)
+Evaluated against what already exists; only the Good parts were taken (see `docs/asset-resolution-review.md`).
+- [x] story ideas carry `visual_need` (face_only, structured_graphic, real_world_broll, custom_diagram, layout_shift), a one-line `visual_why` (required for broll and diagram) and an English `broll_query` (stock sites do not search Telugu); the draft guesses, Claude refines; the validator checks it
+- [x] tiers in the Visual Plan, shown per idea: 1 drawn primitive or device, 2 library asset, 3 web stock, 4 generated insert, 5 the face or a layout shift; broll first tries the library, then becomes a request
+- [x] requests, not downloads: `requests` in `visuals.json` and a section in `visuals.md` (queries, licences, status: needs your approval, or allowed by the brief); an idea with no English query is flagged
+- [x] `brief.yaml` `visuals:` block: `allow_web_media`, `allow_generated_inserts` (both false by default: standing approval is the creator's to give), `max_external_per_60s` (default 3, web plus generated together), `must_include` (warns when unused), `avoid`
+- [ ] not built: the Pexels/Pixabay fetcher (needs API keys in `.env`, the creator's OK, licence logging, a vertical crop, `look.json` grade, framecheck/readcheck/face safety before placement); `projects/<slug>/generated_inserts/` authoring through `insert-builder` and `reels insert promote`; both only after the creator approves the design
+- Exit: a story with a broll idea and no library clip produces a tier-3 request and keeps the face; a library clip beats the request; the external budget caps requests
+
 ### Phase 17: Compositor
 - [ ] `layout_mode` in schema and `render/graph.py`; stills for each mode; face rule holds in every mode
 - [ ] caption zone routing; typed transitions with frame-snapped junctions

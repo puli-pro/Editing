@@ -359,9 +359,60 @@ def _discover(items: list[dict], needs: dict, toks_of: dict, nodes: dict, pros: 
                 break
 
 
+def _requests(items: list[dict], nodes: dict, opts: dict, total: float, toks_of: dict) -> list[dict]:
+    """Ideas the story says need real-world footage or a bespoke diagram that nothing local serves (Phase 16.7).
+    The picture stays the face (tier 5) until the source is approved or fetched; each request says where it would come
+    from. Web media and generated inserts together are capped per minute so the reel never becomes a slideshow."""
+    from reels.plan import sources as SRC
+
+    avoid = {str(a).lower() for a in opts.get("avoid") or []}
+    cap = max(1, round(float(opts.get("max_external_per_60s", 3)) * total / 60.0))
+    out: list[dict] = []
+    for it in items:
+        n = nodes.get(it["node"]) or {}
+        want = n.get("visual_need")
+        if want not in ("real_world_broll", "custom_diagram", "layout_shift") or it["choice"]["type"] != "face":
+            continue
+        if it["role"] in ("hook", "cta") and want != "layout_shift":
+            continue
+        if want == "layout_shift":
+            out.append({"node": it["node"], "tier": 5, "kind": "layout_shift", "status": "Phase 17 compositor",
+                        "why": n.get("visual_why", "the speaker's position or framing should change here")})
+            continue
+        words = [t for _, t, _ in toks_of.get(it["node"], [])]
+        if want == "real_world_broll":
+            q = SRC.queries(re.findall(r"[a-z]{3,}", str(n.get("broll_query", "")).lower()) or words)
+            if "stock" in avoid or "web_media" in avoid:
+                continue
+            req = {"node": it["node"], "tier": 3, "kind": "stock_media", "queries": q, "licences": list(SRC.OPEN_LICENCES),
+                   "status": "allowed by brief (fetch, log the licence, run QA)" if opts.get("allow_web_media") else "needs your approval",
+                   "why": n.get("visual_why", "")}
+            if not q:
+                req["status"] = "no English query: Claude must add `broll_query` to this story idea (stock sites do not search Telugu)"
+        else:
+            if "generated" in avoid:
+                continue
+            req = {"node": it["node"], "tier": 4, "kind": "generated_insert", "where": "projects/<slug>/generated_inserts/",
+                   "status": "allowed by brief (insert-builder authors it, QA gates it)" if opts.get("allow_generated_inserts") else "needs your approval",
+                   "why": n.get("visual_why", "")}
+        external = sum(1 for r in out if r["tier"] in (3, 4))
+        if external >= cap:
+            req["status"] = f"dropped: external budget ({cap} per {total:.0f} s)"
+        out.append(req)
+        it["reason"] = (f"{want.replace('_', ' ')}: {req['kind'].replace('_', ' ')} requested ({req['status']}); "
+                        "the face holds this idea meanwhile (tier 5)")
+    return out
+
+
+def _tier(it: dict) -> int:
+    c = it["choice"]
+    return 1 if c["type"] == "primitive" else 2 if c["type"] == "asset" else 5
+
+
 def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, story: dict,
          assets: list[Asset] | None = None, prosody: dict | None = None, emphasis: list[str] | None = None,
-         plan_inserts: list[dict] | None = None, handle: str | None = None, picks: dict | None = None) -> dict:
+         plan_inserts: list[dict] | None = None, handle: str | None = None, picks: dict | None = None,
+         opts: dict | None = None) -> dict:
     """The visual plan: {total_s, target, items: [...], confirm: [...], coverage}.
     `segments` are the plan's resolved segments: their punch-ins, the caption `emphasis` words and the plan's kinetic
     inserts are fixed moments the planner works AROUND (a graphic never enters within FOCAL_WINDOW_S of one)."""
@@ -439,7 +490,9 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
                 if not open_q:
                     conf_by[prim] = []
         asset_hit = None
-        hits = match(assets, set(cues) | {t for _, t, _ in toks}, need_s=end - start) if intent in ("process", "none", "lookup") else []
+        want = n.get("visual_need")
+        words_q = set(cues) | {t for _, t, _ in toks} | set(re.findall(r"[a-z]{3,}", str(n.get("broll_query", "")).lower()))
+        hits = match(assets, words_q, need_s=end - start) if (intent in ("process", "none", "lookup") or want == "real_world_broll") else []
         if hits:
             asset_hit = hits[0][0]
         score = cands[0]["score"] if cands and cands[0]["primitive"] in chain[:1] else (1.0 if chain else 0.0)
@@ -500,7 +553,15 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
     graphics = [i for i in items if i["choice"]["type"] != "face"]
     lo, hi = B.target_beats(total)
     persistent = _series_title(items, toks_of)
-    return {"needs": needs, "gaps": gaps, "persistent": persistent, "slug": story.get("slug"), "story_status": story.get("status", "draft"), "total_s": total, "target": [lo, hi],
+    requests = _requests(items, node_by, opts or {}, total, toks_of)
+    for it in items:
+        it["tier"] = _tier(it)
+    warnings = []
+    used = {i["choice"].get("asset") for i in items}
+    for aid in (opts or {}).get("must_include") or []:
+        if aid not in used:
+            warnings.append(f"must_include {aid}: no idea matched its tags, so it was not placed (add tags or name the idea in visual_overrides.json)")
+    return {"requests": requests, "warnings": warnings, "needs": needs, "gaps": gaps, "persistent": persistent, "slug": story.get("slug"), "story_status": story.get("status", "draft"), "total_s": total, "target": [lo, hi],
             "items": items, "confirm": confirm, "count": len(graphics), "under_target": len(graphics) < lo,
             "coverage": coverage(items)}
 
@@ -735,11 +796,12 @@ def markdown(slug: str, doc: dict, res: dict | None = None) -> str:
              "Review, fill the `?` fields, then add the chosen items to edit_plan.json `inserts`. Assets need the lower_stage layout (Phase 17).", ""]
     if doc.get("story_status") == "draft":
         lines += ["> The story is still a draft: review `analysis/story.json` first, the pictures follow its roles.", ""]
-    lines += ["| idea | time | role | intent | picture | layout |", "|---|---|---|---|---|---|"]
+    lines += ["Tiers: 1 drawn primitive or device, 2 library asset, 3 web stock (opt-in), 4 generated insert (opt-in), 5 the face or a layout shift.", "",
+              "| idea | time | role | intent | picture | tier | layout |", "|---|---|---|---|---|---|---|"]
     for i in doc["items"]:
         c = i["choice"]
         pic = c.get("name") or c.get("asset") or "face"
-        lines.append(f"| {i['node']} | {i['start']:.1f}-{i['end']:.1f} | {i['role']} | {i['intent']} | {pic} | {i['layout_mode']} |")
+        lines.append(f"| {i['node']} | {i['start']:.1f}-{i['end']:.1f} | {i['role']} | {i['intent']} | {pic} | {i.get('tier', '')} | {i['layout_mode']} |")
     lines.append("")
     for i in doc["items"]:
         c = i["choice"]
@@ -759,6 +821,14 @@ def markdown(slug: str, doc: dict, res: dict | None = None) -> str:
         lines.append("")
     if doc["confirm"]:
         lines += ["## Needs confirmation", ""] + [f"- {c}" for c in doc["confirm"]] + [""]
+    if doc.get("requests"):
+        lines += ["## Pictures requested from outside the repo (nothing is downloaded or generated by the plan itself)", ""]
+        for r in doc["requests"]:
+            extra = f" queries: {', '.join(r['queries'])}." if r.get("queries") else ""
+            lines.append(f"- {r['node']}: tier {r['tier']} {r['kind'].replace('_', ' ')}: {r['status']}.{extra} {r.get('why', '')}")
+        lines.append("")
+    for w in doc.get("warnings") or []:
+        lines.append(f"- warning: {w}")
     disc = [i for i in doc["items"] if i.get("discovered") and i["choice"]["type"] != "face"]
     if disc:
         lines += ["## Discovered from the content (no template was named)", ""]

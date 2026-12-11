@@ -35,7 +35,7 @@ flowchart TD
         visuals("reels visuals<br/>Visual Plan + pre-compose check<br/>+ caption impact + persistent title"):::code
         needs("needs detection<br/>static stretch · topic shift · stress ·<br/>numbers · contrast · steps · state"):::code
         caps[("library/capabilities.yaml<br/>what we can show, per need")]:::file
-        ladder("sources ladder<br/>library → drawn primitive →<br/>web (your OK) → new template"):::code
+        ladder("sources ladder, tiers 1-5<br/>drawn primitive → library →<br/>web stock (opt-in) → generated (opt-in) → face"):::code
         gaps("analysis/capability_gaps.md"):::file
         overrides[/"visual_overrides.json<br/>your manual picks (optional)"/]:::file
         assets[("assets/<br/>sidecar + licence")]:::file
@@ -500,6 +500,7 @@ flowchart LR
 | What the viewer sees per idea | `plan/beats.py` → `analysis/beats.md` | 6-10 beats per 45-60 s, one focal graphic at a time |
 | Beat primitives | `render/beats_html.py` + `hyperframes/templates/{flow-diagram,search-pill,comparison-strike,stat-split}` | layout only; surface `glass_dark` / `clean_light` / `minimal_card` |
 | Visual Plan (Phase 16) | `plan/visuals.py` → `analysis/visuals.md` | intent per story idea → primitive or asset with fallbacks; the planner places each graphic's entry clear of the plan's punch-ins, caption pops and kinetic titles (0.5 s), then the pre-compose check verifies (slideshow risk, focal pile-up, assets). Phase 16.5 adds state toggles, level meter, waveform (from prosody), counter stack, recap pills, follow pill and device screen, a persistent series title, and `plan/caption_impact.py` (the words to pick out: colour, size, serif; written to `captions`) |
+| Picture sources and tiers (Phase 16.7) | story `visual_need` / `visual_why` / `broll_query`; `plan/visuals.py` `_requests`; `brief.yaml` `visuals:` | Every idea is placed on a tier (1 primitive, 2 library, 3 web stock, 4 generated, 5 face). Tiers 3-4 are opt-in per brief, requested not fetched, English queries only, capped per minute together; the face holds the idea until a source is approved |
 | Creative auto-discovery (Phase 16.6) | `plan/needs.py`, `library/capabilities.yaml` + `plan/capabilities.py`, `plan/autofill.py`, `plan/sources.py`, `plan/visuals_apply.py`; `projects/<slug>/visual_overrides.json` | The planner decides what each idea needs from the content (a long face stretch, a topic shift, stress, numbers, contrast, steps, state changes; vocabulary is supporting evidence, not the trigger), matches the need to a capability the registry lists (never an unlisted picture type), fills slots from the transcript (`auto_filled`, listed for veto), and records a gap with a sources ladder when nothing serves it. `--apply` writes `source: auto` entries into the plan; hand-written entries and `visual_overrides.json` always win; nothing downloads or renders without the creator's OK |
 | Phase 16 primitives | `render/primitives_html.py` + `hyperframes/templates/{annotation,timeline,chart-story,before-after,definition-card,notification}` | same contract as the beat primitives; word-timed, surface from the footage |
 | Asset library | `plan/assets.py`, `assets/`, `projects/<slug>/assets/` | sidecar + licence row; placement is the Phase 17 compositor |
