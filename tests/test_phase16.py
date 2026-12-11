@@ -224,5 +224,18 @@ class VisualPlanTests(unittest.TestCase):
         self.assertIsNone(V.data_for("timeline", [], [("w_1", "x", "x")], ["x"])[0])
 
 
+class LockLineEndingTests(unittest.TestCase):
+    def test_crlf_checkout_is_not_a_changed_asset(self):
+        from reels.lockfile import _read_stable, _sha
+        with tempfile.TemporaryDirectory() as d:
+            a, b, c = Path(d) / "a.json", Path(d) / "b.json", Path(d) / "c.wav"
+            a.write_bytes(b'{"x":\n1}\n')
+            b.write_bytes(b'{"x":\r\n1}\r\n')
+            c.write_bytes(b"RIFF\r\n")
+            self.assertEqual(_sha(a), _sha(b))
+            self.assertEqual(len(_read_stable(a)), len(_read_stable(b)))
+            self.assertEqual(_read_stable(c), b"RIFF\r\n")                 # binary files are never touched
+
+
 if __name__ == "__main__":
     unittest.main()

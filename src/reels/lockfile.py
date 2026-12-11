@@ -35,7 +35,19 @@ def _cmd(argv: list[str]) -> str:
         return ""
 
 
+TEXT_SUFFIXES = {".json", ".csv", ".yaml", ".yml", ".md", ".txt", ".html", ".css", ".py"}
+
+
+def _read_stable(path: Path) -> bytes:
+    """File bytes with CRLF folded to LF for text files: git (autocrlf) rewrites line endings per checkout, which
+    must not look like a changed asset."""
+    data = path.read_bytes()
+    return data.replace(b"\r\n", b"\n") if path.suffix.lower() in TEXT_SUFFIXES else data
+
+
 def _sha(path: Path) -> str:
+    if path.suffix.lower() in TEXT_SUFFIXES:
+        return hashlib.sha256(_read_stable(path)).hexdigest()
     h = hashlib.sha256()
     with path.open("rb") as f:
         while block := f.read(1 << 22):
@@ -72,7 +84,7 @@ def current(repo: Path | None = None, hash_big: bool = True) -> dict:
     for pattern in ASSET_GLOBS:
         for p in sorted(repo.glob(pattern)):
             rel = p.relative_to(repo).as_posix()
-            size = p.stat().st_size
+            size = len(_read_stable(p)) if p.suffix.lower() in TEXT_SUFFIXES else p.stat().st_size
             assets[rel] = {"bytes": size, "sha256": _sha(p) if hash_big or size < BIG else None}
     return {
         "tools": {
