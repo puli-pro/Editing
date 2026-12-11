@@ -322,5 +322,24 @@ class BuildInsertCacheTests(unittest.TestCase):
         self.assertEqual(self.renders, 2)
 
 
+class HyperframesEnvTests(unittest.TestCase):
+    def test_opt_outs_are_set_and_secrets_are_dropped(self):
+        from reels.render.insert import OPT_OUTS, hyperframes_env
+
+        env = hyperframes_env({"PATH": "p", "SystemRoot": "r", "GEMINI_API_KEY": "x", "HF_TOKEN": "y", "MY_SECRET": "z",
+                               "OPENAI_APIKEY": "q", "AWS_CREDENTIALS": "c", "KEYBOARD_LAYOUT": "us"})
+        self.assertEqual({k for k in env if k not in OPT_OUTS}, {"PATH", "SystemRoot", "KEYBOARD_LAYOUT"})
+        for name in ("HYPERFRAMES_NO_TELEMETRY", "DO_NOT_TRACK", "HYPERFRAMES_NO_UPDATE_CHECK",
+                     "HYPERFRAMES_NO_AUTO_INSTALL", "HYPERFRAMES_SKIP_SKILLS"):
+            self.assertEqual(env[name], "1")
+
+    def test_pin_matches_the_lockfile(self):
+        repo = Path(__file__).resolve().parents[1] / "hyperframes"
+        pin = json.loads((repo / "package.json").read_text(encoding="utf-8"))["dependencies"]["hyperframes"]
+        lock = json.loads((repo / "package-lock.json").read_text(encoding="utf-8"))
+        self.assertRegex(pin, r"^\d+\.\d+\.\d+$")                       # exact, never a range
+        self.assertEqual(lock["packages"]["node_modules/hyperframes"]["version"], pin)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -3,8 +3,8 @@ tools:
   ffmpeg: 9.1-full_build-www.gyan.dev
   node: v22.23.5
   hyperframes:
-    version: 0.10.2
-    integrity: sha512-2lJQUlUIOaP02g4ffo2pzkb8zUdYzHiy/fQyNzMRW+fsWDRheRF5U6Syk+8PvvZFTJvZV7vhSxvJKzQxUMMjjA==
+    version: 0.10.34
+    integrity: sha512-/Ue2PKEkkNrIaWat9i33v+Chly5T4vMbn/QP0RchyULkg/QDVjpXUOfBsuyPJilJAkOO3FcUsnC7r1d0tccK4A==
   earshot:
     version: 1.0.0
     commit: 7a7f7c5c70d4a763a1eca4b3666af7c77e313f97

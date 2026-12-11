@@ -9,7 +9,7 @@ tool, skill, plugin or MCP server, and add a row.
 | faster-whisper, CTranslate2 | `uv.lock` | ingest, QA drift | first run downloads `large-v3-turbo` from Hugging Face | MIT | OK |
 | IndicWhisper medium (CT2) | `models/ct2/` (converted locally); sha256 in `tools.lock.yaml` | Telugu ingest | none at run time | MIT | OK |
 | MediaPipe | `uv.lock` | face detection, matte fallback | `ingest/faces.py` fetches its two model files from storage.googleapis.com once | Apache-2.0 | OK |
-| HyperFrames 0.10.2 | `hyperframes/package-lock.json` (exact version + integrity hash) | `reels insert`, `reels cover` | **sends usage telemetry to PostHog (us.i.posthog.com) by default**; also has HeyGen login/billing commands we never call | Apache-2.0 | **Fixed:** every call sets `HYPERFRAMES_NO_TELEMETRY=1` and `DO_NOT_TRACK=1` (its documented opt-outs); templates are CSS-only, so no GSAP/CDN fetch at render time |
+| HyperFrames 0.10.34 | `hyperframes/package-lock.json` (exact version + integrity hash) | `reels insert`, `reels cover` | **sends usage telemetry to PostHog (us.i.posthog.com) by default**; also has HeyGen login/billing commands we never call | Apache-2.0 | **Fixed:** every call (`render/insert.py` `hyperframes_env`) sets `HYPERFRAMES_NO_TELEMETRY=1`, `DO_NOT_TRACK=1`, `HYPERFRAMES_NO_UPDATE_CHECK=1`, `HYPERFRAMES_NO_AUTO_INSTALL=1` and `HYPERFRAMES_SKIP_SKILLS=1`, and drops every environment variable named like a key, token, secret, password or credential (0.10.34 can schedule a background install of a newer version, check for skills updates and read a `.env` in its working folder; ours has none there); templates are CSS-only, so no GSAP/CDN fetch at render time |
 | Chrome headless shell 158 | `npx hyperframes browser ensure` → `~/.cache/hyperframes` (284 MB) | HyperFrames renders | none beyond the one download | Chromium BSD-style | OK |
 | Earshot 1.0.0 | uv tool from git, **commit 7a7f7c5c70d4a763a1eca4b3666af7c77e313f97** (pin it on reinstall, see `sfx/README.md`) | one-off `kit render` | none for `kit` (the optional `listen` models are never installed) | MIT; outputs free for any use | OK |
 | onnxruntime-gpu 1.23.2 + CUDA/cuDNN wheels | `WORKER_DEPS` in `cutout/setup.py`; isolated `uv run --isolated` env | Phase 7 matte worker only | wheels from PyPI on first use | MIT (NVIDIA libs under NVIDIA terms, local use) | OK; never shares an environment or process with faster-whisper |
@@ -32,6 +32,16 @@ prints it; Claude never reads it (deny rule). No token is needed by any step tha
 ## Drift
 `reels lock` records versions and hashes; `reels doctor` warns on any drift (`tool lock`). `reels golden check`
 proves a reel's cuts, captions, graph, inserts and sound are unchanged after code or skill changes.
+
+## Re-check 2026-12-11 (Phase 14.5: HyperFrames 0.10.2 to 0.10.34, wyzowl/sfx-kit)
+HyperFrames 0.10.34 (Apache-2.0) is pinned exactly in `hyperframes/package-lock.json`; `npm install` changed that one
+package (the only install script in the tree is still esbuild's). New in it and handled: usage telemetry plus an update
+check that can schedule a background install, a skills update check, and a `.env` read from its working folder
+(`inserts/<id>/`, which has none; it reads nothing above it). All five opt-outs are set and secrets are scrubbed from
+the child environment (tests in `tests/test_phase145.py`). `browser path` now reports the system Chrome 158 (the cached
+headless shell 158.0.8127.88 is also present); the 23 templates render pixel-identically as stills (max difference 5 of
+255). wyzowl/sfx-kit is CC0; every WAV is checked against the catalogue's sha256 at install and the catalogue is pinned
+in `tools.lock.yaml`.
 
 ## Re-check 2026-12-10 (Phases 9-13b)
 No new third-party components: the device and kinetic templates, technique library, recipes, relations, blueprint

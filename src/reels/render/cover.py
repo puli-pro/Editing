@@ -192,7 +192,9 @@ def make_cover(slug: str, text: str, emph: str | None = None, log=print) -> Path
         for key, v in values.items():
             page = page.replace("{{" + key + "}}", v)
         (work / "index.html").write_text(page, encoding="utf-8")
-        env = {**os.environ, "HYPERFRAMES_NO_TELEMETRY": "1", "DO_NOT_TRACK": "1"}
+        from reels.render.insert import hyperframes_env
+
+        env = hyperframes_env()
         proc = subprocess.run([str(bin_path), "render", "--format", "png-sequence", "--fps", "10", "--output", "frames"],
                               cwd=work, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
         pngs = sorted((work / "frames").glob("*.png"))

@@ -62,7 +62,7 @@ asset, a new dependency or an upgrade is asked first; a ported file carries its 
 
 ### Phase 14.5: quick wins
 - [x] `sfx/wyzowl/` loader (`plan/sfx_wyzowl.py`, `reels setup --sfx-kit`): `sync.at` placement, all 320 sounds as roles plus our old names as aliases, `under_voiceover_db` opt-in (`sfx.under_voice`); sha256-verified install; `LICENSES.csv` row; `reels lock` entry. No preset uses it yet (needs a listening test)
-- [ ] HyperFrames bump in a branch; all 23 templates still render as stills identically (or the diff is explained)
+- [x] HyperFrames 0.10.2 to 0.10.34 on branch `hyperframes-bump`: 23 templates x 3 stills identical (max diff 5/255; baseline noise up to 21 on ui-steps); five opt-outs + scrubbed env (`hyperframes_env`); NOT yet checked: one real `render --format mov` (alpha) on an insert, which needs your OK to run (no video renders in development)
 - [x] `qa/framecheck.py`: one-frame flicker (planned `flash` chapters excluded) and seek determinism / frame count, in `reels qa`
 - [x] `qa/readcheck.py`: reading hold, blank frame 0, overlay edge clipping read from the insert's alpha (not browser text boxes; a template that clips inside its own box is not caught)
 - [x] `diskguard.py`: free-space guard (project drive and temp) before every insert render and `reels render`; `doctor` already warns on the repo drive (< 10 GB)

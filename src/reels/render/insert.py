@@ -37,6 +37,20 @@ MIN_FREE_GB = 2.0             # an insert render needs room for Chrome frames an
 TAIL_S = 0.25                 # the leave animation finishes just after the last word
 
 
+# HyperFrames 0.10.x phones home unless told not to: usage telemetry (PostHog), a registry update check that can
+# schedule a background install of a newer version (breaking our pin), and a skills update check. Every call sets
+# all of its documented opt-outs, and secrets in our environment (reels loads .env into it) never reach the child.
+OPT_OUTS = {"HYPERFRAMES_NO_TELEMETRY": "1", "DO_NOT_TRACK": "1", "HYPERFRAMES_NO_UPDATE_CHECK": "1",
+            "HYPERFRAMES_NO_AUTO_INSTALL": "1", "HYPERFRAMES_SKIP_SKILLS": "1"}
+_SECRET_NAME = re.compile(r"(^|_)(KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIALS?)(_|$)|APIKEY", re.IGNORECASE)
+
+
+def hyperframes_env(base: dict | None = None) -> dict:
+    """Environment for a HyperFrames child process: ours minus anything that looks like a secret, plus the opt-outs."""
+    env = {k: v for k, v in (os.environ if base is None else base).items() if not _SECRET_NAME.search(k)}
+    return {**env, **OPT_OUTS}
+
+
 def hyperframes_bin(repo: Path) -> Path:
     name = "hyperframes.cmd" if sys.platform == "win32" else "hyperframes"
     path = repo / "hyperframes" / "node_modules" / ".bin" / name
@@ -285,9 +299,7 @@ def build_insert(slug: str, insert_id: str, template: str | None = None, text: s
 
             build_clip(clip_spec["source"], clip_spec["win"], work / "pip.mp4")
         log(f"insert {insert_id}: {template}, {total:g} s, rendering with HyperFrames")
-        # HyperFrames sends usage telemetry to PostHog unless opted out (found in the Phase 8 security review);
-        # renders here are local and private, so both documented opt-outs are always set.
-        env = {**os.environ, "HYPERFRAMES_NO_TELEMETRY": "1", "DO_NOT_TRACK": "1"}
+        env = hyperframes_env()        # opt-outs and no secrets: see OPT_OUTS above
         proc = subprocess.run([str(bin_path), "render", "--format", ext, "--fps", str(FPS), "--output", str(out)],
                               cwd=work, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
         if proc.returncode != 0 or not out.exists():

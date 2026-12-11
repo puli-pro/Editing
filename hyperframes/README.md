@@ -1,7 +1,7 @@
 # hyperframes
 
-Animated graphics for reels, rendered offline by HyperFrames 0.10.2 (pinned in `package-lock.json`; telemetry
-opt-outs always set) as transparent ProRes overlays or opaque full-frame cards, then composited by FFmpeg.
+Animated graphics for reels, rendered offline by HyperFrames 0.10.34 (pinned in `package-lock.json`; telemetry,
+update-check and auto-install opt-outs always set, secrets scrubbed from its environment) as transparent ProRes overlays or opaque full-frame cards, then composited by FFmpeg.
 
 `templates/<name>/` holds `index.html` (pure CSS animation, theme tokens from `reels look`) and `template.json`
 (`size`, `mode`: overlay | card | behind | cover, `builder`, `zone`, `scale`, `dock_y`). 23 templates:
