@@ -592,7 +592,9 @@ def _visuals(args: argparse.Namespace) -> int:
     story = {**story, "slug": args.slug}
     assets = load_assets(project)
     doc = vz.plan(words, result.segments, overrides_map(plan), _glossary(project), story, assets)
-    res = vz.check(doc, assets, plan.get("inserts") or [], output_times(result.segments, words))
+    times = output_times(result.segments, words)
+    res = vz.check(doc, assets, plan.get("inserts") or [], times, result.segments,
+                   (plan.get("captions") or {}).get("emphasis") or [])
     md = vz.markdown(args.slug, doc, res)
     (project.analysis / "visuals.md").write_text(md, encoding="utf-8")
     (project.analysis / "visuals.json").write_text(_json.dumps({**doc, "check": res}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

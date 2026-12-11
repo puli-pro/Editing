@@ -224,6 +224,131 @@ class VisualPlanTests(unittest.TestCase):
         self.assertIsNone(V.data_for("timeline", [], [("w_1", "x", "x")], ["x"])[0])
 
 
+STORY_SENT = ["we were living on the station for several months", "the winner was the smoked turkey this year",
+              "everyone gathered around the table together", "nobody wanted to leave the evening early",
+              "somebody carved the turkey perfectly", "thanks for inviting us into your home"]
+
+
+class ExitCriteriaTests(unittest.TestCase):
+    """Phase 16 exit: different families for a tutorial and a story; no primitive twice in a row; slideshow caught."""
+
+    def doc(self, sentences, stress_last=False):
+        w = narrate(sentences)
+        segs = [Resolved("a", "a.mp4", w[0].start, w[-1].end, 1.0, None, [x.id for x in w], "", "", 0)]
+        pros = None
+        if stress_last:
+            ends = {x.id for x, nxt in zip(w, w[1:] + [None]) if nxt is None or nxt.start - x.end > 0.4}
+            pros = {"words": [{"id": x.id, "stress": x.id in ends, "rel_db": 6.0} for x in w]}
+        story = S.draft(w, segs, prosody=pros)
+        return V.plan(w, segs, {}, (), story), w, segs
+
+    def test_tutorial_and_story_get_different_families(self):
+        tut, _, _ = self.doc(SENT)
+        nar, _, _ = self.doc(STORY_SENT, stress_last=True)
+        ft, fn = set(tut["coverage"]["family_names"]), set(nar["coverage"]["family_names"])
+        self.assertTrue(ft & {"ui_mockup", "code_or_search_pill", "flow_diagram", "comparison_strike", "stat_split_card"})
+        self.assertFalse(fn & {"ui_mockup", "code_or_search_pill", "flow_diagram"})
+        self.assertNotEqual(ft, fn)
+
+    def test_no_primitive_twice_in_a_row_ever(self):
+        for sents in (SENT, STORY_SENT, SENT * 2):
+            doc, _, _ = self.doc(sents, stress_last=True)
+            names = [V._name(i) for i in doc["items"]]
+            self.assertFalse(any(a and a == b for a, b in zip(names, names[1:])), names)
+            self.assertFalse(any("twice in a row" in w for w in V.check(doc)["warnings"]))
+
+    def test_repeat_without_alternative_goes_back_to_the_face(self):
+        mk = lambda k: {"node": f"n{k}", "role": "step", "intent": "lookup", "start": k * 4.0, "end": k * 4.0 + 4.0, "score": 1.0 + k,
+                        "choice": {"type": "primitive", "name": "code_or_search_pill", "template": "search-pill", "data": {}},
+                        "chain": ["code_or_search_pill"], "layout_mode": "full_bleed", "_data": {}, "_conf": {}}
+        items = [mk(1), mk(2)]
+        V._restrain(items, 30.0)
+        self.assertEqual([i["choice"]["type"] for i in items], ["primitive", "face"])
+        self.assertIn("repeat", items[1]["reason"])
+
+    def test_planted_slideshow_is_caught_from_a_real_plan(self):
+        doc, _, _ = self.doc(SENT * 2)
+        for it in doc["items"]:                      # plant it: one family, long holds, nothing else
+            it["choice"] = {"type": "primitive", "name": "ui_mockup", "template": "ui-steps", "data": {}}
+            it["end"] = it["start"] + 8.0
+        doc["coverage"] = V.coverage(doc["items"])
+        res = V.check(doc)
+        self.assertEqual(res["level"], "high")
+
+    def test_count_up_from_one_number(self):
+        toks = [("w_1", "save", "save"), ("w_2", "50", "50"), ("w_3", "rupees", "rupees"), ("w_4", "today", "today")]
+        d, conf = V.data_for("count_up", [], toks, [])
+        self.assertEqual((d["effect"], d["to"], d["at"], d["label"]), ("number-count-up", 50, "w_2", "rupees today"))
+        self.assertEqual(conf, [])
+        d, conf = V.data_for("count_up", [], [("w_1", "40%", "x")], [])
+        self.assertEqual((d["to"], d["suffix"]), (40, "%"))
+        self.assertTrue(conf)                                              # no label: ask what it measures
+        self.assertIsNone(V.data_for("count_up", [], [("w_1", "10", ""), ("w_2", "20", "")], [])[0])   # two numbers: split card
+        built = BUILDERS["kinetic-text"](d, make_resolver({"w_1": 0.4}, 3.0), 3.0, TOKENS)
+        self.assertIn("kt-count", built["DEVICE_CSS"])
+
+    def test_one_number_clip_plans_a_count_up(self):
+        doc, _, _ = self.doc(["this trick saves you money", "you get 50 off today", "share this with a friend"])
+        self.assertIn("count_up", doc["coverage"]["family_names"])
+
+    def test_edge_cases(self):
+        empty = V.plan([], [], {}, (), {"nodes": []})
+        self.assertEqual((empty["count"], empty["items"]), (0, []))
+        self.assertEqual(V.check(empty)["errors"], [])
+        one, _, _ = self.doc(["hello there"])
+        self.assertEqual(one["items"][0]["choice"]["type"], "face")
+        self.assertEqual(V.check(one)["level"], "low")
+        self.assertEqual(V._ats({"a": [{"at": "w_1"}, {"b": {"at": "w_2"}}]}), ["w_1", "w_2"])
+
+
+class FocalFromPlanTests(unittest.TestCase):
+    def seg(self, k, dur, zoom, transition="ease"):
+        return Resolved(f"s{k}", "a.mp4", 0.0, dur, zoom, None, [], "", "", int(dur * 30), None, False, transition)
+
+    def doc(self, start):
+        it = {"node": "n1", "role": "step", "intent": "process", "start": start, "end": start + 4.0,
+              "choice": {"type": "primitive", "name": "flow_diagram", "template": "flow-diagram", "data": {"at": "w_1", "b": {"at": "w_2"}}},
+              "chain": ["flow_diagram"], "layout_mode": "full_bleed", "zoom": "1.00"}
+        return {"items": [it], "coverage": V.coverage([it])}
+
+    def test_real_punch_in_collides_with_a_graphic(self):
+        segs = [self.seg(0, 5.0, 1.0), self.seg(1, 5.0, 1.2)]            # a clean punch-in at 5.0 s
+        res = V.check(self.doc(5.1), None, None, {}, segs, [])
+        self.assertTrue(any("punch and graphic" in w or "graphic and punch" in w for w in res["warnings"]))
+        res = V.check(self.doc(7.0), None, None, {}, segs, [])
+        self.assertFalse(any("pile-up" in w for w in res["warnings"]))
+
+    def test_slow_push_and_flash_are_not_punches(self):
+        segs = [self.seg(0, 5.0, 1.0), self.seg(1, 5.0, 1.10), self.seg(2, 5.0, 1.3, "flash")]
+        kinds = [e["kind"] for e in V.focal_events([], None, None, segs, [])]
+        self.assertEqual(kinds, [])
+
+    def test_caption_pop_collides_with_a_graphic(self):
+        res = V.check(self.doc(5.0), None, None, {"w_9": (5.2, 5.5)}, None, ["w_9"])
+        self.assertTrue(any("caption_pop" in w for w in res["warnings"]))
+        res = V.check(self.doc(5.0), None, None, {"w_9": (5.2, 5.5)}, None, ["w_missing"])
+        self.assertFalse(any("pile-up" in w for w in res["warnings"]))
+
+
+class RealMediaAssetTests(unittest.TestCase):
+    def test_measured_duration_and_unreadable_file(self):
+        import subprocess
+        from reels.ff import tool
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            mp4 = root / "rec.mp4"
+            subprocess.run([tool("ffmpeg"), "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=160x90:d=2:r=10", "-f", "lavfi", "-i", "anullsrc=d=2", "-shortest", "-pix_fmt", "yuv420p", str(mp4)], check=True)
+            mp4.with_suffix(".json").write_text(json.dumps({"kind": "screen_recording", "tags": ["settings"], "licence": "own"}), encoding="utf-8")
+            (root / "broken.mp4").write_bytes(b"not a video")
+            (root / "broken.json").write_text(json.dumps({"kind": "broll", "tags": ["x"], "licence": "own"}), encoding="utf-8")
+            a, b = A._scan(root, "project", None, A._measure)
+            bad, good = (a, b) if a.path.name == "broken.mp4" else (b, a)
+            self.assertAlmostEqual(good.duration_s, 2.0, places=0)
+            self.assertEqual(good.size, (160, 90))
+            self.assertEqual(good.problems, [])
+            self.assertTrue(any("ffprobe" in p for p in bad.problems))
+
+
 class LockLineEndingTests(unittest.TestCase):
     def test_crlf_checkout_is_not_a_changed_asset(self):
         from reels.lockfile import _read_stable, _sha

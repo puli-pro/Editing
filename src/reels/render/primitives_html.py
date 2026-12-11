@@ -211,7 +211,7 @@ def definition_card(data: dict, at: Resolver, total: float, theme: dict) -> dict
 
 PRIMITIVE_BUILDERS = {"annotation": annotation, "timeline": timeline, "chart-story": chart_story,
                       "before-after": before_after, "definition-card": definition_card}
-NEW_PRIMITIVES = {"kinetic_text": "kinetic-text", "annotation": "annotation", "timeline": "timeline", "chart_story": "chart-story",
+NEW_PRIMITIVES = {"kinetic_text": "kinetic-text", "count_up": "kinetic-text", "annotation": "annotation", "timeline": "timeline", "chart_story": "chart-story",
                   "before_after_wipe": "before-after", "definition_card": "definition-card"}
 SIZES = {"annotation": [700, 360], "timeline": [900, 300], "chart-story": [900, 340], "before-after": [900, 300],
          "definition-card": [860, 320]}

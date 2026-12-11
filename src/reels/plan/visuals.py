@@ -30,7 +30,7 @@ PRIM_INTENT = {"flow_diagram": "process", "ui_mockup": "process", "step_checklis
 NEED_INTENT = {"demo": "process", "metric": "quantity", "contrast": "comparison", "list": "sequence"}
 INTENT_CHAIN = {
     "process": ["ui_mockup", "flow_diagram", "step_checklist"],
-    "quantity": ["stat_split_card", "chart_story"],
+    "quantity": ["stat_split_card", "chart_story", "count_up"],
     "comparison": ["comparison_strike", "before_after_wipe", "stat_split_card"],
     "sequence": ["timeline", "step_checklist"],
     "definition": ["definition_card"],
@@ -71,6 +71,19 @@ def data_for(prim: str, cands: list[dict], toks: list, words_cues: list[str]) ->
         d = by["comparison_strike"]["data"]
         return ({"before": {"text": d["old"]["text"], "at": d["old"]["at"]}, "after": {"text": d["new"]["text"], "at": d["new"]["at"]}},
                 list(by["comparison_strike"]["confirm"]))
+    if prim == "count_up":
+        # One number said once: it counts up on its word (kinetic-text `number-count-up`, the existing effect).
+        nums = [(i, t) for i, (_, t, _) in enumerate(toks) if re.fullmatch(r"\d{2,}%?", t)]
+        if len(nums) != 1:
+            return None, []
+        i, t = nums[0]
+        label = " ".join(x for _, x, _ in toks[i + 1:i + 3] if not re.fullmatch(r"\d+%?", x))
+        d = {"effect": "number-count-up", "from": 0, "to": int(t.rstrip("%")), "at": ids[i]}
+        if t.endswith("%"):
+            d["suffix"] = "%"
+        if label:
+            d["label"] = label
+        return d, [] if label else [f"{ids[i]}: what does the number measure? add data.label"]
     if prim == "kinetic_text":
         return None, []                                  # built in plan(): it needs the story's emphasis word
     if prim == "timeline":
@@ -182,6 +195,11 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
             "coverage": coverage(items)}
 
 
+def _name(it: dict) -> str | None:
+    c = it["choice"]
+    return c.get("name") if c["type"] == "primitive" else c.get("asset") if c["type"] == "asset" else None
+
+
 def _restrain(items: list[dict], total: float) -> None:
     """Variety and restraint, applied in order: no primitive twice in a row, a ceiling on graphics, face check-ins."""
     prev = None
@@ -191,7 +209,15 @@ def _restrain(items: list[dict], total: float) -> None:
             alt = next(p for p in it["chain"] if p != prev)
             c.update(name=alt, template=B.PRIMITIVES[alt], data=it["_data"][alt])
             it["reason"] += f"; {prev.replace('_', ' ')} was just used, so {alt.replace('_', ' ')} instead"
-        prev = c.get("name") if c["type"] == "primitive" else (c.get("asset") if c["type"] == "asset" else None)
+        prev = _name(it)
+    prev = None
+    for it in items:                                   # no alternative fits: the second one goes back to the face
+        name = _name(it)
+        if name and name == prev:
+            it["choice"] = {"type": "face"}
+            it["reason"] = f"{name.replace('_', ' ')} would repeat back to back and nothing else fits: the face holds this idea"
+            name = None
+        prev = name
     lo, hi = B.target_beats(total)
     graphics = [i for i in items if i["choice"]["type"] != "face"]
     for it in sorted(graphics, key=lambda x: x["score"])[:max(0, len(graphics) - hi)]:
@@ -230,7 +256,7 @@ def coverage(items: list[dict]) -> dict:
     showable = [i for i in ideas if i["intent"] != "none"]
     shown = [i for i in showable if i["choice"]["type"] != "face"]
     names = [i["choice"].get("name") or i["choice"].get("asset") for i in items if i["choice"]["type"] != "face"]
-    return {"ideas": len(ideas), "showable": len(showable), "with_picture": len(shown),
+    return {"family_names": sorted(set(names)), "ideas": len(ideas), "showable": len(showable), "with_picture": len(shown),
             "share_of_showable": round(len(shown) / len(showable), 2) if showable else 1.0,
             "families": len(set(names)), "graphics": len(names)}
 
@@ -238,7 +264,7 @@ def coverage(items: list[dict]) -> dict:
 # --- the pre-compose validator ---------------------------------------------------------------------------------------
 
 def check(doc: dict, assets: list[Asset] | None = None, plan_inserts: list[dict] | None = None,
-          times: dict | None = None, face_top: float | None = None) -> dict:
+          times: dict | None = None, segments: list | None = None, emphasis: list[str] | None = None) -> dict:
     """Findings before anything renders: {risk: 0-10, level, errors: [], warnings: [], focal: [...]}.
     `plan_inserts` and `times` (word id -> (start, end) on the output clock) add the plan's own inserts to the focal check."""
     errors, warnings = [], []
@@ -285,7 +311,7 @@ def check(doc: dict, assets: list[Asset] | None = None, plan_inserts: list[dict]
     if cov["graphics"] == 0 and cov["ideas"] >= 4:
         risk += 3.0
         warnings.append("no pictures at all: the reel is a talking head with captions")
-    focal = focal_events(items, plan_inserts, times)
+    focal = focal_events(items, plan_inserts, times, segments, emphasis)
     for a, b in zip(focal, focal[1:]):
         if b["t"] - a["t"] < FOCAL_WINDOW_S and a["kind"] != b["kind"]:
             risk += 1.0
@@ -309,15 +335,30 @@ def _ats(data) -> list:
     return out
 
 
-def focal_events(items: list[dict], plan_inserts: list[dict] | None = None, times: dict | None = None) -> list[dict]:
-    """Moments that each ask for the eye: a graphic entering, a punch-in, a kinetic title, a caption emphasis pop."""
+PUNCH_ZOOM = 1.15              # a segment zoom from here is a clean punch-in (below it, a push or no move)
+
+
+def focal_events(items: list[dict], plan_inserts: list[dict] | None = None, times: dict | None = None,
+                 segments: list | None = None, emphasis: list[str] | None = None) -> list[dict]:
+    """Moments that each ask for the eye: a graphic entering, a punch-in, a kinetic title, a caption emphasis pop.
+    With the plan's resolved `segments` the punch-ins are the real ones (zoom >= 1.15 at a cut) and `emphasis`
+    (captions.emphasis word ids) gives the caption pops; without them the visual plan's own zoom notes stand in."""
     ev = []
     for it in items:
         t0 = it["start"] + it.get("graphic_start_s", 0.0)
         if it["choice"]["type"] != "face":
             ev.append({"t": t0, "kind": "graphic", "node": it["node"]})
-        elif str(it.get("zoom", "")).startswith("punch-in"):
+        elif segments is None and str(it.get("zoom", "")).startswith("punch-in"):
             ev.append({"t": it["start"], "kind": "punch", "node": it["node"]})
+    if segments is not None:
+        t = 0.0
+        for k, s in enumerate(segments):
+            if k and (s.zoom or 1.0) >= PUNCH_ZOOM and getattr(s, "transition", "ease") != "flash":
+                ev.append({"t": t, "kind": "punch", "node": s.id})
+            t += s.duration
+    for wid in emphasis or []:
+        if times and wid in times:
+            ev.append({"t": times[wid][0], "kind": "caption_pop", "node": wid})
     for ins in plan_inserts or []:
         if ins.get("template") == "kinetic-text" and times and ins.get("from_word") in times:
             ev.append({"t": times[ins["from_word"]][0], "kind": "kinetic", "node": ins.get("id", "")})
