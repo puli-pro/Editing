@@ -61,6 +61,7 @@ NUM_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "se
 MIN_GRAPHIC_S = B.MIN_BEAT_S
 MIN_TAPS = 2                    # one tap word is not a screen demo: "you" and "now" are not UI
 FOCAL_WINDOW_S = 0.5            # two different attention grabs inside this window fight each other
+LIGHT = {"follow_pill"}
 STATIC_HOLD_S = 7.0             # a graphic with one move held this long is a slide
 
 
@@ -140,6 +141,22 @@ def _key_phrase(toks: list, node: dict) -> dict | None:
             text = " ".join(t for _, t, _ in phrase)
             return {"effect": "marker-highlight", "text": text.capitalize(), "emph": toks[k][1], "at": phrase[0][0]}
     return None
+
+
+def _stress_phrase(toks: list, pros: dict) -> dict | None:
+    """Kinetic text from the speaker's loudest stressed word (any script). Latin: up to 4 words ending on it. Telugu: the
+    word itself with the one before it, with the non-splitting `marker-highlight` effect (it never cuts a conjunct)."""
+    best = max((i for i, (wid, _, _) in enumerate(toks) if (pros.get(wid) or {}).get("stress")),
+               key=lambda i: (pros.get(toks[i][0]) or {}).get("rel_db", 0), default=None)
+    if best is None or len(toks[best][1]) < 3 or toks[best][1] in STOP:
+        return None
+    latin = bool(re.fullmatch(r"[a-z][a-z'-]{2,}", toks[best][1]))
+    j = max(best - (3 if latin else 1), 0)
+    while j < best and (toks[j][1] in STOP or (latin and not re.fullmatch(r"[a-z][a-z'-]+", toks[j][1]))):
+        j += 1
+    phrase = toks[j:best + 1]
+    return {"effect": "marker-highlight", "text": " ".join(t for _, t, _ in phrase).capitalize() if latin else " ".join(t for _, t, _ in phrase),
+            "emph": toks[best][1], "at": phrase[0][0]}
 
 
 def _first(toks: list, wanted) -> str | None:
@@ -255,9 +272,96 @@ def _recap(items: list[dict], story: dict, by_word: dict, shown_of) -> dict | No
     return {"node": node["id"], "data": data, "node_item": it}
 
 
+def _apply_picks(items: list[dict], picks: dict) -> None:
+    """The creator's manual choices (analysis/visual_overrides.json) beat every automatic one."""
+    for it in items:
+        spec = picks.get(it["node"])
+        if not spec:
+            continue
+        use = spec.get("use")
+        if use in ("face", "none"):
+            it["choice"] = {"type": "face"}
+            it["reason"] = "manual override: the face holds this idea"
+        elif use in B.PRIMITIVES:
+            it["choice"] = {"type": "primitive", "name": use, "template": B.PRIMITIVES[use],
+                            "data": spec.get("data") or it.get("_data", {}).get(use) or {}}
+            it["reason"] = f"manual override: {use.replace('_', ' ')}"
+            it["chain"] = [use]
+            it["_data"] = {**it.get("_data", {}), use: it["choice"]["data"]}
+        else:
+            continue
+        it["manual"] = True
+        it["score"] = 9.0
+        it.pop("discovered", None)
+
+
+def _discover(items: list[dict], needs: dict, toks_of: dict, nodes: dict, pros: dict, avoid: set[str],
+              gaps: list[dict], assets: list, confirm: list[str], room: int) -> None:
+    """Idea with the face only but a real need: ask the capability registry for something that serves it and can be filled
+    from the transcript; otherwise record the gap (never invent a picture type the registry lacks)."""
+    from reels.plan import autofill as AF
+    from reels.plan import capabilities as C
+    from reels.plan import sources as SRC
+
+    for k, it in enumerate(items):
+        if it["choice"]["type"] != "face" or it["role"] in ("hook", "cta") or it.get("manual"):
+            continue
+        before = [i["choice"]["type"] != "face" for i in items[max(0, k - 2):k]]
+        after = [i["choice"]["type"] != "face" for i in items[k + 1:k + 3]]
+        crowded = (len(before) == 2 and all(before)) or (before and before[-1] and after and after[0])
+        toks = toks_of.get(it["node"], [])
+        cues = [B.cue_of(t) for _, t, _ in toks]
+        for need in needs.get(it["node"], []):
+            if need["strength"] < 0.5:
+                continue
+            tried, hit = [], None
+            for cap in C.serving(need["kind"]):
+                if cap in avoid or room <= 0 or crowded:
+                    break                                    # the reel already carries enough pictures here: record, do not add
+                tried.append(cap)
+                span_s = it["end"] - it["start"]
+                if span_s < C.load()[cap]["min_s"]:
+                    continue
+                if cap == "kinetic_text":
+                    data, conf = _stress_phrase(toks, pros), []
+                else:
+                    data, conf = data_for(cap, [], toks, cues)
+                if data is None:
+                    continue
+                data, notes, open_q = AF.complete(cap, data, toks)
+                if open_q and C.load()[cap]["fill"] != "assist":
+                    continue
+                hit = (cap, data, [] if not open_q else conf, notes)
+                break
+            if hit:
+                cap, data, conf, notes = hit
+                it.update(intent=need["kind"], chain=[cap], score=need["strength"], layout_mode="full_bleed",
+                          choice={"type": "primitive", "name": cap, "template": B.PRIMITIVES[cap], "data": data},
+                          discovered={"need": need["kind"], "evidence": need["evidence"]},
+                          reason=f"discovered need {need['kind']} ({need['evidence']}): {cap.replace('_', ' ')} serves it")
+                if notes:
+                    it["auto_filled"] = notes
+                it["_data"], it["_conf"] = {cap: data}, {cap: conf}
+                confirm += [f"{it['node']}: {c}" for c in conf]
+                room -= 1
+                break
+            if need["kind"] in ("attention_reset", "topic_shift", "demonstration", "illustration") or need["strength"] >= 0.6:
+                hits = []
+                if need["kind"] in ("demonstration", "attention_reset", "illustration"):
+                    from reels.plan.assets import match
+                    hits = [a for a, _ in match(assets, set(cues) | {t for _, t, _ in toks}, need_s=it["end"] - it["start"])][:3]
+                device = {"topic_shift": "chapter_card"}.get(need["kind"])
+                gaps.append({"node": it["node"], "need": need["kind"], "strength": need["strength"], "evidence": need["evidence"],
+                             "tried": tried, "device": device,
+                             "ladder": SRC.ladder({"need": need["kind"], "spec": {"zone": "chest", "size": [900, 360],
+                                                                                   "data_from": "the idea's own words"}},
+                                                  [t for _, t, _ in toks], hits)})
+                break
+
+
 def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, story: dict,
          assets: list[Asset] | None = None, prosody: dict | None = None, emphasis: list[str] | None = None,
-         plan_inserts: list[dict] | None = None, handle: str | None = None) -> dict:
+         plan_inserts: list[dict] | None = None, handle: str | None = None, picks: dict | None = None) -> dict:
     """The visual plan: {total_s, target, items: [...], confirm: [...], coverage}.
     `segments` are the plan's resolved segments: their punch-ins, the caption `emphasis` words and the plan's kinetic
     inserts are fixed moments the planner works AROUND (a graphic never enters within FOCAL_WINDOW_S of one)."""
@@ -319,6 +423,21 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
             if d is not None:
                 chain.append(prim)
                 data_by[prim], conf_by[prim] = d, c
+        avoid = set((picks or {}).get("avoid") or [])
+        if avoid & set(chain):
+            chain = [p for p in chain if p not in avoid]
+            if not chain:
+                intent = "none"
+        auto_notes: dict[str, list[str]] = {}
+        from reels.plan import autofill as AF
+
+        for prim in list(data_by):
+            d2, notes, open_q = AF.complete(prim, data_by[prim], toks)
+            if notes:
+                data_by[prim] = d2
+                auto_notes[prim] = notes
+                if not open_q:
+                    conf_by[prim] = []
         asset_hit = None
         hits = match(assets, set(cues) | {t for _, t, _ in toks}, need_s=end - start) if intent in ("process", "none", "lookup") else []
         if hits:
@@ -345,12 +464,23 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
                         reason=f"{intent}: {chain[0].replace('_', ' ')} shows it" +
                                (f" (fallbacks: {', '.join(chain[1:])})" if len(chain) > 1 else ""))
             confirm += [f"{n['id']}: {c}" for c in conf_by[chain[0]]]
+            if auto_notes.get(chain[0]):
+                item["auto_filled"] = auto_notes[chain[0]]
         else:
             item.update(choice={"type": "face"}, reason="nothing in these words is showable: the face carries it")
         item["_conf"] = conf_by
         item["_data"] = data_by
         items.append(item)
 
+    node_by = {n["id"]: n for n in nodes}
+    from reels.plan import needs as N
+
+    needs = N.detect(items, toks_of, story, pros)
+    _apply_picks(items, {k: v for k, v in (picks or {}).items() if k != "avoid"})
+    gaps: list[dict] = []
+    _lo, _hi = B.target_beats(total)
+    _discover(items, needs, toks_of, node_by, pros, set((picks or {}).get("avoid") or []), gaps, assets, confirm,
+              room=_hi - sum(1 for i in items if i["choice"]["type"] != "face"))
     rc = _recap(items, story, by_word, lambda w: _tokens([w], overrides, glossary)[0][1] if w else "")
     if rc:
         it = rc["node_item"]
@@ -370,7 +500,7 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
     graphics = [i for i in items if i["choice"]["type"] != "face"]
     lo, hi = B.target_beats(total)
     persistent = _series_title(items, toks_of)
-    return {"persistent": persistent, "slug": story.get("slug"), "story_status": story.get("status", "draft"), "total_s": total, "target": [lo, hi],
+    return {"needs": needs, "gaps": gaps, "persistent": persistent, "slug": story.get("slug"), "story_status": story.get("status", "draft"), "total_s": total, "target": [lo, hi],
             "items": items, "confirm": confirm, "count": len(graphics), "under_target": len(graphics) < lo,
             "coverage": coverage(items)}
 
@@ -442,7 +572,7 @@ def _restrain(items: list[dict], total: float) -> None:
             name = None
         prev = name
     lo, hi = B.target_beats(total)
-    graphics = [i for i in items if i["choice"]["type"] != "face"]
+    graphics = [i for i in items if i["choice"]["type"] != "face" and i["choice"].get("name") not in LIGHT]
     for it in sorted(graphics, key=lambda x: x["score"])[:max(0, len(graphics) - hi)]:
         it["choice"] = {"type": "face"}
         it["reason"] = "dropped: more graphics than the length carries (the weakest idea goes back to the face)"
@@ -450,6 +580,8 @@ def _restrain(items: list[dict], total: float) -> None:
     for it in items:
         if it["choice"]["type"] == "face":
             streak = []
+            continue
+        if it["choice"].get("name") in LIGHT:               # a small pill over a speaker who keeps eye contact is not a graphic run
             continue
         streak.append(it)
         if len(streak) <= B.MAX_RUN:
@@ -627,6 +759,25 @@ def markdown(slug: str, doc: dict, res: dict | None = None) -> str:
         lines.append("")
     if doc["confirm"]:
         lines += ["## Needs confirmation", ""] + [f"- {c}" for c in doc["confirm"]] + [""]
+    disc = [i for i in doc["items"] if i.get("discovered") and i["choice"]["type"] != "face"]
+    if disc:
+        lines += ["## Discovered from the content (no template was named)", ""]
+        lines += [f"- {i['node']}: need `{i['discovered']['need']}` ({i['discovered']['evidence']}) -> {i['choice']['name']}" for i in disc] + [""]
+    auto = [i for i in doc["items"] if i.get("auto_filled") and i["choice"]["type"] != "face"]
+    if auto:
+        lines += ["## Filled from the transcript (veto any in `visual_overrides.json`)", ""]
+        lines += [f"- {i['node']}: {note}" for i in auto for note in i["auto_filled"]] + [""]
+    manual = [i for i in doc["items"] if i.get("manual")]
+    if manual:
+        lines += ["## Manual overrides applied", ""] + [f"- {i['node']}: {i['reason']}" for i in manual] + [""]
+    if doc.get("gaps"):
+        lines += ["## Capability gaps (a need no drawn picture could serve)", ""]
+        for g in doc["gaps"]:
+            opts = ", ".join(x for x in (("library: " + ", ".join(g["ladder"]["library"])) if g["ladder"]["library"] else "",
+                                         "web (needs your approval): " + ", ".join(g["ladder"]["web"]["queries"]) if g["ladder"].get("web") else "",
+                                         f"device {g['device']} (Phase 9)" if g.get("device") else "", "a new template") if x)
+            lines.append(f"- {g['node']}: {g['need']} ({g['evidence']}); tried {', '.join(g['tried']) or 'none (reel already busy here)'}. Options: {opts}")
+        lines.append("")
     if doc.get("persistent"):
         lines += ["## Persistent (stays on screen over its span; not counted as a graphic)", ""]
         for pe in doc["persistent"]:

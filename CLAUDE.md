@@ -29,6 +29,7 @@ This repo turns raw 9:16 talking-head takes into finished Reels/Shorts.
 5. **Pipeline first, not just the video.** Any correction or input from the creator must go into the pipeline (code, rules, presets, templates, skills) or into the learning we have built (`reels learn` → glossary and LESSONS.md, `reels techniques rate` → technique stats, the technique library and relations), not only into one video's plan. Fix the video too, but the fix that matters is the one every future video inherits. (creator, 2026-12-10)
 
 ## Creative principles
+- **Discover, do not wait to be told** (creator, 2026-12-12): the pipeline finds what each moment needs from the content (`plan/needs.py`), matches it to what `library/capabilities.yaml` says we can show, fills the details from the transcript, and records a gap (never an invented picture type) when nothing fits. Manual input (`visual_overrides.json`, hand-written inserts) is an override, never a requirement.
 - Think like an expert editor, not a developer following fixed instructions. The user's examples are principles to
   generalise, never templates to copy.
 - Everything that touches the speaker's video (shapes, layout, proportion, motion, transitions, colour, type,
@@ -70,7 +71,7 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 | `reels techniques rate <slug> --good --bad --recipe` | Explicit evaluation (creator or frame review) that the ranking learns from | 11 |
 | `reels techniques blueprint <slug>`, `reels recipes ...`, `reels relations ...`, `reels refs atomize <ref-id>` | Editing blueprint from recipe atoms; creative atoms from references; the relation graph; extract atoms | 12 |
 | `reels asr-fix <slug> [--apply]` | Misheard English loanwords: sure fixes into `word_overrides` (marked `auto`, listed for veto), ambiguous ones asked | 14 |
-| `reels visuals <slug> [--check]` / `reels assets <slug> [--check]` | Visual Plan: per idea, the picture (primitive or asset) with reasons, fallbacks and a pre-compose check (slideshow risk, focal pile-up, bad assets); also the caption words to pick out (colour, size, serif) and a persistent series title / list and validate the B-roll and screen-recording library | 16-16.5 |
+| `reels visuals <slug> [--check]` / `reels assets <slug> [--check]` | Visual Plan: per idea, the picture (primitive or asset) with reasons, fallbacks and a pre-compose check (slideshow risk, focal pile-up, bad assets); also the caption words to pick out (colour, size, serif), a persistent series title, needs found from the content, capability gaps; `--apply` writes `source:auto` inserts (manual entries and `visual_overrides.json` win) / list and validate the B-roll and screen-recording library | 16-16.5 |
 | `reels eyes <slug>` | Re-run face detection only to add eye points (no speech-to-text) | 15 |
 | `reels prosody <slug>` / `reels story <slug> [--check]` | How each word was said (loudness, pace, pauses, stress) / Story Graph: what each idea is for (hook, claim, step, proof, turn, cta), emphasis, need; Claude reviews the draft; `beats` follows it | 15 |
 | `reels beats <slug>` | Visual Beat Script: one picture per idea every 4-6 s (flow, code pill, strike, stat split, checklist, UI mockup), analysis/beats.md | 14 |

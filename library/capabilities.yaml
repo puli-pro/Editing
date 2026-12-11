@@ -1,0 +1,41 @@
+# What the pipeline can actually put on screen, and which NEED each thing serves (Phase 16.6, 2026-12-12).
+#
+# The Visual Plan detects needs from the content (plan/needs.py: static stretches, topic shifts, numbers, contrasts,
+# definitions, steps, state changes, stress peaks...), then matches each need to a capability HERE. It never invents a
+# picture type this file does not list; a need no capability serves is written to analysis/capability_gaps.md with
+# options (library, web with approval, generate a new template) so the gap becomes a decision, not a silent omission.
+#
+# serves:  needs this picture answers, best first within a need (order below decides ties)
+# fill:    auto  = the planner fills every slot from the transcript, no question asked
+#          assist = it fills what it can and marks the rest "?" (asked once, listed for veto)
+#          input = needs content the transcript cannot give (a recording, a photo): asks or goes to the sources ladder
+# latin:   true when the effect splits characters (Telugu script falls back to a non-splitting effect)
+# min_s:   shortest time it reads well; the planner will not place it in a shorter idea
+# kind:    primitive (HyperFrames template, drawn here) | device (Phase 9 prop) | asset (library file)
+
+kinetic_text:    {template: kinetic-text,     serves: [key_term, energy_peak, attention_reset, question, emphasis], fill: auto,   min_s: 1.2}
+count_up:        {template: kinetic-text,     serves: [quantity],                                                 fill: auto,   min_s: 1.5}
+stat_split_card: {template: stat-split,       serves: [quantity, comparison],                                     fill: assist, min_s: 2.0}
+counter_stack:   {template: counter-stack,    serves: [quantity],                                                 fill: auto,   min_s: 2.5}
+chart_story:     {template: chart-story,      serves: [quantity, proof],                                          fill: assist, min_s: 2.5}
+comparison_strike: {template: comparison-strike, serves: [comparison],                                            fill: assist, min_s: 2.0}
+before_after_wipe: {template: before-after,   serves: [comparison],                                               fill: assist, min_s: 2.0}
+flow_diagram:    {template: flow-diagram,     serves: [demonstration, sequence],                                  fill: assist, min_s: 2.5}
+ui_mockup:       {template: ui-steps,         serves: [demonstration],                                            fill: assist, min_s: 3.0}
+step_checklist:  {template: checklist,        serves: [sequence],                                                 fill: assist, min_s: 2.0}
+timeline:        {template: timeline,         serves: [sequence],                                                 fill: assist, min_s: 3.0}
+code_or_search_pill: {template: search-pill,  serves: [lookup],                                                   fill: auto,   min_s: 1.5}
+definition_card: {template: definition-card,  serves: [definition, key_term],                                     fill: assist, min_s: 2.5}
+notification:    {template: notification,     serves: [alert],                                                    fill: assist, min_s: 2.5}
+device_screen:   {template: device-screen,    serves: [alert],                                                    fill: assist, min_s: 3.0}
+annotation:      {template: annotation,       serves: [pointing],                                                 fill: input,  min_s: 1.5}
+state_toggles:   {template: prop-toggles,     serves: [state_change],                                             fill: auto,   min_s: 1.5}
+level_meter:     {template: prop-meter,       serves: [level],                                                    fill: assist, min_s: 1.5}
+waveform:        {template: waveform,         serves: [sound],                                                    fill: auto,   min_s: 2.0}
+recap_pills:     {template: recap-pills,      serves: [recap],                                                    fill: assist, min_s: 2.5}
+follow_pill:     {template: follow-profile,   serves: [call_to_action],                                           fill: assist, min_s: 2.0}
+series_title:    {template: title-header,     serves: [promise],                                                  fill: auto,   min_s: 2.0}
+# Not drawn by us: these come from the sources ladder (plan/sources.py), never from a template.
+screen_recording: {kind: asset, serves: [demonstration, pointing],      fill: input}
+broll:            {kind: asset, serves: [attention_reset, illustration], fill: input}
+product_shot:     {kind: asset, serves: [illustration],                 fill: input}

@@ -145,6 +145,9 @@ def _build_parser() -> argparse.ArgumentParser:
     vs = sub.add_parser("visuals", help="Visual Plan: what the viewer sees for every idea of the story, with a pre-compose check")
     vs.add_argument("slug")
     vs.add_argument("--check", action="store_true", help="Exit 1 when the pre-compose check finds errors")
+    vs.add_argument("--apply", action="store_true",
+                    help="Write the pictures, persistent titles and caption emphasis into edit_plan.json as source:auto entries "
+                         "(manual entries are never touched; nothing is rendered)")
     asx = sub.add_parser("assets", help="List the B-roll, screen recordings and product shots a video can use")
     asx.add_argument("slug")
     asx.add_argument("--check", action="store_true", help="Exit 1 when an asset has problems")
@@ -593,9 +596,11 @@ def _visuals(args: argparse.Namespace) -> int:
     assets = load_assets(project)
     times = output_times(result.segments, words)
     emphasis = (plan.get("captions") or {}).get("emphasis") or []
+    picks_path = project.root / "visual_overrides.json"
+    picks = _json.loads(picks_path.read_text(encoding="utf-8")) if picks_path.exists() else {}
     doc = vz.plan(words, result.segments, overrides_map(plan), _glossary(project), story, assets,
                   prosody=load_prosody(project), emphasis=emphasis, plan_inserts=plan.get("inserts") or [],
-                  handle=(project.brief().get("handle") or None))
+                  handle=(project.brief().get("handle") or None), picks=picks)
     res = vz.check(doc, assets, plan.get("inserts") or [], times, result.segments, emphasis)
     from reels.plan import caption_impact as ci
 
@@ -610,8 +615,25 @@ def _visuals(args: argparse.Namespace) -> int:
            + "".join(f"- warning: {w}\n" for w in warn))
     (project.analysis / "visuals.md").write_text(md, encoding="utf-8")
     (project.analysis / "visuals.json").write_text(_json.dumps({**doc, "check": res}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    if doc.get("gaps"):
+        gl = ["# Capability gaps: " + args.slug, "",
+              "A need the content shows that no drawn picture could serve (or the reel was already busy there). Each gap lists where a picture could come from:",
+              "the library, a web source (listed for your approval; nothing is downloaded), a Phase 9 device, or a new template to author.", ""]
+        for g in doc["gaps"]:
+            gl += [f"## {g['node']}: {g['need']} ({g['strength']})", f"- evidence: {g['evidence']}",
+                   f"- capabilities tried: {', '.join(g['tried']) or 'none'}", f"- sources ladder: `{_json.dumps(g['ladder'], ensure_ascii=False)}`", ""]
+        (project.analysis / "capability_gaps.md").write_text("\n".join(gl) + "\n", encoding="utf-8")
     print(md)
     print(f"Written to {project.analysis / 'visuals.md'}")
+    if args.apply:
+        from reels.plan.visuals_apply import apply as apply_visuals
+
+        new_plan, rep = apply_visuals(plan, doc)
+        project.plan_path.write_text(_json.dumps(new_plan, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"\nApplied to edit_plan.json: {len(rep['added'])} auto inserts ({', '.join(rep['added']) or 'none'}); "
+              f"manual kept: {len(rep['kept_manual'])}; skipped where a manual insert overlaps: {rep['skipped'] or 'none'}; captions: {rep['captions']}.")
+        print("Next: `uv run reels insert <slug> <id>` for each new insert (renders; ask first), then `reels plan validate`. "
+              "The plan still needs your approval (`reels approve`).")
     return 1 if (res["errors"] and args.check) else 0
 
 

@@ -101,6 +101,16 @@ From `docs/creative-benchmark.md` (the creator's mock-up and a before/after reel
 - [x] tests (`tests/test_phase165.py`) and stills for each; the checks (slideshow risk, focal pile-ups) understand persistent titles (they do not count as a graphic)
 - Exit: my-first-reel's plan reproduces the moves in reference A's first 17 s and last 6 s from its own words, without any hand-written entry
 
+### Phase 16.6: Creative auto-discovery (built 2026-12-12 on branch `phase-16.5`; creator note: the pipeline must find what each moment needs, not wait to be told)
+- [x] `plan/needs.py`: needs read from the content (long face stretch, topic shift, question, stress peak, number, contrast, steps, UI verbs, state change, definition, CTA), each with evidence; vocabulary lists are supporting evidence only
+- [x] `library/capabilities.yaml` + `plan/capabilities.py`: what the pipeline can show and which need each picture serves; a test keeps it in step with the code; the planner never invents a picture type outside it
+- [x] `plan/autofill.py`: '?' slots filled from the transcript (timeline labels, notification text, UI rows, definition term and meaning), listed as `auto_filled` for veto; what the words cannot answer stays a question
+- [x] discovery in `plan/visuals.py`: a face-only idea with a real need gets a capability that serves it (budgeted and never crowding two graphics in a row); otherwise a gap
+- [x] `plan/sources.py` + `analysis/capability_gaps.md`: sources ladder for gaps (library, drawn primitive, web as a request for approval with licence filter, new template proposal); nothing downloads or renders by itself
+- [x] manual override: `projects/<slug>/visual_overrides.json` (`use: face|<primitive>`, `data`, `avoid`); `reels visuals --apply` writes `source: auto` entries and never touches hand-written ones
+- [ ] not built: Claude authoring a new template from a gap spec and registering it (the spec and the registry are ready); web search and download (approval flow); an imagery fetcher
+- Exit: a clip with no named templates gets pictures chosen from its content; a creator note in `visual_overrides.json` wins; gaps are listed with options
+
 ### Phase 17: Compositor
 - [ ] `layout_mode` in schema and `render/graph.py`; stills for each mode; face rule holds in every mode
 - [ ] caption zone routing; typed transitions with frame-snapped junctions
