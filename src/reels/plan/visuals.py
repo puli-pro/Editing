@@ -191,6 +191,11 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
                                     "note": "point at the spot on the recording: fill label and place the ring"}
                 confirm.append(f"{n['id']}: annotation on {asset_hit.id}: which spot, and its label")
         elif chain:
+            from reels.qa.readcheck import count_words, need_seconds, primary_text
+
+            words_on_screen = count_words(primary_text({"template": B.PRIMITIVES[chain[0]], "data": data_by[chain[0]]}))
+            if words_on_screen:                          # text the viewer must read: how long it has to stay up
+                item["min_hold_s"] = round(need_seconds(words_on_screen), 2)
             item.update(choice={"type": "primitive", "name": chain[0], "template": B.PRIMITIVES[chain[0]], "data": data_by[chain[0]]},
                         reason=f"{intent}: {chain[0].replace('_', ' ')} shows it" +
                                (f" (fallbacks: {', '.join(chain[1:])})" if len(chain) > 1 else ""))
@@ -365,6 +370,9 @@ def check(doc: dict, assets: list[Asset] | None = None, plan_inserts: list[dict]
             if dur > STATIC_HOLD_S and moves < 2:
                 risk += 1.0
                 warnings.append(f"{it['node']}: {dur:.1f} s on one graphic with {moves} move(s): it will read as a slide")
+        if it.get("min_hold_s") and dur + 0.05 < it["min_hold_s"]:
+            risk += 1.0
+            warnings.append(f"{it['node']}: its text needs {it['min_hold_s']} s to read but the idea leaves {dur:.1f} s")
         if "?" in repr(c.get("data", "")) and c["type"] == "primitive":
             warnings.append(f"{it['node']}: data still has '?' fields to fill before it can render")
     cov = doc.get("coverage") or coverage(items)
@@ -451,6 +459,8 @@ def markdown(slug: str, doc: dict, res: dict | None = None) -> str:
         lines.append(f"## {i['node']} {i['role']}: {c.get('name') or c.get('asset') or 'face'} ({i['start']:.1f}-{i['end']:.1f} s)")
         lines.append(f"- why: {i['reason']}")
         lines.append(f"- zoom: {i.get('zoom', '1.00')}")
+        if i.get("min_hold_s"):
+            lines.append(f"- keep it on screen at least {i['min_hold_s']} s (reading time for its text)")
         if i.get("graphic_from_word"):
             lines.append(f"- graphic enters on {i['graphic_from_word']} at {i['start'] + i['graphic_start_s']:.1f} s (use it as from_word)")
         if c["type"] == "primitive":

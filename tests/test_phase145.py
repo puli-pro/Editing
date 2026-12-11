@@ -341,5 +341,21 @@ class HyperframesEnvTests(unittest.TestCase):
         self.assertEqual(lock["packages"]["node_modules/hyperframes"]["version"], pin)
 
 
+class SeekRoundingTests(unittest.TestCase):
+    def test_every_frame_matches_by_seek_even_where_the_time_rounds_up(self):
+        import subprocess
+        from reels.ff import tool
+        from reels.qa import framecheck
+        with tempfile.TemporaryDirectory() as d:
+            clip = Path(d) / "c.mp4"
+            subprocess.run([tool("ffmpeg"), "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=96x96:d=50:r=30",
+                            "-pix_fmt", "yuv420p", "-g", "30", str(clip)], check=True)
+            self.assertEqual(framecheck.seek_mismatches(clip, 1500), [])
+            for idx in (1292, 1291, 1293, 777, 1499):     # 1292/30 = 43.06667 prints as 43.0667: one frame late before the fix
+                import numpy as np
+                a, b = framecheck._frame_at(clip, idx, True), framecheck._frame_at(clip, idx, False)
+                self.assertEqual(float(np.abs(a.astype(np.float32) - b.astype(np.float32)).mean()), 0.0, idx)
+
+
 if __name__ == "__main__":
     unittest.main()

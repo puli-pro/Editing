@@ -80,6 +80,9 @@ def flash_windows(render_info: dict) -> list[tuple[float, float]]:
 
 
 def _frame_at(render: Path, index: int, sequential: bool):
+    """Grey frame `index`. The fast seek aims 1 ms BEFORE the frame: ffmpeg returns the first frame at or after the
+    requested time, so a time rounded up in the 4th decimal (43.0667 for 43.06667) skipped to the next frame, which on
+    a cut or a move looked like a seek mismatch (found on my-first-reel, frame 1292)."""
     import numpy as np
 
     from reels.ff import tool
@@ -89,7 +92,7 @@ def _frame_at(render: Path, index: int, sequential: bool):
                 f"select=eq(n\\,{index}),scale={SCALE_W}:{SCALE_H}:flags=area,format=gray",
                 "-frames:v", "1", "-fps_mode", "passthrough", "-f", "rawvideo", "-"]
     else:
-        argv = [tool("ffmpeg"), "-v", "error", "-ss", f"{index / FPS:.4f}", "-i", str(render), "-frames:v", "1", "-vf",
+        argv = [tool("ffmpeg"), "-v", "error", "-ss", f"{max(index / FPS - 0.001, 0):.4f}", "-i", str(render), "-frames:v", "1", "-vf",
                 f"scale={SCALE_W}:{SCALE_H}:flags=area,format=gray", "-f", "rawvideo", "-"]
     proc = subprocess.run(argv, capture_output=True)
     if len(proc.stdout) < SCALE_W * SCALE_H:

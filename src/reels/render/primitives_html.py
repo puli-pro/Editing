@@ -244,7 +244,7 @@ PRIMITIVE_BUILDERS = {"notification": notification, "annotation": annotation, "t
                       "before-after": before_after, "definition-card": definition_card}
 NEW_PRIMITIVES = {"notification": "notification", "kinetic_text": "kinetic-text", "count_up": "kinetic-text", "annotation": "annotation", "timeline": "timeline", "chart_story": "chart-story",
                   "before_after_wipe": "before-after", "definition_card": "definition-card"}
-SIZES = {"notification": [900, 220], "annotation": [700, 360], "timeline": [900, 300], "chart-story": [900, 340], "before-after": [900, 300],
+SIZES = {"notification": [960, 260], "annotation": [700, 360], "timeline": [900, 300], "chart-story": [900, 340], "before-after": [900, 300],
          "definition-card": [860, 320]}
 BUILDERS.update(PRIMITIVE_BUILDERS)
 beats_html.PRIMITIVES.update(NEW_PRIMITIVES)

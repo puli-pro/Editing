@@ -236,6 +236,15 @@ class VisualPlanTests(unittest.TestCase):
         d, conf = V.data_for("step_checklist", cands, [("w_1", "x", "x")], ["first"])
         self.assertTrue(any("rewrite" in c for c in conf))
 
+    def test_reading_time_is_planned_and_checked(self):
+        it = {"node": "n1", "role": "claim", "intent": "emphasis", "start": 0.0, "end": 1.2, "min_hold_s": 1.55,
+              "choice": {"type": "primitive", "name": "kinetic_text", "template": "kinetic-text", "data": {}}, "chain": ["kinetic_text"],
+              "layout_mode": "full_bleed", "zoom": "1.00"}
+        res = V.check({"items": [it], "coverage": V.coverage([it])})
+        self.assertTrue(any("needs 1.55 s to read" in w for w in res["warnings"]))
+        it["end"] = 3.0
+        self.assertFalse(any("to read" in w for w in V.check({"items": [it], "coverage": V.coverage([it])})["warnings"]))
+
     def test_one_tap_is_not_a_screen_demo(self):
         self.assertEqual(V.MIN_TAPS, 2)
 
