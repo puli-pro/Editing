@@ -14,7 +14,7 @@ from reels import __version__
 
 EXIT_NOT_BUILT = 2
 BUILT = {"ingest", "plan validate", "approve", "render", "qa", "sheet", "insert", "cutout",
-         "refs analyze", "refs sheet", "refs aggregate", "refs promote", "refs extract", "refs atomize"}
+         "prosody", "story", "refs analyze", "refs sheet", "refs aggregate", "refs promote", "refs extract", "refs atomize"}
 
 # command name -> (phase that builds it, one-line help)
 PLANNED: dict[str, tuple[int, str]] = {
@@ -142,6 +142,12 @@ def _build_parser() -> argparse.ArgumentParser:
     af.add_argument("--apply", action="store_true", help="write the high-confidence fixes into edit_plan.json (marked auto)")
     bt = sub.add_parser("beats", help="Visual Beat Script: one picture for every idea, every 4-6 s (analysis/beats.md)")
     bt.add_argument("slug")
+    pr = sub.add_parser("prosody", help="How each word was said: loudness, pace, pauses, stress (analysis/prosody.json)")
+    pr.add_argument("slug")
+    st = sub.add_parser("story", help="Story Graph: what each stretch of speech is for (analysis/story.json)")
+    st.add_argument("slug")
+    st.add_argument("--check", action="store_true", help="Validate the story.json Claude edited; write nothing")
+    st.add_argument("--redraft", action="store_true", help="Overwrite story.json with a fresh draft (loses edits)")
     learn = sub.add_parser("learn", help="Record what you corrected: plan changes, caption fixes, QA patches")
     learn.add_argument("slug")
     learn.add_argument("--dry-run", action="store_true", help="Show the corrections without updating the glossary")
@@ -514,14 +520,72 @@ def _beats(args: argparse.Namespace) -> int:
     except ProjectError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
+    from reels.plan.story import load as load_story
+
     plan = _json.loads(project.plan_path.read_text(encoding="utf-8"))
-    res = script(load_words(project), result.segments, overrides_map(plan), _glossary(project))
+    res = script(load_words(project), result.segments, overrides_map(plan), _glossary(project),
+                 story=load_story(project))
     md = markdown(args.slug, res)
     out = project.analysis / "beats.md"
     out.write_text(md + "\n", encoding="utf-8")
     (project.analysis / "beats.json").write_text(_json.dumps(res, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(md)
     print(f"Written to {out}")
+    return 0
+
+
+def _prosody(args: argparse.Namespace) -> int:
+    from reels.plan.prosody import run, summary
+    from reels.project import Project, ProjectError
+
+    try:
+        out = run(Project.open(args.slug))
+    except (ProjectError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    import json as _json
+
+    print(f"{args.slug}: {summary(_json.loads(out.read_text(encoding='utf-8')))}\nWrote {out}")
+    return 0
+
+
+def _story(args: argparse.Namespace) -> int:
+    import json as _json
+
+    from reels.plan import story as st
+    from reels.plan.load import load_and_validate, load_words
+    from reels.plan.prosody import load as load_prosody
+    from reels.plan.schema import overrides_map
+    from reels.project import Project, ProjectError
+    from reels.render.run import _glossary
+
+    try:
+        project = Project.open(args.slug)
+        _, result, _, _ = load_and_validate(project)
+        words = load_words(project)
+    except ProjectError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    current = st.load(project)
+    if args.check:
+        if not current:
+            print(f"error: no analysis/story.json; run `reels story {args.slug}` first", file=sys.stderr)
+            return 1
+        errs = st.validate(current, words, result.segments)
+        print("\n".join(errs) if errs else f"story ok: {len(current['nodes'])} nodes, status {current.get('status', 'draft')}")
+        return 1 if errs else 0
+    if current and not args.redraft:
+        print(f"story.json exists (status {current.get('status', 'draft')}); kept. --redraft overwrites, --check validates.")
+        print(st.markdown(args.slug, current))
+        return 0
+    plan = _json.loads(project.plan_path.read_text(encoding="utf-8"))
+    pros = load_prosody(project)
+    if pros is None:
+        print("note: no analysis/prosody.json; stressed words are not marked (run `reels prosody` first)")
+    draft = st.draft(words, result.segments, overrides_map(plan), _glossary(project), pros)
+    out = st.write(project, draft)
+    print(st.markdown(args.slug, draft))
+    print(f"Written to {out} (draft: review it, fix roles and claims, set status reviewed)")
     return 0
 
 
@@ -1078,6 +1142,10 @@ def main(argv: list[str] | None = None) -> int:
         return _asr_fix(args)
     if args.command == "beats":
         return _beats(args)
+    if args.command == "prosody":
+        return _prosody(args)
+    if args.command == "story":
+        return _story(args)
     if args.command == "devices":
         return _devices(args)
     if args.command == "profile":

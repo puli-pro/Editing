@@ -29,6 +29,8 @@ flowchart TD
 
     subgraph S2["2 · Understand and propose (code)"]
         select("reels techniques select<br/>Compatibility Engine"):::code
+        prosody("reels prosody<br/>loudness · pace · pauses"):::code
+        story("reels story<br/>Story Graph (Claude edits)"):::code
         beats("reels beats<br/>Visual Beat Script"):::code
         devmom("reels moments · reels devices"):::code
         blueprint("reels techniques blueprint"):::code
@@ -67,6 +69,8 @@ flowchart TD
     ingest --> asrfix
     select --> blueprint
     profile --> beats
+    ingest --> prosody --> story --> beats
+    prosody --> profile
     asrfix --> beats
     asrfix --> devmom
     beats --> write

@@ -36,6 +36,8 @@ SIGNALS: dict[str, str] = {
     # speech
     "fast_speech": "over 170 words a minute",
     "calm_speech": "under 120 words a minute",
+    "energetic_voice": "loudness varies 14 dB or more across words, with clear stress (measured, not guessed)",
+    "flat_voice": "loudness varies under 8 dB: a level, even delivery",
     "many_pauses": "more than one pause over 0.5 s every 10 s",
     "music_bed": "music under the voice in the source",
     "noisy_room": "noise floor above -45 dB",
@@ -194,6 +196,14 @@ def compute(project) -> dict:
         gaps += sum(1 for a, b in zip(ws, ws[1:]) if b.start - a.end > 0.5)
     if gaps / max(total / 10, 1) > 1:
         on("many_pauses", f"{gaps} pauses over 0.5 s")
+    from reels.plan.prosody import load as load_prosody
+
+    pros = load_prosody(project)
+    if pros and pros.get("words"):
+        if pros["dynamics_db"] >= 14:
+            on("energetic_voice", f"dynamics {pros['dynamics_db']} dB")
+        elif pros["dynamics_db"] < 8:
+            on("flat_voice", f"dynamics {pros['dynamics_db']} dB")
     if speech_s / max(total, 1.0) < 0.4:
         on("visual_led", f"speech {speech_s / max(total, 1.0):.0%} of the time")
     diag_p = project.analysis / "diagnostics.json"

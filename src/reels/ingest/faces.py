@@ -139,13 +139,15 @@ def _detect_faces(src: Path, width: int, height: int, video_offset: float) -> di
                 cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
                 cx0, cy0 = int(max(cx - side / 2, 0)), int(max(cy - side / 2, 0))
                 crop = np.ascontiguousarray(frame[cy0:int(min(cy + side / 2, sh)), cx0:int(min(cx + side / 2, sw))])
-                jaw = None
+                jaw, eyes = None, None
                 if crop.size:
                     res = landmarker.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=crop))
                     if res.face_blendshapes:
                         jaw = next((b.score for b in res.face_blendshapes[0] if b.category_name == "jawOpen"), None)
+                    eyes = _eye_point(res, crop.shape[1] / sw, crop.shape[0] / sh, cx0 / sw, cy0 / sh)
                 faces.append({"cx": round(cx / sw, 4), "cy": round(cy / sh, 4), "w": round((x1 - x0) / sw, 4),
-                              "h": round((y1 - y0) / sh, 4), "jaw": round(float(jaw), 3) if jaw is not None else None})
+                              "h": round((y1 - y0) / sh, 4), "jaw": round(float(jaw), 3) if jaw is not None else None,
+                              "eye": eyes})
             if faces:
                 faces.sort(key=lambda f: -f["w"] * f["h"])      # largest first
                 samples.append({"t": round(t + video_offset, 3), "faces": faces})
@@ -160,6 +162,28 @@ def _detect_faces(src: Path, width: int, height: int, video_offset: float) -> di
         center = {k: round(statistics.median(f[k] for f in largest), 4) for k in ("cx", "cy", "w", "h")}
     return {"available": True, "frames": n, "sample_fps": SAMPLE_FPS, "samples": samples,
             "center": center, "coverage": round(len(samples) / n, 3) if n else 0.0}
+
+
+IRIS_LEFT, IRIS_RIGHT = 468, 473      # face_landmarker iris centres (478-point model)
+
+
+def _eye_point(res, crop_w: float, crop_h: float, x0: float, y0: float) -> dict | None:
+    """Midpoint between the irises as fractions of the frame (the eye-line the camera is aimed at), or None."""
+    if not getattr(res, "face_landmarks", None) or len(res.face_landmarks[0]) <= IRIS_RIGHT:
+        return None
+    lm = res.face_landmarks[0]
+    mx, my = (lm[IRIS_LEFT].x + lm[IRIS_RIGHT].x) / 2, (lm[IRIS_LEFT].y + lm[IRIS_RIGHT].y) / 2
+    return {"x": round(x0 + mx * crop_w, 4), "y": round(y0 + my * crop_h, 4)}
+
+
+def eye_point(face_info: dict, start: float, end: float) -> dict | None:
+    """Median eye-line of the speaker over [start, end] (None for footage ingested before eye points existed).
+    Phase 17 anchors a punch-in on it so the eyes keep their place in the frame."""
+    pts = [f["eye"] for s in face_info.get("samples", []) if start <= s["t"] <= end for f in _faces_of(s)[:1]
+           if f.get("eye")]
+    if not pts:
+        return None
+    return {"x": statistics.median(p["x"] for p in pts), "y": statistics.median(p["y"] for p in pts)}
 
 
 def _faces_of(sample: dict) -> list[dict]:

@@ -202,10 +202,12 @@ def target_beats(total_s: float) -> tuple[int, int]:
     return max(1, round(total_s / 8.0)), max(1, round(total_s / 6.0))
 
 
-def script(words: list, segments: list, overrides: dict | None = None, glossary: tuple = ()) -> dict:
+def script(words: list, segments: list, overrides: dict | None = None, glossary: tuple = (),
+           story: dict | None = None) -> dict:
     """The beat script: {total_s, target, beats: [...], confirm: [...]}. Each beat: id, kind ("beat" | "bridge"),
     from_word, to_word, start, end, text, primitive, template, data, surface, transition, zoom, reason."""
     from reels.plan.inserts import output_times
+    from reels.plan.story import node_at
     from reels.render.loanwords import to_english
 
     overrides = overrides or {}
@@ -216,6 +218,9 @@ def script(words: list, segments: list, overrides: dict | None = None, glossary:
     times = output_times(segments, words)
     total = sum(s.duration for s in segments)
     seg_ends = {s.word_ids[-1] for s in segments if s.word_ids}
+    order = {w.id: i for i, w in enumerate(words)}
+    if story:                                      # an idea ends where the story says, not where the clock does
+        seg_ends |= {n["to_word"] for n in story.get("nodes", [])}
     gaps = {a.id: times[b.id][0] - times[a.id][1] for a, b in zip(kept, kept[1:])}
 
     def shown(w) -> str:
@@ -235,6 +240,9 @@ def script(words: list, segments: list, overrides: dict | None = None, glossary:
         lower = {_cue(t) for _, t, _ in toks}
         role = ("hook" if start < HOOK_S else
                 "cta" if k == len(wins) - 1 and lower & CTA_WORDS else "body")
+        node = node_at(story, win[0].id, order)
+        if node:                                   # the story's reading wins over the cue guess
+            role = {"hook": "hook", "cta": "cta"}.get(node["role"], "body")
         rows.append({"win": win, "start": start, "end": end, "text": " ".join(shown(w) for w in win),
                      "cands": cands, "role": role, "lower": lower})
 

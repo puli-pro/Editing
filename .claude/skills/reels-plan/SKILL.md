@@ -53,7 +53,7 @@ from this footage: theme from `reels look`, techniques from `reels techniques se
    best recipe atom per technique (parameters to adapt, from which reference), word windows, relations with their
    basis (validated > observed > curated > predicted). Plan from the blueprint; depart from it only with a reason in
    plan.md. More: `uv run reels techniques search <words> --for <slug>`.
-9. **Visual Beat Script, then graphics.** First `uv run reels beats <slug>` (`analysis/beats.md`): what the viewer
+9. **Story Graph first, then the Visual Beat Script.** Run `uv run reels prosody <slug>` then `uv run reels story <slug>`: a draft of what each idea is FOR (`analysis/story.json`, `story.md`). You judge it: fix the role of each idea, write the claim in the speaker's meaning, keep 0-2 emphasis words per idea (the stressed words are only a measurement; the speaker's meaning decides), set `hook_formula` on the hook, link an `open_loop_id` to its later `payoff_id`, set `need` (face, demo, metric, list, contrast), then set `"status": "reviewed"` and run `reels story <slug> --check`. `reels beats` follows the story. Then `uv run reels beats <slug>` (`analysis/beats.md`): what the viewer
    SEES for every idea, every 4-6 s, from the primitives `flow_diagram`, `code_or_search_pill`, `comparison_strike`,
    `stat_split_card`, `step_checklist`, `ui_mockup`. A tutorial of 45-60 s carries 6-10 beats; the hook and the
    call to action stay on the face; after 2 graphics in a row the face checks in (~1.5 s); one focal graphic at a time;
