@@ -312,17 +312,28 @@ flowchart TD
     builder("builder: devices_html.py or beats_html.py<br/>BODY_HTML + word-timed DEVICE_CSS"):::code
     theme["theme tokens from look.json<br/>accent, deep, panel, wall_luma"]:::file
     clip{"needs the speaker clip?<br/>card surfaces, chapter card"}
-    cardclip("card_clip → pip.mp4<br/>framed exactly as the render frames it,<br/>face position from faces.json"):::code
+    spec("card_clip_spec<br/>framed window + face position,<br/>no cutting yet"):::code
+    key("cache key: sha256 of template files, fonts, page code,<br/>insert data, look tokens, duration · fps · size,<br/>HyperFrames version, clip window + source stamp, filled page"):::code
+    hit{"inserts/.cache/key hit?"}
+    guard("free-space guard<br/>project + temp drive"):::code
+    cardclip("build_clip → pip.mp4"):::code
     hf("HyperFrames render<br/>pure CSS animation, offline"):::render
     mov["inserts/#lt;id#gt;/#lt;id#gt;.mov<br/>transparent"]:::file
+    cache["inserts/.cache/key.mov<br/>pruned by last use"]:::file
 
     entry --> builder
     meta --> builder
     theme --> builder
     builder --> clip
-    clip -- yes --> cardclip --> hf
-    clip -- no --> hf
+    clip -- yes --> spec --> key
+    clip -- no --> key
+    key --> hit
+    hit -- "hit: copy, no render" --> mov
+    hit -- miss --> guard --> cardclip --> hf
+    guard --> hf
     hf --> mov
+    hf --> cache
+    cache -.-> hit
 
     classDef code fill:#E8F1FF,stroke:#3B6FD8,color:#0B1B3A
     classDef render fill:#FFF0E0,stroke:#D9822B,color:#3A1F05
@@ -397,7 +408,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    draft["draft render"]:::render --> qa("reels qa<br/>spec · loudness · safe zone · faces ·<br/>contrast · sync · SFX · retention"):::code
+    draft["draft render"]:::render --> qa("reels qa<br/>spec · loudness · safe zone · faces ·<br/>contrast · sync · SFX · retention ·<br/>flicker · seek · reading time · opening frame · clipping"):::code
     qa --> kind{"failure kind?"}
     kind -- "mechanical<br/>words_per_card, halo, offsets" --> patch["qa_patch.json<br/>whitelisted, bound to the plan hash"]:::file --> draft
     kind -- creative --> replan["plan change<br/>new approval"]:::claude

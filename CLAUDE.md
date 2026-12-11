@@ -59,11 +59,11 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 | `reels approve <slug>` | User only. Hashes the plan into approved.json | 1 |
 | `reels render <slug> --draft / --final` | One-pass FFmpeg render | 1 |
 | `reels captions <slug>` | Every caption word with ID, confidence and flags, for proposing fixes | 3+ |
-| `reels clean <slug>` / `reels reference init\|score <slug>` | Remove old drafts / score the transcript against a corrected one | 3+ |
-| `reels qa <slug> [--fix] [--no-drift]` | Spec, loudness, safe zone, captions/inserts on faces, contrast, SFX timing, behind-text, retention, caption sync; sheet.jpg; --fix patches and re-drafts | 3+ |
+| `reels clean <slug> [--cache]` / `reels reference init\|score <slug>` | Remove old drafts (`--cache`: also the insert cache) / score the transcript against a corrected one | 3+ / 14.5 |
+| `reels qa <slug> [--fix] [--no-drift]` | Spec, loudness, safe zone, captions/inserts on faces, contrast, SFX timing, behind-text, retention, flicker, seek, reading time, opening frame, overlay clipping, caption sync; sheet.jpg; --fix patches and re-drafts | 3+ |
 | `reels refs analyze\|sheet\|extract\|atomize\|aggregate\|promote` | Reference Intelligence: measure (hard cuts, soft changes, cutaways), one sheet, evidence + relations, recipe atoms, patterns, draft preset | 5-12 |
 | `reels look <slug>` / `reels moments <slug>` | Theme, halo, grade and vignette from the footage / beats (secret, reveal, warning...) the words earn | 9 / director |
-| `reels insert <slug> <id>` | HyperFrames insert (transparent .mov), placed by word IDs, never on a face; template and data from the plan entry | 5 |
+| `reels insert <slug> <id> [--no-cache]` | HyperFrames insert (transparent .mov), placed by word IDs, never on a face; template and data from the plan entry; an identical insert is copied from `inserts/.cache` | 5 / 14.5 |
 | `reels profile <slug>` | The video as signals (list? spoken steps? close-up? flat light? language?) in analysis/profile.json | 10 |
 | `reels techniques select\|check <slug>` | Recipe of techniques this video earns (analysis/techniques.md) / does the plan's combination hold together + qa/visual_checklist.md | 10 |
 | `reels techniques search\|list\|show\|validate\|index\|promote` / `reels refs extract <ref-id>` | Search the technique library, status advice / add a reference's evidence and relations | 10-11 |

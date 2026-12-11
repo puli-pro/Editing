@@ -1,0 +1,145 @@
+"""framecheck: does the finished file play the way it was built? (Phase 14.5)
+
+Two deterministic checks on the rendered reel, no tokens (ffmpeg + numpy):
+
+1. One-frame flicker. Frame i is a flicker when it differs strongly from both neighbours while those neighbours
+   match each other (a flash, a stray overlay frame, a wrong-frame glitch). A cut or a fast move does not
+   match that pattern, because frame i+1 is then close to frame i or far from frame i-1. Planned chapter
+   flashes (`transition: flash`) are excluded by their windows.
+2. Seek determinism. The same frame read by exact sequential decode and by a fast seek must match, and the
+   frame count must match the duration at the delivery frame rate. A mismatch means variable frame rate,
+   duplicated or dropped frames, or an encode that a platform re-encode will play differently.
+
+Frames are compared at 1/8 size in grey, so a 50 s reel is about 1500 small frames.
+"""
+
+from __future__ import annotations
+
+import subprocess
+from pathlib import Path
+
+from reels.qa.checks import Finding
+
+FPS = 30
+SCALE_W, SCALE_H = 135, 240
+FLICKER_DIFF = 7.0            # mean absolute grey-level jump (of 255) that a viewer sees as a flash
+FLICKER_MATCH = 0.35          # neighbours must agree to within this share of the jump
+FLASH_PAD_S = 0.25            # slack around a planned flash window
+SEEK_POINTS = 5
+SEEK_TOLERANCE = 2.5          # mean abs grey difference allowed between sequential decode and fast seek
+FRAME_SLACK = 1               # frames of difference tolerated between count and duration * fps
+
+
+def read_gray(render: Path, w: int = SCALE_W, h: int = SCALE_H):
+    """Every frame of the render as a (n, h, w) uint8 grey array."""
+    import numpy as np
+
+    from reels.ff import tool
+
+    proc = subprocess.run([tool("ffmpeg"), "-v", "error", "-i", str(render), "-vf", f"scale={w}:{h}:flags=area,format=gray",
+                           "-fps_mode", "passthrough", "-f", "rawvideo", "-"], capture_output=True)
+    size = w * h
+    n = len(proc.stdout) // size
+    return np.frombuffer(proc.stdout[:n * size], dtype=np.uint8).reshape(n, h, w)
+
+
+def flicker_frames(gray, ignore: list[tuple[float, float]] | None = None, fps: float = FPS,
+                   jump: float = FLICKER_DIFF, match: float = FLICKER_MATCH) -> list[int]:
+    """Indices of one-frame outliers: far from both neighbours, while the neighbours agree with each other."""
+    import numpy as np
+
+    g = gray.astype(np.float32)
+    if len(g) < 3:
+        return []
+    d_prev = np.abs(g[1:-1] - g[:-2]).mean(axis=(1, 2))
+    d_next = np.abs(g[2:] - g[1:-1]).mean(axis=(1, 2))
+    d_skip = np.abs(g[2:] - g[:-2]).mean(axis=(1, 2))
+    hit = (d_prev > jump) & (d_next > jump) & (d_skip < match * np.minimum(d_prev, d_next))
+    out = []
+    for k in np.nonzero(hit)[0]:
+        i = int(k) + 1
+        t = i / fps
+        if any(a - FLASH_PAD_S <= t <= b + FLASH_PAD_S for a, b in (ignore or [])):
+            continue
+        out.append(i)
+    return out
+
+
+def flash_windows(render_info: dict) -> list[tuple[float, float]]:
+    """Output-time windows of planned chapter flashes: the boundaries into or out of a `flash` segment."""
+    t, spans = 0.0, []
+    segs = render_info.get("segments") or []
+    for k, s in enumerate(segs):
+        dur = s["end"] - s["start"]
+        if s.get("transition") == "flash":
+            spans.append((t, t))                              # the cut into this segment
+        if k + 1 < len(segs) and segs[k + 1].get("transition") == "flash":
+            spans.append((t + dur, t + dur))                  # the cut into the next
+        t += dur
+    return sorted(set((round(a, 3), round(b, 3)) for a, b in spans))
+
+
+def _frame_at(render: Path, index: int, sequential: bool):
+    import numpy as np
+
+    from reels.ff import tool
+
+    if sequential:
+        argv = [tool("ffmpeg"), "-v", "error", "-i", str(render), "-vf",
+                f"select=eq(n\\,{index}),scale={SCALE_W}:{SCALE_H}:flags=area,format=gray",
+                "-frames:v", "1", "-fps_mode", "passthrough", "-f", "rawvideo", "-"]
+    else:
+        argv = [tool("ffmpeg"), "-v", "error", "-ss", f"{index / FPS:.4f}", "-i", str(render), "-frames:v", "1", "-vf",
+                f"scale={SCALE_W}:{SCALE_H}:flags=area,format=gray", "-f", "rawvideo", "-"]
+    proc = subprocess.run(argv, capture_output=True)
+    if len(proc.stdout) < SCALE_W * SCALE_H:
+        return None
+    return np.frombuffer(proc.stdout[:SCALE_W * SCALE_H], dtype=np.uint8).reshape(SCALE_H, SCALE_W)
+
+
+def seek_mismatches(render: Path, frame_count: int) -> list[dict]:
+    import numpy as np
+
+    out = []
+    for p in range(1, SEEK_POINTS + 1):
+        idx = int(frame_count * p / (SEEK_POINTS + 1))
+        a, b = _frame_at(render, idx, True), _frame_at(render, idx, False)
+        if a is None or b is None:
+            continue
+        diff = float(np.abs(a.astype(np.float32) - b.astype(np.float32)).mean())
+        if diff > SEEK_TOLERANCE:
+            out.append({"frame": idx, "diff": round(diff, 2)})
+    return out
+
+
+def check_frames(render: Path, render_info: dict | None) -> list[Finding]:
+    from reels.ff import ffprobe_json
+
+    gray = read_gray(render)
+    if len(gray) == 0:
+        return [Finding("frame integrity", "warn", "could not decode frames for the flicker check")]
+    found: list[Finding] = []
+    flashes = flash_windows(render_info or {})
+    bad = flicker_frames(gray, flashes)
+    if bad:
+        times = ", ".join(f"{i / FPS:.2f}s" for i in bad[:5])
+        found.append(Finding("flicker", "fail", f"{len(bad)} one-frame flash(es) at {times}: a stray frame between two "
+                             "matching ones; check inserts and cuts at those times", {"frames": bad[:20]}))
+    else:
+        found.append(Finding("flicker", "pass", f"no one-frame flicker in {len(gray)} frames"))
+    v = next((s for s in ffprobe_json(render)["streams"] if s.get("codec_type") == "video"), {})
+    duration = float(v.get("duration") or ffprobe_json(render)["format"].get("duration") or 0)
+    expected = round(duration * FPS)
+    if abs(len(gray) - expected) > FRAME_SLACK:
+        found.append(Finding("seek determinism", "fail", f"{len(gray)} frames for {duration:.2f} s at {FPS} fps "
+                             f"(expected about {expected}): duplicated or dropped frames", {"frames": len(gray), "expected": expected}))
+    else:
+        miss = seek_mismatches(render, len(gray))
+        if miss:
+            found.append(Finding("seek determinism", "fail", f"{len(miss)} of {SEEK_POINTS} sampled frames differ between "
+                                 f"sequential decode and seek (e.g. frame {miss[0]['frame']}, diff {miss[0]['diff']}): "
+                                 "the file is not frame-accurate", {"mismatches": miss}))
+        else:
+            found.append(Finding("seek determinism", "pass", f"{len(gray)} frames match {duration:.2f} s; "
+                                 f"{SEEK_POINTS} sampled frames identical by decode and seek"))
+    return found

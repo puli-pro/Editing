@@ -64,6 +64,7 @@ def _build_parser() -> argparse.ArgumentParser:
     cl.add_argument("slug")
     cl.add_argument("--keep", type=int, default=2, help="Newest drafts to keep (default 2)")
     cl.add_argument("--dry-run", action="store_true")
+    cl.add_argument("--cache", action="store_true", help="Also empty the insert render cache (inserts/.cache)")
     ref = sub.add_parser("reference", help="Corrected transcript for real accuracy numbers")
     ref.add_argument("action", choices=["init", "score"])
     ref.add_argument("slug")
@@ -92,6 +93,7 @@ def _build_parser() -> argparse.ArgumentParser:
     ins.add_argument("--number", default="", help="section-chip: the number shown (01, 02 ...)")
     ins.add_argument("--emph", default=None, help="hook-card: the one word set in the serif accent")
     ins.add_argument("--pip", action="store_true", help="cards: keep the speaker in a circle (also on when the plan sets pip)")
+    ins.add_argument("--no-cache", action="store_true", help="Render again even if an identical insert is cached")
     cut = slug_cmd("cutout", PLANNED["cutout"][1])
     cut.add_argument("id", help="The plan's behind insert id")
     cut.add_argument("--engine", choices=["rvm", "mediapipe"], default=None, help="Override the plan's engine (compare)")
@@ -303,6 +305,16 @@ def _maintain(args: argparse.Namespace) -> int:
             doomed, freed = clean(args.slug, keep=args.keep, dry_run=args.dry_run)
             verb = "Would delete" if args.dry_run else "Deleted"
             print(f"{verb} {len(doomed)} item(s), {freed / 1e6:.1f} MB")
+            if args.cache:
+                from reels.project import Project
+                from reels.render.insert_cache import cache_dir, clear
+
+                if args.dry_run:
+                    n = sum(1 for _ in cache_dir(Project.open(args.slug).root).glob("*.mov")) if cache_dir(Project.open(args.slug).root).exists() else 0
+                    print(f"Would empty the insert cache ({n} overlay file(s) plus cards)")
+                else:
+                    n, freed_c = clear(Project.open(args.slug).root)
+                    print(f"Emptied the insert cache: {n} render(s), {freed_c / 1e6:.1f} MB")
         elif args.action == "init":
             from reels.maintain import reference_init
 
@@ -946,7 +958,8 @@ def _insert(args: argparse.Namespace) -> int:
             except ValueError as exc:
                 raise ProjectError(f"--data is not valid JSON: {exc}") from None
         build_insert(args.slug, args.id, args.template, args.text, accent, args.duration, args.compact,
-                     number=args.number, emph=args.emph, pip=args.pip or plan_pip, data=data)
+                     number=args.number, emph=args.emph, pip=args.pip or plan_pip, data=data,
+                     use_cache=not args.no_cache)
     except ProjectError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

@@ -55,6 +55,13 @@ def run_checks(slug: str, render: Path | None = None, drift: bool = True) -> dic
         ass = info.get("captions_ass")
         starts = [s for s, _ in parse_ass_events(Path(ass))] if ass and Path(ass).exists() else []
         findings += check_retention(info, hold, starts)
+        from reels.qa.framecheck import check_frames
+        from reels.qa.readcheck import check_opening_frame, check_overlay_clipping, check_reading_hold
+
+        findings += check_reading_hold(info, plan.get("inserts") or [])
+        findings += check_opening_frame(render)
+        findings += check_overlay_clipping(info, project.root)
+        findings += check_frames(render, info)
         if info.get("captions_ass") and Path(info["captions_ass"]).exists():
             from reels.render.run import resolve_look
 

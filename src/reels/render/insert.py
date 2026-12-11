@@ -14,11 +14,14 @@ needs no network.
 
 from __future__ import annotations
 
+import hashlib
 import html
+import os
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from reels.paths import find_repo_root
@@ -29,6 +32,8 @@ FONTS = ("Montserrat-ExtraBold.ttf", "NotoSansTelugu-Bold.ttf", "Inter-SemiBold.
 # Brand tokens from the creative reference (docs/creative-direction.md), filled into every template.
 BRAND = {"PAPER": "#E6E6E3", "INK": "#0B0B0C", "PURPLE": "#491AB1", "PURPLE_LIGHT": "#7B5CFF", "OFFWHITE": "#F4F4F5"}
 SIZE = (1200, 300)            # rendered size; the plan's `scale` sets its size in the reel
+FPS = 30                      # HyperFrames render rate; part of the cache key
+MIN_FREE_GB = 2.0             # an insert render needs room for Chrome frames and a ProRes file
 TAIL_S = 0.25                 # the leave animation finishes just after the last word
 
 
@@ -174,9 +179,11 @@ def theme_tokens(project: Project, accent: str) -> dict[str, str]:
 
 def build_insert(slug: str, insert_id: str, template: str | None = None, text: str | None = None,
                  accent: str = "#FFD400", duration: float | None = None, compact: bool = False, log=print,
-                 number: str = "", emph: str | None = None, pip: bool = False, data: dict | None = None) -> Path:
-    from reels.ff import ffprobe_json, run
+                 number: str = "", emph: str | None = None, pip: bool = False, data: dict | None = None,
+                 use_cache: bool = True) -> Path:
+    from reels.ff import ffprobe_json
     from reels.plan.inserts import has_alpha
+    from reels.render import insert_cache
 
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,40}", insert_id):
         raise ProjectError("insert id: lowercase letters, digits and hyphens")
@@ -206,13 +213,14 @@ def build_insert(slug: str, insert_id: str, template: str | None = None, text: s
     meta = template_meta(src.parent / "template.json")
     size = meta["size"]
     pip_html, pip_css, pip_class = "", "", ""
+    clip_spec: dict | None = None      # the speaker clip an insert embeds (pip circle, kinetic card), cut only on a miss
     if pip:
         if meta["mode"] != "card":
             raise ProjectError("--pip is for full-frame cards (hook-card, section-card)")
-        from reels.render.run import card_clip
+        from reels.render.run import card_clip_spec
 
-        _, face = card_clip(slug, insert_id, total, work / "pip.mp4")
-        pip_html, pip_css = pip_parts(face, total)
+        clip_spec = card_clip_spec(slug, insert_id, total)       # cut later, and only on a cache miss
+        pip_html, pip_css = pip_parts(clip_spec["face"], total)
         pip_class = "pip"
     device: dict = {}
     if meta.get("builder"):
@@ -233,10 +241,10 @@ def build_insert(slug: str, insert_id: str, template: str | None = None, text: s
         except (ValueError, KeyError) as exc:
             raise ProjectError(f"insert {insert_id} ({template}): {exc}") from None
         if device.pop("NEEDS_CLIP", False):
-            from reels.render.run import card_clip
+            from reels.render.run import card_clip_spec
 
-            _, face = card_clip(slug, insert_id, total, work / "pip.mp4")   # the speaker: blurred behind, sharp in a window
-            device["FACE_X"], device["FACE_Y"] = f"{face[0]:.0f}", f"{face[1]:.0f}"
+            clip_spec = card_clip_spec(slug, insert_id, total)   # the speaker: blurred behind, sharp in a window
+            device["FACE_X"], device["FACE_Y"] = f"{clip_spec['face'][0]:.0f}", f"{clip_spec['face'][1]:.0f}"
     values = {**BRAND, **theme_tokens(project, accent), **device, "TEXT": html.escape(text), "ACCENT": accent, "WIDTH": str(size[0]), "HEIGHT": str(size[1]),
               "WORDS_HTML": word_spans(text, emph), "NUMBER": html.escape(number or "01"),
               "STEPS_HTML": step_spans(text),
@@ -249,23 +257,53 @@ def build_insert(slug: str, insert_id: str, template: str | None = None, text: s
               "DOT": "none" if compact else "grid",
               "PADDING": "26px 46px" if compact else "34px 70px 34px 40px"}
     page = src.read_text(encoding="utf-8").replace("{{PIP_CSS}}", pip_css)    # CSS first: it carries placeholders
-    (work / "index.html").write_text(fill(page, values), encoding="utf-8")
+    page_html = fill(page, values)
+    (work / "index.html").write_text(page_html, encoding="utf-8")
 
     card = meta["mode"] == "card"
-    out = project.root / "inserts" / f"{insert_id}.{'mp4' if card else 'mov'}"   # cards are opaque: no alpha needed
-    log(f"insert {insert_id}: {template}, {total:g} s, rendering with HyperFrames")
-    import os
+    ext = "mp4" if card else "mov"
+    out = project.root / "inserts" / f"{insert_id}.{ext}"   # cards are opaque: no alpha needed
+    tokens = theme_tokens(project, accent)
+    import reels.cutout.run as cutout_run
 
-    # HyperFrames sends usage telemetry to PostHog unless opted out (found in the Phase 8 security review);
-    # renders here are local and private, so both documented opt-outs are always set.
-    env = {**os.environ, "HYPERFRAMES_NO_TELEMETRY": "1", "DO_NOT_TRACK": "1"}
-    proc = subprocess.run([str(bin_path), "render", "--format", "mp4" if card else "mov", "--fps", "30", "--output", str(out)],
-                          cwd=work, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
-    if proc.returncode != 0 or not out.exists():
-        tail = "\n".join((proc.stdout + proc.stderr).strip().splitlines()[-12:])
-        raise ProjectError(f"HyperFrames render failed:\n{tail}")
+    inputs = {
+        "hyperframes": insert_cache.hyperframes_version(repo),
+        "source": insert_cache.source_fingerprint(repo, src.parent, FONTS),
+        "insert": {"template": template, "text": text, "data": data, "number": number, "emph": emph,
+                   "accent": accent, "compact": compact, "pip": pip, "brand": BRAND},
+        "look": tokens,                                   # theme tokens measured from the footage (reels look)
+        "render": {"duration": total, "fps": FPS, "size": size, "mode": meta["mode"], "format": ext},
+        "clip": None if clip_spec is None else {"win": clip_spec["win"], "face": clip_spec["face"],
+                                                "source": insert_cache.file_stamp(clip_spec["source"]),
+                                                "code": insert_cache.hash_file(Path(cutout_run.__file__))},
+        "page": hashlib.sha256(page_html.encode("utf-8")).hexdigest(),
+    }
+
+    def render() -> None:
+        if clip_spec is not None:
+            from reels.cutout.run import build_clip
+
+            build_clip(clip_spec["source"], clip_spec["win"], work / "pip.mp4")
+        log(f"insert {insert_id}: {template}, {total:g} s, rendering with HyperFrames")
+        # HyperFrames sends usage telemetry to PostHog unless opted out (found in the Phase 8 security review);
+        # renders here are local and private, so both documented opt-outs are always set.
+        env = {**os.environ, "HYPERFRAMES_NO_TELEMETRY": "1", "DO_NOT_TRACK": "1"}
+        proc = subprocess.run([str(bin_path), "render", "--format", ext, "--fps", str(FPS), "--output", str(out)],
+                              cwd=work, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if proc.returncode != 0 or not out.exists():
+            tail = "\n".join((proc.stdout + proc.stderr).strip().splitlines()[-12:])
+            raise ProjectError(f"HyperFrames render failed:\n{tail}")
+        v = next(s for s in ffprobe_json(out)["streams"] if s.get("codec_type") == "video")
+        if not card and not has_alpha(v.get("pix_fmt")):
+            out.unlink(missing_ok=True)                    # never cache or leave behind an overlay without alpha
+            raise ProjectError(f"{out.name} has no alpha (pix_fmt {v.get('pix_fmt')}); the page background must stay unpainted")
+
+    from reels.diskguard import free_space_guard
+
+    hit = insert_cache.render_cached(project.root, inputs, ext, out, render, use_cache=use_cache,
+                                     before_render=lambda: free_space_guard([project.root, Path(tempfile.gettempdir())],
+                                                                            need_gb=MIN_FREE_GB, what="insert render"))
     v = next(s for s in ffprobe_json(out)["streams"] if s.get("codec_type") == "video")
-    if not card and not has_alpha(v.get("pix_fmt")):
-        raise ProjectError(f"{out.name} has no alpha (pix_fmt {v.get('pix_fmt')}); the page background must stay unpainted")
-    log(f"insert {insert_id}: {out} ({v['width']}x{v['height']}, {v.get('pix_fmt')})")
+    log(f"insert {insert_id}: {out} ({v['width']}x{v['height']}, {v.get('pix_fmt')})"
+        + (" [cached render, HyperFrames skipped]" if hit else ""))
     return out

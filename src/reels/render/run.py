@@ -358,6 +358,9 @@ def _refuse_inserts_on_faces(inserts, segments, crops, faces, probes, platform) 
     raise ProjectError("an insert would sit on a face:\n  " + "\n  ".join(lines))
 
 
+RENDER_MIN_FREE_GB = 3.0     # a draft or final reel is tens of MB; this stops a full drive, not a tight one
+
+
 def run_render(slug: str, final: bool, log=print) -> Path:
     project = Project.open(slug)
     repo = find_repo_root()
@@ -376,6 +379,13 @@ def run_render(slug: str, final: bool, log=print) -> Path:
         if "qa_patch_sha256" in approved and approved["qa_patch_sha256"] != patch_sha256(project.root):
             log("warning: the QA patch changed after you approved (mechanical fixes only); "
                 "the final render uses the current qa_patch.json")
+
+    import tempfile
+
+    from reels.diskguard import free_space_guard
+
+    # The encode writes a temp file next to the output and FFmpeg scratch in the temp folder: check both drives first.
+    free_space_guard([project.root, Path(tempfile.gettempdir())], need_gb=RENDER_MIN_FREE_GB, what="render")
 
     probes = project.read_json(project.analysis / "probe.json")
     faces = project.read_json(project.analysis / "faces.json") if (project.analysis / "faces.json").exists() else {}
@@ -484,7 +494,8 @@ def run_render(slug: str, final: bool, log=print) -> Path:
                      "painted": list(painted_rect(i))}
                     for i in result.inserts],
         "segments": [{"id": s.id, "source": s.source, "start": s.start, "end": s.end, "zoom": s.zoom,
-                      "crop": c.__dict__, "framing": how} for s, c, how in zip(segments, crops, framing)],
+                      "crop": c.__dict__, "framing": how, "transition": getattr(s, "transition", "ease")}
+                     for s, c, how in zip(segments, crops, framing)],
     }
     (out_dir / (out_path.stem + ".render.json")).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     log(f"rendered {out_path} ({result.duration:.1f} s, {report['encoder']}, {report['seconds']} s)")
@@ -494,10 +505,10 @@ def run_render(slug: str, final: bool, log=print) -> Path:
     return out_path
 
 
-def card_clip(slug: str, insert_id: str, total_s: float, out: Path) -> tuple[Path, tuple[float, float]]:
-    """The speaker for a card's window, framed exactly as the render frames it (crop, ramps, push, moments), and
-    where the face sits in that frame (output px), for the card's picture-in-picture circle."""
-    from reels.cutout.run import build_clip, source_window
+def card_clip_spec(slug: str, insert_id: str, total_s: float) -> dict:
+    """What card_clip would cut, without cutting it: the source file, the framed window (crop, ramps, push,
+    moments) and where the face sits in that frame. Cheap, so the insert cache can key on it before any render."""
+    from reels.cutout.run import source_window
 
     project = Project.open(slug)
     plan, result, _, preset = load_and_validate(project)
@@ -518,7 +529,6 @@ def card_clip(slug: str, insert_id: str, total_s: float, out: Path) -> tuple[Pat
     end = min(ins.start + total_s, t + seg.duration)
     win = source_window(seg, crop, motions[k], ins.start, end, t, preroll=0.0)
     win["frames"] = round(total_s * 30)
-    build_clip(Path(project.raw / seg.source), win, out)
     fx, fy = 540.0, 760.0
     src_t = seg.start + (ins.start - t) + total_s / 2
     p = probes[seg.source]
@@ -528,4 +538,14 @@ def card_clip(slug: str, insert_id: str, total_s: float, out: Path) -> tuple[Pat
         f = max(near["faces"], key=lambda f: f["w"])
         fx = (f["cx"] * p["width"] - crop.x) * 1080 / crop.w
         fy = (f["cy"] * p["height"] - crop.y) * 1920 / crop.h
-    return out, (round(fx, 1), round(fy, 1))
+    return {"source": Path(project.raw / seg.source), "win": win, "face": (round(fx, 1), round(fy, 1))}
+
+
+def card_clip(slug: str, insert_id: str, total_s: float, out: Path) -> tuple[Path, tuple[float, float]]:
+    """The speaker for a card's window, framed exactly as the render frames it (crop, ramps, push, moments), and
+    where the face sits in that frame (output px), for the card's picture-in-picture circle."""
+    from reels.cutout.run import build_clip
+
+    spec = card_clip_spec(slug, insert_id, total_s)
+    build_clip(spec["source"], spec["win"], out)
+    return out, spec["face"]

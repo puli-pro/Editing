@@ -63,11 +63,13 @@ asset, a new dependency or an upgrade is asked first; a ported file carries its 
 ### Phase 14.5: quick wins
 - [ ] `sfx/wyzowl/` loader reading `sounds.json` (`sync.at` placement, `under_voiceover_db` when a cue overlaps a word); `LICENSES.csv` row; `reels lock` entry
 - [ ] HyperFrames bump in a branch; all 23 templates still render as stills identically (or the diff is explained)
-- [ ] `framecheck` (flicker, seek determinism) and `readcheck` (text clipping, minimum reading time) as `reels qa` checks
-- [ ] render free-space guard (project drive and temp) in `insert` and `doctor`
-- [ ] insert cache in `render/insert.py`: key = sha256(template bytes + data + look + duration + HyperFrames version); hit skips the render; `reels clean` can empty it
-- [ ] `readcheck` also enforces the reading hold (~0.35 s/word + 0.5 s, min ~1.4 s) and no blank opening frame
-- Exit: unit tests for each; QA flags a planted 1-frame flash, a clipped label and a too-short card; an unchanged insert is a cache hit and a changed `data` field a miss; the SFX timing check still passes
+- [x] `qa/framecheck.py`: one-frame flicker (planned `flash` chapters excluded) and seek determinism / frame count, in `reels qa`
+- [x] `qa/readcheck.py`: reading hold, blank frame 0, overlay edge clipping read from the insert's alpha (not browser text boxes; a template that clips inside its own box is not caught)
+- [x] `diskguard.py`: free-space guard (project drive and temp) before every insert render and `reels render`; `doctor` already warns on the repo drive (< 10 GB)
+- [x] insert cache (`render/insert_cache.py`, `inserts/.cache`, `--no-cache`, `reels clean --cache`): key = sha256(template bytes + data + look + duration + HyperFrames version); hit skips the render; `reels clean` can empty it
+- [x] `readcheck` also enforces the reading hold (~0.35 s/word + 0.5 s, min ~1.4 s) and no blank opening frame
+- Open (ask first): the sfx-kit loader (download ~67 MB) and the HyperFrames bump (parity check of the 23 templates)
+- Exit (cache, guard, framecheck, readcheck met by `tests/test_phase145.py`, 30 tests; sfx-kit and the bump still open): unit tests for each; QA flags a planted 1-frame flash, a clipped label and a too-short card; an unchanged insert is a cache hit and a changed `data` field a miss; the SFX timing check still passes
 
 ### Phase 15: Story Graph and prosody
 - [ ] `analysis/story.json` schema + validator (full coverage of kept words, one hook, legal role order, relations resolve, no seconds)
