@@ -97,12 +97,14 @@ asset, a new dependency or an upgrade is asked first; a ported file carries its 
 From `docs/creative-benchmark.md` (the creator's mock-up and a before/after reel). Same rules as Phase 16: our own style, tokens from the footage, word-timed, stills checked.
 - [ ] primitives: `series-title` (persistent title with accent numeral), `step-chips` (progress for chapter cards), `meter` (volume, battery, progress bar driven by the words), `counter-stack` (stacking stat chips), `icon-state` (icon with an OFF or ON badge, like/save/share), `recap-pills`, `cta-pill` (follow or button with a cursor tap), `device-screen` (lock screen with a notification), `waveform` (from the speaker's audio)
 - [ ] `plan/visuals.py`: a series title for tutorials with a "N things" promise, one widget per result noun, a recap built from the video's own parts, a CTA pill when the call to action is said; all still under the restraint rules (no repeat, max 2 in a row)
+- [ ] caption impact (gate review, real-nasa): the planner writes `captions.display: hybrid` and per-word emphasis (colour, size, accent face, boxed highlight) from story emphasis and prosody stress, so captions pick out the key things instead of only following the speech
 - [ ] tests and stills for each; the checks (slideshow risk, focal pile-ups) understand persistent titles (they do not count as a graphic)
 - Exit: my-first-reel's plan reproduces the moves in reference A's first 17 s and last 6 s from its own words, without any hand-written entry
 
 ### Phase 17: Compositor
 - [ ] `layout_mode` in schema and `render/graph.py`; stills for each mode; face rule holds in every mode
 - [ ] caption zone routing; typed transitions with frame-snapped junctions
+- [ ] transition and zoom pacing (gate review, real-nasa): transition length follows the clip's energy and cut rate; hold 1.00 and change framing only at topic shifts, never at most cuts
 - [ ] RVM matte as a layer: `cutout_foreground`, silhouette hook (windowed, GPU one step at a time)
 - [ ] 9:16 grid: eye-line lock (~33-38% of height), punch-in pivot on the eyes, consistent headroom, lead-room placement of chips
 - [ ] `speaker_transform` per segment (position, scale, easing between segments) so the speaker is never locked: slides aside to make room for a graphic, returns on the next idea; graphics laid out around the speaker from the free space (`compose_slots`); face rule holds at every position
@@ -124,6 +126,7 @@ From `docs/creative-benchmark.md` (the creator's mock-up and a before/after reel
 - [ ] story QA: beat coverage, variety, visual changes per 10 s against measured references, hook promise paid (`open_loop_id` to `payoff_id`), pacing against `energy_target`
 - [ ] eye `y` jump between adjacent talking-head cuts (> 60-80 px), skin-tone hue shift after grading, mute-test question in `agents/frame-qa.md`
 - [ ] per-segment cache for the draft (the insert cache is already in 14.5)
+- [ ] caption-impact check (captions emphasise nothing = fail) and cut-rhythm check (framing change at most cuts = fail), both from the gate review
 - [ ] benchmark QA: a persistent title spans its promise, no 10 s window without a visual change, the speaker's position never jumps within a segment
 - Exit: one beat edit re-renders without rebuilding unchanged segments; QA fails a planted uncovered idea and an unpaid hook
 
