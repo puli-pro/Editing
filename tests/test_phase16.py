@@ -226,6 +226,16 @@ class VisualPlanTests(unittest.TestCase):
         self.assertTrue(conf)
         self.assertIsNone(V.data_for("notification", [], toks, ["hello"])[0])
 
+    def test_telugu_agreement_is_not_open(self):
+        from reels.plan.beats import cue_of
+        self.assertEqual(cue_of("ఒప్పందం"), "agreement")      # found on demo-telugu: a treaty read as a UI demo
+        self.assertEqual(cue_of("ఒప్పం"), "open")              # the ASR's spelling of "open" still works
+
+    def test_checklist_wording_is_flagged_for_rewrite(self):
+        cands = [{"primitive": "step_checklist", "score": 1, "confirm": [], "data": {"items": [{"text": "x", "at": "w_1"}]}}]
+        d, conf = V.data_for("step_checklist", cands, [("w_1", "x", "x")], ["first"])
+        self.assertTrue(any("rewrite" in c for c in conf))
+
     def test_one_tap_is_not_a_screen_demo(self):
         self.assertEqual(V.MIN_TAPS, 2)
 

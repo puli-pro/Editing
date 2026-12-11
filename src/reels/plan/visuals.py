@@ -64,7 +64,10 @@ def data_for(prim: str, cands: list[dict], toks: list, words_cues: list[str]) ->
     by = {c["primitive"]: c for c in cands}
     ids = [i for i, _, _ in toks]
     if prim in by and prim in B.PRIMITIVES:
-        return by[prim]["data"], list(by[prim]["confirm"])
+        conf = list(by[prim]["confirm"])
+        if prim == "step_checklist":                       # the item text is raw words (often a mid-sentence fragment)
+            conf.append(f"{ids[0]}: checklist wording is copied from the speech; rewrite each item as a short step")
+        return by[prim]["data"], conf
     if prim == "chart_story" and "stat_split_card" in by:
         sides = by["stat_split_card"]["data"]["sides"]
         return {"items": [{"label": s["label"] or "?", "value": re.sub(r"\D", "", s["value"]) or "0", "at": s["at"]}
@@ -147,7 +150,8 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
         toks = _tokens(span, overrides, glossary)
         cues = [B.cue_of(t) for _, t, _ in toks]
         start, end = times[span[0].id][0], times[span[-1].id][1]
-        cands = [c for c in B.read_window(toks) if not (c["primitive"] == "ui_mockup" and len(c["data"]["taps"]) < MIN_TAPS)]
+        cands = [c for c in B.read_window(toks) if not (c["primitive"] == "ui_mockup" and len(c["data"]["taps"]) < MIN_TAPS)
+                 and not (c["primitive"] == "step_checklist" and len(set(c["cues"])) < 2)]   # one "then" is narration, not steps
         base = {"node": n["id"], "role": n["role"], "from_word": span[0].id, "to_word": span[-1].id,
                 "start": round(start, 2), "end": round(end, 2), "text": n.get("claim", "")[:80]}
         if n["role"] in ("hook", "cta"):

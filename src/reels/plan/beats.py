@@ -59,7 +59,7 @@ TE_CUES = {"బ్యాంక": "bank", "కార్డ": "card", "క్ర�
            "యాప": "app", "మనీ": "money", "మన్నీ": "money", "మన్షీ": "money", "ట్రాన్స్ఫర": "transfer",
            "అమౌంట": "amount", "అమ్మోన": "amount", "నెక్స్ట": "next", "నెక్ట": "next", "ఫస్ట": "first",
            "తర్వాత": "then", "తరువాత": "then", "ఇప్పుడు": "now", "ఎంట్రీ": "enter", "ఎంటర": "enter", "ఎంట్ర": "enter",
-           "క్లిక": "click", "క్లీడ": "click", "సెలెక": "select", "సెలెట": "select", "ఓపెన": "open", "ఒప్పం": "open",
+           "క్లిక": "click", "క్లీడ": "click", "సెలెక": "select", "సెలెట": "select", "ఓపెన": "open", "ఒప్పం": "open", "ఒప్పంద": "agreement",
            "డౌన": "download", "డిటైల": "details", "డీటైల": "details", "జీరో": "zero", "ఫ్రీ": "free",
            "ఫీ": "fee", "కోడ": "code", "డిస్కౌంట": "discount", "డిస్కోన": "discount", "షేర": "share",
            "షేడ": "share", "ఫాలో": "follow", "సబ్స్క్ర": "subscribe", "స్టోర": "store", "ప్లే": "play"}
