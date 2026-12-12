@@ -8,6 +8,12 @@ The free space above or beside the window is the STAGE: the planner and the inse
     lower_stage   speaker window in the lower part, a tall stage above it (B-roll, a diagram, a chapter title)
     split_50_50   the top half is the stage, the bottom half is a crop of the speaker at full width
     blur_chapter  the speaker shrinks to a corner pip over a blurred full-frame stage (a chapter card)
+    cutout_foreground  the person matte (RVM, windowed, GPU one step at a time) over a clean background taken from the
+                  wall colour of the footage, scaled and placed with `speaker`; graphics sit around the silhouette
+
+Between two contiguous segments with different layouts the window GLIDES from one geometry to the other (the speaker
+slides aside to make room, and returns on the next idea): `layout.ease` is on by default, the glide is the segment's
+`ramp_ms` (400 ms when not set). Modes that crop the picture (split_50_50) cut instead of gliding.
 
 `speaker` overrides the window: {"scale": 0.5, "x": 0.5, "y": 0.62} (centre as fractions of the frame), so the speaker
 is never locked to one spot. The face rule holds in every mode: `to_output` maps a face box through the window, so the
@@ -18,7 +24,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 W, H = 1080, 1920
-MODES = ("full_bleed", "lower_stage", "split_50_50", "blur_chapter")
+MODES = ("full_bleed", "lower_stage", "split_50_50", "blur_chapter", "cutout_foreground")
+ENGINES = ("rvm", "mediapipe")
+EASE_MS = 400
 MIN_SCALE, MAX_SCALE = 0.25, 1.0
 
 
@@ -28,10 +36,22 @@ class Layout:
     src: tuple[int, int, int, int] = (0, 0, W, H)        # the part of the picture shown (x, y, w, h)
     dst: tuple[int, int, int, int] = (0, 0, W, H)        # where it lands in the output (x, y, w, h)
     radius: int = 0
+    background: str = "blur"                              # blur | wall | #RRGGBB
+    engine: str = "rvm"                                   # cutout_foreground: matte engine
+    ease: bool = True
 
     @property
     def identity(self) -> bool:
         return self.mode == "full_bleed"
+
+    @property
+    def matte(self) -> bool:
+        return self.mode == "cutout_foreground"
+
+    @property
+    def src_full(self) -> bool:
+        """The whole picture is shown (so the window can glide to or from another geometry)."""
+        return self.src == (0, 0, W, H)
 
     @property
     def stage(self) -> tuple[int, int, int, int]:
@@ -43,6 +63,8 @@ class Layout:
             return (0, 0, W, y)
         if self.mode == "blur_chapter":
             return (60, 230, W - 120, 900)
+        if self.mode == "cutout_foreground":
+            return (60, 230, W - 120, max(y - 230 - 20, 0))
         return (0, 0, 0, 0)
 
 
@@ -78,11 +100,19 @@ def resolve(spec: dict | None) -> Layout:
         y = round(float(sp.get("y", 0.62)) * H - wh / 2)
         radius = 36
         src = (0, 0, W, H)
+    elif mode == "cutout_foreground":
+        scale = float(sp.get("scale", 0.7))
+        ww, wh = _even(W * scale), _even(H * scale)
+        x = round(float(sp.get("x", 0.5)) * W - ww / 2)
+        y = round(float(sp["y"]) * H - wh / 2) if sp.get("y") is not None else H - wh        # standing on the bottom edge
+        radius = 0
+        src = (0, 0, W, H)
     else:
         raise ValueError(f"layout mode {mode!r} is not one of {', '.join(MODES)}")
     x = min(max(x, 0), W - ww)
     y = min(max(y, 0), H - wh)
-    return Layout(mode, src, (x, y, ww, wh), radius)
+    bg = str(spec.get("background") or ("wall" if mode == "cutout_foreground" else "blur"))
+    return Layout(mode, src, (x, y, ww, wh), radius, bg, str(spec.get("engine", "rvm")), spec.get("ease", True) is not False)
 
 
 def to_output(layout: Layout, box: tuple[float, float, float, float]) -> tuple[float, float, float, float] | None:
@@ -105,26 +135,90 @@ def _mask(dw: int, dh: int, r: int, d: float) -> str:
             f"trim=end_frame=1,loop=loop=-1:size=1,fps=30,trim=duration={d:.4f},setpts=PTS-STARTPTS")
 
 
-def chains(k: int, layout: Layout, d: float, src_label: str, out_label: str) -> list[str]:
-    """Filtergraph pieces that turn picture `src_label` (1080x1920) into `out_label` with this layout."""
-    if layout.identity:
+def _bg(k: int, layout: Layout, d: float) -> list[str]:
+    """The background layer `[lbgb{k}]` from picture split `[lbg{k}]` (or a flat colour)."""
+    if layout.background.startswith("#"):
+        return [f"color=c=0x{layout.background[1:]}:s={W}x{H}:r=30,trim=duration={d:.4f},setpts=PTS-STARTPTS,format=yuv420p[lbgb{k}]"]
+    if layout.background == "wall":
+        # the wall beside the speaker: a side strip averaged to a few pixels and spread into a soft gradient, so the
+        # clean background is the footage's own colour with no ghost of the person in it
+        return [f"[lbg{k}]crop=90:{H}:0:0,scale=6:12:flags=area,scale={W}:{H}:flags=bicubic,gblur=sigma=30,"
+                f"eq=brightness=-0.05[lbgb{k}]"]
+    # the background is the footage itself, small, blurred and dimmed: its colour is the video's colour
+    return [f"[lbg{k}]scale=216:384:flags=bilinear,gblur=sigma=5,scale={W}:{H}:flags=bilinear,"
+            f"eq=brightness=-0.2:saturation=0.75[lbgb{k}]"]
+
+
+def _ease(var: str, secs: float) -> str:
+    p = f"min(max({var}/{secs:.4f},0),1)"
+    return f"({p}*{p}*(3-2*{p}))"
+
+
+def _matte(k: int, idx: int, d: float, label: str) -> str:
+    return f"[{idx}:v]format=gray,scale={W}:{H},trim=duration={d:.4f},setpts=PTS-STARTPTS[{label}]"
+
+
+def chains(k: int, layout: Layout, d: float, src_label: str, out_label: str,
+           matte_idx: int | None = None, ease: tuple | None = None) -> list[str]:
+    """Filtergraph pieces that turn picture `src_label` (1080x1920) into `out_label` with this layout.
+
+    `matte_idx`: input index of this segment's person matte (cutout_foreground).
+    `ease`: (from layout, seconds): the window glides from the previous layout's geometry for the first `seconds`,
+    then the settled layout takes over. Needs the whole picture on both sides (no crop) and no matte on the way in.
+    """
+    if layout.identity and not ease:
         return [f"[{src_label}]null[{out_label}]"]
-    sx, sy, sw, sh = layout.src
+    if layout.matte and matte_idx is None:
+        raise ValueError("cutout_foreground needs its person matte")
     dx, dy, dw, dh = layout.dst
-    out = [
-        f"[{src_label}]split=2[lbg{k}][lwin{k}]",
-        # the background is the footage itself, small, blurred and dimmed: its colour is the video's colour
-        f"[lbg{k}]scale=216:384:flags=bilinear,gblur=sigma=5,scale={W}:{H}:flags=bilinear,"
-        f"eq=brightness=-0.2:saturation=0.75[lbgb{k}]",
-    ]
-    win = f"[lwin{k}]crop={sw}:{sh}:{sx}:{sy},scale={dw}:{dh}:flags=lanczos,format=yuva420p"
-    if layout.radius:
-        out += [f"{win}[lw{k}]", f"{_mask(dw, dh, layout.radius, d)}[lm{k}]", f"[lw{k}][lm{k}]alphamerge[lwm{k}]"]
-        top = f"lwm{k}"
+    sx, sy, sw, sh = layout.src
+    use_ease = ease is not None and ease[1] * 30 < d * 30 - 2
+    split = 3 if use_ease else 2
+    hex_bg = layout.background.startswith("#")
+    out = ([f"[{src_label}]split={split - 1}" + "".join(f"[lw{k}{n}]" for n in range(split - 1))] if hex_bg else
+           [f"[{src_label}]split={split}[lbg{k}]" + "".join(f"[lw{k}{n}]" for n in range(split - 1))])
+    out += _bg(k, layout, d)
+    # --- the settled layer (what the segment looks like after the glide)
+    if layout.identity:
+        settled = f"lw{k}0"
     else:
-        out.append(f"{win}[lw{k}]")
-        top = f"lw{k}"
-    out.append(f"[lbgb{k}][{top}]overlay=x={dx}:y={dy}:format=auto,format=yuv420p,setsar=1[{out_label}]")
+        win = f"[lw{k}0]crop={sw}:{sh}:{sx}:{sy},scale={dw}:{dh}:flags=lanczos,format=yuva420p" if not layout.matte else \
+              f"[lw{k}0]format=yuva420p,scale={dw}:{dh}:flags=lanczos"
+        if layout.matte:
+            out += [f"{win}[lws{k}]", _matte(k, matte_idx, d, f"lmr{k}"), f"[lmr{k}]scale={dw}:{dh}[lm{k}]", f"[lws{k}][lm{k}]alphamerge[lwm{k}]"]
+            settled = f"lwm{k}"
+        elif layout.radius:
+            out += [f"{win}[lws{k}]", f"{_mask(dw, dh, layout.radius, d)}[lm{k}]", f"[lws{k}][lm{k}]alphamerge[lwm{k}]"]
+            settled = f"lwm{k}"
+        else:
+            out.append(f"{win}[lws{k}]")
+            settled = f"lws{k}"
+    if not use_ease:
+        out.append(f"[lbgb{k}][{settled}]overlay=x={dx}:y={dy}:format=auto,format=yuv420p,setsar=1[{out_label}]")
+        return out
+    # --- the glide layer: the full-resolution picture, masked, scaled down or up frame by frame
+    prev, secs = ease
+    px, py, pw, ph = prev.dst
+    e_t, e_T = _ease("t", secs), _ease("T", secs)
+    w_t = f"({pw}+({dw}-{pw})*{e_t})"
+    h_t = f"({ph}+({dh}-{ph})*{e_t})"
+    rv = f"({prev.radius}+({layout.radius}-{prev.radius})*{e_T})"
+    w_T = f"({pw}+({dw}-{pw})*{e_T})"
+    R = f"({rv}*{W}/{w_T}+0.5)"
+    inside = f"pow(max(abs(X-{W / 2})-({W / 2}-{R}),0),2)+pow(max(abs(Y-{H / 2})-({H / 2}-{R}),0),2)"
+    out.append(f"[lw{k}1]trim=duration={secs:.4f},setpts=PTS-STARTPTS,format=yuva420p[lge{k}]")
+    if layout.matte:
+        out += [_matte(k, matte_idx, secs, f"lga{k}")]
+    else:
+        out.append(f"color=c=white:s={W}x{H}:r=30:d={secs:.4f},format=gray,geq=lum='clip(255*({R}-sqrt({inside}))+128,0,255)'[lga{k}]")
+    out += [f"[lge{k}][lga{k}]alphamerge[lgm{k}]",
+            f"[lgm{k}]scale=w='trunc({w_t}/2)*2':h='trunc({h_t}/2)*2':eval=frame:flags=bilinear,format=yuva420p[lgs{k}]",
+            f"[lbgb{k}][lgs{k}]overlay=x='{px}+({dx}-{px})*{e_t}':y='{py}+({dy}-{py})*{e_t}':eval=frame:format=auto:"
+            f"enable='lt(t,{secs:.4f})'[lgo{k}]"]
+    if layout.identity:
+        out.append(f"[lgo{k}][{settled}]overlay=x=0:y=0:enable='gte(t,{secs:.4f})',format=yuv420p,setsar=1[{out_label}]")
+    else:
+        out.append(f"[lgo{k}][{settled}]overlay=x={dx}:y={dy}:format=auto:enable='gte(t,{secs:.4f})',format=yuv420p,setsar=1[{out_label}]")
     return out
 
 
@@ -138,6 +232,11 @@ def check(spec: dict | None) -> list[str]:
     mode = spec.get("mode", "full_bleed")
     if mode not in MODES:
         errs.append(f"layout mode {mode!r} must be one of {', '.join(MODES)}")
+    if spec.get("engine", "rvm") not in ENGINES:
+        errs.append(f"layout.engine must be one of {', '.join(ENGINES)}")
+    bgc = spec.get("background")
+    if bgc is not None and not (bgc in ("blur", "wall") or (isinstance(bgc, str) and len(bgc) == 7 and bgc[0] == "#")):
+        errs.append("layout.background must be blur, wall or a colour like #101820")
     sp = spec.get("speaker")
     if sp is not None:
         if not isinstance(sp, dict):

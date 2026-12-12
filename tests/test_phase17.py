@@ -309,3 +309,95 @@ class PacingHoldLimitTests(unittest.TestCase):
             longest = max(longest, run)
         self.assertLessEqual(longest, 8.0 + 0.5, "no framing is held past the preset's limit")
         self.assertTrue(any(o["kind"] == "rest" for o in out["segments"]))
+
+
+@unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg missing")
+class CutoutAndGlideTests(unittest.TestCase):
+    SRC = "testsrc2=s=1080x1920:r=30:d=2"
+
+    def grab(self, layout_spec, prev_spec, at_s, matte=False, secs=0.4, d=1.5):
+        d_ = tempfile.TemporaryDirectory()
+        self.addCleanup(d_.cleanup)
+        lay = L.resolve(layout_spec)
+        ease = (L.resolve(prev_spec), secs) if prev_spec is not None else None
+        graph = ";".join(["[0:v]format=yuv420p[pic]"] + L.chains(0, lay, d, "pic", "out", 1 if matte else None, ease))
+        out = Path(d_.name) / "f.png"
+        cmd = ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", self.SRC]
+        if matte:
+            cmd += ["-f", "lavfi", "-i", "color=c=white:s=1080x1920:r=30:d=2,drawbox=x=0:y=0:w=540:h=1920:c=black:t=fill"]
+        cmd += ["-filter_complex", graph, "-map", "[out]", "-ss", f"{at_s:.3f}", "-frames:v", "1", str(out)]
+        subprocess.run(cmd, check=True)
+        from PIL import Image
+        return Image.open(out).convert("RGB"), lay
+
+    def src_pixel(self, x, y, at=0.0):
+        d_ = tempfile.TemporaryDirectory()
+        self.addCleanup(d_.cleanup)
+        out = Path(d_.name) / "s.png"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", self.SRC, "-ss", f"{at:.3f}", "-frames:v", "1", str(out)], check=True)
+        from PIL import Image
+        return Image.open(out).convert("RGB").getpixel((x, y))
+
+    def near(self, a, b, tol=60):
+        return sum(abs(p - q) for p, q in zip(a, b)) < tol
+
+    def test_cutout_keeps_the_person_and_replaces_the_rest(self):
+        im, lay = self.grab({"mode": "cutout_foreground"}, None, 0.2, matte=True)
+        dx, dy, dw, dh = lay.dst
+        right = im.getpixel((dx + dw * 3 // 4, dy + dh // 2))
+        left = im.getpixel((dx + dw // 4, dy + dh // 2))
+        ref = self.src_pixel(810, 960)
+        self.assertTrue(self.near(right, ref, 90), "where the matte is white the picture shows")
+        self.assertFalse(self.near(left, self.src_pixel(270, 960), 60), "where the matte is black the picture does not show")
+        self.assertEqual(im.size, (1080, 1920))
+
+    def test_cutout_needs_its_matte_and_a_stage_above_the_silhouette(self):
+        with self.assertRaises(ValueError):
+            L.chains(0, L.resolve({"mode": "cutout_foreground"}), 1.0, "pic", "out")
+        lay = L.resolve({"mode": "cutout_foreground"})
+        self.assertGreater(lay.stage[3], 200)
+        self.assertEqual(lay.dst[1] + lay.dst[3], L.H, "the silhouette stands on the bottom edge")
+
+    def test_a_flat_colour_background_is_honoured(self):
+        im, lay = self.grab({"mode": "cutout_foreground", "background": "#204060"}, None, 0.2, matte=True)
+        self.assertTrue(self.near(im.getpixel((20, 20)), (0x20, 0x40, 0x60), 12))
+
+    def test_the_window_glides_from_full_frame_to_its_place(self):
+        start, lay = self.grab({"mode": "lower_stage"}, {"mode": "full_bleed"}, 0.0)
+        mid, _ = self.grab({"mode": "lower_stage"}, {"mode": "full_bleed"}, 0.2)
+        end, _ = self.grab({"mode": "lower_stage"}, {"mode": "full_bleed"}, 0.9)
+        self.assertTrue(self.near(start.getpixel((300, 300)), self.src_pixel(300, 300), 70), "it starts as the full frame")
+        self.assertFalse(self.near(end.getpixel((60, 60)), self.src_pixel(60, 60), 40), "it ends as a window over the background")
+        dx, dy, dw, dh = lay.dst
+        self.assertTrue(self.near(end.getpixel((dx + dw // 2, dy + dh // 2)), self.src_pixel(540, 960), 80))
+        self.assertFalse(self.near(mid.getpixel((60, 60)), end.getpixel((60, 60)), 10) and self.near(mid.getpixel((60, 60)), start.getpixel((60, 60)), 10),
+                         "halfway it is neither")
+
+    def test_the_window_returns_to_the_full_frame(self):
+        start, _ = self.grab({"mode": "full_bleed"}, {"mode": "lower_stage"}, 0.0)
+        end, _ = self.grab({"mode": "full_bleed"}, {"mode": "lower_stage"}, 0.9)
+        self.assertFalse(self.near(start.getpixel((60, 60)), self.src_pixel(60, 60), 40), "it starts as the window")
+        self.assertTrue(self.near(end.getpixel((60, 60)), self.src_pixel(60, 60, 0.9), 40), "it ends as the full frame")
+
+
+class GlideRulesTests(unittest.TestCase):
+    def seg(self, layout, source="a.mp4", start=0.0, end=3.0, transition="ease", ramp=0):
+        from reels.plan.schema import Resolved
+        return Resolved("s", source, start, end, 1.0, None, [], "", "", 90, transition=transition, ramp_ms=ramp, layout=layout)
+
+    def test_glide_only_on_continuous_speech_with_the_ease_transition(self):
+        from reels.render.graph import layout_glide
+        a, b = self.seg(None), self.seg({"mode": "lower_stage"}, start=3.0, end=6.0)
+        self.assertIsNotNone(layout_glide([a, b], 1, L.resolve(b.layout)))
+        self.assertIsNone(layout_glide([a, self.seg({"mode": "lower_stage"}, start=4.0, end=7.0)], 1, L.resolve({"mode": "lower_stage"})), "a jump cut cuts")
+        c = self.seg({"mode": "lower_stage"}, start=3.0, end=6.0, transition="cut")
+        self.assertIsNone(layout_glide([a, c], 1, L.resolve(c.layout)))
+        d = self.seg({"mode": "split_50_50"}, start=3.0, end=6.0)
+        self.assertIsNone(layout_glide([a, d], 1, L.resolve(d.layout)), "a crop cannot glide")
+        e = self.seg({"mode": "lower_stage", "ease": False}, start=3.0, end=6.0)
+        self.assertIsNone(layout_glide([a, e], 1, L.resolve(e.layout)))
+
+    def test_the_glide_length_follows_ramp_ms(self):
+        from reels.render.graph import layout_glide
+        a, b = self.seg(None), self.seg({"mode": "lower_stage"}, start=3.0, end=6.0, ramp=700)
+        self.assertAlmostEqual(layout_glide([a, b], 1, L.resolve(b.layout))[1], 0.7)

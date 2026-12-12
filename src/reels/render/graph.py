@@ -16,7 +16,21 @@ FADE_S = 0.03
 FACE_TARGET_Y = 0.40      # punch-ins put the face centre 40% down the frame
 
 
-from reels.render.layout import chains as layout_chains, resolve as resolve_layout
+from reels.render.layout import chains as layout_chains, resolve as resolve_layout, EASE_MS
+
+
+def layout_glide(segments: list, k: int, lay) -> tuple | None:
+    """(previous layout, seconds) when the window should glide INTO segment k: the speaker slides aside to make room, or
+    returns to the full frame, on continuous speech (the same take, no jump, `ease` transition)."""
+    if k == 0:
+        return None
+    prev, s = segments[k - 1], segments[k]
+    pl = resolve_layout(getattr(prev, "layout", None))
+    if pl == lay or not lay.ease or getattr(s, "transition", "ease") != "ease" or not contiguous(prev, s):
+        return None
+    if not (pl.src_full and lay.src_full) or pl.matte or (lay.identity and pl.identity):
+        return None                 # a crop or a matte on the way in cannot be scaled between geometries: it cuts
+    return pl, (getattr(s, "ramp_ms", 0) or EASE_MS) / 1000.0
 
 @dataclass
 class Crop:
@@ -225,7 +239,7 @@ def flash_chain(segments: list[Resolved], k: int, colour: str | None) -> str:
 def filtergraph(segments: list[Resolved], crops: list[Crop], ass_name: str | None, fonts_dir: str | None,
                 loudnorm: str, inserts: list | None = None, pushes: list[float] | None = None,
                 mix: dict | None = None, mattes: dict | None = None, motions: list | None = None,
-                grade: str = "", finish: str = "", flash: str | None = None) -> str:
+                grade: str = "", finish: str = "", flash: str | None = None, layout_mattes: dict | None = None) -> str:
     chains = []
     for k, (s, c) in enumerate(zip(segments, crops)):
         d = s.duration
@@ -242,14 +256,15 @@ def filtergraph(segments: list[Resolved], crops: list[Crop], ass_name: str | Non
         fades = (f",afade=t=in:d={FADE_S}" if fade_in else "") + (
             f",afade=t=out:st={max(d - FADE_S, 0):.4f}:d={FADE_S}" if fade_out else "")
         lay = resolve_layout(getattr(s, "layout", None))
-        pic = f"p{k}" if not lay.identity else f"v{k}"      # a layout takes the finished picture and recomposes it
+        glide = layout_glide(segments, k, lay)
+        pic = f"p{k}" if (not lay.identity or glide) else f"v{k}"      # a layout takes the finished picture and recomposes it
         chains.append(
             f"[{k}:v]fps={FPS},tpad=stop_mode=clone:stop_duration=0.5,trim=duration={d:.4f},setpts=PTS-STARTPTS,"
             f"crop={c.w}:{c.h}:{c.x}:{c.y},scale={OUT_W}:{OUT_H}:flags=lanczos{grade}{motion}{finish}"
             f"{flash_chain(segments, k, flash)},setsar=1,format=yuv420p[{pic}]"
         )
-        if not lay.identity:
-            chains += layout_chains(k, lay, d, pic, f"v{k}")
+        if not lay.identity or glide:
+            chains += layout_chains(k, lay, d, pic, f"v{k}", (layout_mattes or {}).get(k), glide)
         chains.append(
             f"[{k}:a]aformat=sample_rates=48000:channel_layouts=stereo,apad,atrim=duration={d:.4f},"
             f"asetpts=PTS-STARTPTS{fades}[a{k}]"

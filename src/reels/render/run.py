@@ -221,6 +221,27 @@ def _behind_mattes(project, inserts, segments, crops, motions, sources, first_id
     return mattes, args, report
 
 
+def _layout_mattes(project, segments, crops, motions, sources, first_idx, short, log):
+    """A person matte for every cutout_foreground segment (cached, RVM or MediaPipe). Returns (segment index -> input
+    index, ffmpeg -i args, report). Matting one window at a time keeps the GPU to a single step."""
+    from reels.cutout.run import make_matte, source_window
+    from reels.render.layout import resolve as resolve_layout
+
+    idx, args, report = {}, [], []
+    t = 0.0
+    for k, s in enumerate(segments):
+        lay = resolve_layout(getattr(s, "layout", None))
+        if lay.matte:
+            win = source_window(s, crops[k], motions[k], t, t + s.duration, t)
+            matte, info = make_matte(project.root, f"layout-{s.id}", Path(sources[s.source]), win, lay.engine, log)
+            idx[k] = first_idx + len(args) // 2
+            args += ["-i", short(str(matte))]
+            report.append({"segment": s.id, "matte": str(matte), **{k2: info.get(k2) for k2 in ("provider", "parity", "cached", "fallback_reason")}})
+            log(f"cutout {s.id}: {info.get('provider')} matte, {info.get('parity')} frames{' (cached)' if info.get('cached') else ''}")
+        t += s.duration
+    return idx, args, report
+
+
 def _text_matte_pairs(text_file: Path, matte: Path, samples: int = 5) -> list:
     """(text alpha, matte) arrays for a few frames across the window, for visibility and fitting."""
     import subprocess as sp
@@ -478,10 +499,13 @@ def run_render(slug: str, final: bool, log=print) -> Path:
     pushes = [s.push or default_push for s in segments]
     mattes, matte_inputs, behind_report = _behind_mattes(project, result.inserts, segments, crops, motions, sources,
                                                          len(segments) + len(result.inserts), short, log)
+    lmattes, lmatte_inputs, cutout_report = _layout_mattes(project, segments, crops, motions, sources,
+                                                           len(segments) + len(result.inserts) + len(matte_inputs) // 2, short, log)
+    matte_inputs = [*matte_inputs, *lmatte_inputs]
     graph.write_text(filtergraph(segments, crops, ass_name, fonts_rel, loudnorm, result.inserts, pushes,
                                  mix_for(len(segments) + len(result.inserts) + len(matte_inputs) // 2), mattes,
                                  motions, preset.get("grade_filter", ""), preset.get("finish_filter", ""),
-                                 (preset.get("theme") or {}).get("deep")),
+                                 (preset.get("theme") or {}).get("deep"), layout_mattes=lmattes),
                      encoding="utf-8")
 
     nvenc = _nvenc_available(repo)
@@ -503,6 +527,7 @@ def run_render(slug: str, final: bool, log=print) -> Path:
                 for c in result.sfx],
         "sfx_stem": str(stem) if stem else None,
         "behind": behind_report,
+        "cutout": cutout_report,
         "halo": (preset.get("captions") or {}).get("halo") is True,   # the measured look turned the caption halo on
         "moments": [{"id": m.id, "type": m.type, "start": m.start, "end": m.end} for m in result.moments],
         "music": result.music,
