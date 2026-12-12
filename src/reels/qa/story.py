@@ -59,8 +59,25 @@ def _recorded_gaps(visuals: dict | None) -> set[str]:
 # --- 1. beat coverage and variety ----------------------------------------------------------------------------
 
 
-def check_beat_coverage(story: dict | None, render_info: dict, visuals: dict | None = None) -> list[Finding]:
-    """Every idea the Story Graph says needs a picture has one on screen while it is spoken."""
+def _decided_holds(visuals: dict | None) -> dict[str, str]:
+    """Ideas the Visual Plan itself chose to hold on the face (tier 5), with its reason: a recorded decision, not a miss."""
+    out = {}
+    for it in (visuals or {}).get("items") or []:
+        if (it.get("choice") or {}).get("type") == "face" and it.get("reason"):
+            out[str(it["node"])] = str(it["reason"])
+    return out
+
+
+HOLD_MAX_S = 6.0                    # a decided face hold longer than this still earns a warning: that is a long stretch with no picture
+
+
+def check_beat_coverage(story: dict | None, render_info: dict, visuals: dict | None = None,
+                        held: dict[str, list[str]] | None = None) -> list[Finding]:
+    """Every idea the Story Graph says needs a picture has one on screen while it is spoken.
+
+    The Visual Plan is the record of what was decided for each idea, so the check reads it: an idea the plan chose to
+    hold on the face (with a reason) is not a miss, and one the plan drew but `--apply` could not place (open `?`
+    fields, `held`) is a warning that names the open fields. An idea with no such record fails."""
     nodes = (story or {}).get("nodes") or []
     if not nodes:
         return [Finding("beat coverage", "warn", "no Story Graph (analysis/story.json): coverage not checked; run `reels story`")]
@@ -75,15 +92,29 @@ def check_beat_coverage(story: dict | None, render_info: dict, visuals: dict | N
         covered = sum(_overlap(n["start"], n["end"], a, b) for a, b in shown)
         if covered < min(COVER_MIN_S, COVER_SHARE * dur):
             missing.append(n)
+    decided = _decided_holds(visuals)
     for n in missing:
-        gap = str(n["id"]) in gaps
+        nid = str(n["id"])
+        dur = n["end"] - n["start"]
+        if held and nid in held:
+            found.append(Finding("beat coverage", "warn", f"idea {nid} ({n['start']:.1f}-{n['end']:.1f} s): the Visual Plan drew a "
+                                 f"picture but could not place it, open fields: {', '.join(held[nid])}; fill them (visual_overrides.json) "
+                                 "or accept the face", {"node": nid, "held": held[nid]}))
+            continue
+        if nid not in gaps and nid in decided:
+            long = dur > HOLD_MAX_S
+            found.append(Finding("beat coverage", "warn" if long else "pass",
+                                 f"idea {nid} ({n['start']:.1f}-{n['end']:.1f} s) held on the face by the Visual Plan: {decided[nid]}"
+                                 + (f" ({dur:.1f} s with no picture is long)" if long else ""), {"node": nid, "decided_hold": True}))
+            continue
+        gap = nid in gaps
         found.append(Finding(
             "beat coverage", "warn" if gap else "fail",
             f"idea {n['id']} ({n.get('role')}, {n['start']:.1f}-{n['end']:.1f} s) wants a {n['visual_need'].replace('_', ' ')} "
             f"but nothing is on screen for it" + (" (recorded as a capability gap)" if gap else
                                                    "; add a picture, or set its visual_need to face_only if the face is the point"),
             {"node": n["id"], "recorded_gap": gap}))
-    if not missing:
+    if not any(f.level != "pass" for f in found):
         found.append(Finding("beat coverage", "pass", f"all {len(wanting)} idea(s) that want a picture have one on screen"
                              if wanting else "no idea asks for a picture (all face-led)"))
     return found
@@ -342,6 +373,20 @@ def check_skin_tone(pairs: list[tuple[float, float]], limit: float = SKIN_HUE_DE
                     {"worst_deg": round(worst, 1)})]
 
 
+def face_visible(t: float, box: tuple, render_info: dict) -> bool:
+    """True when no graphic covers the face box at output time `t` (a card or stage clip hides the whole frame; an
+    overlay hides only the rectangle it paints). The colour of a face that is not on screen says nothing about the grade."""
+    for ins in render_info.get("inserts") or []:
+        if not ins["start"] <= t <= ins["end"]:
+            continue
+        if ins.get("mode") in ("card", "stage"):
+            return False
+        px0, py0, px1, py1 = ins.get("painted") or ins.get("box") or (0, 0, 0, 0)
+        if min(box[2], px1) > max(box[0], px0) and min(box[3], py1) > max(box[1], py0):
+            return False
+    return True
+
+
 def measure_skin_pairs(render, render_info: dict, faces: dict, probes: dict, project_raw, samples: int = 3) -> list[tuple[float, float]]:
     """Compare the face's colour in the source frame and in the render at the same moment (inner half of the face box)."""
     import subprocess
@@ -351,10 +396,9 @@ def measure_skin_pairs(render, render_info: dict, faces: dict, probes: dict, pro
     from reels.ff import tool
     from reels.qa.checks import _frames_rgb, faces_in_output
 
-    boxes = faces_in_output(render_info, faces, probes)
+    boxes = sorted(b for b in faces_in_output(render_info, faces, probes) if face_visible(b[0], b[1], render_info))
     if not boxes:
         return []
-    boxes = sorted(boxes)
     pick = [boxes[int(k * (len(boxes) - 1) / max(samples - 1, 1))] for k in range(min(samples, len(boxes)))]
     frames = _frames_rgb(render, [t for t, _ in pick])
     pairs = []

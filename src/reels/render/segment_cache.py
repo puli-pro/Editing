@@ -5,8 +5,9 @@ for every segment. Between two drafts most segments are unchanged. With `reels r
 (or `render.segment_cache: true` in a preset) each cacheable segment is rendered once into a small clip and the
 one-pass graph reads that clip instead of redoing the work.
 
-A cached clip holds the finished picture AND the untouched source audio (32-bit float PCM), so loudness, leveling,
-fades and the mix see exactly the samples they always did. The picture is encoded once more (x264, crf 12), which is
+A cached clip holds the finished picture AND the segment's audio as the graph would first see it (the same
+`aformat` to 48 kHz stereo, 32-bit float PCM), so loudness, leveling, fades and the mix see the samples they always did.
+(Left at the source rate, the graph's own resampling of a cached clip differed from resampling the source: about 37 dB SNR.) The picture is encoded once more (x264, crf 12), which is
 why this is for drafts only: `--final` never uses it, and a draft without the flag is byte-for-byte what it was.
 
 The key is a sha256 over everything that can change the clip: the exact filter text of the segment's picture chain
@@ -28,9 +29,10 @@ from reels.ff import tool
 from reels.render import insert_cache as ic
 from reels.render.graph import cacheable, segment_video_chain
 
-SCHEMA = 1
+SCHEMA = 2                    # 2: the clip's audio is already 48 kHz stereo (resampling in the graph differed by ~37 dB SNR)
 MAX_BYTES = 3 * 1024 ** 3
 MAX_FILES = 150
+AUDIO_FORMAT = "aformat=sample_rates=48000:channel_layouts=stereo"     # exactly the graph's first audio filter
 ENCODE = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-pix_fmt", "yuv420p", "-c:a", "pcm_f32le"]
 
 
@@ -49,7 +51,7 @@ def _ffmpeg_version() -> str:
 def key_for(segments, crops, k: int, source_path: Path, chain: str, ffmpeg: str) -> tuple[str, dict]:
     s = segments[k]
     inputs = {"schema": SCHEMA, "chain": chain, "source": ic.file_stamp(source_path), "start": round(s.start, 4),
-              "duration": round(s.duration, 4), "ffmpeg": ffmpeg, "encode": ENCODE}
+              "duration": round(s.duration, 4), "ffmpeg": ffmpeg, "encode": ENCODE, "audio": AUDIO_FORMAT}
     return ic.make_key(inputs), inputs
 
 
@@ -105,8 +107,9 @@ def prepare(project_root: Path, segments, crops, sources: dict[str, str], pushes
         else:
             tmp = d / f"{key}.tmp.mkv"
             cmd = [tool("ffmpeg"), "-y", "-hide_banner", "-nostats", "-v", "error", "-ss", f"{s.start:.4f}",
-                   "-t", f"{s.duration + 0.25:.4f}", "-i", str(src), "-filter_complex", chain,
-                   "-map", "[v]", "-map", "0:a", *ENCODE, str(tmp)]
+                   "-t", f"{s.duration + 0.25:.4f}", "-i", str(src),
+                   "-filter_complex", f"{chain};[0:a]{AUDIO_FORMAT}[a]",
+                   "-map", "[v]", "-map", "[a]", *ENCODE, str(tmp)]
             proc = run(cmd, capture_output=True, text=True, encoding="utf-8")
             if proc.returncode != 0 or not tmp.exists() or tmp.stat().st_size == 0:
                 tmp.unlink(missing_ok=True)

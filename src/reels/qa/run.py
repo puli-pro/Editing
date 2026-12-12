@@ -38,7 +38,13 @@ def story_findings(project, plan: dict, result, preset: dict, info: dict, render
     inserts = [{"id": i.id, "start": i.start, "end": i.end, "template": getattr(i, "template", None)} for i in result.inserts]
     pacing = preset.get("pacing") or {}
     found: list[Finding] = []
-    found += S.check_beat_coverage(story, info, visuals)
+    held: dict[str, list[str]] = {}
+    if visuals:
+        from reels.plan.visuals_apply import apply as apply_visuals
+
+        for eid, fields in apply_visuals(plan, visuals)[1].get("held") or []:
+            held[str(eid).split("-")[0]] = list(fields)
+    found += S.check_beat_coverage(story, info, visuals, held)
     found += S.check_variety(inserts)
     found += S.check_change_density(info, int(pacing.get("min_changes_per_10s", S.MIN_CHANGES_PER_WINDOW)))
     found += S.check_hook_payoff(story)

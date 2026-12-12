@@ -110,7 +110,7 @@ def segment_inputs(segments: list[Resolved], sources: dict[str, str], cached: di
     args: list[str] = []
     for k, s in enumerate(segments):
         if cached and k in cached:
-            args += ["-i", cached[k]]                      # a cached clip: finished picture and the untouched source audio
+            args += ["-i", cached[k]]                      # a cached clip: finished picture and the audio already at the graph's format
         else:
             args += ["-ss", f"{s.start:.4f}", "-t", f"{s.duration + 0.25:.4f}", "-i", sources[s.source]]
     return args

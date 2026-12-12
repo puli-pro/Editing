@@ -274,14 +274,16 @@ class CacheTests(unittest.TestCase):
 
 @unittest.skipUnless(HAS_FFMPEG, "needs ffmpeg")
 class RealClipTests(unittest.TestCase):
-    def test_a_cached_clip_keeps_the_source_audio_samples_and_the_picture_size(self):
+    def test_a_cached_clip_gives_the_graph_exactly_the_samples_the_source_does(self):
+        """A 44.1 kHz source (like a phone's): the graph resamples it, so the clip must hold the audio AFTER that step,
+        else the second resampling differs (measured on video-2: 37 dB SNR before this was fixed)."""
         import array
 
         tmp = Path(tempfile.mkdtemp(prefix="seg19r_"))
         try:
             src = tmp / "a.mp4"
             subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=1280x720:rate=30:duration=2",
-                            "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000:duration=2", "-c:v", "libx264",
+                            "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=44100:duration=2", "-c:v", "libx264",
                             "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", str(src)], check=True)
             seg = [resolved("a", 0.5, 1.0)]
             clips, stats = sc.prepare(tmp, seg, [Crop(404, 720, 300, 0)], {"a.mp4": str(src)}, [1.0], [None], "", "", None,
@@ -291,21 +293,247 @@ class RealClipTests(unittest.TestCase):
             size = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
                                    "-of", "csv=p=0", clip], capture_output=True, text=True).stdout.strip()
             self.assertEqual(size, "1080,1920")
+            chain = ("[0:a]aformat=sample_rates=48000:channel_layouts=stereo,apad,atrim=duration=0.5000,"
+                     "asetpts=PTS-STARTPTS[a]")
 
-            def pcm(cmd):
-                raw = subprocess.run(cmd, capture_output=True).stdout
+            def through_graph(args):
+                raw = subprocess.run(["ffmpeg", "-v", "error", *args, "-filter_complex", chain, "-map", "[a]", "-f", "f32le", "-"],
+                                     capture_output=True).stdout
                 return array.array("f", raw[: len(raw) // 4 * 4])
 
-            want = pcm(["ffmpeg", "-v", "error", "-ss", "0.5", "-t", "0.75", "-i", str(src), "-vn", "-map", "0:a", "-f", "f32le",
-                        "-ac", "1", "-ar", "48000", "-"])
-            got = pcm(["ffmpeg", "-v", "error", "-i", clip, "-vn", "-map", "0:a", "-f", "f32le", "-ac", "1", "-ar", "48000", "-"])
-            n = min(len(want), len(got))
-            self.assertGreater(n, 30000)
-            worst = max(abs(a - b) for a, b in zip(want[:n], got[:n]))
-            self.assertLess(worst, 1e-4)                                     # float PCM: the same decoded samples
+            want = through_graph(["-ss", "0.5", "-t", "0.75", "-i", str(src)])
+            got = through_graph(["-i", clip])
+            self.assertEqual(len(want), len(got))
+            self.assertGreater(len(want), 40000)
+            self.assertEqual(max(abs(a - b) for a, b in zip(want, got)), 0.0)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PacingGraphicEdgeTests(unittest.TestCase):
+    """The hold limit counts a graphic coming or going as a change: a reel full of graphics is not static."""
+
+    def setUp(self):
+        from tests.test_phase17 import PacingTests as PT
+
+        self.pt = PT()
+        self.w, self.segs, self.story, self.pros = self.pt.build(
+            PT.S6, roles=["hook", "claim", "step", "step", "step", "cta"], step=1.0, gap=0.1)
+
+    def rests(self, out):
+        return [o["id"] for o in out["segments"] if o["kind"] == "rest"]
+
+    def test_without_graphics_a_long_still_stretch_moves_the_framing(self):
+        from reels.plan import pacing as P
+
+        out = P.plan(self.segs, self.w, self.story, self.pros, max_hold=6.0)
+        self.assertTrue(self.rests(out), "setup: the plain plan should need rest cuts")
+
+    def test_graphic_edges_reset_the_hold(self):
+        from reels.plan import pacing as P
+
+        plain = P.plan(self.segs, self.w, self.story, self.pros, max_hold=6.0)
+        edges, t = [], 0.0
+        for s in self.segs:
+            edges += [t + 0.5, t + s.duration - 0.5]
+            t += s.duration
+        with_graphics = P.plan(self.segs, self.w, self.story, self.pros, max_hold=6.0, graphic_edges=edges)
+        self.assertEqual(self.rests(with_graphics), [])
+        self.assertLess(with_graphics["changes"], plain["changes"])
+
+    def test_a_real_long_hold_still_moves_even_with_graphics_elsewhere(self):
+        from reels.plan import pacing as P
+
+        out = P.plan(self.segs, self.w, self.story, self.pros, max_hold=6.0, graphic_edges=[0.5, 0.9])
+        self.assertTrue(self.rests(out))
+
+
+class EyeMatchTests(unittest.TestCase):
+    """A punch-in must not pull the eyes away from a full-frame neighbour that cannot move (a 190 px hop in the video-2 draft)."""
+
+    PROBES = {"a.mp4": {"width": 1080, "height": 1920}}
+
+    def faces(self, eye_y=0.44):
+        samples = [{"t": round(k * 0.333, 3), "faces": [{"cx": 0.5, "cy": eye_y + 0.03, "w": 0.22, "h": 0.125, "jaw": 0.1,
+                                                         "eye": {"x": 0.5, "y": eye_y}}]} for k in range(30)]
+        return {"a.mp4": {"samples": samples}}
+
+    def segs(self, zooms, **kw):
+        out, t = [], 0.0
+        for k, z in enumerate(zooms):
+            out.append(Resolved(f"s{k}", "a.mp4", t, t + 3.0, z, None, [], "", "", 90, grid="eyes", follow=False, **kw))
+            t += 3.0
+        return out
+
+    def eyes(self, segs, faces=None):
+        from reels.render.run import framing_for
+
+        crops, how = framing_for(segs, self.PROBES, faces or self.faces())
+        return [c.eye_y for c in crops], how
+
+    def test_the_setup_really_hops_without_matching(self):
+        segs = self.segs([1.0, 1.25])
+        from reels.render import run as R
+
+        saved = R._match_neighbours
+        R._match_neighbours = lambda *a, **k: None
+        try:
+            eyes, _ = self.eyes(segs)
+        finally:
+            R._match_neighbours = saved
+        self.assertGreater(abs(eyes[0] - eyes[1]) * 1920, 150)
+
+    def test_the_punch_in_takes_the_eye_height_of_its_pinned_neighbour(self):
+        eyes, how = self.eyes(self.segs([1.0, 1.25, 1.0]))
+        for a, b in zip(eyes, eyes[1:]):
+            self.assertLess(abs(a - b) * 1920, 30)
+        self.assertIn("matched to the neighbouring cut", how[1])
+
+    def test_a_creator_eye_line_is_never_overridden(self):
+        eyes, how = self.eyes(self.segs([1.0, 1.25], eye_line=0.30))
+        self.assertNotIn("matched", " ".join(how))
+        self.assertAlmostEqual(eyes[1], 0.30, delta=0.02)
+
+    def test_a_layout_or_another_source_is_left_alone(self):
+        segs = self.segs([1.0, 1.25])
+        segs[1].layout = {"mode": "lower_stage", "speaker": {"scale": 0.5, "x": 0.5, "y": 0.7}}
+        _, how = self.eyes(segs)
+        self.assertNotIn("matched", " ".join(how))
+
+
+class CacheInvalidationAndGateTests(unittest.TestCase):
+    """What must rebuild a cached clip, and when the cache must not be used at all."""
+
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp(prefix="seg19i_"))
+        self.src = self.root / "a.mp4"
+        self.src.write_bytes(b"x" * 100)
+
+        def fake(cmd, **kw):
+            Path(cmd[-1]).write_bytes(b"clip")
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+
+        self.fake = fake
+
+    def tearDown(self):
+        shutil.rmtree(self.root, ignore_errors=True)
+
+    def prep(self, segs=SEGS, crops=CROPS, grade="", finish="", flash=None, motions=None):
+        return sc.prepare(self.root, segs, crops, {"a.mp4": str(self.src)}, [1.0] * 3, motions or [None] * 3, grade, finish,
+                          flash, log=lambda m: None, run=self.fake)[1]
+
+    def test_a_filter_graph_change_rebuilds_all(self):
+        self.prep()
+        self.assertEqual(self.prep(grade=",eq=saturation=1.1")["built"], 3)
+
+    def test_a_motion_change_rebuilds_only_that_segment(self):
+        self.prep()
+        stats = self.prep(motions=[None, "1.0+0.1*on/10", None])
+        self.assertEqual((stats["built"], stats["hits"]), (1, 2))
+
+    def test_a_cut_window_change_rebuilds_that_segment(self):
+        self.prep()
+        moved = [SEGS[0], resolved("b", 1.1, 1.6), SEGS[2]]
+        stats = self.prep(segs=moved)
+        self.assertEqual((stats["built"], stats["hits"]), (1, 2))
+
+    def test_an_ffmpeg_version_change_rebuilds_all(self):
+        self.prep()
+        original = sc._ffmpeg_version
+        sc._ffmpeg_version = lambda: "ffmpeg version 99.0"
+        try:
+            self.assertEqual(self.prep()["built"], 3)
+        finally:
+            sc._ffmpeg_version = original
+
+    def test_unchanged_inputs_hit(self):
+        self.prep()
+        self.assertEqual(self.prep()["hits"], 3)
+
+    def test_the_final_render_never_uses_the_cache_and_the_default_is_off(self):
+        from reels.render.run import wants_segment_cache
+
+        self.assertFalse(wants_segment_cache(True, True, {}))
+        self.assertFalse(wants_segment_cache(True, None, {"render": {"segment_cache": True}}))
+        self.assertFalse(wants_segment_cache(False, None, {}))
+        self.assertTrue(wants_segment_cache(False, True, {}))
+        self.assertTrue(wants_segment_cache(False, None, {"render": {"segment_cache": True}}))
+        self.assertFalse(wants_segment_cache(False, False, {"render": {"segment_cache": True}}))
+
+    def test_without_the_cache_the_graph_text_has_no_cached_input(self):
+        g = filtergraph(SEGS, CROPS, None, None, "anull")
+        self.assertEqual(g, filtergraph(SEGS, CROPS, None, None, "anull", cached=None))
+        self.assertEqual(g, filtergraph(SEGS, CROPS, None, None, "anull", cached=set()))
+
+
+class HeldAndDecidedIdeaTests(unittest.TestCase):
+    """The Visual Plan is the record of what was decided for each idea; coverage reads it (video-2: n07 held, n11 decided)."""
+
+    STORY = {"nodes": [node("n7", "step", 22.5, 27.1, "structured_graphic"), node("n11", "step", 41.5, 45.2, "structured_graphic")]}
+
+    def test_an_idea_the_plan_chose_to_hold_on_the_face_passes_with_its_reason(self):
+        vis = {"items": [{"node": "n11", "choice": {"type": "face"}, "reason": "third graphic in a row: the face holds this idea"}]}
+        story = {"nodes": [self.STORY["nodes"][1]]}
+        out = S.check_beat_coverage(story, info(), vis)
+        self.assertEqual(out[0].level, "pass")
+        self.assertIn("third graphic in a row", out[0].message)
+
+    def test_a_long_decided_hold_still_warns(self):
+        vis = {"items": [{"node": "n9", "choice": {"type": "face"}, "reason": "the face holds"}]}
+        story = {"nodes": [node("n9", "step", 10, 20, "structured_graphic")]}
+        self.assertEqual(S.check_beat_coverage(story, info(), vis)[0].level, "warn")
+
+    def test_a_drawn_picture_that_could_not_be_placed_warns_with_its_open_fields(self):
+        out = S.check_beat_coverage({"nodes": [self.STORY["nodes"][0]]}, info(), {"items": []}, {"n7": ["steps.row"]})
+        self.assertEqual(out[0].level, "warn")
+        self.assertIn("steps.row", out[0].message)
+
+    def test_no_record_at_all_still_fails(self):
+        out = S.check_beat_coverage({"nodes": [self.STORY["nodes"][0]]}, info(), {"items": []}, {})
+        self.assertEqual(out[0].level, "fail")
+
+
+class TapTargetTests(unittest.TestCase):
+    def test_a_tap_with_nothing_after_it_takes_the_noun_spoken_just_before(self):
+        from reels.plan import autofill as AF
+
+        toks = [("w_1", "bank", "bank"), ("w_2", "details", "details"), ("w_3", "ఇక్కడ", "ఇక్కడ"), ("w_4", "enter", "enter"),
+                ("w_5", "చేయండి", "చేయండి")]
+        d, notes, open_q = AF.complete("ui_mockup", {"rows": ["Bank"], "taps": [{"row": "Bank", "at": "w_2"}, {"row": "?", "at": "w_4"}]}, toks)
+        self.assertEqual(open_q, [])
+        self.assertEqual([t["row"] for t in d["taps"]], ["Bank", "Details"])
+        self.assertEqual(d["rows"], ["Bank", "Details"])
+
+    def test_a_noun_that_is_already_a_row_is_not_used_twice(self):
+        from reels.plan import autofill as AF
+
+        toks = [("w_1", "bank", "bank"), ("w_2", "ఇక్కడ", "ఇక్కడ"), ("w_3", "enter", "enter"), ("w_4", "చేయండి", "చేయండి")]
+        _, _, open_q = AF.complete("ui_mockup", {"rows": ["Bank"], "taps": [{"row": "Bank", "at": "w_1"}, {"row": "?", "at": "w_3"}]}, toks)
+        self.assertTrue(open_q)
+
+
+class SkinSampleVisibilityTests(unittest.TestCase):
+    """The face colour is only compared where the face is on screen (a card hid it at 24.5 s in video-2: a 236 degree false alarm)."""
+
+    BOX = (400, 800, 700, 1100)
+
+    def test_a_card_or_stage_clip_hides_the_face(self):
+        ins = {"start": 22.0, "end": 27.0, "mode": "card", "painted": [0, 0, 1080, 1920]}
+        self.assertFalse(S.face_visible(24.5, self.BOX, {"inserts": [ins]}))
+        self.assertTrue(S.face_visible(28.0, self.BOX, {"inserts": [ins]}))
+
+    def test_an_overlay_hides_only_what_it_paints(self):
+        high = {"start": 10, "end": 15, "mode": "overlay", "painted": [100, 200, 900, 500]}
+        low = {"start": 10, "end": 15, "mode": "overlay", "painted": [100, 900, 900, 1200]}
+        self.assertTrue(S.face_visible(12, self.BOX, {"inserts": [high]}))
+        self.assertFalse(S.face_visible(12, self.BOX, {"inserts": [low]}))
+
+    def test_a_recorded_gap_outranks_a_decided_hold(self):
+        vis = {"items": [{"node": "n6", "choice": {"type": "face"}, "reason": "stock media requested"}], "gaps": [{"node": "n6"}]}
+        out = S.check_beat_coverage({"nodes": [node("n6", "step", 19, 22, "real_world_broll")]}, info(), vis)
+        self.assertEqual(out[0].level, "warn")
+        self.assertIn("capability gap", out[0].message)

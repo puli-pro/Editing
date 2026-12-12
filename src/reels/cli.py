@@ -699,7 +699,9 @@ def _pacing(args: argparse.Namespace) -> int:
         return 1
     story = st.load(project)
     pros = load_prosody(project)
-    prop = pc.plan(result.segments, words, story, pros, max_hold=float((preset.get("pacing") or {}).get("allow_hold_up_to_s", 8)))
+    edges = sorted({e for i in result.inserts for e in (i.start, i.end)})
+    prop = pc.plan(result.segments, words, story, pros, max_hold=float((preset.get("pacing") or {}).get("allow_hold_up_to_s", 8)),
+                   graphic_edges=edges)
     print(f"Pacing for {args.slug}: energy {prop['energy']} (0 calm .. 1 energetic), glide {prop['glide_ms']} ms, "
           f"hold 1.00, punch {prop['punch']}, dwell {prop['dwell_s']} s; {prop['changes']} framing change(s) in {prop['cuts']} cut(s)")
     if story is None:
