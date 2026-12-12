@@ -77,6 +77,8 @@ def _build_parser() -> argparse.ArgumentParser:
     mode = render.add_mutually_exclusive_group(required=True)
     mode.add_argument("--draft", action="store_true")
     mode.add_argument("--final", action="store_true")
+    render.add_argument("--autoplace", action="store_true",
+                        help="Move `source: auto` inserts to the free spot the face check finds (never touches hand-written inserts)")
     qa = slug_cmd("qa", PLANNED["qa"][1])
     qa.add_argument("--render", default=None, help="Render to check (default: final, else latest draft)")
     qa.add_argument("--fix", action="store_true", help="Patch mechanical problems and re-render the draft (max 2 loops)")
@@ -262,7 +264,21 @@ def _phase1(args: argparse.Namespace) -> int:
         if args.command == "render":
             from reels.render.run import run_render
 
-            run_render(args.slug, final=args.final)
+            from reels.render.run import InsertsOnFaces
+
+            try:
+                run_render(args.slug, final=args.final)
+            except InsertsOnFaces as exc:
+                if not args.autoplace:
+                    raise
+                from reels.plan.visuals_apply import autoplace
+
+                done, left = autoplace(__import__("reels.project", fromlist=["Project"]).Project.open(args.slug), exc.fixes)
+                for line in done:
+                    print(f"autoplace: {line}")
+                if left:
+                    raise ProjectError(f"hand-written inserts still on a face (not moved): {', '.join(left)}\n{exc}")
+                run_render(args.slug, final=args.final)
             return 0
     except (ProjectError, ApprovalError, FFmpegError, PatchError) as exc:
         print(f"error: {exc}", file=sys.stderr)
@@ -633,6 +649,8 @@ def _visuals(args: argparse.Namespace) -> int:
         project.plan_path.write_text(_json.dumps(new_plan, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"\nApplied to edit_plan.json: {len(rep['added'])} auto inserts ({', '.join(rep['added']) or 'none'}); "
               f"manual kept: {len(rep['kept_manual'])}; skipped where a manual insert overlaps: {rep['skipped'] or 'none'}; captions: {rep['captions']}.")
+        for hid, fields in rep.get("held", []):
+            print(f"held back: {hid} still needs {', '.join(fields)} (answer it in visual_overrides.json or brief.yaml, then --apply again)")
         print("Next: `uv run reels insert <slug> <id>` for each new insert (renders; ask first), then `reels plan validate`. "
               "The plan still needs your approval (`reels approve`).")
     return 1 if (res["errors"] and args.check) else 0

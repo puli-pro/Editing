@@ -58,7 +58,7 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 | `reels ingest <slug>` | Probe, speech audio, words.json, silences, faces, takes_packed.md | 1 |
 | `reels plan validate <slug>` | Checks edit_plan.json against the schema | 1 |
 | `reels approve <slug>` | User only. Hashes the plan into approved.json | 1 |
-| `reels render <slug> --draft / --final` | One-pass FFmpeg render | 1 |
+| `reels render <slug> --draft / --final [--autoplace]` | One-pass FFmpeg render; `--autoplace` moves `source:auto` inserts off faces | 1 |
 | `reels captions <slug>` | Every caption word with ID, confidence and flags, for proposing fixes | 3+ |
 | `reels clean <slug> [--cache]` / `reels reference init\|score <slug>` | Remove old drafts (`--cache`: also the insert cache) / score the transcript against a corrected one | 3+ / 14.5 |
 | `reels qa <slug> [--fix] [--no-drift]` | Spec, loudness, safe zone, captions/inserts on faces, contrast, SFX timing, behind-text, retention, flicker, seek, reading time, opening frame, overlay clipping, caption sync; sheet.jpg; --fix patches and re-drafts | 3+ |

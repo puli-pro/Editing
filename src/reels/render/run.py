@@ -326,6 +326,14 @@ def _quiet_windows(caps: dict, preset: dict, inserts: list) -> list[tuple[float,
             or (hybrid and getattr(i, "mode", "overlay") in ("overlay", "behind"))]
 
 
+class InsertsOnFaces(ProjectError):
+    """An insert would sit on a face. `fixes` maps insert id to the free spot the check found ({x, y, scale})."""
+
+    def __init__(self, message: str, fixes: dict):
+        super().__init__(message)
+        self.fixes = fixes
+
+
 def _refuse_inserts_on_faces(inserts, segments, crops, faces, probes, platform) -> None:
     """Stop before encoding if an insert would sit on a face, and say where it fits instead."""
     from reels.plan.inserts import face_hits, free_spot
@@ -342,10 +350,12 @@ def _refuse_inserts_on_faces(inserts, segments, crops, faces, probes, platform) 
     cz = caption_zone(platform)
     zone = {**(platform.get("safe_zone") or {"x": [65, 1015], "y": [270, 1250]}),
             "band_top": cz["band_top"], "band_bottom": cz["y"][1]}
-    lines = []
+    lines, fixes = [], {}
     for iid, t in hits:
         ins = next(i for i in inserts if i.id == iid)
         spot = free_spot(ins, faces_out, zone)
+        if spot:
+            fixes[iid] = {"x": spot[0], "y": spot[1]}
         hint = f'set "x": {spot[0]}, "y": {spot[1]} (clear of the face, hair and captions)' if spot else None
         if hint is None:
             from dataclasses import replace
@@ -355,11 +365,12 @@ def _refuse_inserts_on_faces(inserts, segments, crops, faces, probes, platform) 
                     break
                 spot = free_spot(replace(ins, scale=scale), faces_out, zone)
                 if spot:
+                    fixes[iid] = {"x": spot[0], "y": spot[1], "scale": scale}
                     hint = f'no free spot at scale {ins.scale}; it fits at "scale": {scale}, "x": {spot[0]}, "y": {spot[1]}'
                     break
         hint = hint or "no free spot even at scale 0.3: put it on other words (a wider shot) or drop it"
         lines.append(f"insert {iid} covers a face at {t:.1f} s; {hint}")
-    raise ProjectError("an insert would sit on a face:\n  " + "\n  ".join(lines))
+    raise InsertsOnFaces("an insert would sit on a face:\n  " + "\n  ".join(lines), fixes)
 
 
 RENDER_MIN_FREE_GB = 3.0     # a draft or final reel is tens of MB; this stops a full drive, not a tight one

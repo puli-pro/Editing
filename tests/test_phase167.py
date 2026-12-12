@@ -101,3 +101,85 @@ class RequestTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SilentClipTests(unittest.TestCase):
+    def test_a_silent_clip_is_measured_not_rejected(self):
+        import shutil
+        import subprocess
+        if not shutil.which("ffmpeg"):
+            self.skipTest("ffmpeg missing")
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        p = Path(d.name) / "silent.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=gray:s=270x480:d=2:r=10", "-an", str(p)], check=True)
+        dur, size = A._measure(p)
+        self.assertEqual(size, (270, 480))
+        self.assertAlmostEqual(dur, 2.0, delta=0.3)
+
+
+class AssetOnceTests(unittest.TestCase):
+    def test_one_library_clip_plays_once_per_reel(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        p = Path(d.name) / "bat.mp4"
+        p.write_bytes(b"x")
+        asset = A.Asset("project:bat.mp4", p, "broll", ["phone", "battery", "night", "money", "desk"], "own", "project", 30.0, (1080, 1920))
+        sents = ["this is the hook line for you", "phone battery night idea", "another phone battery night money idea", "follow for more"]
+        _, doc = run([{}, {"visual_need": "real_world_broll", "visual_why": "x", "broll_query": "phone battery"}, {"visual_need": "real_world_broll", "visual_why": "x", "broll_query": "phone battery"}], assets=[asset], sents=sents)
+        used = [i for i in doc["items"] if i["choice"].get("asset")]
+        self.assertLessEqual(len(used), 1)
+
+
+class ApplyShapeTests(unittest.TestCase):
+    def test_ui_mockup_rows_and_taps_become_ui_steps_screens_and_steps(self):
+        from reels.plan import visuals_apply as VA
+        from reels.render import devices_html as D
+        d = VA._template_data("ui-steps", {"rows": ["App", "Credit"], "taps": [{"row": "App", "at": "w_1"}, {"row": "Credit", "at": "w_2"}]})
+        self.assertEqual(d["screens"][0]["rows"], ["App", "Credit"])
+        self.assertEqual([s["row"] for s in d["steps"]], ["App", "Credit"])
+        out = D.ui_steps(d, lambda w, dflt: dflt, 5.0, {})          # the builder accepts it
+        self.assertTrue(out)
+
+
+class AutoplaceTests(unittest.TestCase):
+    def test_only_auto_inserts_are_moved(self):
+        import json
+        from reels.plan import visuals_apply as VA
+        from reels.project import Project
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        (Path(d.name) / "edit_plan.json").write_text(json.dumps({"inserts": [
+            {"id": "a", "source": "auto", "x": 0.5, "y": 0.6}, {"id": "m", "x": 0.5, "y": 0.6}]}), encoding="utf-8")
+        done, left = VA.autoplace(Project("x", Path(d.name)), {"a": {"x": 0.5, "y": 0.2}, "m": {"x": 0.5, "y": 0.2}})
+        plan = json.loads((Path(d.name) / "edit_plan.json").read_text(encoding="utf-8"))
+        self.assertEqual((plan["inserts"][0]["y"], plan["inserts"][1]["y"]), (0.2, 0.6))
+        self.assertEqual(left, ["m"])
+
+
+class HeldBackTests(unittest.TestCase):
+    def test_placeholders_are_held_not_rendered(self):
+        from reels.plan import visuals_apply as VA
+        doc = {"items": [{"node": "n16", "from_word": "w_1", "to_word": "w_2", "reason": "r",
+                          "choice": {"type": "primitive", "name": "follow_pill", "template": "profile", "data": {"handle": "@?"}}}],
+               "persistent": [], "captions": {}}
+        out, rep = VA.apply({"inserts": []}, doc)
+        self.assertEqual(out["inserts"], [])
+        self.assertEqual(rep["held"][0][0], "n16-follow-pill")
+
+    def test_telugu_verbs_are_not_row_labels(self):
+        from reels.plan import autofill as AF
+        toks = [("w_1", "simple", "simple"), ("w_2", "చేసుకోండి", "చేసుకోండి"), ("w_3", "mono", "mono")]
+        d, _, _ = AF.complete("ui_mockup", {"rows": [], "taps": [{"row": "?", "at": "w_1"}, {"row": "?", "at": "w_2"}]}, toks)
+        self.assertNotIn("చేసుకోండి", d["rows"])
+
+    def test_autoplace_drops_what_would_shrink_to_nothing(self):
+        import json
+        from reels.plan import visuals_apply as VA
+        from reels.project import Project
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        (Path(d.name) / "edit_plan.json").write_text(json.dumps({"inserts": [{"id": "a", "source": "auto", "scale": 0.8}]}), encoding="utf-8")
+        done, _ = VA.autoplace(Project("x", Path(d.name)), {"a": {"x": 0.5, "y": 0.2, "scale": 0.32}})
+        self.assertEqual(json.loads((Path(d.name) / "edit_plan.json").read_text(encoding="utf-8"))["inserts"], [])
+        self.assertIn("dropped", done[0])

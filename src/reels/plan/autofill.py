@@ -37,6 +37,14 @@ def _cap(words: list[str]) -> str:
     return s[:1].upper() + s[1:] if s else ""
 
 
+TE_VERB_ENDINGS = ("ండి", "కోండి", "కొని", "ుకొని", "చేసి", "చేయండి", "ంచండి", "ేయండి", "ిస్తే", "చేస్తే", "ేసి", "ుకుని")
+
+
+def _is_verb(word: str) -> bool:
+    """Telugu imperative / conjunctive endings: such a word is an instruction, never a row label."""
+    return any(word.endswith(e) for e in TE_VERB_ENDINGS)
+
+
 def complete(prim: str, data: dict, toks: list) -> tuple[dict, list[str], list[str]]:
     """(data with '?' filled where the words allow, `auto_filled` notes, questions still open)."""
     data = copy.deepcopy(data)
@@ -67,7 +75,7 @@ def complete(prim: str, data: dict, toks: list) -> tuple[dict, list[str], list[s
         for tap in taps:
             if tap.get("row") == "?":
                 words = _after(toks, tap["at"], 1) or [t for i, t, _ in toks if i == tap["at"]]
-                if words:
+                if words and not _is_verb(words[-1]):       # a settings row is a thing, not an instruction: "Simple" yes, "చేసుకోండి" no
                     tap["row"] = _cap(words)
                     notes.append(f"tap row '{tap['row']}' from the word at {tap['at']}")
         data["rows"] = list(dict.fromkeys([t["row"] for t in taps if t.get("row") and t["row"] != "?"] + [r for r in rows if r != "?"]))

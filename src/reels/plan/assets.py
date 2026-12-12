@@ -79,11 +79,20 @@ def _scan(folder: Path, scope: str, licensed: set[str] | None, measure) -> list[
 
 
 def _measure(path: Path) -> tuple[float | None, tuple[int, int] | None]:
+    """Duration and display size of a library file. B-roll and stock clips are usually silent, so unlike
+    `ff.probe_media` (talking-head takes need sound) this reads the video stream alone."""
     try:
-        from reels.ff import probe_media
+        from reels.ff import _rotation, ffprobe_json
 
-        p = probe_media(path)
-        return (float(p["duration"]) if p.get("duration") else None), (int(p["width"]), int(p["height"]))
+        data = ffprobe_json(path)
+        v = next((s for s in data.get("streams", []) if s.get("codec_type") == "video"), None)
+        if v is None:
+            return None, None
+        w, h = int(v["width"]), int(v["height"])
+        if _rotation(v) in (90, 270):
+            w, h = h, w
+        dur = v.get("duration") or data.get("format", {}).get("duration")
+        return (float(dur) if dur not in (None, "N/A") else None), (w, h)
     except Exception:                                   # unreadable or ffprobe missing: reported as a problem
         return None, None
 

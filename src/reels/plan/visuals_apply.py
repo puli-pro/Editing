@@ -18,16 +18,46 @@ def _meta(template: str) -> dict:
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
 
+MIN_AUTO_SCALE = 0.5
+
+
+def _template_data(template: str, data: dict) -> dict:
+    """The planner's picture data in the shape the template's builder reads. `ui-steps` takes screens and steps; the
+    planner works in rows and taps (one panel, each tap a spoken word)."""
+    if template == "ui-steps" and "screens" not in data:
+        rows = [r if isinstance(r, str) else r.get("label", "") for r in data.get("rows") or []]
+        taps = [t for t in data.get("taps") or [] if t.get("row") in rows]
+        return {"screens": [{"title": data.get("title", ""), "rows": rows}],
+                "steps": [{"do": "tap", "row": t["row"], "at": t.get("at")} for t in taps]}
+    return data
+
+
 def _entry(slug_id: str, template: str, data: dict, from_word: str, to_word: str, reason: str) -> dict:
     meta = _meta(template)
     card = meta.get("mode") == "card"
     e = {"id": slug_id, "template": template, "file": f"inserts/{slug_id}.{'mp4' if card else 'mov'}",
-         "from_word": from_word, "to_word": to_word, "data": data, "reason": reason, "source": "auto"}
+         "from_word": from_word, "to_word": to_word, "data": _template_data(template, data), "reason": reason, "source": "auto"}
     if card:
         e.update(mode="card", captions="dock")
     else:
         e.update(x=0.5, y=ZONE_Y.get(meta.get("zone", "chest"), 0.6), scale=float(meta.get("scale", 0.8)))
     return e
+
+
+def _open_fields(data) -> list[str]:
+    """Fields still holding a placeholder (`?`, `@?`): the creator's answer is missing, so the picture is held back
+    rather than rendered with a question mark in it."""
+    import re
+
+    found = []
+    if isinstance(data, dict):
+        for k, v in data.items():
+            found += [f"{k}.{f}" if f else str(k) for f in _open_fields(v)] if isinstance(v, (dict, list)) else (
+                [str(k)] if isinstance(v, str) and re.fullmatch(r"[@#]?\?", v.strip()) else [])
+    elif isinstance(data, list):
+        for v in data:
+            found += _open_fields(v)
+    return found
 
 
 def build(doc: dict) -> list[dict]:
@@ -50,8 +80,14 @@ def _overlap(a: dict, b: dict) -> bool:
 def apply(plan: dict, doc: dict) -> tuple[dict, dict]:
     """(new plan, report). Manual inserts win any time overlap by dropping the automatic one."""
     manual = [i for i in plan.get("inserts") or [] if i.get("source") != "auto"]
-    new, skipped = [], []
+    new, skipped, held = [], [], []
     for e in build(doc):
+        open_f = _open_fields(e["data"])
+        if e["template"] == "ui-steps" and len(e["data"].get("steps") or []) < 2:
+            open_f.append("steps (fewer than two rows are things the speaker names)")
+        if open_f:
+            held.append((e["id"], open_f))
+            continue
         clash = next((m for m in manual if _overlap(e, m) and m["template"] != "title-header"), None)
         (skipped if clash else new).append((e, clash))
     out = {**plan, "inserts": manual + [e for e, _ in new]}
@@ -64,4 +100,29 @@ def apply(plan: dict, doc: dict) -> tuple[dict, dict]:
         out["captions"] = caps
         cap_note = f"{len(picked.get('emphasis', []))} key words picked out"
     return out, {"added": [e["id"] for e, _ in new], "skipped": [(e["id"], m["id"]) for e, m in skipped],
-                 "kept_manual": [m["id"] for m in manual], "captions": cap_note}
+                 "kept_manual": [m["id"] for m in manual], "captions": cap_note, "held": held}
+
+
+def autoplace(project, fixes: dict) -> tuple[list[str], list[str]]:
+    """Move auto inserts to the free spot the face check found. Hand-written inserts are the creator's: never moved.
+    Returns (what was moved, ids left alone)."""
+    import json
+
+    path = project.root / "edit_plan.json"
+    plan = json.loads(path.read_text(encoding="utf-8"))
+    done, left = [], []
+    for ins in plan.get("inserts") or []:
+        fix = fixes.get(ins.get("id"))
+        if not fix:
+            continue
+        if ins.get("source") != "auto":
+            left.append(ins["id"])
+            continue
+        if float(fix.get("scale", ins.get("scale", 1.0))) < MIN_AUTO_SCALE:       # too small to read: no room, so no picture
+            plan["inserts"] = [i for i in plan["inserts"] if i is not ins]
+            done.append(f"{ins['id']} dropped: the only free spot would shrink it to {fix['scale']} (below {MIN_AUTO_SCALE}), so the face holds this idea")
+            continue
+        ins.update(fix)
+        done.append(f"{ins['id']} -> " + ", ".join(f"{k} {v}" for k, v in fix.items()))
+    path.write_text(json.dumps(plan, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return done, left

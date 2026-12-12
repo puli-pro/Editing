@@ -431,6 +431,7 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
     pros = _pros_by_id(prosody)
     toks_of: dict[str, list] = {}
 
+    used_assets: set[str] = set()
     for n in nodes:
         span = [w for w in kept if n["from_word"] <= w.id <= n["to_word"]] or [by_word[n["from_word"]]]
         toks = _tokens(span, overrides, glossary)
@@ -493,8 +494,10 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
         want = n.get("visual_need")
         words_q = set(cues) | {t for _, t, _ in toks} | set(re.findall(r"[a-z]{3,}", str(n.get("broll_query", "")).lower()))
         hits = match(assets, words_q, need_s=end - start) if (intent in ("process", "none", "lookup") or want == "real_world_broll") else []
+        hits = [h for h in hits if h[0].id not in used_assets]   # one library clip plays once per reel: repeats read as a loop
         if hits:
             asset_hit = hits[0][0]
+            used_assets.add(asset_hit.id)
         score = cands[0]["score"] if cands and cands[0]["primitive"] in chain[:1] else (1.0 if chain else 0.0)
         item = {**base, "intent": intent, "chain": chain, "score": score, "layout_mode": "full_bleed"}
         if asset_hit:
@@ -550,6 +553,10 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
     for it in items:
         it.pop("_conf", None)
         it.pop("_data", None)
+        if it["choice"]["type"] == "face":               # a graphic that went back to the face leaves no layout change behind
+            it["layout_mode"] = "full_bleed"
+            for k in ("graphic_start_s", "graphic_from_word"):
+                it.pop(k, None)
     graphics = [i for i in items if i["choice"]["type"] != "face"]
     lo, hi = B.target_beats(total)
     persistent = _series_title(items, toks_of)
