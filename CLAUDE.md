@@ -77,6 +77,7 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 | `reels layouts <slug> [--apply]` | Planner-chosen layouts: a large graphic makes the speaker step into a window (or stand in front of it), the graphic is fitted to the stage; creator layouts kept | 17 |
 | `reels hands <slug> [--force]` / `reels setup --hands` | The speaker's hands (and which are gesturing) over the moments the reel keeps, CPU, cached in analysis/hands.json (re-run costs nothing); captions and automatic graphics keep off them, gesturing ones first / fetch the pinned, sha-checked hand model | 17 |
 | `reels sound <slug>` | What the render will do with the sound: take leveling (levels from prosody), room tone (from the footage's floor), music dip, every beat cue with its reason; says when the footage has music under the voice | 18 |
+| `reels render <slug> --draft --segment-cache` / `reels qa` story and motion rows | Draft only: reuse each unchanged segment's picture from `renders/.segcache` (`reels clean --cache` empties it) / QA also checks beat coverage, variety, visual changes per 10 s, hook payoff, pacing arc, eye-line jump, cut rhythm, skin tone, caption impact, persistent title | 19 |
 | `reels eyes <slug>` | Re-run face detection only to add eye points (no speech-to-text) | 15 |
 | `reels prosody <slug>` / `reels story <slug> [--check]` | How each word was said (loudness, pace, pauses, stress) / Story Graph: what each idea is for (hook, claim, step, proof, turn, cta), emphasis, need; Claude reviews the draft; `beats` follows it | 15 |
 | `reels beats <slug>` | Visual Beat Script: one picture per idea every 4-6 s (flow, code pill, strike, stat split, checklist, UI mockup), analysis/beats.md | 14 |
@@ -90,7 +91,7 @@ A command from a later phase prints which phase builds it and exits with code 2.
 
 ## Where things are
 - **Creative reference for every final export: https://santoshclaudeskill.pages.dev/** — read `docs/creative-direction.md` before choosing a look, a preset or an insert. Our hard rules (nothing on the face, safe zone, licences) win over it.
-- Plan of record: `docs/plan.md` (later revisions win on conflicts; Revision 8 is the newest: what Phases 14.5-17 built; Revision 7 holds the Phase 18-20 roadmap, planned not built). Test-run records: `docs/test-runs/` (prove each phase on an unseen real clip). Phase status: `docs/phases.md`. Architecture: `docs/architecture.md`.
+- Plan of record: `docs/plan.md` (later revisions win on conflicts; Revision 8 is the newest: what Phases 14.5-19 built; Revision 7 holds the Phase 18-20 roadmap, planned not built). Test-run records: `docs/test-runs/` (prove each phase on an unseen real clip). Phase status: `docs/phases.md`. Architecture: `docs/architecture.md`.
 - Per video: `projects/<slug>/` (brief.yaml, raw/, analysis/, plan.md, edit_plan.json, approved.json, qa_patch.json, inserts/, renders/, qa/, covers/, history/). One project per video: every file in raw/ is a take.
 - Current state, numbers and pending work: `HANDOFF.md` §3 and §7.
 - Looks: `presets/`. Platform specs and safe zones: `platforms/`. Lessons: `learnings/LESSONS.md` (read before planning) and `learnings/glossary.yaml`. Security and pins: `docs/security.md`, `tools.lock.yaml`.

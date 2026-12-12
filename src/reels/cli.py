@@ -77,6 +77,8 @@ def _build_parser() -> argparse.ArgumentParser:
     mode = render.add_mutually_exclusive_group(required=True)
     mode.add_argument("--draft", action="store_true")
     mode.add_argument("--final", action="store_true")
+    render.add_argument("--segment-cache", action="store_true",
+                        help="Draft only: reuse each unchanged segment's picture from renders/.segcache (a beat edit rebuilds only what changed)")
     render.add_argument("--autoplace", action="store_true",
                         help="Move `source: auto` inserts to the free spot the face check finds (never touches hand-written inserts)")
     qa = slug_cmd("qa", PLANNED["qa"][1])
@@ -279,7 +281,7 @@ def _phase1(args: argparse.Namespace) -> int:
             from reels.render.run import InsertsOnFaces
 
             try:
-                run_render(args.slug, final=args.final)
+                run_render(args.slug, final=args.final, segment_cache=True if args.segment_cache else None)
             except InsertsOnFaces as exc:
                 if not args.autoplace:
                     raise
@@ -290,7 +292,7 @@ def _phase1(args: argparse.Namespace) -> int:
                     print(f"autoplace: {line}")
                 if left:
                     raise ProjectError(f"hand-written inserts still on a face (not moved): {', '.join(left)}\n{exc}")
-                run_render(args.slug, final=args.final)
+                run_render(args.slug, final=args.final, segment_cache=True if args.segment_cache else None)
             return 0
     except (ProjectError, ApprovalError, FFmpegError, PatchError) as exc:
         print(f"error: {exc}", file=sys.stderr)
@@ -363,6 +365,10 @@ def _maintain(args: argparse.Namespace) -> int:
                 else:
                     n, freed_c = clear(Project.open(args.slug).root)
                     print(f"Emptied the insert cache: {n} render(s), {freed_c / 1e6:.1f} MB")
+                    from reels.render.segment_cache import clear as clear_segments
+
+                    n, freed_c = clear_segments(Project.open(args.slug).root)
+                    print(f"Emptied the draft segment cache: {n} clip(s), {freed_c / 1e6:.1f} MB")
         elif args.action == "init":
             from reels.maintain import reference_init
 

@@ -106,10 +106,13 @@ def crop_for(src_w: int, src_h: int, zoom: float, center: dict | None, eye: dict
     return Crop(w, h, _even(x) if x >= 2 else 0, _even(y) if y >= 2 else 0, (), ex)
 
 
-def segment_inputs(segments: list[Resolved], sources: dict[str, str]) -> list[str]:
+def segment_inputs(segments: list[Resolved], sources: dict[str, str], cached: dict[int, str] | None = None) -> list[str]:
     args: list[str] = []
-    for s in segments:
-        args += ["-ss", f"{s.start:.4f}", "-t", f"{s.duration + 0.25:.4f}", "-i", sources[s.source]]
+    for k, s in enumerate(segments):
+        if cached and k in cached:
+            args += ["-i", cached[k]]                      # a cached clip: finished picture and the untouched source audio
+        else:
+            args += ["-ss", f"{s.start:.4f}", "-t", f"{s.duration + 0.25:.4f}", "-i", sources[s.source]]
     return args
 
 
@@ -302,21 +305,39 @@ def flash_chain(segments: list[Resolved], k: int, colour: str | None) -> str:
     return out
 
 
+def segment_video_chain(segments: list[Resolved], crops: list[Crop], k: int, src: str, dst: str,
+                        pushes: list[float] | None = None, motions: list | None = None, grade: str = "",
+                        finish: str = "", flash: str | None = None) -> str:
+    """One talking-head segment's picture: crop, scale, grade, zoom motion, finish, chapter flash. The same string is
+    the heavy part of the one-pass graph and the content of a cached segment clip (render/segment_cache.py)."""
+    s, c = segments[k], crops[k]
+    d = s.duration
+    push = (pushes or [1.0] * len(segments))[k]
+    m = (motions or [None] * len(segments))[k]
+    pivot = c.eye_y if getattr(c, "eye_y", None) else FACE_TARGET_Y       # the eyes where they really land (grid), else 40%
+    if m:
+        motion = motion_chain(m, pivot)        # keyframed: zoom ramp from the previous framing, push, beats
+    else:
+        motion = push_chain(push, s.frames or round(d * FPS), pivot) if push and push > 1.0 else ""
+    return (f"[{src}]fps={FPS},tpad=stop_mode=clone:stop_duration=0.5,trim=duration={d:.4f},setpts=PTS-STARTPTS,"
+            f"{crop_filter(c)},scale={OUT_W}:{OUT_H}:flags=lanczos{grade}{motion}{finish}"
+            f"{flash_chain(segments, k, flash)},setsar=1,format=yuv420p[{dst}]")
+
+
+def cacheable(segments: list[Resolved], k: int) -> bool:
+    """A segment whose picture depends on nothing but itself (no layout, no glide into or out of one)."""
+    lay = resolve_layout(getattr(segments[k], "layout", None))
+    return lay.identity and not layout_glide(segments, k, lay)
+
+
 def filtergraph(segments: list[Resolved], crops: list[Crop], ass_name: str | None, fonts_dir: str | None,
                 loudnorm: str, inserts: list | None = None, pushes: list[float] | None = None,
                 mix: dict | None = None, mattes: dict | None = None, motions: list | None = None,
                 grade: str = "", finish: str = "", flash: str | None = None, layout_mattes: dict | None = None,
-                gains: list[float] | None = None) -> str:
+                gains: list[float] | None = None, cached: set[int] | None = None) -> str:
     chains = []
     for k, (s, c) in enumerate(zip(segments, crops)):
         d = s.duration
-        push = (pushes or [1.0] * len(segments))[k]
-        m = (motions or [None] * len(segments))[k]
-        pivot = c.eye_y if getattr(c, "eye_y", None) else FACE_TARGET_Y       # the eyes where they really land (grid), else 40%
-        if m:
-            motion = motion_chain(m, pivot)        # keyframed: zoom ramp from the previous framing, push, beats
-        else:
-            motion = push_chain(push, s.frames or round(d * FPS), pivot) if push and push > 1.0 else ""
         # Fades only where the audio really jumps; a picture-only cut keeps the speech untouched (the demo's
         # 15 contiguous cuts each dipped the voice for 60 ms: "separate clips glued together").
         fade_in = k == 0 or not contiguous(segments[k - 1], s)
@@ -326,11 +347,12 @@ def filtergraph(segments: list[Resolved], crops: list[Crop], ass_name: str | Non
         lay = resolve_layout(getattr(s, "layout", None))
         glide = layout_glide(segments, k, lay)
         pic = f"p{k}" if (not lay.identity or glide) else f"v{k}"      # a layout takes the finished picture and recomposes it
-        chains.append(
-            f"[{k}:v]fps={FPS},tpad=stop_mode=clone:stop_duration=0.5,trim=duration={d:.4f},setpts=PTS-STARTPTS,"
-            f"{crop_filter(c)},scale={OUT_W}:{OUT_H}:flags=lanczos{grade}{motion}{finish}"
-            f"{flash_chain(segments, k, flash)},setsar=1,format=yuv420p[{pic}]"
-        )
+        if cached and k in cached and pic == f"v{k}":
+            # A cached clip already holds the finished picture (draft segment cache): just fit it to the timeline.
+            chains.append(f"[{k}:v]fps={FPS},tpad=stop_mode=clone:stop_duration=0.5,trim=duration={d:.4f},"
+                          f"setpts=PTS-STARTPTS,setsar=1,format=yuv420p[{pic}]")
+        else:
+            chains.append(segment_video_chain(segments, crops, k, f"{k}:v", pic, pushes, motions, grade, finish, flash))
         if not lay.identity or glide:
             chains += layout_chains(k, lay, d, pic, f"v{k}", (layout_mattes or {}).get(k), glide)
         chains.append(

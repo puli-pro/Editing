@@ -542,7 +542,7 @@ def _refuse_inserts_on_faces(inserts, segments, crops, faces, probes, platform, 
 RENDER_MIN_FREE_GB = 3.0     # a draft or final reel is tens of MB; this stops a full drive, not a tight one
 
 
-def run_render(slug: str, final: bool, log=print) -> Path:
+def run_render(slug: str, final: bool, log=print, segment_cache: bool | None = None) -> Path:
     project = Project.open(slug)
     repo = find_repo_root()
     from reels.learn.history import snapshot
@@ -625,7 +625,21 @@ def run_render(slug: str, final: bool, log=print) -> Path:
             return os.path.relpath(path, work)
         except ValueError:            # another drive
             return path
-    inputs = segment_inputs(segments, {name: short(path) for name, path in sources.items()})
+    pushes = [s.push or default_push for s in segments]
+    # Phase 19: draft only, opt-in. Each cacheable segment's picture is rendered once and reused until it changes.
+    use_segcache = (not final) and (segment_cache if segment_cache is not None
+                                    else bool((preset.get("render") or {}).get("segment_cache")))
+    seg_clips: dict[int, str] = {}
+    seg_stats: dict | None = None
+    if use_segcache:
+        from reels.render import segment_cache as segcache
+
+        seg_clips, seg_stats = segcache.prepare(project.root, segments, crops, sources, pushes, motions,
+                                                preset.get("grade_filter", ""), preset.get("finish_filter", ""),
+                                                (preset.get("theme") or {}).get("deep"), log=log)
+        log(f"segment cache: {seg_stats['hits']} reused, {seg_stats['built']} built, {seg_stats['skipped']} live")
+    inputs = segment_inputs(segments, {name: short(path) for name, path in sources.items()},
+                            {k: short(v) for k, v in seg_clips.items()})
     insert_inputs = [arg for ins in result.inserts for arg in ("-i", short(str(project.root / ins.file)))]
     # Audio extras go after the inserts: the SFX stem (all cues pre-mixed) and the licensed music bed (looped).
     from reels.plan.sfx import build_stem
@@ -672,7 +686,6 @@ def run_render(slug: str, final: bool, log=print) -> Path:
     if patch.get("gain_db"):
         loudnorm += f",volume={float(patch['gain_db']):+.2f}dB"
     graph = work / "graph.txt"
-    pushes = [s.push or default_push for s in segments]
     mattes, matte_inputs, behind_report = _behind_mattes(project, result.inserts, segments, crops, motions, sources,
                                                          len(segments) + len(result.inserts), short, log)
     lmattes, lmatte_inputs, cutout_report = _layout_mattes(project, segments, crops, motions, sources,
@@ -681,7 +694,7 @@ def run_render(slug: str, final: bool, log=print) -> Path:
     graph.write_text(filtergraph(segments, crops, ass_name, fonts_rel, loudnorm, result.inserts, pushes,
                                  mix_for(len(segments) + len(result.inserts) + len(matte_inputs) // 2), mattes,
                                  motions, preset.get("grade_filter", ""), preset.get("finish_filter", ""),
-                                 (preset.get("theme") or {}).get("deep"), layout_mattes=lmattes, gains=gains),
+                                 (preset.get("theme") or {}).get("deep"), layout_mattes=lmattes, gains=gains, cached=set(seg_clips)),
                      encoding="utf-8")
 
     nvenc = _nvenc_available(repo)
@@ -693,7 +706,7 @@ def run_render(slug: str, final: bool, log=print) -> Path:
     shutil.move(str(tmp_out), out_path)
 
     report = {
-        "slug": slug, "mode": "final" if final else "draft", "output": str(out_path),
+        "slug": slug, "mode": "final" if final else "draft", "output": str(out_path), "segment_cache": seg_stats,
         "encoder": "h264_nvenc" if nvenc else "libx264", "seconds": round(time.perf_counter() - t0, 1),
         "duration": round(result.duration, 3), "loudnorm": loudnorm, "platform": plan.get("platform"),
         "work_dir": str(work), "captions_ass": str(work / ass_name) if ass_name else None,

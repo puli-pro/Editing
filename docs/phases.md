@@ -19,17 +19,17 @@ flowchart TB
     subgraph C["Story, pictures, compositor, sound (14.5-18)"]
         direction LR
         P145["14.5 quick wins"] --> P15["15 story graph + prosody"] --> P16["16 visual plan + primitives"] --> P165["16.5 primitives 2 +<br/>caption impact"]
-        P165 --> P166["16.6 auto-discovery"] --> P167["16.7 tiers + opt-ins"] --> P17["17 compositor + hands"] --> P18["18 sound"]
+        P165 --> P166["16.6 auto-discovery"] --> P167["16.7 tiers + opt-ins"] --> P17["17 compositor + hands"] --> P18["18 sound"] --> P19["19 story + motion QA"]
     end
-    subgraph D["Planned (19-20)"]
+    subgraph D["Planned (20)"]
         direction LR
-        NEXT["next: creator listens to<br/>Phase 18, rates 15-18"] -.-> P19["19 story + motion QA"] --> P20["20 notes ledger, variants"]
+        NEXT["next: creator listens to<br/>Phases 18-19, rates 15-19"] -.-> P20["20 notes ledger, variants"]
     end
     A --> B --> C --> D
     classDef done fill:#E6F7EC,stroke:#2E9B57,color:#0C2E19
     classDef next fill:#FFF6D6,stroke:#C9A23C,color:#3A2E0B
-    class P0,P1,P2,P3,P4,P5,P6,P7,P8,DP,P9,P10,P11,P12,P13,P13b,P14,P145,P15,P16,P165,P166,P167,P17,P18 done
-    class NEXT,P19,P20 next
+    class P0,P1,P2,P3,P4,P5,P6,P7,P8,DP,P9,P10,P11,P12,P13,P13b,P14,P145,P15,P16,P165,P166,P167,P17,P18,P19 done
+    class NEXT,P20 next
 ```
 
 | Phase | Deliverable | Status |
@@ -58,13 +58,14 @@ flowchart TB
 | 16.6 | Creative auto-discovery: needs from content, capability registry, autofill, sources ladder, `--apply` | **Done** (2026-12-12) |
 | 16.7 | Picture tiers, `visual_need`, requests not downloads, `brief.yaml` `visuals:` opt-ins; end-to-end run on three real clips | **Done** (2026-12-12; `docs/test-runs/2026-12-12-phase-16-7-e2e.md`) |
 | 17 | Compositor: layouts, stage clips, pacing, matte layer and glide, caption routing, content-aware placement, eye-line grid with a following window, planner layouts, silhouette, before/after, voice-over opt-in, J/L offsets, hands | **Done** (2026-12-12; typed transitions, hand-safe zoom and the creator's review are open) |
-| 18 | Sound: beat cues by graphic family, take leveling, room tone, music dip, `reels sound` | **Built on `phase-18`**; not yet listened to by the creator; room tone not audible on the repo's footage (all have music beds) |
+| 18 | Sound: beat cues by graphic family, take leveling, room tone, music dip, `reels sound` | **Done** (merged 2026-12-12); audio measured, not yet listened to by the creator (`docs/test-runs/phase-18-audio-acceptance.md`); the wyzowl kit is about 24 dB quieter than crisp |
+| 19 | Story and motion QA (`qa/story.py`), draft segment cache (`--segment-cache`) | **Built on `phase-19`**; not yet merged; cache not yet timed on a full real draft |
 
-### Roadmap (Revision 7, 2026-12-10): 14.5-18 are built (rows above); 19-20 are planned, each starts with the creator's go-ahead
+### Roadmap (Revision 7, 2026-12-10): 14.5-19 are built (rows above); 20 is planned, each starts with the creator's go-ahead
 
 | Phase | Deliverable | Impact / cost |
 |---|---|---|
-| 19 | Story and motion QA (incl. eye-line jump, skin tone, mute test, hook payoff, pacing arc), per-segment draft cache | high / medium |
+| 19 | Story and motion QA (incl. eye-line jump, skin tone, mute test, hook payoff, pacing arc), per-segment draft cache | high / medium (built) |
 | 20 | Notes ledger, review rubric, `reels variants` (hook formulas, cover frame). Deferred until 15-18 produce publishable reels: `reels refs fetch`, sparse vision pass | medium-high / medium |
 
 ## Phases 15-20: planned scope and exit tests (Revision 7)
@@ -163,13 +164,18 @@ Everything is decided from the footage and the picture plan (`plan/sound.py`) an
 - [ ] not built: crossfade at jump cuts on a source with a music bed (an `acrossfade` chain shortens the audio against the picture; needs a compensating window per cut, so the 30 ms dips stay); sound bridges for J/L-cuts (the picture-side offsets are Phase 17; a bridge only makes sense once a card covers the speaker's lips, so it waits for the voice-over card in real use); tightening on a music bed (the bed would be cut: the recommendation is to record the voice alone)
 - Exit: SFX timing is unchanged (the stem and its alignment are the Phase 6 code; the new cues use it); the new audio filters render in real FFmpeg (38 tests in `tests/test_phase18.py`, including measured levels); the Phase 18 graph ran audio-only through FFmpeg on five real projects; `reels golden check video-2`: sfx changed (the grammar picks `snap` for the strike and `land.light` for the number instead of a pop), graph unchanged. Room tone could not be heard on real footage: every clip in this repo has a music bed (floor -39 to -41 dB), which the rule correctly skips
 
-### Phase 19: Story and motion QA, caches
-- [ ] story QA: beat coverage, variety, visual changes per 10 s against measured references, hook promise paid (`open_loop_id` to `payoff_id`), pacing against `energy_target`
-- [ ] eye `y` jump between adjacent talking-head cuts (> 60-80 px), skin-tone hue shift after grading, mute-test question in `agents/frame-qa.md`
-- [ ] per-segment cache for the draft (the insert cache is already in 14.5)
-- [ ] caption-impact check (captions emphasise nothing = fail) and cut-rhythm check (framing change at most cuts = fail), both from the gate review
-- [ ] benchmark QA: a persistent title spans its promise, no 10 s window without a visual change, the speaker's position never jumps within a segment
-- Exit: one beat edit re-renders without rebuilding unchanged segments; QA fails a planted uncovered idea and an unpaid hook
+### Phase 19: Story and motion QA, caches (built 2026-12-12 on branch `phase-19`)
+`qa/story.py`: checks that read the reel as a viewer lives through it, from files the plan already made (Story Graph, Visual Plan, plan, the render's own record). Every check is a function of plain dicts, so a test plants the defect and sees it fail. `reels qa` runs them after the frame checks; nothing here edits a plan.
+- [x] **Beat coverage**: every idea whose `visual_need` asks for a picture has an insert or a layout change on screen for at least 40% of it (or 1 s). Uncovered = fail, unless the Visual Plan already recorded it as a capability gap (then a warning). **Variety**: three of one picture type in a row, or one type above 60% of four or more graphics, warns
+- [x] **Visual changes per 10 s** (sliding window, 5 s steps): none in any window fails; fewer than the preset's floor (`pacing.min_changes_per_10s`, default 2) warns. This also covers the benchmark "no 10 s window without a visual change"
+- [x] **Hook promise paid**: an idea with `open_loop_id` (or a hook with `payoff_id`) must name a payoff that exists and comes later, else fail; a curiosity-gap hook naming no payoff warns. **Pacing arc**: words per second of an idea against its `energy_target` (a `fast_hook` or `peak` slower than the reel's median by 15%, a `valley` faster) warns
+- [x] **Motion**: the eyes' height between adjacent talking-head cuts (> 60 px warns; layouts excluded), the window never jumps more than 80 px inside one segment's follow path, and **cut rhythm**: framing changes at 80% or more of the cuts (with five or more) fails, 60% warns
+- [x] **Skin tone**: the face's hue in a source frame and in the render at the same moment (inner half of the face box, three samples); a shift above 12 degrees warns
+- [x] **Caption impact**: captions on with no emphasised word and no keyword highlight fail; more than 35% of the words emphasised warns. **Persistent title**: a promised series title missing from the reel fails, one that covers under 60% of the items warns
+- [x] **Mute test** and a colour / eye-line look added to `.claude/agents/frame-qa.md` (the reviewer answers "mute test: yes / no" from the sheet)
+- [x] **Draft segment cache** (`render/segment_cache.py`, `reels render <slug> --draft --segment-cache` or preset `render.segment_cache: true`): each cacheable segment's picture (crop, zoom, grade, flash) is rendered once into `renders/.segcache/` with its untouched source audio (float PCM) and read back by the one-pass graph; the key is the segment's exact filter text, the source file's size and mtime, the cut window and the FFmpeg build. Segments touching a layout are never cached; `--final` never uses it; without the flag the graph is the same text as before. `reels clean --cache` empties it
+- [ ] not built: references measured per reel for "visual changes per 10 s" (the floor is a preset number for now); a cache for the caption, insert and audio stages (they are cheap next to the picture)
+- Exit: `tests/test_phase19.py` (39 tests) plants an uncovered idea, an unpaid hook, a 10 s stretch with no change, captions that pick out nothing, a missing series title, an eye jump and a restless cut rhythm, and each fails; the cache test edits one segment and exactly one is rebuilt (the others are hits), and a real half-second FFmpeg clip keeps the source samples to 1e-4. On the video-2 draft the new rows read: beat coverage fail (n07, n11 have no picture), cut rhythm fail (11 of 11 cuts reframe), eye line warn (191 px at 15 s), the rest pass. A full draft with `--segment-cache` is not yet timed on real footage
 
 ### Phase 20: Notes ledger, rubric, variants, references
 - [ ] `learnings/notes.jsonl` and `reels note`: every creator note typed and linked to where it went
