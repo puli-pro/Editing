@@ -32,6 +32,7 @@ flowchart TD
         prosody("reels prosody<br/>loudness · pace · pauses"):::code
         story("reels story<br/>Story Graph (Claude edits)"):::code
         beats("reels beats<br/>Visual Beat Script"):::code
+        pacing("reels pacing<br/>glide length, where the framing moves,<br/>cut rhythm (from energy + story)"):::code
         visuals("reels visuals<br/>Visual Plan + pre-compose check<br/>+ caption impact + persistent title"):::code
         needs("needs detection<br/>static stretch · topic shift · stress ·<br/>numbers · contrast · steps · state"):::code
         caps[("library/capabilities.yaml<br/>what we can show, per need")]:::file
@@ -78,6 +79,9 @@ flowchart TD
     profile --> beats
     ingest --> prosody --> story --> beats
     story --> visuals
+    story --> pacing
+    prosody --> pacing
+    pacing -- "--apply: zoom · transition · ramp_ms" --> write
     plan_fixed["plan's punch-ins · caption pops · kinetic titles"]:::file --> visuals
     assets --> visuals
     visuals --> needs --> caps
@@ -558,6 +562,7 @@ flowchart TD
 |---|---|---|
 | `reels beats` windows of 4-6 s scored by cue words | `reels visuals` over Story Graph idea units | cue families as priors, the primitives, run cap and face check-ins |
 | key word by number, glossary, English term | stressed word from prosody, confirmed by the Story Graph | `captions.emphasis` override |
+| Transition and zoom pacing (Phase 17, slice 2) | `plan/pacing.py`, `reels pacing`, `render/run.plan_motion` | Glide length per segment (`ramp_ms`) from the clip's own energy; the framing holds at 1.00 and moves only at an idea shift or a jump cut, never closer than the dwell, never held past the preset's limit; `check()` is the cut-rhythm check (framing change at most cuts, changes too close, glides too fast for a calm clip) |
 | Compositor layouts (Phase 17, slice 1) | `render/layout.py`, `render/graph.py`, `plan/inserts.py` (`mode: stage`), `qa/checks.faces_in_output` | A segment may carry `layout` `{mode, speaker:{scale,x,y}}`: the speaker becomes a rounded window over a blurred, dimmed copy of the same footage; the free `stage` holds a library clip or a graphic. `faces_in_output` maps every face through the window, so the face, caption and insert checks see where the face really is. No `layout` = the same graph as before |
 | one layout (full-bleed speaker, cards) | `layout_mode` per segment | full-bleed stays the default; absent field = today's render |
 | matte only for text behind the head | matte as a general layer | RVM worker isolation, MediaPipe fallback |

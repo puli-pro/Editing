@@ -49,6 +49,7 @@ class Resolved:
     push: float | None = None    # slow push-in: zoom multiplier reached by the segment's last frame
     tight: bool = False          # a jump cut made by pause tightening: never re-joined to its neighbour
     transition: str = "ease"     # into this segment: "ease" (zoom glides), "cut" (snap) or "flash" (theme colour: a chapter change)
+    ramp_ms: int = 0             # length of the zoom glide INTO this segment (pacing); 0 = the default 10 frames
     layout: dict | None = None   # compositor layout (render/layout.py): {"mode": "lower_stage", "speaker": {scale, x, y}}; None = full_bleed
 
     @property
@@ -285,6 +286,12 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
             v.errors.append(f"{label}: zoom {zoom} outside 1.0-{max_zoom}")
         if seg.get("transition", "ease") not in ("ease", "cut", "flash"):
             v.errors.append(f"{label}: transition must be ease, cut or flash")
+        ramp = seg.get("ramp_ms")
+        if ramp is not None and not (isinstance(ramp, int) and not isinstance(ramp, bool) and 150 <= ramp <= 1500):
+            v.errors.append(f"{label}: ramp_ms must be a whole number of milliseconds, 150-1500 (the zoom glide into this segment)")
+            ramp = None
+        if seg.get("pacing") not in (None, "auto", "manual"):
+            v.errors.append(f"{label}: pacing must be auto or manual")
         from reels.render.layout import check as check_layout
 
         for problem in check_layout(seg.get("layout")):
@@ -318,7 +325,7 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
                                    [w.id for w in span], " ".join(w.text for w in span), seg.get("reason", ""),
                                    frames, float(push) if push else None, bool(seg.get("_tight")),
                                    seg.get("transition", "cut" if seg.get("_tight") else "ease"),
-                                   seg.get("layout") if isinstance(seg.get("layout"), dict) else None))
+                                   int(ramp or 0), seg.get("layout") if isinstance(seg.get("layout"), dict) else None))
 
     join_contiguous(v.segments, order)
     if max_hold and v.segments:

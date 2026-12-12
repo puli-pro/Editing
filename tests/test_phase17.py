@@ -193,3 +193,119 @@ class StageTests(unittest.TestCase):
                           "choice": {"type": "asset", "asset": "a", "kind": "broll"}}], "persistent": [], "captions": {}}
         out, _ = VA.apply(plan, doc)
         self.assertEqual(out["segments"][0]["layout"], {"mode": "split_50_50"})
+
+
+class PacingTests(unittest.TestCase):
+    def build(self, sentences, step=0.5, gap=0.2, roles=None, stress=False, contiguous=True):
+        from reels.plan import story as S
+        from reels.plan.schema import Resolved
+        from tests.test_phase16 import narrate
+        w = narrate(sentences, step=step, gap=gap)
+        segs, i = [], 0
+        for n, sent in enumerate(sentences):
+            cnt = len(sent.split())
+            part = w[i:i + cnt]
+            i += cnt
+            start = segs[-1].end if (contiguous and gap <= 0.15 and segs) else part[0].start - 0.05
+            segs.append(Resolved(f"s{n}", part[0].source, start, part[-1].end + 0.05, 1.0, None, [x.id for x in part], "", "", 0))
+        story = S.draft(w, segs)
+        for n, r in zip(story["nodes"], roles or []):
+            n["role"] = r
+        pros = {"words": [{"id": x.id, "rel_db": 6.0 if stress else 0.0, "stress": stress and k % 3 == 0} for k, x in enumerate(w)]}
+        return w, segs, story, pros
+
+    S6 = ["this is the hook line for you", "claim about the money here today", "first step open the app now",
+          "second step tap the button there", "proof it works every single time", "closing line goes right here"]
+
+    def test_calm_clips_glide_slowly_and_energetic_ones_quickly(self):
+        from reels.plan import pacing as P
+        _, segs, story, _ = self.build(self.S6, step=0.8, gap=0.4)
+        calm = P.plan(segs, self.build(self.S6, step=0.8, gap=0.4)[0], story)
+        w2, segs2, story2, pros2 = self.build(self.S6, step=0.2, gap=0.05, stress=True)
+        fast = P.plan(segs2, w2, story2, pros2)
+        self.assertGreater(calm["glide_ms"], fast["glide_ms"])
+        self.assertGreaterEqual(calm["glide_ms"], 600)
+        self.assertLessEqual(fast["glide_ms"], 450)
+
+    def test_the_framing_holds_within_an_idea_and_moves_only_at_a_shift(self):
+        from reels.plan import pacing as P
+        w, segs, story, pros = self.build(self.S6, roles=["hook", "claim", "step", "step", "proof", "cta"], step=0.8, gap=0.1)
+        out = P.plan(segs, w, story, pros, max_hold=60.0)       # isolate the flow rule from the hold limit
+        kinds = {o["id"]: o["kind"] for o in out["segments"]}
+        self.assertEqual(kinds["s0"], "open")
+        self.assertEqual(out["segments"][0]["zoom"], 1.0)
+        step_to_step = next(o for o in out["segments"] if o["id"] == "s3")
+        self.assertFalse(step_to_step["changed"], "step to step is the same flow: no framing change")
+        self.assertLess(out["changes"], out["cuts"] / 2 + 1)
+
+    def test_dwell_stops_two_changes_close_together(self):
+        from reels.plan import pacing as P
+        w, segs, story, pros = self.build(self.S6, roles=["hook", "claim", "proof", "turn", "claim", "cta"], step=0.25, gap=0.1)
+        out = P.plan(segs, w, story, pros)
+        times, t = [], 0.0
+        for s, o in zip(segs, out["segments"]):
+            if o["changed"]:
+                times.append(t)
+            t += s.duration
+        for a, b in zip(times, times[1:]):
+            self.assertGreaterEqual(b - a, out["dwell_s"] - 0.01)
+
+    def test_flash_only_on_a_chapter_turn(self):
+        from reels.plan import pacing as P
+        w, segs, story, pros = self.build(self.S6, roles=["hook", "claim", "step", "turn", "proof", "cta"], step=0.5, gap=0.3)
+        out = P.plan(segs, w, story, pros)
+        flashes = [o["id"] for o in out["segments"] if o["transition"] == "flash"]
+        self.assertLessEqual(len(flashes), 1)
+
+    def test_apply_keeps_manual_segments(self):
+        from reels.plan import pacing as P
+        prop = {"segments": [{"id": "a", "zoom": 1.0, "ramp_ms": 600, "transition": "ease"}, {"id": "b", "zoom": 1.15, "ramp_ms": 600, "transition": "flash"}]}
+        plan = {"segments": [{"id": "a", "zoom": 1.1, "pacing": "manual"}, {"id": "b", "zoom": 1.0}]}
+        out, rep = P.apply(plan, prop)
+        self.assertEqual(out["segments"][0], {"id": "a", "zoom": 1.1, "pacing": "manual"})
+        self.assertEqual((out["segments"][1]["zoom"], out["segments"][1]["ramp_ms"], out["segments"][1]["pacing"]), (1.15, 600, "auto"))
+        self.assertEqual(rep["kept_manual"], ["a"])
+
+    def test_check_flags_the_gate_complaint(self):
+        from reels.plan import pacing as P
+        from reels.plan.schema import Resolved
+        segs = [Resolved(f"s{k}", "a.mp4", k * 3.0, k * 3.0 + 3.0, 1.0 + 0.15 * (k % 2), None, [], "", "", 90) for k in range(6)]
+        msgs = P.check(segs, energy_all=0.1)
+        self.assertTrue(any("changes at" in m for m in msgs))
+        self.assertTrue(any("calm" in m and "ramp_ms" in m for m in msgs))
+        for s in segs:
+            s.ramp_ms = 700
+        self.assertFalse(any("calm" in m for m in P.check(segs, energy_all=0.1)))
+
+    def test_schema_validates_ramp_ms_and_the_motion_uses_it(self):
+        from tests.test_creative import PLATFORM
+        from tests.test_phase16 import narrate
+        from reels.plan.schema import validate
+        from reels.render.run import plan_motion
+        w = narrate(["one two three four five six", "seven eight nine ten eleven twelve"])
+        dur = {w[0].source: w[-1].end + 1}
+        mk = lambda ramp: {"version": 1, "segments": [
+            {"id": "a", "from_word": w[0].id, "to_word": w[5].id, "reason": "x", "zoom": 1.0},
+            {"id": "b", "from_word": w[6].id, "to_word": w[-1].id, "reason": "x", "zoom": 1.15, "ramp_ms": ramp}]}
+        self.assertTrue(any("ramp_ms" in e for e in validate(mk(50), w, dur, PLATFORM, 2.0, {"editorial"}).errors))
+        v = validate(mk(750), w, dur, PLATFORM, 2.0, {"editorial"})
+        self.assertEqual([e for e in v.errors if "ramp" in e], [])
+        self.assertEqual(v.segments[1].ramp_ms, 750)
+        slow = plan_motion(v.segments, 1.0)[1][1]
+        v.segments[1].ramp_ms = 0
+        default = plan_motion(v.segments, 1.0)[1][1]
+        self.assertNotEqual(slow, default)
+
+
+class PacingHoldLimitTests(unittest.TestCase):
+    def test_the_presets_hold_limit_overrides_the_dwell(self):
+        from reels.plan import pacing as P
+        t = PacingTests()
+        w, segs, story, pros = t.build(t.S6, roles=["hook", "claim", "step", "step", "step", "step"], step=0.8, gap=0.1)
+        out = P.plan(segs, w, story, pros, max_hold=8.0)
+        longest, run, pz = 0.0, 0.0, 1.0
+        for s, o in zip(segs, out["segments"]):
+            run = s.duration if o["changed"] or run == 0 else run + s.duration
+            longest = max(longest, run)
+        self.assertLessEqual(longest, 8.0 + 0.5, "no framing is held past the preset's limit")
+        self.assertTrue(any(o["kind"] == "rest" for o in out["segments"]))

@@ -102,7 +102,8 @@ def plan_motion(segments, default_push: float, extra: dict | None = None) -> tup
                 and getattr(s, "transition", "ease") == "ease"):
             base = min(segments[k - 1].zoom, s.zoom)
             zooms[k] = base
-            factors.append(motion_expr([(0, segments[k - 1].zoom / base), (min(RAMP_FRAMES, n - 1), s.zoom / base)], n))
+            ramp = round(s.ramp_ms * 30 / 1000) if getattr(s, "ramp_ms", 0) else RAMP_FRAMES      # pacing sets it from the clip's energy
+            factors.append(motion_expr([(0, segments[k - 1].zoom / base), (min(ramp, n - 1), s.zoom / base)], n))
         elif base != s.zoom:
             factors.append(f"{s.zoom / base:.4f}")
         push = s.push or default_push
