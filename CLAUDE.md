@@ -40,6 +40,7 @@ This repo turns raw 9:16 talking-head takes into finished Reels/Shorts.
   6-10 beats per 45-60 s tutorial, one focal graphic at a time; captions selective (`captions.display: hybrid`) in
   the caption band (~73%); zoom holds 1.00 with a slow push on the hook and clean punches only on topic shifts. A
   reference gives layout, never paint: surfaces and colours come from this video.
+- **Content-aware, never fixed** (creator, 2026-12-12): eyes, crop, captions and graphics are placed from what is detected in each frame (faces, eyes, free space), not from fixed positions; a default (eye-line 35.5%, speaker window 0.56) is a configurable starting point, never an assumption about the footage. Audit: `docs/phase-17-compositor-audit.md`.
 - Full rules and the device grammar: `docs/creative-direction.md`. Data model (references, recipe atoms,
   techniques, relations, evaluations, decisions): `docs/creative-intelligence-schema.md`.
 - Creative knowledge accumulates in `library/techniques/` (one structured, evidenced entry per technique). Plan from

@@ -186,21 +186,35 @@ def eye_point(face_info: dict, start: float, end: float) -> dict | None:
     return {"x": statistics.median(p["x"] for p in pts), "y": statistics.median(p["y"] for p in pts)}
 
 
-def eye_for(face_info: dict, start: float, end: float, center: dict | None) -> dict | None:
-    """Median eye-line of the face the crop is aimed at (the one nearest `center`) over [start, end], else None."""
-    pts = []
+HAIR_H = 0.8          # the head reaches this many face heights above the detector's box (same as plan/inserts.face_zone)
+
+
+def eye_track(face_info: dict, start: float, end: float, center: dict | None) -> list[dict]:
+    """The speaker's eyes over [start, end]: one {t, x, y, top} per sample that has eye landmarks, where `top` is the top
+    of the hair (0-1 down the source). The speaker is the face nearest `center` (the crop's aim); samples where that face
+    is absent or has no landmarks are skipped, so a face that disappears or an occluded eye leaves a gap, never a guess."""
+    cx0 = (center or {}).get("cx", (center or {}).get("x"))
+    out = []
     for s in face_info.get("samples", []):
         if not start <= s["t"] <= end:
             continue
         fs = [f for f in _faces_of(s) if f.get("eye")]
         if not fs:
             continue
-        f = min(fs, key=lambda f: abs(f["cx"] - (center or {}).get("cx", (center or {}).get("x", f["cx"]))))
-        if center is None or abs(f["cx"] - center.get("cx", center.get("x", f["cx"]))) < TRACK_GAP:
-            pts.append(f["eye"])
+        f = min(fs, key=lambda f: abs(f["cx"] - (cx0 if cx0 is not None else f["cx"])))
+        if cx0 is not None and abs(f["cx"] - cx0) >= TRACK_GAP:
+            continue
+        out.append({"t": s["t"], "x": f["eye"]["x"], "y": f["eye"]["y"], "top": f["cy"] - f["h"] / 2 - HAIR_H * f["h"]})
+    return out
+
+
+def eye_for(face_info: dict, start: float, end: float, center: dict | None) -> dict | None:
+    """Median eye-line of the face the crop is aimed at over [start, end], else None (no landmarks)."""
+    pts = eye_track(face_info, start, end, center)
     if not pts:
         return None
-    return {"x": statistics.median(p["x"] for p in pts), "y": statistics.median(p["y"] for p in pts)}
+    return {"x": statistics.median(p["x"] for p in pts), "y": statistics.median(p["y"] for p in pts),
+            "top": statistics.median(p["top"] for p in pts)}
 
 
 def _faces_of(sample: dict) -> list[dict]:

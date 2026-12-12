@@ -42,8 +42,29 @@ def _overlap(a: tuple, b: tuple) -> float:
     return max(ix, 0) * max(iy, 0)
 
 
-def place(ins: Insert, faces_out: list[tuple[float, tuple]], zone: dict) -> tuple[float, float, float, str] | None:
-    """(x, y, scale, why) for the best spot, or None when no size down to 60% fits off every face."""
+CLEAR = 12            # air between two graphics, or a graphic and a caption strip
+
+
+def _collides(r: tuple, ins: Insert, obstacles) -> bool:
+    return any(t0 < ins.end and ins.start < t1 and r[0] < o[2] + CLEAR and o[0] - CLEAR < r[2]
+               and r[1] < o[3] + CLEAR and o[1] - CLEAR < r[3] for t0, t1, o in obstacles or [])
+
+
+def place(ins: Insert, faces_out: list[tuple[float, tuple]], zone: dict, obstacles: list | None = None) -> tuple[float, float, float, str] | None:
+    """(x, y, scale, why) for the best spot, or None when no size down to 60% fits off every face.
+    `obstacles`: [(t0, t1, rect)] things already on screen in the insert's window (routed caption strips, other graphics,
+    stage clips). The spot avoids them too; if that is impossible the graphic still avoids every face and the reason says
+    it overlaps another element, so the conflict is reported and never silent. Hands are not detected: the torso zone
+    stands in for them."""
+    spot = _place(ins, faces_out, zone, obstacles)
+    if spot is None and obstacles:
+        spot = _place(ins, faces_out, zone, None)
+        if spot:
+            spot = (*spot[:3], "no free room beside the captions and other graphics: it overlaps one, check the frame")
+    return spot
+
+
+def _place(ins: Insert, faces_out: list, zone: dict, obstacles: list | None) -> tuple[float, float, float, str] | None:
     faces = [f for t, f in faces_out if ins.start <= t <= ins.end]
     face_z = [face_zone(f) for f in faces]
     bodies = [body_zone(f) for f in faces]
@@ -58,7 +79,7 @@ def place(ins: Insert, faces_out: list[tuple[float, tuple]], zone: dict) -> tupl
             r = painted_rect(replace(ins, x=cx, y=cy, scale=scale))
             if r[0] < left or r[2] > right or r[1] < top or r[3] > bottom:
                 continue
-            if any(_hits(r, f) for f in face_z):
+            if any(_hits(r, f) for f in face_z) or _collides(r, ins, obstacles):
                 continue
             area = max((r[2] - r[0]) * (r[3] - r[1]), 1)
             body = sum(_overlap(r, b) for b in bodies) / area                 # 0..1 share of the graphic over the body

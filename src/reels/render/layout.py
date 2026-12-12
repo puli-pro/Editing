@@ -27,6 +27,7 @@ W, H = 1080, 1920
 MODES = ("full_bleed", "lower_stage", "split_50_50", "blur_chapter", "cutout_foreground")
 ENGINES = ("rvm", "mediapipe")
 EASE_MS = 400
+DEFAULT_BAND_Y = 288             # split_50_50 without face data: the band that centres a face sitting 40% down the picture
 SILHOUETTE_BG = "#E9E4DA"        # a light paper tone: the dark shape reads against it
 REVEAL_S = 0.5                   # the colour comes back over this long
 MIN_SCALE, MAX_SCALE = 0.25, 1.0
@@ -94,7 +95,8 @@ def resolve(spec: dict | None) -> Layout:
     elif mode == "split_50_50":
         ww, wh = W, 960
         x, y = 0, 960
-        src = (0, 288, W, 960)                 # the band around the face (the face sits ~40% down the picture)
+        band = int(spec["band_y"]) if spec.get("band_y") is not None else DEFAULT_BAND_Y
+        src = (0, min(max(band, 0), H - 960), W, 960)   # the band around the face; `band_y` is set from the detected face
         radius = 0
     elif mode == "blur_chapter":
         scale = float(sp.get("scale", 0.36))
@@ -253,6 +255,8 @@ def check(spec: dict | None) -> list[str]:
     if spec.get("silhouette_s") is not None and (mode != "cutout_foreground" or not isinstance(spec["silhouette_s"], (int, float))
                                                  or not 0 < spec["silhouette_s"] <= 3):
         errs.append("layout.silhouette_s (0-3 seconds) belongs to cutout_foreground")
+    if spec.get("band_y") is not None and not (isinstance(spec["band_y"], int) and 0 <= spec["band_y"] <= H - 960):
+        errs.append(f"layout.band_y must be a whole number of pixels, 0-{H - 960} (where the cropped band starts)")
     sp = spec.get("speaker")
     if sp is not None:
         if not isinstance(sp, dict):

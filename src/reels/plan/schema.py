@@ -51,6 +51,8 @@ class Resolved:
     transition: str = "ease"     # into this segment: "ease" (zoom glides), "cut" (snap) or "flash" (theme colour: a chapter change)
     ramp_ms: int = 0             # length of the zoom glide INTO this segment (pacing); 0 = the default 10 frames
     layout: dict | None = None   # compositor layout (render/layout.py): {"mode": "lower_stage", "speaker": {scale, x, y}}; None = full_bleed
+    eye_line: float = 0.0        # plan `framing.eye_line` (0.25-0.45): where the eyes sit in the output; 0 = the default 35.5%
+    follow: bool = True          # plan `framing.follow: false` keeps the window still on a segment instead of following the speaker
     grid: str = ""               # plan `framing.grid: "eyes"`: eye-line lock and eye pivot (9:16 grid); "" = the face-centre framing
 
     @property
@@ -332,8 +334,14 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
     if not isinstance(framing, dict) or framing.get("grid") not in (None, "eyes"):
         v.errors.append('framing.grid must be "eyes" (eye-line lock at ~35% of the height, punch-ins pivot on the eyes) or left out')
     else:
+        line = framing.get("eye_line", 0.0)
+        if not isinstance(line, (int, float)) or isinstance(line, bool) or (line and not 0.25 <= line <= 0.45):
+            v.errors.append("framing.eye_line must be a share of the height between 0.25 and 0.45 (default 0.355)")
+            line = 0.0
         for s in v.segments:
             s.grid = framing.get("grid") or ""
+            s.eye_line = float(line or 0.0)
+            s.follow = framing.get("follow", True) is not False
     join_contiguous(v.segments, order)
     if max_hold and v.segments:
         first = by_id[v.segments[0].word_ids[0]]

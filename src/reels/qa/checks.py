@@ -280,6 +280,8 @@ def faces_in_output(render_info: dict, faces: dict, probes: dict, width: int = 1
         c = seg["crop"]
         lay = resolve(seg.get("layout"))
         sx, sy = width / c["w"], height / c["h"]
+        from reels.render.graph import crop_at
+
         for sample in (faces.get(seg["source"]) or {}).get("samples", []):
             if not seg["start"] <= sample["t"] <= seg["end"]:
                 continue
@@ -287,7 +289,8 @@ def faces_in_output(render_info: dict, faces: dict, probes: dict, width: int = 1
                 fx0 = (f["cx"] - f["w"] / 2) * src["width"]
                 fy0 = (f["cy"] - f["h"] / 2) * src["height"]
                 fx1, fy1 = fx0 + f["w"] * src["width"], fy0 + f["h"] * src["height"]
-                box = ((fx0 - c["x"]) * sx, (fy0 - c["y"]) * sy, (fx1 - c["x"]) * sx, (fy1 - c["y"]) * sy)
+                cx0, cy0 = crop_at(c, sample["t"] - seg["start"])        # the window may follow the speaker
+                box = ((fx0 - cx0) * sx, (fy0 - cy0) * sy, (fx1 - cx0) * sx, (fy1 - cy0) * sy)
                 if box[2] < 0 or box[0] > width or box[3] < 0 or box[1] > height:
                     continue                                  # face is outside this crop
                 box = to_output(lay, box)                     # a layout moves and shrinks the picture: so does the face

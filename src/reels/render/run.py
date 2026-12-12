@@ -25,7 +25,7 @@ from reels.project import Project, ProjectError
 from reels.plan.schema import caption_mode, overrides_map
 from reels.plan.inserts import box, painted_rect
 from reels.render.captions_ass import build_ass, caption_zone
-from reels.render.graph import OUT_H, audio_only_graph, crop_for, encoder_args, filtergraph, segment_inputs
+from reels.render.graph import OUT_H, Crop, audio_only_graph, crop_for, encoder_args, filtergraph, segment_inputs
 
 
 def fonts_dir_for(work: Path, fonts: Path) -> str:
@@ -69,6 +69,52 @@ def _measure_loudness(inputs: list[str], segments, work: Path, target: dict, mix
             f"offset={data['target_offset']}:linear=true")
 
 
+def _aim_split_band(s, c, center: dict | None, p: dict) -> None:
+    """A split_50_50 layout shows a 960 px band of the picture: aim it at the detected face (eyes if known) instead of
+    assuming the face sits 40% down. A `band_y` the creator wrote is kept."""
+    lay = getattr(s, "layout", None)
+    if not isinstance(lay, dict) or lay.get("mode") != "split_50_50" or lay.get("band_y") is not None:
+        return
+    from reels.render.graph import FACE_TARGET_Y
+
+    if c.eye_y:
+        fy = c.eye_y
+    elif center and (center.get("cy") or center.get("y")) is not None:
+        fy = ((center.get("cy") if center.get("cy") is not None else center.get("y")) * p["height"] - c.y) / c.h
+    else:
+        fy = FACE_TARGET_Y
+    s.layout = {**lay, "band_y": int(min(max(round(fy * 1920 - 480), 0), 960))}
+
+
+def _grid_crop(s, p: dict, face_info: dict, zoom: float, center: dict | None, how_list: list):
+    """The 9:16 grid (plan `framing.grid: "eyes"`): the window puts the speaker's eyes on the eye-line and follows them as
+    they move (plan/tracking.py), never cutting the hair. No eye landmarks (footage ingested before `reels eyes`, or the
+    face is hidden): the face-centre framing, and the framing note says so."""
+    from reels.ingest.faces import eye_for, eye_track
+    from reels.plan.tracking import follow
+    from reels.render.graph import EYE_LINE
+
+    line = getattr(s, "eye_line", 0.0) or EYE_LINE
+    track = eye_track(face_info, s.start, s.end, center)
+    if not track:
+        how_list[-1] = f"{how_list[-1]}; no eye data (run `reels eyes`), face-centre framing"
+        return crop_for(p["width"], p["height"], zoom, center)
+    eye = eye_for(face_info, s.start, s.end, center)
+    base = crop_for(p["width"], p["height"], zoom, center, eye, line, eye["top"])
+    how_list[-1] = f"{how_list[-1]}, eye-line {line:g}"
+    if getattr(s, "follow", True) and len(track) >= 3:
+        pts = []
+        for q in track:
+            c = crop_for(p["width"], p["height"], zoom, center, q, line, q["top"])
+            pts.append((q["t"] - s.start, c.x, c.y))
+        path = follow(pts, base.h, s.end - s.start)
+        if path:
+            how_list[-1] += ", following"
+            return Crop(base.w, base.h, round(sum(k[1] for k in path) / len(path)) // 2 * 2,
+                        round(sum(k[2] for k in path) / len(path)) // 2 * 2, path, base.eye_y)
+    return base
+
+
 def framing_for(segments, probes, faces, zooms: list | None = None) -> tuple[list, list[str]]:
     """The crop each segment renders with (plan centre, else the person talking), and how it was chosen.
     `zooms` overrides a segment's zoom (a ramp crops wider and zooms in inside the crop)."""
@@ -80,14 +126,14 @@ def framing_for(segments, probes, faces, zooms: list | None = None) -> tuple[lis
         else:
             center, how = speaker_center(faces.get(s.source) or {}, s.start, s.end)
         how_list.append(how)
+        zoom = (zooms or {}).get(k, s.zoom) if zooms else s.zoom
         eye = None
-        if getattr(s, "grid", "") == "eyes":                  # the 9:16 grid: eye-line lock, punch-ins pivot on the eyes
-            from reels.ingest.faces import eye_for
-
-            eye = eye_for(faces.get(s.source) or {}, s.start, s.end, center)
-            if eye:
-                how_list[-1] = f"{how}, eye-line"
-        crops.append(crop_for(p["width"], p["height"], (zooms or {}).get(k, s.zoom) if zooms else s.zoom, center, eye))
+        if getattr(s, "grid", "") == "eyes" and not s.center:  # the grid frames automatically; a centre the creator set wins
+            crops.append(_grid_crop(s, p, faces.get(s.source) or {}, zoom, center, how_list))
+            _aim_split_band(s, crops[-1], center, p)
+            continue
+        crops.append(crop_for(p["width"], p["height"], zoom, center, eye))
+        _aim_split_band(s, crops[-1], center, p)
     return crops, how_list
 
 
@@ -307,6 +353,33 @@ def resolve_look(project, preset: dict) -> dict:
     return out
 
 
+def fixed_rects(inserts) -> list:
+    """[(t0, t1, rect)] for graphics whose position is already decided: the creator's overlays and stage clips."""
+    from reels.plan.inserts import painted_rect
+
+    out = []
+    for i in inserts:
+        if i.mode == "stage":
+            x, y, w, h = i.stage_box
+            out.append((i.start, i.end, (x, y, x + w, y + h)))
+        elif i.mode == "overlay" and i.place != "auto":
+            out.append((i.start, i.end, painted_rect(i)))
+    return out
+
+
+def caption_conflicts(project, plan: dict, result, preset: dict, platform: dict, patch: dict) -> list[str]:
+    """Moments where a face sits in the caption band and no free strip exists: said out loud, never placed on a person."""
+    if not (plan.get("captions") or {}).get("enabled", True) or (plan.get("captions") or {}).get("routing", True) is False:
+        return []
+    from reels.plan.caption_routing import check as routing_check
+    from reels.plan.caption_routing import routes as caption_routes
+
+    faces_out = faces_in_frame(project, result, preset)
+    zone, off = caption_zone(platform), int(patch.get("caption_y_px", 0))
+    routed = caption_routes(faces_out, zone, off, blocked=fixed_rects(result.inserts))
+    return routing_check(routed, faces_out, zone, off)
+
+
 def faces_in_frame(project, result, preset: dict) -> list:
     """Every sampled face as it lands in the OUTPUT frame (crop, zoom ramps, layout), or [] without face data."""
     from reels.qa.checks import faces_in_output
@@ -341,7 +414,8 @@ def caption_text_for(project, plan: dict, result, preset: dict, platform: dict, 
     if caps.get("routing", True):                    # Phase 17: move captions off faces (plan `captions.routing: false` to stop)
         from reels.plan.caption_routing import routes as caption_routes
 
-        routed = caption_routes(faces_in_frame(project, result, preset), caption_zone(platform), int(patch.get("caption_y_px", 0)))
+        routed = caption_routes(faces_in_frame(project, result, preset), caption_zone(platform), int(patch.get("caption_y_px", 0)),
+                                blocked=fixed_rects(result.inserts))
     return build_ass(result.segments, load_words(project), overrides_map(plan), preset, platform, mode=mode,
                      y_offset=int(patch.get("caption_y_px", 0)), glossary=_glossary(project),
                      backing=bool(patch.get("caption_backing")) or look_halo,
@@ -397,14 +471,24 @@ def _refuse_inserts_on_faces(inserts, segments, crops, faces, probes, platform) 
     zone = {**(platform.get("safe_zone") or {"x": [65, 1015], "y": [270, 1250]}),
             "band_top": cz["band_top"], "band_bottom": cz["y"][1]}
     notes = []
+    from reels.plan.caption_routing import CARD_H
+    from reels.plan.caption_routing import routes as caption_routes
     from reels.plan.placement import place as compositor_place
 
-    for ins in inserts:                                  # Phase 17: the compositor places `place: auto` overlays
+    # Captions, graphics and the speaker are decided together: fixed graphics (the creator's, stage clips) first, then
+    # the caption strips that move off faces, then each automatic graphic around all of them and around each other.
+    obstacles = fixed_rects(inserts)
+    for a, b, y in caption_routes(faces_out, caption_zone(platform), blocked=obstacles):
+        obstacles.append((a, b, (zone["x"][0], y, zone["x"][1], y + CARD_H)))
+    for ins in sorted(inserts, key=lambda i: i.start):   # Phase 17: the compositor places `place: auto` overlays
         if ins.place == "auto" and ins.mode == "overlay":
-            spot = compositor_place(ins, faces_out, zone)
+            spot = compositor_place(ins, faces_out, zone, obstacles)
             if spot:
                 notes.append(f"placed {ins.id}: x {spot[0]}, y {spot[1]}, scale {spot[2]} ({spot[3]})")
                 ins.x, ins.y, ins.scale = spot[0], spot[1], spot[2]
+                from reels.plan.inserts import painted_rect
+
+                obstacles.append((ins.start, ins.end, painted_rect(ins)))
     hits = face_hits(inserts, faces_out)
     if not hits:
         return notes
@@ -469,6 +553,10 @@ def run_render(slug: str, final: bool, log=print) -> Path:
     default_push = float((preset.get("punch_in") or {}).get("push_in") or 1.0)
     ramp_zooms, motions = plan_motion(segments, default_push, _moment_factors(result, segments))
     crops, framing = framing_for(segments, probes, faces, ramp_zooms)
+    blind = [s.id for s, how in zip(segments, framing) if "no eye data" in how]
+    if blind:
+        log(f"warning: framing.grid is on but {len(blind)} segment(s) have no eye data ({', '.join(blind[:4])}"
+            f"{'...' if len(blind) > 4 else ''}): they keep the face-centre framing. Run `uv run reels eyes {slug}`.")
     soft = [s.id for s in segments if probes[s.source]["height"] / s.zoom < OUT_H * 0.98]
     if soft:
         zooms = sorted({s.zoom for s in segments if s.id in soft})
@@ -491,6 +579,8 @@ def run_render(slug: str, final: bool, log=print) -> Path:
     patch = load_patch(project.root, plan)
     plan = apply_to_plan(plan, patch)
     ass_name = None
+    for line in caption_conflicts(project, plan, result, preset, platform, patch):
+        log(f"warning: {line}")
     ass = caption_text_for(project, plan, result, preset, platform, patch)
     if ass is not None:
         ass_name = "captions.ass"

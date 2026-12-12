@@ -14,6 +14,7 @@ from reels.plan.schema import FPS, Resolved
 OUT_W, OUT_H = 1080, 1920
 FADE_S = 0.03
 FACE_TARGET_Y = 0.40      # punch-ins put the face centre 40% down the frame
+HEADROOM = 0.02           # the hair keeps at least this share of the window height above it
 EYE_LINE = 0.355          # the 9:16 grid (plan framing.grid "eyes"): the eyes sit 35.5% down, the middle of the 33-38% band
 
 
@@ -37,17 +38,52 @@ def layout_glide(segments: list, k: int, lay) -> tuple | None:
 class Crop:
     w: int
     h: int
-    x: int
+    x: int          # the window's top-left: static, or the median of `path` when the window follows the speaker
     y: int
+    path: tuple = ()           # ((seconds into the segment, x, y), ...): the window follows the speaker (grid "eyes")
+    eye_y: float | None = None  # where the eyes land in the output (0-1 down); punch-ins pivot here
+
+
+def crop_at(c, t: float) -> tuple[float, float]:
+    """The window's top-left at `t` seconds into the segment (linear between path keyframes, held outside them)."""
+    path = (c.get("path") if isinstance(c, dict) else c.path) or ()
+    if not path:
+        return (c["x"], c["y"]) if isinstance(c, dict) else (c.x, c.y)
+    if t <= path[0][0]:
+        return path[0][1], path[0][2]
+    for (t0, x0, y0), (t1, x1, y1) in zip(path, path[1:]):
+        if t <= t1:
+            u = (t - t0) / (t1 - t0) if t1 > t0 else 1.0
+            return x0 + (x1 - x0) * u, y0 + (y1 - y0) * u
+    return path[-1][1], path[-1][2]
+
+
+def crop_filter(c: Crop) -> str:
+    """The FFmpeg crop for a segment: a fixed window, or one that follows the speaker (x and y as functions of time).
+    Without a path the string is exactly what it always was."""
+    if not c.path:
+        return f"crop={c.w}:{c.h}:{c.x}:{c.y}"
+
+    def expr(i: int) -> str:
+        pts = [(k[0], k[i]) for k in c.path]
+        out = f"{pts[-1][1]:.1f}"
+        for (t0, v0), (t1, v1) in reversed(list(zip(pts, pts[1:]))):
+            out = f"if(lt(t,{t1:.3f}),{v0:.1f}+({v1 - v0:.1f})*(t-{t0:.3f})/{max(t1 - t0, 0.001):.3f},{out})"
+        return f"if(lt(t,{pts[0][0]:.3f}),{pts[0][1]:.1f},{out})"
+
+    return f"crop={c.w}:{c.h}:'{expr(1)}':'{expr(2)}'"
 
 
 def _even(v: float) -> int:
     return max(2, int(v) // 2 * 2)
 
 
-def crop_for(src_w: int, src_h: int, zoom: float, center: dict | None, eye: dict | None = None) -> Crop:
+def crop_for(src_w: int, src_h: int, zoom: float, center: dict | None, eye: dict | None = None,
+             eye_line: float = EYE_LINE, head_top: float | None = None) -> Crop:
     """Largest 9:16 window that fits the source, shrunk by zoom, placed around `center`. With `eye` (the grid) the window
-    is placed so the eyes land on the eye-line, centred across, at every zoom: a punch-in pivots on the eyes."""
+    is placed so the eyes land on `eye_line` (a configurable target, plan `framing.eye_line`), centred across the speaker,
+    at every zoom. `head_top` (the top of the hair, 0-1 down the source) is never cropped: headroom wins over the eye-line
+    when the two disagree. `eye_y` records where the eyes really land, so a punch-in pivots there."""
     if src_w / src_h >= OUT_W / OUT_H:
         base_h, base_w = src_h, src_h * OUT_W / OUT_H
     else:
@@ -59,10 +95,15 @@ def crop_for(src_w: int, src_h: int, zoom: float, center: dict | None, eye: dict
     y = cy * src_h - h * FACE_TARGET_Y
     if eye:
         x = eye["x"] * src_w - w / 2
-        y = eye["y"] * src_h - h * EYE_LINE
+        y = eye["y"] * src_h - h * eye_line
+        if head_top is not None:
+            y = min(y, head_top * src_h - HEADROOM * h)       # never start below the hair
     x = min(max(x, 0), src_w - w)
     y = min(max(y, 0), src_h - h)
-    return Crop(w, h, _even(x) if x >= 2 else 0, _even(y) if y >= 2 else 0)
+    ex = None
+    if eye:
+        ex = round(min(max((eye["y"] * src_h - y) / h, 0.2), 0.6), 4)
+    return Crop(w, h, _even(x) if x >= 2 else 0, _even(y) if y >= 2 else 0, (), ex)
 
 
 def segment_inputs(segments: list[Resolved], sources: dict[str, str]) -> list[str]:
@@ -259,7 +300,7 @@ def filtergraph(segments: list[Resolved], crops: list[Crop], ass_name: str | Non
         d = s.duration
         push = (pushes or [1.0] * len(segments))[k]
         m = (motions or [None] * len(segments))[k]
-        pivot = EYE_LINE if getattr(s, "grid", "") == "eyes" else FACE_TARGET_Y
+        pivot = c.eye_y if getattr(c, "eye_y", None) else FACE_TARGET_Y       # the eyes where they really land (grid), else 40%
         if m:
             motion = motion_chain(m, pivot)        # keyframed: zoom ramp from the previous framing, push, beats
         else:
@@ -275,7 +316,7 @@ def filtergraph(segments: list[Resolved], crops: list[Crop], ass_name: str | Non
         pic = f"p{k}" if (not lay.identity or glide) else f"v{k}"      # a layout takes the finished picture and recomposes it
         chains.append(
             f"[{k}:v]fps={FPS},tpad=stop_mode=clone:stop_duration=0.5,trim=duration={d:.4f},setpts=PTS-STARTPTS,"
-            f"crop={c.w}:{c.h}:{c.x}:{c.y},scale={OUT_W}:{OUT_H}:flags=lanczos{grade}{motion}{finish}"
+            f"{crop_filter(c)},scale={OUT_W}:{OUT_H}:flags=lanczos{grade}{motion}{finish}"
             f"{flash_chain(segments, k, flash)},setsar=1,format=yuv420p[{pic}]"
         )
         if not lay.identity or glide:
