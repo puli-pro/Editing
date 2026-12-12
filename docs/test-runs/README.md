@@ -6,6 +6,10 @@ what every stage did, what broke and how it was fixed, what is still open, timin
 | Date | Clip | Result | File |
 |---|---|---|---|
 | 2026-12-05..10 | Video_2: credit card to any bank, zero fee (Telugu-English tutorial, music bed) | approved final, QA PASS; 18 issues fixed | [2026-12-video-2.md](2026-12-video-2.md) |
+| 2026-12-11 | my-first-reel, real-nasa, demo-telugu through Phases 15-16 (gate) | drafts only; notes became Phases 16.5 and the pacing work | [2026-12-phase-15-16-gate.md](2026-12-phase-15-16-gate.md) |
+| 2026-12-11 | one insert under HyperFrames 0.10.34 (alpha path) | 72 frames identical to 0.10.2 | [2026-12-hyperframes-0.10.34-alpha.md](2026-12-hyperframes-0.10.34-alpha.md) |
+| 2026-12-12 | video-2, real-nasa, my-first-reel (`-e2e` copies) through story, visuals, insert, draft, QA | drafts only; six bugs fixed | [2026-12-12-phase-16-7-e2e.md](2026-12-12-phase-16-7-e2e.md) |
+| 2026-12-12 | video-2-e2e with the eye-line grid, auto placement and hands; real-footage stills and a rendered draft | compositor audit and hands evidence | [../phase-17-compositor-audit.md](../phase-17-compositor-audit.md) |
 
 Next run: a clip with a different speaker or setting (outdoor, two people, English, retakes) to test what Video_2
 could not.

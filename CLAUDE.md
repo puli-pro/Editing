@@ -89,7 +89,7 @@ A command from a later phase prints which phase builds it and exits with code 2.
 
 ## Where things are
 - **Creative reference for every final export: https://santoshclaudeskill.pages.dev/** — read `docs/creative-direction.md` before choosing a look, a preset or an insert. Our hard rules (nothing on the face, safe zone, licences) win over it.
-- Plan of record: `docs/plan.md` (later revisions win on conflicts; Revision 7 is the newest: the Phase 15-20 roadmap, planned not built). Test-run records: `docs/test-runs/` (prove each phase on an unseen real clip). Phase status: `docs/phases.md`. Architecture: `docs/architecture.md`.
+- Plan of record: `docs/plan.md` (later revisions win on conflicts; Revision 8 is the newest: what Phases 14.5-17 built; Revision 7 holds the Phase 18-20 roadmap, planned not built). Test-run records: `docs/test-runs/` (prove each phase on an unseen real clip). Phase status: `docs/phases.md`. Architecture: `docs/architecture.md`.
 - Per video: `projects/<slug>/` (brief.yaml, raw/, analysis/, plan.md, edit_plan.json, approved.json, qa_patch.json, inserts/, renders/, qa/, covers/, history/). One project per video: every file in raw/ is a take.
 - Current state, numbers and pending work: `HANDOFF.md` §3 and §7.
 - Looks: `presets/`. Platform specs and safe zones: `platforms/`. Lessons: `learnings/LESSONS.md` (read before planning) and `learnings/glossary.yaml`. Security and pins: `docs/security.md`, `tools.lock.yaml`.

@@ -1,7 +1,8 @@
 # HANDOFF: reels (Claude-directed 9:16 reel editor)
 
-Updated 2026-12-10 after Phases 0-14: the first whole-pipeline run on an unseen real clip (Video_2) ended in a
-creator-approved final, and the creator's review of it became Phase 14 (visual storytelling engine). Read this first, then `CLAUDE.md`. Goal: a new session continues with zero
+Updated 2026-12-12 after Phases 0-17: the first whole-pipeline run (Video_2) ended in a creator-approved final, the
+creator's review became Phase 14, and Phases 14.5-17 then added the story graph, the Visual Plan, picture tiers and the
+compositor with hand awareness (everything on `main` once merged; see §3). Read this first, then `CLAUDE.md`. Goal: a new session continues with zero
 context loss and never re-litigates a settled decision.
 
 ---
@@ -15,9 +16,9 @@ context loss and never re-litigates a settled decision.
 2. Read, in order:
    1. this file
    2. `CLAUDE.md` (hard rules, core development rules, creative principles, commands)
-   3. `docs/test-runs/2026-12-video-2.md` (the latest real run: what broke, what is open)
+   3. `docs/test-runs/2026-12-12-phase-16-7-e2e.md` and `docs/phase-17-compositor-audit.md` (the latest real runs and the compositor audit); `docs/test-runs/2026-12-video-2.md` for the first approved final
    4. `docs/phases.md` (status log)
-   5. `docs/plan.md` (plan of record; Revision 7 is the newest and wins: the Phase 15-20 roadmap)
+   5. `docs/plan.md` (plan of record; Revision 8 is the newest and wins: what Phases 14.5-17 built; Revision 7 holds the Phase 18-20 roadmap)
    6. `docs/creative-direction.md` and `docs/creative-intelligence-schema.md` (what good looks like; the data model)
    7. `docs/architecture.md`
 3. Shell (PowerShell; refresh PATH in old shells):
@@ -25,8 +26,8 @@ context loss and never re-litigates a settled decision.
    $env:PYTHONUTF8='1'; $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
    ```
    Everything runs through uv: `uv run reels <command>`; tests: `uv run python -m unittest discover -s tests`.
-4. Sanity: `uv run reels doctor` (ready, 1 WARN expected: NVENC needs NVIDIA driver 610+). Tests: 344 pass on phase-14.5 (314 on main) (about 45 s
-   warm; up to 7 min cold, because the MediaPipe cutout tests load models).
+4. Sanity: `uv run reels doctor` (ready, 1 WARN expected: NVENC needs NVIDIA driver 610+). Tests: 593 pass (about 2-3 min warm; longer cold,
+   because the MediaPipe cutout and hand tests load models). `reels hands` needs `reels setup --hands` once.
 5. **No video renders unless the user asks for one** (core development rule). Verify code with unit tests and
    templates as still pages in the browser. The preview config is the parent folder's `E:\Editing\.claude\launch.json`
    (`device-previews`, port 8765, serves `reels/.preview-devices/`); a `reels/.claude/launch.json` is a leftover, delete it.
@@ -85,14 +86,14 @@ for any video, with the creator approving every final. Telugu, English and Tengl
 
 ---
 
-## 3. State on 2026-12-10
+## 3. State on 2026-12-12
 
 ### Branches and remote
 - Remote `origin` = https://github.com/puli-pro/Editing.
-- `main` holds Phases 0-14 (Phase 12 recipes, 13 kinetic text, 13b Video_2 fixes, 14 visual storytelling), merged by
-  fast-forward from `phase-13-kinetic-text` and pushed on 2026-12-10 at the creator's request. Start new work on a
-  new branch from `main`; push and merge only when the user says so.
-- `phase-12-recipes` and `phase-13-kinetic-text` are merged and can be deleted.
+- `main` holds Phases 0-17 (Phase 17 and everything before it, merged by fast-forward and pushed on 2026-12-12 at the
+  creator's request). Start new work on a new branch from `main`; push and merge only when the user says so.
+- Merged phase branches (`phase-12-recipes`, `phase-13-kinetic-text`, `phase-14.5`, `phase-15`, `phase-16`, `phase-16.5`,
+  `phase-17`, `hyperframes-bump`, `gate-15-16`, `registry-audit`) can be deleted.
 - Older branches (`phase-1`..`phase-8`, `director-pass`, `phase-9-devices`, `hardening`, `creative-pass`,
   `real-clip-fixes`, `plan-binding-tenglish`, `cleanup-docs-cli`) are merged and can be deleted.
 
@@ -114,15 +115,22 @@ for any video, with the creator approving every final. Telugu, English and Tengl
 | 13 | kinetic text (one template, 8 built effects, 12 candidates, `slot: text.animation`), `latin_only` script guard, `insert_effect` |
 | 13b | Video_2 whole-pipeline run to an approved final; 18 generalisation fixes plus the cover and learning-baseline fixes (record: `docs/test-runs/2026-12-video-2.md`) |
 | 14 | Visual storytelling engine (creator's review of the Video_2 final, `docs/plan.md` Revision 6): `reels beats` (Visual Beat Script), beat primitives (flow-diagram, search-pill, comparison-strike, stat-split), surfaces (glass_dark default, clean_light, minimal_card; ribbed opt-in), caption band (~73%) and `captions.display` (hybrid default), natural zoom warnings, blur-through UI entry, `reels asr-fix` (auto near-miss fixes), blueprint paint split. Round 2: ASR timestamps, speaker in a shaped window during full cards, 2-in-a-row cap with face check-ins, frame-clean caption handoffs, glass contrast tests, motion checks in the frame review. Not yet proven in a rendered reel |
+| 14.5 | insert cache (content hash + HyperFrames version), `framecheck`, `readcheck` (reading hold, blank frame 0, clipping), free-space guard, wyzowl sfx-kit loader (installed, not in any preset), HyperFrames 0.10.34 |
+| 15 | `reels prosody` (RMS, pace, pauses, stress), `reels story` (Story Graph: hook formula, open loop, energy target), eye points at ingest and `reels eyes`, story-aware `reels beats`, voice and story profile signals |
+| 16 | `reels visuals` (Visual Plan: intent to primitive or asset, fallbacks, slideshow-risk and focal checks), primitives annotation, timeline, chart-story, before-after, definition-card, notification, `assets/` library and `reels assets`; planner places graphics clear of punch-ins and caption pops |
+| 16.5 | counter-stack, recap-pills, device-screen, waveform; caption impact (`plan/caption_impact.py`, picked words by colour, size, serif); series title; state, level, follow-pill planning |
+| 16.6 | creative auto-discovery: `plan/needs.py`, `library/capabilities.yaml`, `plan/autofill.py`, `plan/sources.py`, `visual_overrides.json`, `reels visuals --apply` |
+| 16.7 | picture tiers 1-5, story `visual_need` / `visual_why` / `broll_query`, requests not downloads, `brief.yaml` `visuals:` opt-ins and budget; end-to-end run on video-2, real-nasa, my-first-reel (six bugs fixed) |
+| 17 | compositor: layouts (`lower_stage`, `split_50_50`, `blur_chapter`, `cutout_foreground`), stage clips and slots, `reels pacing`, speaker glide, caption zone routing, `place: auto` placement, `framing.grid: "eyes"` with a following window (`plan/tracking.py`), `reels layouts`, silhouette opener, before/after, voice-over opt-in, J/L picture offsets, hands (`reels hands`, pinned Hugging Face model) |
 
-### Library numbers (2026-12-10)
+### Library numbers (2026-12-12)
 - **Techniques:** 96 (25 proven, 46 built, 25 candidate).
 - **Recipe atoms:** 40, from 4 references: `creator-edit`, `santosh-after`, `santosh-chips`, `santosh-claude`.
 - **Relations:** 593.
 - **Profile signals:** 41.
 - **Library entries:** 20 device entries, 7 moment types.
-- **Templates and presets:** 23 HyperFrames templates (4 beat primitives added in Phase 14), 5 presets.
-- **Lessons:** `learnings/LESSONS.md` has none confirmed yet.
+- **Templates and presets:** 33 HyperFrames templates (primitives added in Phases 14, 16 and 16.5), 5 presets. Hand model: `models/mediapipe/hand_landmarker.task` (gitignored, pinned in `tools.lock.yaml`).
+- **Lessons:** `learnings/LESSONS.md` has three short rules (caption emphasis, pacing by the clip, content-aware placement).
 - **Ratings:** one review rating (`caption-dock-on-demo`, Video_2).
 
 ### How a reel is made now
@@ -161,18 +169,23 @@ flowchart LR
 ```
 src/reels/  cli doctor env ff paths project winenv maintain look golden lockfile
             asr/     base faster_whisper refine bench registry
-            ingest/  run audio transcribe faces diagnose pack
-            plan/    schema load approval qa_patch captions_review inserts moments sfx music devices beats asr_fix
-            render/  run graph captions_ass loanwords translit insert cover icons devices_html beats_html
-            qa/      checks drift sheet run
+            ingest/  run audio transcribe faces hands diagnose pack
+            plan/    schema load approval qa_patch captions_review inserts moments sfx sfx_wyzowl music devices beats asr_fix
+                     story prosody visuals visuals_apply needs capabilities autofill sources assets caption_impact
+                     pacing layouts placement caption_routing tracking
+            render/  run graph layout captions_ass loanwords translit insert insert_cache cover icons devices_html
+                     beats_html primitives_html
+            qa/      checks drift sheet run framecheck readcheck
             refs/    measure cut_sheet aggregate profile techniques recipes relations blueprint
+            (top level also: diskguard)
             cutout/  setup run rvm_worker
             learn/   history corrections glossary
 .claude/    settings.json, hooks/, agents/ (frame-qa, insert-builder, ref-analyst), skills/ (reels-plan, reels-edit, reels-style, reels-learn)
-hyperframes/templates/  23 templates; each has template.json (size, mode, builder, zone)
+hyperframes/templates/  33 templates; each has template.json (size, mode, builder, zone)
 library/    techniques/ (yaml + evidence.json + combinations.json + INDEX.md), recipes/, relations.json,
             references.json, schema/, devices.yaml, moments.yaml, refs/ (cards), patterns.md, TEMPLATE.md
 docs/       plan, phases, architecture, creative-direction, creative-intelligence-schema, creative-audit,
+            creative-benchmark, phase-17-compositor-audit, asset-resolution-review, registry-audit,
             test-runs/, security, measurements, asr-bakeoff, windows-setup, decisions/
 presets/ platforms/ fonts/ sfx/ music/ learnings/ refs/ (reference media, gitignored) tests/ scripts/
 ```
@@ -232,7 +245,9 @@ References in `refs/`:
 | Cards | speaker in a circle or blurred behind; captions hidden or docked; docked demo cards up to 9 s | user notes; Video_2 |
 | Inserts | never on a face or hair; render refuses and prints a free spot; CTA chips may take the caption band | user rule |
 | Behind the head | RVM fp16 in an isolated worker, MediaPipe fallback, pre-roll + frame parity | Phase 7 guardrails |
-| HyperFrames | 0.10.2, CSS-only templates, telemetry opt-outs always set | security review |
+| HyperFrames | 0.10.34 (exact pin), CSS-only templates, telemetry opt-outs always set, secrets scrubbed from its environment | security review; Phase 14.5 |
+| Placement | content-aware: eyes, crop, captions and graphics from what is detected in each frame; fixed values are configurable defaults; one obstacle list; a conflict is reported, never hidden | creator, 2026-12-12; `docs/phase-17-compositor-audit.md` |
+| Hands | pinned Hugging Face MediaPipe model, sha-checked, CPU, kept ranges only, cached; face rule still wins | Phase 17; `docs/security.md` |
 | Technique selection | relevance gates → tiers (core > demanded > generic) → evidence (one vote per source), specificity, pairs, relations, capped learning → slots, conflicts, requires, density budget, attention cap, motion consistency | Phases 10-11 |
 | Device triggers | generic app-step cues; count-up only on a metric (≥ 10 or a percentage); ordinals alone, never before a unit; the plan's caption mode governs the script guard | Video_2 |
 | Learning | only explicit ratings and manual corrections move rankings; shrink n/(n+3); cap ±25%; corrections start at the first rendered draft; nothing recorded without one | user: no self-confirming learning; Video_2 |
@@ -284,11 +299,10 @@ References in `refs/`:
    decide `sfx.under_voice` by ear. Aliases for the old role names are in `plan/sfx_wyzowl.py`.
 2. **A full draft render on HyperFrames 0.10.34** (only one insert was rendered): do it with the first real clip of
    the Phase 15/16 gate, or earlier if the creator asks.
-3. Phase 14.5 remainder: none; next is the Phase 15 go-ahead (Story Graph).
+3. Phases 14.5-17 are built. Next: the creator rates the Phase 15-17 clips (`reels techniques rate`), then the Phase 18 (Sound) go-ahead. Open inside Phase 17: typed transitions, hand-safe zoom, the matte's table edge.
 
 ### Waiting on the user
-1. Feedback received (2026-12-10) and built as Phase 14. Next: the go-ahead to re-plan Video_2 with beats,
-   `captions.display: hybrid`, natural zoom and the auto caption fixes, then a draft, then a new approval.
+1. Feedback received (2026-12-10) and built as Phase 14. Next: the go-ahead to re-plan Video_2 with the whole chain (story, visuals, pacing, layouts, hands), then a draft, then a new approval. Also: re-render real-nasa and my-first-reel with eyes and hands (both ingested, not yet rendered with them).
 2. Answer the ambiguous caption questions in `projects/video-2/analysis/asr_fixes.md` (the spoken code: "HS100"?,
    "ఫైపస్", complete/computer, discount/design, next/night...).
 3. (Done 2026-12-10: Phases 12-14 pushed and merged into `main`.)
@@ -299,7 +313,7 @@ References in `refs/`:
 8. More references, including "Reference Reel #001" (luxury real estate) media, so the cinematic techniques get
    measured evidence.
 
-### Roadmap, Phases 15-20 (planned 2026-12-10, nothing built; `docs/plan.md` Revision 7, `docs/phases.md`)
+### Roadmap: Phases 14.5-17 BUILT (below, kept as the record); Phases 18-20 planned (planned 2026-12-10; `docs/plan.md` Revision 7, `docs/phases.md`)
 Why: the pipeline matches cue words and windows of 4-6 s; it does not understand the script. Order = impact over cost.
 0. **Quick wins (branch `phase-14.5`; DONE: insert cache, framecheck, readcheck, free-space guard, wyzowl sfx-kit loader (installed, CC0, not yet in any preset); 344 tests pass; HyperFrames 0.10.34, alpha render verified, merged into main):** insert cache (content hash incl. HyperFrames version); `wyzowl/sfx-kit` loader (CC0, ~67 MB: ask before
    download); HyperFrames upgrade 0.10.2 to the research's 0.10.31 in a branch with a parity check of the 23
@@ -373,8 +387,8 @@ Ask the creator before: any download, any dependency, the HyperFrames bump, merg
 ## 9. Machine and environment
 
 Windows 11 Home · RTX 3050 6 GB Laptop (driver 581.95) · i5-13450HX · 16 GB RAM.
-Python 3.11.9 (uv `.venv`), Node 22.x, FFmpeg 9.1 full (gyan.dev), uv 0.11, HyperFrames 0.10.2.
-Speeds (Video_2, 51.7 s): ingest 91 s; two inserts 62 s; draft render ~25 s; final render 76 s (libx264); full QA
+Python 3.11.9 (uv `.venv`), Node 22.x, FFmpeg 9.1 full (gyan.dev), uv 0.11, HyperFrames 0.10.34.
+Speeds (Video_2, 51.7 s): hands 23 s for 51 s kept (CPU, cached after); draft with the grid and auto placement 104 s; ingest 91 s; two inserts 62 s; draft render ~25 s; final render 76 s (libx264); full QA
 with re-transcription 2-3 min; cover ~40 s. English ASR RTF ~0.04; RVM matte ~25 fps.
 
 ## 10. Related files outside the repo (`E:\Editing`)

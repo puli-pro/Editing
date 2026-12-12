@@ -58,6 +58,7 @@ measures or scores; it does not pick a constant:
 | Choice | Decided by |
 |---|---|
 | Theme colour, deep tone, card surface, ink | `reels look`: candidate hues around the wheel scored for contrast on the caption band, distance from the subject's own colours, and harmony with the footage temperature (cool footage → warm accent and the reverse). A brand colour in the brief or preset is a preference, not an override |
+| Placement and framing (Phase 17) | Eyes on a configurable eye-line (default 35.5%), the window follows the speaker; captions and graphics are placed from the detected faces, eyes and hands in each frame, with one obstacle list (`docs/phase-17-compositor-audit.md`) |
 | Vignette and grade | `reels look`: a bounded vignette only when the frame edges are as bright as the subject (flat light pulls the eye nowhere); a gentle lift or calm, never a "look" filter |
 | Key-word treatment in captions | the script: an italic serif accent word for Latin text (English, Tenglish), a colour accent for Telugu script (no italic Telugu face exists); a tag (boxed label) only for a warning beat |
 | Which device appears | `reels devices`: what is said (a number of steps, a setting toggled, a battery draining, a follow ask) |

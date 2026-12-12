@@ -21,7 +21,8 @@ flowchart TD
     raw[/"raw/ takes, 9:16 or landscape"/]:::file
 
     subgraph S1["1 · Measure (code)"]
-        ingest("reels ingest"):::code
+        ingest("reels ingest<br/>(+ eye points; reels eyes backfills)"):::code
+        hands("reels hands<br/>MediaPipe hands, CPU, kept ranges only"):::code
         look("reels look"):::code
         profile("reels profile"):::code
         asrfix("reels asr-fix --apply"):::code
@@ -33,6 +34,7 @@ flowchart TD
         story("reels story<br/>Story Graph (Claude edits)"):::code
         beats("reels beats<br/>Visual Beat Script"):::code
         pacing("reels pacing<br/>glide length, where the framing moves,<br/>cut rhythm (from energy + story)"):::code
+        layouts("reels layouts<br/>speaker window, stage slots, silhouette"):::code
         visuals("reels visuals<br/>Visual Plan + pre-compose check<br/>+ caption impact + persistent title"):::code
         needs("needs detection<br/>static stretch · topic shift · stress ·<br/>numbers · contrast · steps · state"):::code
         caps[("library/capabilities.yaml<br/>what we can show, per need")]:::file
@@ -54,7 +56,7 @@ flowchart TD
 
     subgraph S4["4 · Build and check (only when asked)"]
         insert("reels insert per beat or device<br/>HyperFrames → transparent .mov"):::render
-        draft("reels render --draft"):::render
+        draft("reels render --draft<br/>eye-line grid, layouts, caption routing,<br/>placement off faces and hands"):::render
         qa("reels qa --fix --no-drift"):::code
         qaok{"QA pass?"}
         frameqa["frame-qa subagent<br/>contact sheet + visual checklist"]:::claude
@@ -80,7 +82,10 @@ flowchart TD
     ingest --> prosody --> story --> beats
     story --> visuals
     story --> pacing
-    pacing -. "graphics over the speaker" .-> layouts["reels layouts<br/>speaker window, stage slots, silhouette"]:::code
+    visuals -. "a large graphic over the speaker" .-> layouts
+    layouts -- "--apply: layout · stage inserts" --> write
+    ingest --> hands
+    hands -. "analysis/hands.json: placement and caption routing at render" .-> draft
     prosody --> pacing
     pacing -- "--apply: zoom · transition · ramp_ms" --> write
     plan_fixed["plan's punch-ins · caption pops · kinetic titles"]:::file --> visuals
@@ -125,6 +130,7 @@ flowchart TD
 | Which picture does each idea get? | code proposes, Claude decides | `plan/beats.py`, plan `inserts` |
 | Is a caption fix sure or ambiguous? | code | `plan/asr_fix.py` (auto vs ask) |
 | Does QA pass, and is a failure mechanical or creative? | code | `qa/checks.py`, `qa_patch.json` whitelist |
+| Where does a graphic or caption go? | code, at render time | `plan/placement.py`, `plan/caption_routing.py` (one obstacle list: faces, fixed graphics, caption strips, automatic graphics; hands as hard then soft obstacles); unsolved moments warn, never hide |
 | Is the draft good? | frame-qa subagent, then the creator | `.claude/agents/frame-qa.md`, `reels techniques rate` |
 | Is the plan approved? | the creator only | `reels approve` + `require_approval.py` hook + hash check in `render --final` |
 
@@ -369,14 +375,15 @@ One FFmpeg filtergraph renders the reel in a single encode:
 
 ```mermaid
 flowchart LR
-    seg["per segment<br/>trim / atrim"] --> crop["crop + scale<br/>framing follows the speaker"]
-    crop --> grade["grade eq<br/>from look.json"]
+    seg["per segment<br/>trim / atrim"] --> crop["crop + scale<br/>eyes on the eye-line, window follows the speaker<br/>(plan/tracking.py, crop_at)"]
+    crop --> lay["layout (if any)<br/>lower_stage · split_50_50 · blur_chapter ·<br/>cutout_foreground (RVM matte); glide between layouts"]
+    lay --> grade["grade eq<br/>from look.json"]
     grade --> zp["zoompan<br/>1.00 baseline, eased push,<br/>punch on shifts"]
     zp --> vig["vignette"]
     vig --> flash["chapter flash<br/>theme colour"]
     flash --> concat["concat<br/>audio fades only at real jumps"]
-    concat --> ov["overlay inserts<br/>+ behind-the-head mattes"]
-    ov --> ass["ass captions last<br/>caption band ~73%"]
+    concat --> ov["overlay inserts: placed off faces, hands and torso;<br/>stage clips in the free stage; behind-the-head mattes"]
+    ov --> ass["ass captions last<br/>caption band ~73%, routed to a free strip<br/>when a face or hand sits in it"]
     ass --> mix["voice chain · SFX sidechained ·<br/>music envelope"]
     mix --> loud["two-pass loudnorm<br/>-14 LUFS"]
     loud --> enc[["one encode 1080x1920"]]
@@ -470,6 +477,9 @@ flowchart LR
     select("techniques select"):::code --> tech["techniques.md / .json"]:::file
     beats("beats"):::code --> beatsj["beats.md / .json"]:::file
     asrfix("asr-fix"):::code --> fixes["asr_fixes.md"]:::file
+    hands("hands"):::code --> handsj["hands.json"]:::file
+    story("story · prosody"):::code --> storyj["story.json · prosody.json"]:::file
+    visuals("visuals · layouts · pacing"):::code --> visj["visuals.json/.md · capability_gaps.md"]:::file
     claude["Claude"]:::claude --> plan["edit_plan.json + plan.md"]:::file
     creator{{"creator"}}:::human --> approved["approved.json"]:::file
     insert("insert"):::code --> movs["inserts/*.mov"]:::file
@@ -477,7 +487,11 @@ flowchart LR
     qa("qa"):::code --> report["qa_report.json · sheet.jpg ·<br/>qa_patch.json"]:::file
 
     words --> profile & beats & asrfix & plan & render
-    faces --> render & insert & look
+    faces --> render & insert & look & hands
+    handsj --> render & qa
+    words --> story
+    storyj --> beats & visuals
+    visj --> claude
     probe --> look & render
     packed --> claude
     lookj --> profile & insert & render
@@ -518,25 +532,76 @@ flowchart LR
 | Zoom | `plan/schema.py` `zoom_warnings`, `JUMP_ZOOM` | 1.00 baseline, slow push ≤ 1.12, punch 1.18-1.22 on shifts |
 | ASR near misses | `plan/asr_fix.py` | auto-apply sure fixes (`"auto": true`), ask ambiguous; every row has reel and source timestamps |
 
-## Target architecture: understand, intend, draw, check, learn (planned, Phases 15-20)
+## Compositor (Phase 17, built)
 
-Not built. This is the shape `docs/plan.md` Revision 7 commits to; every box marked NEW replaces or feeds an existing
-stage, and nothing in the approval gate, word-ID contract or one-pass render changes. When a phase lands, move its
-boxes into the diagrams above in the same commit.
+One composition per frame, decided from what is detected in that frame, not from fixed positions. The diagram shows
+what the render reads and what each part decides. Report with evidence: [phase-17-compositor-audit.md](phase-17-compositor-audit.md).
+
+```mermaid
+flowchart TD
+    faces[/"faces.json<br/>boxes + eye points"/]:::file
+    handsj[/"hands.json<br/>boxes, gesturing or resting"/]:::file
+    plan[/"edit_plan.json<br/>framing.grid · eye_line · follow · layout ·<br/>inserts (place: auto) · captions.routing"/]:::file
+
+    track("plan/tracking.py<br/>median of 3 · dead band · persistence · speed limit"):::code
+    crop("render/run._grid_crop → graph.Crop<br/>eyes on the eye-line, hair never cropped,<br/>punch-in pivots on Crop.eye_y"):::render
+    frame("render/run._frame_data<br/>faces and hands in OUTPUT coordinates,<br/>computed once per render"):::code
+    obs{"one obstacle list<br/>faces › fixed graphics + stage ›<br/>caption strips › automatic graphics"}
+    route("plan/caption_routing.routes<br/>captions to the nearest free strip"):::code
+    place("plan/placement.place<br/>lead-room side, shrink to 60%,<br/>gesturing hands hard, resting soft"):::code
+    lay("render/layout.py<br/>layouts · silhouette · stage slots · glide"):::render
+    warn["render warnings:<br/>no eye data · overlaps · no free caption strip"]:::file
+    qa("qa/checks: faces_in_output,<br/>hands_in_output (map through the crop path)"):::code
+
+    faces --> track --> crop
+    plan --> crop
+    plan --> lay
+    crop --> frame
+    lay --> frame
+    handsj --> frame
+    faces --> frame
+    frame --> obs --> route & place
+    place --> warn
+    route --> warn
+    crop & lay & place & route --> qa
+
+    classDef code fill:#E8F1FF,stroke:#3B6FD8,color:#0B1B3A
+    classDef render fill:#FFF0E0,stroke:#D9822B,color:#3A1F05
+    classDef file fill:#F2F2F2,stroke:#888888,color:#222222
+```
+
+| Part | Where | Rule |
+|---|---|---|
+| Eye-line grid | `framing.grid: "eyes"`, `framing.eye_line` (0.25-0.45, default 0.355), `framing.follow` | A configurable default, not a fact about the footage; a manual `center` wins; no eye data warns and falls back to the face box |
+| Following window | `plan/tracking.follow`, `graph.crop_at`, `graph.crop_filter` | Time-keyed crop path (at most 12 keys), so a speaker who leans is followed inside one segment |
+| Layouts | `render/layout.py`, plan `layout` per segment, `reels layouts` | Speaker window or matte over a clean background, a stage for a clip or graphic; faces map through the window; absent layout = the old graph |
+| Stage clips and slots | `plan/inserts.py` `mode: stage`, `slot: full|left|right|top|bottom` | Opaque clip in the free stage; before/after is the raw clip small beside the result |
+| Captions | `plan/caption_routing.py`, `render/captions_ass.py` | Move only where a face core (or a hand that stays twice within 0.8 s) sits in the band; the face rule wins |
+| Placement | `plan/placement.py`, inserts with `place: auto` | Off the face, hands and torso, on the lead-room side, clear of captions and other graphics |
+| Hands | `ingest/hands.py`, `reels hands`, `reels setup --hands` | Pinned, sha-checked Hugging Face model, CPU, 3 fps over the kept ranges only, cached on model hash + source size + ranges |
+| Pacing | `plan/pacing.py`, `reels pacing` | Glide length and framing changes from the clip's own energy |
+| Open | typed transitions, hand-safe zoom, the matte's table edge | see `docs/phases.md` Phase 17 |
+
+## Target architecture: understand, intend, draw, check, learn (Phases 15-17 built, 18-20 planned)
+
+This is the shape `docs/plan.md` Revision 7 commits to. Built (Phases 15-17): prosody, the Story Graph, the Visual Plan,
+the compositor and hands, which are drawn in the diagrams above. Still planned (marked NEW below): the sparse vision pass,
+story and motion QA, the rubric and the notes ledger. Nothing in the approval gate, word-ID contract or one-pass render
+changes. When a phase lands, move its boxes into the diagrams above in the same commit.
 
 ```mermaid
 flowchart TD
     takes[/"takes_packed.md + speech audio + footage"/]:::file
-    pros("NEW reels prosody<br/>energy, pitch, rate, pauses per word"):::code
+    pros("reels prosody (built)<br/>energy, rate, pauses per word"):::code
     vis("NEW sparse vision pass<br/>gesture, held object, screen"):::code
-    story["NEW reels story: Claude writes the Story Graph<br/>idea units on word IDs: role, entities, relations,<br/>emphasis, visual intent, hook and loop candidates"]:::claude
+    story["reels story (built): Claude writes the Story Graph<br/>idea units on word IDs: role, entities, relations,<br/>emphasis, visual intent, hook and loop candidates"]:::claude
     sval{"story valid?<br/>full coverage, one hook, legal order"}
     priors("existing cue families<br/>priors and fallback"):::code
-    visuals("NEW reels visuals<br/>intent to primitive or asset,<br/>layout mode, bridge, sound cue"):::code
+    visuals("reels visuals (built)<br/>intent to primitive or asset,<br/>layout mode; bridge and sound cue: Phase 18"):::code
     lib[/"primitive library: beat primitives, registry blocks,<br/>user assets, icons"/]:::file
     pre{"pre-compose validator<br/>slideshow risk, assets, durations"}
     plan["Claude: edit_plan.json + plan.md<br/>layout_mode per segment"]:::claude
-    comp("render: layout modes (BUILT: lower_stage, split_50_50,<br/>blur_chapter; speaker window + stage), face rule through<br/>the window; matte layer, typed transitions: planned"):::render
+    comp("render: layout modes, matte layer, glide, placement and<br/>hands (all built); typed transitions: planned"):::render
     qa("QA: existing checks + story coverage,<br/>variety, flicker, text clipping, reading time"):::code
     fq["frame-qa + rubric<br/>hook, coherence, emotion, value, payoff"]:::claude
     ledger("NEW notes ledger<br/>every creator note typed, linked to its destination"):::code
@@ -559,7 +624,7 @@ flowchart TD
     classDef file fill:#F2F2F2,stroke:#888888,color:#222222
 ```
 
-| Today (Phase 14) | Becomes | Kept |
+| Was (Phase 14) / built since | Becomes | Kept |
 |---|---|---|
 | `reels beats` windows of 4-6 s scored by cue words | `reels visuals` over Story Graph idea units | cue families as priors, the primitives, run cap and face check-ins |
 | key word by number, glossary, English term | stressed word from prosody, confirmed by the Story Graph | `captions.emphasis` override |
@@ -581,6 +646,9 @@ flowchart TD
 | `analysis/look.json` | `reels look` | Measured theme; templates and captions read it |
 | `analysis/profile.json`, `techniques.json/.md` | `reels profile`, `reels techniques select` | The recipe the plan follows |
 | `analysis/beats.md/.json`, `asr_fixes.md` | `reels beats`, `reels asr-fix` | Proposals; Claude chooses, the plan records |
+| `analysis/story.json`, `prosody.json` | `reels story`, `reels prosody` | The Story Graph (Claude reviews the draft, then `reviewed`) and how each word was said |
+| `analysis/visuals.json/.md`, `capability_gaps.md` | `reels visuals` | The Visual Plan: picture per idea, tiers, requests, gaps; `visual_overrides.json` (yours) beats it |
+| `analysis/hands.json` | `reels hands` | Hand boxes and gesturing flags; cached on model hash, source size and kept ranges; absent = no hand avoidance (a render note says so) |
 | `edit_plan.json` | Claude (reels-plan / reels-edit) | Word IDs, never seconds. Caption fixes in `word_overrides`. Inserts carry `template` + `data` |
 | `approved.json` | `reels approve`, run by you | Claude may not write it (hook + `permissions.deny`) |
 | `qa_patch.json` | QA loop | Only whitelisted mechanical fields, bound to the plan hash |
@@ -598,6 +666,7 @@ flowchart TD
 | `library/techniques/combinations.json` | how techniques were used together (relation, source, time, reason) and how combinations were rated |
 | `library/refs/<id>.md` | one card per reference (judged fields + technique links) |
 | `library/devices.yaml`, `library/moments.yaml` | device vocabulary and beat recipes |
+| `library/capabilities.yaml`, `assets/` | what the pipeline can show per need (kept in step with the code by a test); the licensed B-roll and screen-recording library |
 | `learnings/` | LESSONS.md, glossary.yaml, corrections/, technique_stats.json (observed + rated), ratings.jsonl, decisions/ |
 
 ## Skills, subagents, hooks

@@ -44,6 +44,14 @@ headless shell 158.0.8127.88 is also present); the 23 templates render pixel-ide
 255) and a real transparent insert render is frame-identical to the 0.10.2 one (`docs/test-runs/2026-12-hyperframes-0.10.34-alpha.md`). wyzowl/sfx-kit is CC0; every WAV is checked against the catalogue's sha256 at install and the catalogue is pinned
 in `tools.lock.yaml`.
 
+## Re-check 2026-12-12 (Phases 15-17: hand landmarker)
+One new component: the MediaPipe Hand Landmarker model from Hugging Face (`litert-community/MediaPipe-HandLandmarker-Full`,
+Apache-2.0, 7,819,105 bytes), fetched only by `reels setup --hands` from one pinned revision, checked against its sha256
+before it is used, and recorded in `tools.lock.yaml` so `reels doctor` sees drift. It runs on the MediaPipe runtime the
+face detector already uses (no new package, CPU only). It is ungated: `HF_TOKEN` is sent only if it is already set in the
+environment. The model sits in `models/` (gitignored). Phases 15-16.7 added no third-party code; the registry blocks were
+audited and none vendored (`docs/registry-audit.md`). Web stock and generated inserts stay off unless a brief opts in.
+
 ## Re-check 2026-12-10 (Phases 9-13b)
 No new third-party components: the device and kinetic templates, technique library, recipes, relations, blueprint
 and cover changes are our own code and data. HyperFrames is still 0.10.2 with telemetry opt-outs on every call;

@@ -1,7 +1,7 @@
 # Build one CLI, then let Claude direct
 
-> Plan of record. Revisions at the end (1 to 7) refine it in order; the latest wins on conflicts. Current state and
-> pending work: `HANDOFF.md`; latest real-clip record: `docs/test-runs/2026-12-video-2.md`.
+> Plan of record. Revisions at the end (1 to 8) refine it in order; the latest wins on conflicts. Revision 8 records
+> what Phases 14.5-17 built. Current state and pending work: `HANDOFF.md`; latest real-clip records: `docs/test-runs/`.
 
 The best realistic plan is your own architecture, sharpened by new evidence: **a small MIT-licensed Python `reels` CLI that owns state, word-ID timing, caching and every measurable check, driven by three model-invoked Claude skills plus one manual skill, rendering with FFmpeg/NVENC and burned-in ASS captions, and adding HyperFrames overlays, SFX and a windowed background cutout only after a plain FFmpeg reel passes on your own footage.** None of the existing repos can be adopted whole. The three real "raw takes in, finished reel out" pipelines (tenfoldmarc/video-edit-skill, browser-use/video-use, nateherkai/herk-edit-kit) are all Mac-first. Each has a blocker: tenfoldmarc has **no licence file**, video-use needs a paid **ElevenLabs** key for transcription by default, and herk is a 1,050-file kit that also defaults to ElevenLabs and Kie.ai ([GitHub API](https://api.github.com/repos/tenfoldmarc/video-edit-skill), [video-use README](https://github.com/browser-use/video-use/blob/main/README.md), [herk tree](https://api.github.com/repos/nateherkai/herk-edit-kit/git/trees/main?recursive=1)). So you study tenfoldmarc for workflow, reuse video-use's rules and herk's validators (both MIT), and build the engine yourself on Apache, MIT and BSD parts. On the RTX 3050 the plan is realistic for 15-60 s talking heads if GPU steps run one at a time, because 6 GB cannot hold Whisper and a matting model together. Background cutout is feasible only on short 2-6 s windows, and it belongs in Phase 7 (Revision 1 numbering), not V1. Two facts reshape the earlier files: claude-video-effects switched to a **PolyForm Shield no-compete licence on 2026-11-28**, so it drops out as a template, and stock Whisper is unusable for Telugu speech (about **82.65 CER** on FLEURS Telugu), so the language you speak on camera decides the transcription stack ([LICENSE](https://github.com/Vibha-Ramprakash/claude-video-effects/blob/main/LICENSE), [BuzzASR](https://huggingface.co/BuzzASR/telugu)). The evidence also has a hard limit. **No tool in this plan has been run on your laptop, and every RTX 3050 speed below is an estimate scaled from other GPUs**, so Phase 0's first job is to measure them.
 
@@ -400,7 +400,7 @@ Not done yet (backlog): the beat script does not write inserts (Claude still fil
 plan); `key_phrases` picks one key word per card, not multi-word phrases; the SFX whoosh/pop on beat entries is a
 plan choice, not automatic; the new primitives are verified as still pages and unit tests, not yet in a rendered reel.
 
-## Revision 7: from cue matching to story understanding (2026-12-10, planning only, nothing built)
+## Revision 7: from cue matching to story understanding (2026-12-10, planned; Phases 14.5-17 since built, see Revision 8)
 
 The creator asked for a critical review of the whole pipeline against the updated research (`research_notes/Claude
 video editing repo plan/end_to_end_repos.md` §6-7, `creative_and_rights.md` Q5, `PRD_AI_Video_Editing.md`) and for the
@@ -551,6 +551,35 @@ Each item was checked against the code first. Verdicts: ACCEPT (valid, added), A
 Notes: nothing here changes the plan contract. `hook_formula`, `open_loop_id`, `payoff_id`, `energy_target`, `video_in`/`video_out`
 and `layout_mode` are all optional fields. The creator's cue, from the review: audio craft is the cheapest "feels human" win,
 so Phase 18 is not to be cut when time is short; and gesture/blink cutting stays out of Phases 15-18 to keep them deterministic.
+
+## Revision 8: what Phases 14.5-17 built, and where the build departed from Revision 7 (2026-12-12)
+
+Revision 7 planned these phases; this section records what exists and every adjustment made while building. Where it
+conflicts with Revision 7, this section wins. Per-phase checklists: `docs/phases.md`; diagrams: `docs/architecture.md`.
+
+| Phase | Built as planned | Adjusted while building (and why) |
+|---|---|---|
+| 14.5 | Insert cache, `framecheck`, `readcheck`, free-space guard, wyzowl sfx-kit loader, HyperFrames 0.10.34 | The sfx-kit is installed but connected to no preset until the creator has listened. `readcheck` reads overlay clipping from the insert's alpha, not from browser text boxes. The cache key includes the HyperFrames version and the look tokens |
+| 15 | `reels prosody` (RMS, pace, pauses, no pitch tracker), `reels story`, eye points at ingest, `reels eyes` backfill, story-aware `reels beats` | Story drafts are first guesses marked `draft`; Claude edits and marks `reviewed`. Profile signals (`energetic_voice`, `flat_voice`, `story_*`) move the Compatibility Engine's energy |
+| 16 | `reels visuals`, six new primitives, `assets/` library, pre-compose validator | Registry blocks audited and none vendored (`docs/registry-audit.md`: CDN GSAP, 16:9, duplicates). A count-up reuses `kinetic-text` instead of a new template. The planner places entries clear of punch-ins and caption pops itself; `check` stays as the safety net |
+| gate | Rendered and reviewed on real clips | Creator notes (captions must emphasise; transitions too fast on calm clips) became Phases 16.5 and the pacing slice |
+| 16.5 | Four primitives, caption impact, series title | The gap map was wrong on five devices that already existed; the real gap was that the planner never chose them |
+| 16.6 | Not in Revision 7 (creator note: discover, do not wait to be told) | `plan/needs.py`, `library/capabilities.yaml`, `plan/autofill.py`, `plan/sources.py`, `visual_overrides.json`; manual input is an override only |
+| 16.7 | Not in Revision 7 (autonomous asset-resolution review) | Only the good parts taken (`docs/asset-resolution-review.md`): tiers 1-5, `visual_need`, requests not downloads, opt-ins in `brief.yaml`. The stock fetcher and generated inserts are not built |
+| 17 | `layout` per segment, stage clips, caption zone routing, matte as a layer, eye-line grid, speaker glide, silhouette, before/after, voice-over opt-in, J/L offsets | Typed transitions are still open. The eye-line became configurable and the window follows the speaker (`plan/tracking.py`) after the audit found fixed assumptions. Captions, fixed graphics, stage clips and automatic graphics share one obstacle list. A hand landmarker (Hugging Face, pinned and sha-checked, CPU) was added so graphics and captions avoid gesturing hands |
+
+### 8.1 Decisions made while building
+
+- **Content-aware, never fixed.** Eye-line (default 35.5%), speaker window (0.56), caption band and `band_y` are configurable starting points; position comes from detected faces, eyes and hands in each frame. Missing data is reported, not guessed.
+- **One obstacle list.** Priority: faces, then fixed graphics and stage clips, then caption strips, then automatic graphics, placed one after another. A moment that cannot be solved is a render warning, never a silent overlap.
+- **Hands are a measurement, not a creative choice.** `reels hands` runs on the CPU over the kept ranges only at 3 fps, cached on model hash + source size + ranges; a gesturing hand is a hard obstacle, a resting one a soft one; the face rule still wins. The model is `litert-community/MediaPipe-HandLandmarker-Full` at one pinned revision (Apache-2.0, 7,819,105 bytes, sha256 checked, md5 equal to Google's file); no token is used and no dependency was added.
+- **Backward compatibility.** Every new field is optional. With no layout, grid or hands data the render graph is the one it was (`reels golden check video-2`: graph unchanged). `reels lock` gained exactly one entry, the hand model.
+- **Fixed on the way.** `reels eyes` skips takes added after ingest; stage-corner edges are fully opaque; silent clips probe cleanly; layouts reset on demotion; an asset is used once; `reels render --autoplace`.
+
+### 8.2 Status and what is still open
+
+593 tests pass. Real-footage evidence: three end-to-end projects (`docs/test-runs/2026-12-12-phase-16-7-e2e.md`) and a rendered draft of video-2-e2e with the grid and hand-aware placement on, inspected frame by frame (`docs/phase-17-compositor-audit.md`).
+Open: typed transitions with frame-snapped junctions; zoom that protects gesturing hands; the matte's table edge; the creator's ratings of the Phase 15-17 clips (`reels techniques rate`); the web-stock fetcher and generated inserts (need the creator's design approval, API keys in `.env`); Phases 18-20 as planned in Revision 7.
 
 ## Conclusion
 

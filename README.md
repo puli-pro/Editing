@@ -8,12 +8,13 @@ measurements, retrieves the editing techniques this video earns from a growing t
 edit plan. **You approve the plan.** Then FFmpeg renders it, the program checks its own work, and Claude reviews a
 single contact sheet before you see the result.
 
-> **Status (2026-12-10):** Phases 0-14 are on `main`, including the visual storytelling engine (Visual Beat
-> Script, beat graphics, selective captions, natural zoom, ASR near-miss fixes) built from the creator's review of
-> the first whole-pipeline run. What it does: Telugu/English captions, approval gate, render and QA, presets,
-> word-timed graphics and devices, sound design, text behind the head, adaptive theme, a learning loop, and a
-> technique library with a compatibility engine. Details: [docs/phases.md](docs/phases.md); current state: [HANDOFF.md](HANDOFF.md);
-> latest run: [docs/test-runs/2026-12-video-2.md](docs/test-runs/2026-12-video-2.md).
+> **Status (2026-12-12):** Phases 0-17 are on `main`. What it does: Telugu/English captions, approval gate, render
+> and QA, presets, word-timed graphics and devices, sound design, text behind the head, adaptive theme, a learning
+> loop, a technique library with a compatibility engine, a Story Graph (what each idea is for, how it was said), a
+> Visual Plan (a picture for every idea, chosen from what the content needs), and a compositor that frames the
+> speaker on the eye-line, follows them, and keeps captions and graphics off faces and gesturing hands. Details:
+> [docs/phases.md](docs/phases.md); current state: [HANDOFF.md](HANDOFF.md); latest runs:
+> [docs/test-runs/](docs/test-runs/) and [docs/phase-17-compositor-audit.md](docs/phase-17-compositor-audit.md).
 
 ## How it works
 
@@ -55,9 +56,13 @@ uv run reels render morning-routine --final
 | Colour theme, halo, vignette, grade | `reels look`: measured from this footage |
 | Concrete recipes to adapt | `reels techniques blueprint`: the best creative atom from the reference library for each chosen technique, placed on word windows |
 | Which techniques to use | `reels techniques select`: the video's measured profile matched against `library/techniques/`, judged as a combination against this footage (energy, attention, register, motion) |
+| What each idea is for, how it was said | `reels story` + `reels prosody`: hook, claim, step, proof, turn, cta; stressed words; Claude reviews the draft |
+| Which picture each idea gets | `reels visuals`: the need found in the content, matched to what the pipeline can show (`library/capabilities.yaml`); your `visual_overrides.json` wins |
+| Pace of cuts, glides and zoom | `reels pacing`: from the clip's own energy |
+| Layout, framing and placement | `reels layouts`, the eye-line grid and `reels hands`: eyes, faces and hands in each frame decide where the speaker, captions and graphics go |
 | Beats (secret, reveal, warning...) | `reels moments`: one beat drives zoom, music, sound and caption style |
 | Graphics (chapter cards, props, UI demo, recap, follow) | `reels devices`: what is said, timed on its words |
-| Placement | the face rule: nothing ever sits on a face or hair |
+| Placement | the face rule: nothing ever sits on a face or hair; graphics and captions also avoid gesturing hands |
 | Whether it holds together | `reels techniques check` + `reels qa` + the frame review |
 | What to do better next time | `reels learn` (your corrections) and `reels techniques rate` (explicit verdicts), capped so early reels never lock the style |
 
@@ -95,7 +100,7 @@ uv run python -m unittest discover -s tests
 ## Folder map
 
 ```
-src/reels/            the CLI: ingest, asr, plan, render, qa, refs, cutout, learn, look
+src/reels/            the CLI: ingest (faces, hands), asr, plan (story, visuals, layouts, placement), render, qa, refs, cutout, learn, look
 .claude/              skills, subagents and hooks Claude Code loads
 hyperframes/          animated templates (cards, overlays, devices) rendered by HyperFrames
 library/              technique library, devices, moments, reference cards and patterns
@@ -104,7 +109,8 @@ fonts/ sfx/ music/    assets, each with a licence record
 refs/                 reference reels you add (media stays out of Git)
 learnings/            lessons, glossary and technique outcomes learned from your corrections
 projects/<slug>/      one folder per video (footage stays out of Git)
-tests/  docs/         unit tests; plan of record, architecture, phases, creative direction, setup
+assets/               licensed B-roll and screen recordings the Visual Plan can use
+tests/  docs/         unit tests; plan of record, architecture, phases, creative direction, setup, audits, test-run records
 ```
 
 ## Licences
