@@ -31,16 +31,33 @@ def _hits_blocked(rect: tuple, a: float, b: float, blocked) -> bool:
                and rect[1] < r[3] + CLEAR and r[1] - CLEAR < rect[3] for t0, t1, r in blocked or [])
 
 
+HAND_HOLD_S = 0.8       # a gesturing hand must be in the band twice within this long before captions give way to it
+HAND_PAD_S = 0.35       # a hand seen this close to a card's window counts (samples are 1/3 s apart)
+
+
+def _hand_in_band(hand: tuple, band: tuple) -> bool:
+    x0, y0, x1, y1 = hand
+    return band[1] < y1 and band[3] > y0 and min(x1, band[2]) - max(x0, band[0]) >= 0.3 * max(1, x1 - x0)
+
+
 def routes(faces_out: list[tuple[float, tuple]], zone: dict, y_offset: int = 0, step_s: float = STEP_S,
-           blocked: list | None = None) -> list[tuple[float, float, int]]:
+           blocked: list | None = None, hands: list | None = None) -> list[tuple[float, float, int]]:
     """[(start, end, y_top)] windows where captions move. `faces_out`: [(t, (x0, y0, x1, y1))] in output pixels.
     `blocked`: [(t0, t1, rect)] graphics that are already fixed on screen: a strip that would sit on one is not used, so
-    captions and graphics are decided together (the caption strip wins over an automatic graphic, which moves instead)."""
+    captions and graphics are decided together (the caption strip wins over an automatic graphic, which moves instead).
+    `hands`: [(t, box, gesturing)]: a face in the band always moves the captions (hard rule); a gesturing hand moves them
+    only if it stays in the band (twice within HAND_HOLD_S) and a strip free of every hand exists, so a passing wave does
+    not make the captions jump. A strip free of the hands is preferred for face moves too, but the face rule wins."""
     band = _band(zone, y_offset)
     by_t: dict[float, list[tuple]] = {}
     for t, b in faces_out:
         by_t.setdefault(round(t, 2), []).append(b)
-    hot = [(t, bs) for t, bs in sorted(by_t.items()) if any(_in_band(b, band) for b in bs)]
+    face_hot = {t for t, bs in by_t.items() if any(_in_band(b, band) for b in bs)}
+    sightings = sorted(round(t, 2) for t, b, moving in hands or [] if moving and _hand_in_band(b, band))
+    hand_hot = {t for i, t in enumerate(sightings)
+                if any(0 < abs(t - u) <= HAND_HOLD_S for k, u in enumerate(sightings) if k != i)} & set(by_t)
+    hand_blocked = [(t - HAND_PAD_S, t + HAND_PAD_S, tuple(b)) for t, b, moving in hands or [] if moving]
+    hot = [(t, by_t[t]) for t in sorted(face_hot | hand_hot)]
     out: list[tuple[float, float, int]] = []
     group: list[tuple[float, list]] = []
 
@@ -52,16 +69,18 @@ def routes(faces_out: list[tuple[float, tuple]], zone: dict, y_offset: int = 0, 
         head = min(b[1] - int(HAIR * (b[3] - b[1])) for b in faces)
         below, above = chin + GAP, head - GAP - CARD_H
         a, b = round(group[0][0] - step_s / 2, 2), round(group[-1][0] + step_s / 2, 2)
+        face_forced = any(t in face_hot for t, _ in group)
         y = None
-        for cand, ok in ((below, below + CARD_H <= zone["y"][1] - y_offset), (above, above >= zone["y"][0])):
-            if ok and not _hits_blocked((zone["x"][0], cand, zone["x"][1], cand + CARD_H), a, b, blocked):
-                y = cand
+        for obstacles in ([*(blocked or []), *hand_blocked], blocked) if face_forced else ([*(blocked or []), *hand_blocked],):
+            for cand, ok in ((below, below + CARD_H <= zone["y"][1] - y_offset), (above, above >= zone["y"][0])):
+                if ok and not _hits_blocked((zone["x"][0], cand, zone["x"][1], cand + CARD_H), a, b, obstacles):
+                    y = cand
+                    break
+            if y is not None:
                 break
-        if y is None:
-            group.clear()
-            return                                   # no free strip: the caption stays put and QA says so
-        out.append((a, b, int(y)))
         group.clear()
+        if y is not None:                            # none free: the caption stays put (a face case is reported by check())
+            out.append((a, b, int(y)))
 
     for t, bs in hot:
         if group and t - group[-1][0] > step_s * 1.6:

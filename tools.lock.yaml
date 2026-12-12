@@ -32,6 +32,9 @@ assets:
   models/mediapipe/face_landmarker.task:
     bytes: 3758596
     sha256: 64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff
+  models/mediapipe/hand_landmarker.task:
+    bytes: 7819105
+    sha256: fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1
   models/ct2/indicwhisper-te-medium/model.bin:
     bytes: 1527906453
     sha256: 521dbcd471bfe9226fe85691bab056d6d3bf65c3b3ffcbc838856e2a74b4417f

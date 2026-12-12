@@ -14,7 +14,7 @@ from reels import __version__
 
 EXIT_NOT_BUILT = 2
 BUILT = {"ingest", "plan validate", "approve", "render", "qa", "sheet", "insert", "cutout",
-         "prosody", "story", "eyes", "visuals", "pacing", "layouts", "assets", "refs analyze", "refs sheet", "refs aggregate", "refs promote", "refs extract", "refs atomize"}
+         "prosody", "story", "eyes", "hands", "visuals", "pacing", "layouts", "assets", "refs analyze", "refs sheet", "refs aggregate", "refs promote", "refs extract", "refs atomize"}
 
 # command name -> (phase that builds it, one-line help)
 PLANNED: dict[str, tuple[int, str]] = {
@@ -159,6 +159,9 @@ def _build_parser() -> argparse.ArgumentParser:
     asx = sub.add_parser("assets", help="List the B-roll, screen recordings and product shots a video can use")
     asx.add_argument("slug")
     asx.add_argument("--check", action="store_true", help="Exit 1 when an asset has problems")
+    hd = sub.add_parser("hands", help="Find the speaker's hands (and which are gesturing) over the moments the reel keeps, so captions and graphics avoid them; CPU, cached in analysis/hands.json")
+    hd.add_argument("slug")
+    hd.add_argument("--force", action="store_true", help="Measure again even if the cache covers the plan")
     ey = sub.add_parser("eyes", help="Re-run face detection only (no speech-to-text) to add eye points to faces.json")
     ey.add_argument("slug")
     pr = sub.add_parser("prosody", help="How each word was said: loudness, pace, pauses, stress (analysis/prosody.json)")
@@ -171,6 +174,7 @@ def _build_parser() -> argparse.ArgumentParser:
     learn.add_argument("slug")
     learn.add_argument("--dry-run", action="store_true", help="Show the corrections without updating the glossary")
     setup = sub.add_parser("setup", help="Fetch optional models into models/ (gitignored)")
+    setup.add_argument("--hands", action="store_true", help="MediaPipe hand landmarker from the pinned Hugging Face revision (Apache-2.0, 7.8 MB, sha256 checked)")
     setup.add_argument("--cutout", action="store_true", help="RVM (GPL-3.0, models/ only) + MediaPipe segmenter")
     setup.add_argument("--sfx-kit", metavar="PATH", default=None,
                        help="Install wyzowl/sfx-kit (CC0) from a local clone into sfx/wyzowl/ (WAVs gitignored; sha256 checked)")
@@ -587,6 +591,50 @@ def _assets(args: argparse.Namespace) -> int:
             bad += 1
             print(f"    PROBLEM: {p}")
     return 1 if (bad and args.check) else 0
+
+
+def _hands(args: argparse.Namespace) -> int:
+    import json as _json
+
+    from reels.ingest import hands as hd
+    from reels.plan.load import load_and_validate
+    from reels.project import Project, ProjectError
+
+    try:
+        project = Project.open(args.slug)
+        _, result, _, _ = load_and_validate(project)
+        probes = project.read_json(project.analysis / "probe.json")
+        hd.ensure_model()
+    except (ProjectError, OSError, RuntimeError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    cache = hd.load(project.root)
+    want: dict[str, list] = {}
+    for s in result.segments:
+        want.setdefault(s.source, []).append((s.start, s.end))
+    for name, spans in want.items():
+        ranges = hd.merge_ranges(spans)
+        src = project.raw / name
+        old = cache.get(name)
+        if not args.force and hd.fresh(old, src, ranges):
+            print(f"{name}: cached ({len(old['samples'])} sightings over {len(old['ranges'])} stretch(es)); nothing to do")
+            continue
+        p = probes[name]
+        new = hd.detect_hands(src, p["width"], p["height"], ranges)
+        if not new.get("available"):
+            print(f"{name}: {new.get('reason')}", file=sys.stderr)
+            return 1
+        if old and old.get("model") == new["model"] and old.get("size") == src.stat().st_size and not args.force:
+            keep = [s for s in old["samples"] if not any(a <= s["t"] <= b for a, b in ranges)]
+            new["samples"] = sorted(keep + new["samples"], key=lambda s: s["t"])
+            new["ranges"] = [list(r) for r in hd.merge_ranges([tuple(r) for r in old["ranges"] + new["ranges"]], pad=0.0)]
+        new["size"] = src.stat().st_size
+        cache[name] = new
+        print(f"{name}: {len(new['samples'])} sighting(s) of hands over {sum(b - a for a, b in ranges):.1f} s kept; "
+              f"{hd.activity(new['samples']):.0%} of them gesturing")
+    hd.path_for(project.root).write_text(_json.dumps(cache, indent=1) + "\n", encoding="utf-8")
+    print("Written analysis/hands.json. Captions and automatic graphics now avoid the hands (gesturing ones first).")
+    return 0
 
 
 def _pacing(args: argparse.Namespace) -> int:
@@ -1192,10 +1240,21 @@ def _setup(args: argparse.Namespace) -> int:
             print(f"error: {exc}", file=sys.stderr)
             return 1
         print("Use it with `sfx: {kit: wyzowl, ...}` in a preset, or `uv run reels lock` to pin its catalogue hash.")
+        if not args.cutout and not args.hands:
+            return 0
+    if args.hands:
+        from reels.ingest.hands import MODEL, ensure_model
+
+        try:
+            path = ensure_model()
+        except (OSError, RuntimeError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+        print(f"ok  hand landmarker: {path} ({MODEL['bytes']} bytes, sha256 {MODEL['sha256'][:12]}..., {MODEL['licence']}); run `uv run reels lock` to pin it")
         if not args.cutout:
             return 0
     if not args.cutout:
-        print("Nothing to set up. Use --cutout for the background-matting models or --sfx-kit PATH.", file=sys.stderr)
+        print("Nothing to set up. Use --hands, --cutout for the background-matting models or --sfx-kit PATH.", file=sys.stderr)
         return 1
     from reels.cutout.setup import WORKER_DEPS, setup_cutout
 
@@ -1381,6 +1440,8 @@ def main(argv: list[str] | None = None) -> int:
         return _visuals(args)
     if args.command == "pacing":
         return _pacing(args)
+    if args.command == "hands":
+        return _hands(args)
     if args.command == "layouts":
         return _layouts(args)
     if args.command == "assets":

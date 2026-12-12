@@ -376,16 +376,31 @@ def caption_conflicts(project, plan: dict, result, preset: dict, platform: dict,
 
     faces_out = faces_in_frame(project, result, preset)
     zone, off = caption_zone(platform), int(patch.get("caption_y_px", 0))
-    routed = caption_routes(faces_out, zone, off, blocked=fixed_rects(result.inserts))
+    routed = caption_routes(faces_out, zone, off, blocked=fixed_rects(result.inserts), hands=hands_in_frame(project, result, preset))
     return routing_check(routed, faces_out, zone, off)
 
 
 def faces_in_frame(project, result, preset: dict) -> list:
     """Every sampled face as it lands in the OUTPUT frame (crop, zoom ramps, layout), or [] without face data."""
-    from reels.qa.checks import faces_in_output
+    return _frame_data(project, result, preset)[0]
+
+
+def hands_in_frame(project, result, preset: dict) -> list:
+    """Every sampled hand on the OUTPUT frame: [(t, box, gesturing)], or [] when `reels hands` has not been run."""
+    return _frame_data(project, result, preset)[1]
+
+
+def _frame_data(project, result, preset: dict) -> tuple[list, list]:
+    """Faces and hands on the output frame, worked out once per render (the caption routing, its conflict check and the
+    automatic placement all read the same two lists)."""
+    cached = getattr(result, "_frame_data", None)
+    if cached is not None:
+        return cached
+    from reels.ingest.hands import load as load_hands
+    from reels.qa.checks import faces_in_output, hands_in_output
 
     if not (project.analysis / "faces.json").exists() or not (project.analysis / "probe.json").exists():
-        return []
+        return [], []
     probes = project.read_json(project.analysis / "probe.json")
     faces = project.read_json(project.analysis / "faces.json")
     default_push = float((preset.get("punch_in") or {}).get("push_in") or 1.0)
@@ -393,7 +408,12 @@ def faces_in_frame(project, result, preset: dict) -> list:
     crops, _ = framing_for(result.segments, probes, faces, zooms)
     info = {"segments": [{"source": s.source, "start": s.start, "end": s.end, "crop": c.__dict__, "layout": getattr(s, "layout", None)}
                          for s, c in zip(result.segments, crops)]}
-    return faces_in_output(info, faces, probes)
+    data = (faces_in_output(info, faces, probes), hands_in_output(info, load_hands(project.root), probes))
+    try:
+        result._frame_data = data
+    except AttributeError:
+        pass
+    return data
 
 
 def caption_text_for(project, plan: dict, result, preset: dict, platform: dict, patch: dict) -> str | None:
@@ -415,7 +435,7 @@ def caption_text_for(project, plan: dict, result, preset: dict, platform: dict, 
         from reels.plan.caption_routing import routes as caption_routes
 
         routed = caption_routes(faces_in_frame(project, result, preset), caption_zone(platform), int(patch.get("caption_y_px", 0)),
-                                blocked=fixed_rects(result.inserts))
+                                blocked=fixed_rects(result.inserts), hands=hands_in_frame(project, result, preset))
     return build_ass(result.segments, load_words(project), overrides_map(plan), preset, platform, mode=mode,
                      y_offset=int(patch.get("caption_y_px", 0)), glossary=_glossary(project),
                      backing=bool(patch.get("caption_backing")) or look_halo,
@@ -459,7 +479,7 @@ class InsertsOnFaces(ProjectError):
         self.fixes = fixes
 
 
-def _refuse_inserts_on_faces(inserts, segments, crops, faces, probes, platform) -> None:
+def _refuse_inserts_on_faces(inserts, segments, crops, faces, probes, platform, hands: dict | None = None) -> None:
     """Stop before encoding if an insert would sit on a face, and say where it fits instead."""
     from reels.plan.inserts import face_hits, free_spot
     from reels.qa.checks import faces_in_output
@@ -467,6 +487,9 @@ def _refuse_inserts_on_faces(inserts, segments, crops, faces, probes, platform) 
     info = {"segments": [{"source": s.source, "start": s.start, "end": s.end, "crop": c.__dict__, "layout": getattr(s, "layout", None)}
                          for s, c in zip(segments, crops)]}
     faces_out = faces_in_output(info, faces, probes)
+    from reels.qa.checks import hands_in_output
+
+    hands_out = hands_in_output(info, hands or {}, probes)
     cz = caption_zone(platform)
     zone = {**(platform.get("safe_zone") or {"x": [65, 1015], "y": [270, 1250]}),
             "band_top": cz["band_top"], "band_bottom": cz["y"][1]}
@@ -478,11 +501,11 @@ def _refuse_inserts_on_faces(inserts, segments, crops, faces, probes, platform) 
     # Captions, graphics and the speaker are decided together: fixed graphics (the creator's, stage clips) first, then
     # the caption strips that move off faces, then each automatic graphic around all of them and around each other.
     obstacles = fixed_rects(inserts)
-    for a, b, y in caption_routes(faces_out, caption_zone(platform), blocked=obstacles):
+    for a, b, y in caption_routes(faces_out, caption_zone(platform), blocked=obstacles, hands=hands_out):
         obstacles.append((a, b, (zone["x"][0], y, zone["x"][1], y + CARD_H)))
     for ins in sorted(inserts, key=lambda i: i.start):   # Phase 17: the compositor places `place: auto` overlays
         if ins.place == "auto" and ins.mode == "overlay":
-            spot = compositor_place(ins, faces_out, zone, obstacles)
+            spot = compositor_place(ins, faces_out, zone, obstacles, hands_out)
             if spot:
                 notes.append(f"placed {ins.id}: x {spot[0]}, y {spot[1]}, scale {spot[2]} ({spot[3]})")
                 ins.x, ins.y, ins.scale = spot[0], spot[1], spot[2]
@@ -566,7 +589,13 @@ def run_render(slug: str, final: bool, log=print) -> Path:
             f"look slightly soft. Film in 4K for sharp punch-ins.")
 
     if result.inserts:
-        for note in _refuse_inserts_on_faces(result.inserts, segments, crops, faces, probes, platform) or []:
+        from reels.ingest.hands import load as load_hands
+
+        hands = load_hands(project.root)
+        if not hands and any(i.place == "auto" for i in result.inserts):
+            log("note: no hand data, so automatic graphics keep off the face and torso only. `uv run reels hands "
+                f"{slug}` adds the hands (CPU, cached).")
+        for note in _refuse_inserts_on_faces(result.inserts, segments, crops, faces, probes, platform, hands) or []:
             log(note)
 
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")

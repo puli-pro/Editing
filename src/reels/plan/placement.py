@@ -50,21 +50,41 @@ def _collides(r: tuple, ins: Insert, obstacles) -> bool:
                and r[1] < o[3] + CLEAR and o[1] - CLEAR < r[3] for t0, t1, o in obstacles or [])
 
 
-def place(ins: Insert, faces_out: list[tuple[float, tuple]], zone: dict, obstacles: list | None = None) -> tuple[float, float, float, str] | None:
+HAND_AIR = 20         # px of air around a hand box (the box already grows 18% for blur and motion)
+HAND_PAD_S = 0.35     # a hand seen this close to the graphic's window counts (samples are 1/3 s apart)
+HAND_WEIGHT = 6.0     # a graphic over a gesturing hand costs twice what the same area over the torso does
+REST_SHARE = 0.35     # a hand resting on the table counts this much of a gesturing one
+
+
+def _hand_zones(ins: Insert, hands: list | None) -> list[tuple[tuple, float]]:
+    out = []
+    for t, b, moving in hands or []:
+        if ins.start - HAND_PAD_S <= t <= ins.end + HAND_PAD_S:
+            out.append(((b[0] - HAND_AIR, b[1] - HAND_AIR, b[2] + HAND_AIR, b[3] + HAND_AIR), 1.0 if moving else REST_SHARE))
+    return out
+
+
+def place(ins: Insert, faces_out: list[tuple[float, tuple]], zone: dict, obstacles: list | None = None,
+          hands: list | None = None) -> tuple[float, float, float, str] | None:
     """(x, y, scale, why) for the best spot, or None when no size down to 60% fits off every face.
     `obstacles`: [(t0, t1, rect)] things already on screen in the insert's window (routed caption strips, other graphics,
     stage clips). The spot avoids them too; if that is impossible the graphic still avoids every face and the reason says
-    it overlaps another element, so the conflict is reported and never silent. Hands are not detected: the torso zone
-    stands in for them."""
-    spot = _place(ins, faces_out, zone, obstacles)
+    it overlaps another element, so the conflict is reported and never silent.
+    `hands`: [(t, box, gesturing)] from ingest.hands. A gesturing hand is kept clear like an obstacle; if that leaves no
+    room, the spot with the least hand overlap wins and the reason says so. Without hand data the torso zone stands in."""
+    spot = _place(ins, faces_out, zone, obstacles, hands, True)
+    if spot is None and hands:
+        spot = _place(ins, faces_out, zone, obstacles, hands, False)
     if spot is None and obstacles:
-        spot = _place(ins, faces_out, zone, None)
+        spot = _place(ins, faces_out, zone, None, hands, False)
         if spot:
             spot = (*spot[:3], "no free room beside the captions and other graphics: it overlaps one, check the frame")
     return spot
 
 
-def _place(ins: Insert, faces_out: list, zone: dict, obstacles: list | None) -> tuple[float, float, float, str] | None:
+def _place(ins: Insert, faces_out: list, zone: dict, obstacles: list | None, hands: list | None = None,
+           hard_hands: bool = False) -> tuple[float, float, float, str] | None:
+    hand_z = _hand_zones(ins, hands)
     faces = [f for t, f in faces_out if ins.start <= t <= ins.end]
     face_z = [face_zone(f) for f in faces]
     bodies = [body_zone(f) for f in faces]
@@ -82,15 +102,24 @@ def _place(ins: Insert, faces_out: list, zone: dict, obstacles: list | None) -> 
             if any(_hits(r, f) for f in face_z) or _collides(r, ins, obstacles):
                 continue
             area = max((r[2] - r[0]) * (r[3] - r[1]), 1)
+            moving_hit = hard_hands and any(w >= 1.0 and _overlap(r, z) > 0 for z, w in hand_z)
+            if moving_hit:
+                continue
             body = sum(_overlap(r, b) for b in bodies) / area                 # 0..1 share of the graphic over the body
+            hand = sum(w * _overlap(r, z) for z, w in hand_z) / area          # 0..1 share over the hands (gesturing = 1)
             lead = -0.15 if side and (cx - 0.5) * side > 0 else 0.0
             dist = ((cx - ins.x) ** 2 + (cy - ins.y) ** 2) ** 0.5
-            score = body * 3.0 + lead + dist * 0.8
+            score = body * 3.0 + hand * HAND_WEIGHT + lead + dist * 0.8
             if best is None or score < best[0]:
-                best = (score, cx, cy, body)
+                best = (score, cx, cy, body, hand)
         if best is not None:
-            if best[3] < 0.05:
-                why = "above the head or in free space" + (", on the lead-room side" if side and (best[1] - 0.5) * side > 0 else "")
+            if hand_z and best[4] >= 0.02:
+                if fallback is None:
+                    fallback = (round(best[1], 3), round(best[2], 3), round(scale, 2),
+                                "off every face, but over a hand: no clearer room, check the frame")
+            elif best[3] < 0.05:
+                why = "above the head or in free space" + (", clear of the hands" if hand_z else "") + \
+                    (", on the lead-room side" if side and (best[1] - 0.5) * side > 0 else "")
                 return round(best[1], 3), round(best[2], 3), round(scale, 2), why
             if fallback is None:
                 fallback = (round(best[1], 3), round(best[2], 3), round(scale, 2), "off every face, but over the body: no clearer room")

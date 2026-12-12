@@ -301,6 +301,36 @@ def faces_in_output(render_info: dict, faces: dict, probes: dict, width: int = 1
     return out
 
 
+def hands_in_output(render_info: dict, hands: dict, probes: dict, width: int = 1080,
+                    height: int = 1920) -> list[tuple[float, tuple[int, int, int, int], bool]]:
+    """Every sampled hand on the output frame, like faces_in_output: [(t, box, gesturing)]. `hands` is
+    analysis/hands.json (`ingest.hands.load`); {} gives []."""
+    from reels.ingest.hands import annotate
+    from reels.render.graph import crop_at
+    from reels.render.layout import resolve, to_output
+
+    out, offset = [], 0.0
+    for seg in render_info["segments"]:
+        dur = seg["end"] - seg["start"]
+        src, c = probes[seg["source"]], seg["crop"]
+        lay = resolve(seg.get("layout"))
+        sx, sy = width / c["w"], height / c["h"]
+        for sample in annotate((hands.get(seg["source"]) or {}).get("samples", [])):
+            if not seg["start"] <= sample["t"] <= seg["end"]:
+                continue
+            cx0, cy0 = crop_at(c, sample["t"] - seg["start"])
+            for h in sample["hands"]:
+                box = ((h["x0"] * src["width"] - cx0) * sx, (h["y0"] * src["height"] - cy0) * sy,
+                       (h["x1"] * src["width"] - cx0) * sx, (h["y1"] * src["height"] - cy0) * sy)
+                if box[2] < 0 or box[0] > width or box[3] < 0 or box[1] > height:
+                    continue
+                box = to_output(lay, box)
+                if box is not None:
+                    out.append((offset + sample["t"] - seg["start"], tuple(int(v) for v in box), bool(h["moving"])))
+        offset += dur
+    return out
+
+
 def _overlap_share(face: tuple, cap: tuple) -> float:
     ix = max(0, min(face[2], cap[2]) - max(face[0], cap[0]))
     iy = max(0, min(face[3], cap[3]) - max(face[1], cap[1]))

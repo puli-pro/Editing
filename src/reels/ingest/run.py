@@ -39,6 +39,9 @@ def refresh_faces(slug: str, log=print) -> Path:
     probes = project.read_json(probe_p)
     faces = {}
     for src in project.sources():
+        if src.name not in probes:                       # a take added after ingest: `reels ingest` first, not a crash here
+            log(f"faces  {src.name}: not in analysis/probe.json (added after ingest), skipped")
+            continue
         p = probes[src.name]
         faces[src.name] = detect_faces(src, p["width"], p["height"], p["video_offset"])
         f = faces[src.name]
@@ -107,6 +110,9 @@ def run_ingest(slug: str, force: bool = False, log=print) -> Path:
 
     faces = {}
     for src in sources:
+        if src.name not in probes:                       # a take added after ingest: `reels ingest` first, not a crash here
+            log(f"faces  {src.name}: not in analysis/probe.json (added after ingest), skipped")
+            continue
         p = probes[src.name]
         faces[src.name] = detect_faces(src, p["width"], p["height"], p["video_offset"])
         f = faces[src.name]

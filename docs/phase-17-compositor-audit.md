@@ -25,7 +25,7 @@ MISSING · UNVERIFIED (code exists, not seen on real footage).
 | 12 | Unsolvable caption moments | PARTIAL: only QA failed later | CORRECT: render warning at once, never placed on a person |
 | 13 | Overlay placement vs faces, lead room, stage | CORRECT | CORRECT |
 | 14 | Overlay placement vs captions and other graphics | MISSING | CORRECT |
-| 15 | Hands and gestures | MISSING (torso zone is an estimate) | STILL MISSING: needs a hand-landmark model (download, see below) |
+| 15 | Hands and gestures | MISSING (torso zone is an estimate) | CORRECT: hand landmarker, tracked as gesturing or resting, used by placement and caption routing (section below) |
 | 16 | Speaker window, cutout matte | CORRECT: window shows the whole picture, matte is per frame | UNVERIFIED as video |
 | 17 | Lean forward/back changes the face size | PARTIAL: position follows, scale does not | PARTIAL (zoom stays the planner's call) |
 | 18 | Video-specific special cases | none found (grep of `src/`: only comments mention real-nasa / video-2) | CORRECT |
@@ -74,7 +74,7 @@ the safe zone and the caption band, stage and other graphics. Position is chosen
 its window, so it is stable (it does not hop mid-graphic) but does not reposition if the speaker moves a long way inside one
 long graphic: PARTIAL, intentional.
 
-**15. Hands: MISSING.** Captions and graphics avoid the face, hair and an estimated torso, not the actual hands. Detecting hands
+**15. Hands (was MISSING; built, see "Hands" below).** Captions and graphics avoid the face, hair and an estimated torso, not the actual hands. Detecting hands
 needs MediaPipe's hand-landmark model, which is not in `models/`. Proposal, needs the creator's OK for the download:
 `reels setup --hands`, then `ingest/faces` stores hand boxes next to the face samples and `placement.body_zone` uses them.
 
@@ -124,3 +124,46 @@ the grid never overwrite a creator's layout, centre or `band_y`. Suite: 570 test
 | plan `captions` | `routing` | true | `false` stops caption strips moving |
 | layout | `band_y` | from the face | creator override for `split_50_50` |
 | code constants | `tracking.DEADBAND` 2.5%, `MAX_SPEED` 0.12/s, `MAX_KEYS` 12; `graph.HEADROOM` 2%; `caption_routing.CARD_H` 170, `GAP` 28; `placement.BODY_W` 1.8, `CLEAR` 12 | | each has its rationale in a comment next to it; not exposed as config because no creator need was seen |
+
+## Hands (added the same day, creator's brief "Intelligent Dynamic Composition Enhancement")
+
+**Model choice (evidence).** Searched the Hugging Face API for hand-landmark models. Best candidate:
+`litert-community/MediaPipe-HandLandmarker-Full` (library `mediapipe`, Apache-2.0, not gated, 19k downloads, last changed
+2026-11-19). Alternatives rejected: ONNX re-exports and Qualcomm/WebNN conversions need a new runtime (a new dependency) for the
+same network; the 21-point task format here loads in the MediaPipe runtime the face pipeline already uses. Pinned to revision
+`74806d5014cdd5bd6ce94a80a0e4e93ae4cf2f9b`; file `hand_landmarker.task`: 7,819,105 bytes, sha256
+`fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1` (matches the Hugging Face LFS record), and the md5
+equals the one Google publishes for its official file, so it is the same bytes from a second source. No token was used (the
+repo is public); `HF_TOKEN` from the environment is sent only if set. Pinned in `tools.lock.yaml`, listed in `docs/security.md`.
+
+**What was built.** `ingest/hands.py` and `reels hands <slug>`: samples the same 3 fps frames the face pass uses, only inside
+the stretches the reel keeps (+0.5 s), VIDEO mode (tracking between detections), one landmarker per tile on wide frames, up to
+4 hands, boxes grown 18% for blur and motion, a hand is "gesturing" when its wrist travels 3% of the width between samples
+(`annotate`). Result in `analysis/hands.json`, a file of its own: `faces.json` and every existing project are untouched.
+`qa/checks.hands_in_output` puts hands on the output frame through the crop, the following window and the layout.
+`plan/placement.place(hands=)`: a gesturing hand is kept clear like an obstacle; a resting hand is a preference; with no room
+the least-bad spot is used and its note says "over a hand". `caption_routing.routes(hands=)`: a gesturing hand that stays in
+the caption band (twice within 0.8 s) moves the captions to a strip clear of every hand; a passing wave or a resting hand
+does not; the face rule still wins when hands leave no clear strip.
+
+**Performance.** CPU only (the GPU stays free for Whisper and the RVM matte). video-2: 23 s to measure 51 s of kept footage
+(about 0.45x real time, 151 sightings, 54% gesturing); a second run is a cache hit and costs nothing (keyed on model hash,
+source file size and the covered ranges); a plan change that adds stretches measures only those. Faces and hands for one
+render are computed once and shared by caption routing, its conflict check and placement (`run._frame_data`). The model is
+downloaded once, verified, never again. Not measured: peak memory.
+
+**Real-footage validation.** Hands and eye points were measured on all three e2e projects (video-2: 151 sightings; real-nasa: 86
+over 29 s; my-first-reel: 193 over 65 s). video-2-e2e was rendered as a real draft (49.6 s, 104 s) with `framing.grid: "eyes"`,
+following windows at 1.25x and `place: auto` on its four overlays, and frames were cut from the rendered video:
+all four graphics sit above the head, clear of the face and of the gesturing hands, and stay put across five frames of each
+graphic's window while both hands move through the picture (`scratchpad/aud/render-sheet.jpg`, `seq-sheet.jpg`). The render
+reported `captions: no free strip at 11.7 s` (the layout window) and one graphic that overlaps the caption strip ("check the
+frame"): conflicts reported, nothing covered silently. The window-follow itself was shown on the real clip in the stills above;
+that segment is covered by a UI card in this draft, so it is not visible in the rendered sequence.
+
+**Remaining limits.** Hands are sampled at 3 per second: a very fast wave can fall between samples (boxes are grown and a hit
+within 0.35 s counts, which covers normal gestures). Wrist-travel is a simple gesture test, not gesture recognition. The torso
+is still an estimate (1.8 face widths) beside the hands. Zoom is not reduced to keep gesturing hands in frame (a punch-in can
+crop a hand). real-nasa and my-first-reel were not re-rendered. Peak memory not measured.
+
+Fixed on the way: `reels eyes` crashed on a take added after ingest (`KeyError`); it now skips it and says so.

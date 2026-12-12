@@ -271,8 +271,8 @@ class ConflictReportTests(unittest.TestCase):
     def test_a_group_shot_with_no_free_strip_is_reported_by_the_render_helper(self):
         from reels.render import run as R
         faces = [(1.0, (364, 588, 687, 911)), (1.0, (540, 1157, 936, 1553))]
-        orig = R.faces_in_frame
-        R.faces_in_frame = lambda *a, **k: faces
+        orig, orig_h = R.faces_in_frame, R.hands_in_frame
+        R.faces_in_frame, R.hands_in_frame = (lambda *a, **k: faces), (lambda *a, **k: [])
         try:
             class Res:
                 inserts = []
@@ -281,4 +281,4 @@ class ConflictReportTests(unittest.TestCase):
             self.assertTrue(lines and "no free strip" in lines[0])
             self.assertEqual(R.caption_conflicts(None, {"captions": {"routing": False}}, Res, {}, platform, {}), [])
         finally:
-            R.faces_in_frame = orig
+            R.faces_in_frame, R.hands_in_frame = orig, orig_h
