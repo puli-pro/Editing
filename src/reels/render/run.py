@@ -25,7 +25,7 @@ from reels.project import Project, ProjectError
 from reels.plan.schema import caption_mode, overrides_map
 from reels.plan.inserts import box, painted_rect
 from reels.render.captions_ass import build_ass, caption_zone
-from reels.render.graph import OUT_H, Crop, audio_only_graph, crop_for, encoder_args, filtergraph, segment_inputs
+from reels.render.graph import EYE_LINE, OUT_H, Crop, audio_only_graph, crop_for, encoder_args, filtergraph, segment_inputs
 
 
 def fonts_dir_for(work: Path, fonts: Path) -> str:
@@ -116,10 +116,53 @@ def _grid_crop(s, p: dict, face_info: dict, zoom: float, center: dict | None, ho
     return base
 
 
+EYE_JUMP = 60 / 1920         # eyes landing this far (a share of the height) apart on adjacent cuts read as a hop (qa/story: 60 px)
+
+
+def _match_neighbours(segments, crops, how_list, probes, faces, centers) -> None:
+    """Adjacent talking-head cuts keep the eyes at one height. A full-frame shot on a 9:16 source cannot move its
+    window (the eyes stay where the camera put them, often 44-46% down), while a punch-in can: left alone, the grid pulls
+    the punch-in to the eye-line and the eyes hop 190 px at the cut. So a window that can slide takes the eye height of
+    its neighbour, as far as the frame edge allows. A segment whose eye-line the creator set (`framing.eye_line`), a layout, and a change of source
+    are never touched."""
+    from dataclasses import replace
+
+    n = len(segments)
+
+    def movable(k: int) -> bool:
+        s, c = segments[k], crops[k]
+        if getattr(s, "grid", "") != "eyes" or s.center or getattr(s, "eye_line", 0.0) or getattr(s, "layout", None):
+            return False
+        # A window the same size as the source has nowhere to go; a smaller one can slide, and `aim` keeps the move only
+        # when it brings the eyes closer to the neighbour (the frame edge may stop it short).
+        return c.eye_y is not None and c.h < probes[s.source]["height"]
+
+    def joined(a: int, b: int) -> bool:
+        return (segments[a].source == segments[b].source and crops[a].eye_y is not None and crops[b].eye_y is not None
+                and not getattr(segments[a], "layout", None) and not getattr(segments[b], "layout", None)
+                and abs(crops[a].eye_y - crops[b].eye_y) > EYE_JUMP)
+
+    def aim(k: int, toward: int) -> None:
+        s = segments[k]
+        moved = replace(s, eye_line=crops[toward].eye_y)
+        how = [""]
+        crop = _grid_crop(moved, probes[s.source], faces.get(s.source) or {}, moved.zoom, centers[k], how)
+        if crop.eye_y is not None and abs(crop.eye_y - crops[toward].eye_y) < abs(crops[k].eye_y - crops[toward].eye_y):
+            how_list[k] = f"{how_list[k]}; eyes matched to the neighbouring cut ({crops[toward].eye_y:g})"
+            crops[k] = crop
+
+    for k in range(1, n):
+        if joined(k - 1, k) and movable(k):
+            aim(k, k - 1)
+    for k in range(n - 2, -1, -1):
+        if joined(k, k + 1) and movable(k):
+            aim(k, k + 1)
+
+
 def framing_for(segments, probes, faces, zooms: list | None = None) -> tuple[list, list[str]]:
     """The crop each segment renders with (plan centre, else the person talking), and how it was chosen.
     `zooms` overrides a segment's zoom (a ramp crops wider and zooms in inside the crop)."""
-    crops, how_list = [], []
+    crops, how_list, centers, used = [], [], [], []
     for k, s in enumerate(segments):
         p = probes[s.source]
         if s.center:
@@ -127,7 +170,9 @@ def framing_for(segments, probes, faces, zooms: list | None = None) -> tuple[lis
         else:
             center, how = speaker_center(faces.get(s.source) or {}, s.start, s.end)
         how_list.append(how)
+        centers.append(center)
         zoom = (zooms or {}).get(k, s.zoom) if zooms else s.zoom
+        used.append(zoom)
         eye = None
         if getattr(s, "grid", "") == "eyes" and not s.center:  # the grid frames automatically; a centre the creator set wins
             crops.append(_grid_crop(s, p, faces.get(s.source) or {}, zoom, center, how_list))
@@ -135,7 +180,17 @@ def framing_for(segments, probes, faces, zooms: list | None = None) -> tuple[lis
             continue
         crops.append(crop_for(p["width"], p["height"], zoom, center, eye))
         _aim_split_band(s, crops[-1], center, p)
+    _match_neighbours(_ZoomView(segments, used), crops, how_list, probes, faces, centers)
     return crops, how_list
+
+
+class _ZoomView(list):
+    """The segments, each carrying the zoom this render actually uses (a ramp may differ from the plan's)."""
+
+    def __init__(self, segments, zooms):
+        from dataclasses import replace
+
+        super().__init__(replace(s, zoom=z) for s, z in zip(segments, zooms))
 
 
 def plan_motion(segments, default_push: float, extra: dict | None = None) -> tuple[dict, list]:
@@ -542,7 +597,14 @@ def _refuse_inserts_on_faces(inserts, segments, crops, faces, probes, platform, 
 RENDER_MIN_FREE_GB = 3.0     # a draft or final reel is tens of MB; this stops a full drive, not a tight one
 
 
-def run_render(slug: str, final: bool, log=print) -> Path:
+def wants_segment_cache(final: bool, flag: bool | None, preset: dict) -> bool:
+    """The draft segment cache is opt-in (flag, else preset `render.segment_cache`) and never applies to a final render."""
+    if final:
+        return False
+    return bool(flag) if flag is not None else bool((preset.get("render") or {}).get("segment_cache"))
+
+
+def run_render(slug: str, final: bool, log=print, segment_cache: bool | None = None) -> Path:
     project = Project.open(slug)
     repo = find_repo_root()
     from reels.learn.history import snapshot
@@ -625,7 +687,20 @@ def run_render(slug: str, final: bool, log=print) -> Path:
             return os.path.relpath(path, work)
         except ValueError:            # another drive
             return path
-    inputs = segment_inputs(segments, {name: short(path) for name, path in sources.items()})
+    pushes = [s.push or default_push for s in segments]
+    # Phase 19: draft only, opt-in. Each cacheable segment's picture is rendered once and reused until it changes.
+    use_segcache = wants_segment_cache(final, segment_cache, preset)
+    seg_clips: dict[int, str] = {}
+    seg_stats: dict | None = None
+    if use_segcache:
+        from reels.render import segment_cache as segcache
+
+        seg_clips, seg_stats = segcache.prepare(project.root, segments, crops, sources, pushes, motions,
+                                                preset.get("grade_filter", ""), preset.get("finish_filter", ""),
+                                                (preset.get("theme") or {}).get("deep"), log=log)
+        log(f"segment cache: {seg_stats['hits']} reused, {seg_stats['built']} built, {seg_stats['skipped']} live")
+    inputs = segment_inputs(segments, {name: short(path) for name, path in sources.items()},
+                            {k: short(v) for k, v in seg_clips.items()})
     insert_inputs = [arg for ins in result.inserts for arg in ("-i", short(str(project.root / ins.file)))]
     # Audio extras go after the inserts: the SFX stem (all cues pre-mixed) and the licensed music bed (looped).
     from reels.plan.sfx import build_stem
@@ -672,7 +747,6 @@ def run_render(slug: str, final: bool, log=print) -> Path:
     if patch.get("gain_db"):
         loudnorm += f",volume={float(patch['gain_db']):+.2f}dB"
     graph = work / "graph.txt"
-    pushes = [s.push or default_push for s in segments]
     mattes, matte_inputs, behind_report = _behind_mattes(project, result.inserts, segments, crops, motions, sources,
                                                          len(segments) + len(result.inserts), short, log)
     lmattes, lmatte_inputs, cutout_report = _layout_mattes(project, segments, crops, motions, sources,
@@ -681,7 +755,7 @@ def run_render(slug: str, final: bool, log=print) -> Path:
     graph.write_text(filtergraph(segments, crops, ass_name, fonts_rel, loudnorm, result.inserts, pushes,
                                  mix_for(len(segments) + len(result.inserts) + len(matte_inputs) // 2), mattes,
                                  motions, preset.get("grade_filter", ""), preset.get("finish_filter", ""),
-                                 (preset.get("theme") or {}).get("deep"), layout_mattes=lmattes, gains=gains),
+                                 (preset.get("theme") or {}).get("deep"), layout_mattes=lmattes, gains=gains, cached=set(seg_clips)),
                      encoding="utf-8")
 
     nvenc = _nvenc_available(repo)
@@ -693,7 +767,7 @@ def run_render(slug: str, final: bool, log=print) -> Path:
     shutil.move(str(tmp_out), out_path)
 
     report = {
-        "slug": slug, "mode": "final" if final else "draft", "output": str(out_path),
+        "slug": slug, "mode": "final" if final else "draft", "output": str(out_path), "segment_cache": seg_stats,
         "encoder": "h264_nvenc" if nvenc else "libx264", "seconds": round(time.perf_counter() - t0, 1),
         "duration": round(result.duration, 3), "loudnorm": loudnorm, "platform": plan.get("platform"),
         "work_dir": str(work), "captions_ass": str(work / ass_name) if ass_name else None,

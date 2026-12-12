@@ -17,6 +17,11 @@ Look only for things a viewer would notice:
 2. A face cut off by the frame edge, or framing on the wrong person (the one not holding the mic or not facing camera).
 3. Caption text that is hard to read against the background.
 4. A frame that looks broken: black, frozen, stretched, or badly blurred beyond normal upscaling softness.
+5. The mute test (Phase 19): looking at the 12 frames with the sound off, can a viewer say what the reel promises and
+   what each stretch is about? Answer in one line: "mute test: yes" or "mute test: no, <what is unclear>". A frame
+   that is only a face with no caption or graphic for the idea (and `beat coverage` did not flag it) counts against it.
+6. Faces on neighbouring frames that change colour (a warm frame next to a cool one) or an eye line that hops between
+   frames: report the frame numbers; the report's `skin tone` and `eye line` rows give the measurement.
 
 Do not restate checks the report already passed. Do not suggest new creative ideas.
 

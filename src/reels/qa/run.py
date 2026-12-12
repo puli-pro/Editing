@@ -26,6 +26,41 @@ from reels.render.run import fonts_dir_for
 MAX_FIX_LOOPS = 2
 
 
+def story_findings(project, plan: dict, result, preset: dict, info: dict, render: Path, faces: dict, probes: dict) -> list[Finding]:
+    """Phase 19: story and motion QA from the files the plan already produced (qa/story.py)."""
+    from reels.qa import story as S
+
+    def load(name: str):
+        path = project.analysis / name
+        return project.read_json(path) if path.exists() else None
+
+    story, visuals, pros = load("story.json"), load("visuals.json"), load("prosody.json")
+    inserts = [{"id": i.id, "start": i.start, "end": i.end, "template": getattr(i, "template", None)} for i in result.inserts]
+    pacing = preset.get("pacing") or {}
+    found: list[Finding] = []
+    held: dict[str, list[str]] = {}
+    if visuals:
+        from reels.plan.visuals_apply import apply as apply_visuals
+
+        for eid, fields in apply_visuals(plan, visuals)[1].get("held") or []:
+            held[str(eid).split("-")[0]] = list(fields)
+    found += S.check_beat_coverage(story, info, visuals, held)
+    found += S.check_variety(inserts)
+    found += S.check_change_density(info, int(pacing.get("min_changes_per_10s", S.MIN_CHANGES_PER_WINDOW)))
+    found += S.check_hook_payoff(story)
+    found += S.check_pacing_arc(story, (pros or {}).get("median_wps"))
+    found += S.check_eye_jump(info)
+    found += S.check_speaker_steady(info)
+    found += S.check_cut_rhythm(info)
+    found += S.check_caption_impact(plan, len(pros["words"]) if pros else None)
+    found += S.check_persistent_title(visuals, story, inserts)
+    try:
+        found += S.check_skin_tone(S.measure_skin_pairs(render, info, faces, probes, project.raw))
+    except (OSError, KeyError, ValueError) as exc:           # frames unreadable: say so, never fail the whole QA run
+        found.append(Finding("skin tone", "warn", f"skin tone not measured ({exc})"))
+    return found
+
+
 def run_checks(slug: str, render: Path | None = None, drift: bool = True) -> dict:
     project = Project.open(slug)
     plan, result, platform, _ = load_and_validate(project)
@@ -62,6 +97,7 @@ def run_checks(slug: str, render: Path | None = None, drift: bool = True) -> dic
         findings += check_opening_frame(render)
         findings += check_overlay_clipping(info, project.root)
         findings += check_frames(render, info)
+        findings += story_findings(project, plan, result, preset, info, render, faces, probes)
         if info.get("captions_ass") and Path(info["captions_ass"]).exists():
             from reels.render.run import resolve_look
 

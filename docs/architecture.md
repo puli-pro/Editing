@@ -596,11 +596,33 @@ flowchart TD
 | Report | `reels sound <slug>` | The render calls the same functions, so the report is what is rendered |
 | Settings | preset `audio:` and `sfx.auto:`; plan `audio:` wins | `level_takes`, `room_tone`, `music_dip_db`, `beats`, `beat_out`, `emphasis` |
 
-## Target architecture: understand, intend, draw, check, learn (Phases 15-17 built, 18-20 planned)
+## Story and motion QA, draft cache (Phase 19, built)
 
-This is the shape `docs/plan.md` Revision 7 commits to. Built (Phases 15-17): prosody, the Story Graph, the Visual Plan,
-the compositor and hands, which are drawn in the diagrams above. Still planned (marked NEW below): the sparse vision pass,
-story and motion QA, the rubric and the notes ledger. Nothing in the approval gate, word-ID contract or one-pass render
+| Part | Where | Rule |
+|---|---|---|
+| Story checks | `qa/story.py`, called from `qa/run.story_findings` | Beat coverage (an idea that asks for a picture has one; a recorded gap only warns), variety, visual changes per 10 s, hook payoff (`open_loop_id` to `payoff_id`), pacing against `energy_target`, persistent title, caption impact |
+| Motion checks | `qa/story.py` | Eye-line jump between adjacent cuts (> 60 px), speaker steady inside a segment, cut rhythm (framing changes at 80% of cuts fails), skin-tone hue shift after the grade (frames from the render and the source) |
+| Frame review | `.claude/agents/frame-qa.md` | The mute test, and colour / eye-line jumps across the sheet |
+| Segment cache | `render/segment_cache.py`, `graph.segment_video_chain`, `graph.cacheable` | Draft only, opt-in: a cacheable segment's picture (with its float-PCM source audio) is rendered once into `renders/.segcache/` and read back by the one-pass graph; keyed by the filter text, the source's size and mtime, the cut window and the FFmpeg build. Layout segments stay live |
+
+```mermaid
+flowchart LR
+    plan["plan + story.json + visuals.json<br/>+ render.json"]:::data --> story["qa/story: coverage, variety,<br/>10 s density, hook payoff, pacing,<br/>title, caption impact"]:::code
+    plan --> motion["qa/story: eye jump, steady speaker,<br/>cut rhythm, skin tone"]:::code
+    story --> report["qa_report.json<br/>(fail / warn / pass)"]:::data
+    motion --> report
+    report --> review["frame-qa: mute test<br/>(Claude judges)"]:::claude
+    seg["cacheable segments"]:::code --> cache["renders/.segcache<br/>picture + float audio"]:::data --> graph["one-pass draft graph"]:::code
+    classDef code fill:#E8F0FE,stroke:#3367D6,color:#0B1F4D
+    classDef data fill:#F1F3F4,stroke:#80868B,color:#202124
+    classDef claude fill:#FFF3E0,stroke:#E8710A,color:#4A2300
+```
+
+## Target architecture: understand, intend, draw, check, learn (Phases 15-19 built, 20 planned)
+
+This is the shape `docs/plan.md` Revision 7 commits to. Built (Phases 15-19): prosody, the Story Graph, the Visual Plan,
+the compositor and hands, sound, story and motion QA, which are drawn in the diagrams above. Still planned (marked NEW below): the sparse vision pass,
+the rubric and the notes ledger. Nothing in the approval gate, word-ID contract or one-pass render
 changes. When a phase lands, move its boxes into the diagrams above in the same commit.
 
 ```mermaid

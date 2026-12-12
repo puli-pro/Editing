@@ -14,7 +14,7 @@ What the renderer reads: `captions.*` (words_per_card, size_scale, colour, strok
 `auto`, case, punctuation, animation, highlight, emphasis_style, fonts, position, suppress_during_inserts, display),
 `grade` (`auto` = measured correction and vignette), `punch_in.push_in`, `pacing.auto_tighten` and
 `cut_pauses_longer_than_ms`, `sfx` (kit, level, auto rules) and `audio.voice_polish`. Validation reads
-`pacing.allow_hold_up_to_s` and `punch_in.max_zoom_from_4k`. Other fields guide Claude's plan. Card and device
+`pacing.allow_hold_up_to_s` and `punch_in.max_zoom_from_4k`. QA reads `pacing.min_changes_per_10s` (default 2, visual changes in every 10 s) and `render.segment_cache` (draft segment cache, default off). Other fields guide Claude's plan. Card and device
 colours always come from the measured theme (`analysis/look.json`); `brand` tokens are fallbacks.
 
 Switching preset changes the look only. The cut rhythm comes from the plan, so a new preset usually needs a

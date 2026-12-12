@@ -59,8 +59,19 @@ def _contiguous(a, b) -> bool:
     return a.source == b.source and abs(b.start - a.end) < 0.02
 
 
-def plan(segments: list, words: list, story: dict | None, prosody: dict | None = None, max_hold: float = 8.0) -> dict:
-    """{"segments": [{id, zoom, transition, ramp_ms, kind, reason}], "energy": e, ...}"""
+def _longest_still(held_since: float, t: float, dur: float, edges: list[float]) -> float:
+    """Longest stretch with no picture change between the last framing change and the end of this segment, where a
+    graphic edge counts as a change."""
+    marks = [held_since] + [e for e in edges if held_since < e < t + dur] + [t + dur]
+    return max(b - a for a, b in zip(marks, marks[1:]))
+
+
+def plan(segments: list, words: list, story: dict | None, prosody: dict | None = None, max_hold: float = 8.0,
+         graphic_edges: list[float] | None = None) -> dict:
+    """{"segments": [{id, zoom, transition, ramp_ms, kind, reason}], "energy": e, ...}
+
+    `graphic_edges`: output times where a graphic comes or goes. The picture changes there, so the hold limit counts
+    from the latest of a framing change and a graphic edge: a reel full of graphics is not static between them."""
     by_id = {w.id: w for w in words}
     order = {w.id: i for i, w in enumerate(words)}
     pro = {w["id"]: w for w in (prosody or {}).get("words", [])} if prosody else None
@@ -68,6 +79,7 @@ def plan(segments: list, words: list, story: dict | None, prosody: dict | None =
     e_all = energy(all_words, pro)
     punch = round(_lerp(PUNCH[0], PUNCH[1], e_all), 2)
     dwell = _lerp(DWELL_S[0], DWELL_S[1], e_all)
+    edges = sorted(graphic_edges or [])
     out, zoom, last_change_t, held_since, t = [], 1.0, -99.0, 0.0, 0.0
     prev_node = None
     for k, s in enumerate(segments):
@@ -95,9 +107,9 @@ def plan(segments: list, words: list, story: dict | None, prosody: dict | None =
                     why = f"{'a new idea' if shift else 'a jump cut'}, but the last framing change was {t - last_change_t:.1f} s ago (dwell {dwell:.1f} s): it holds"
         # The preset's hold limit wins over the dwell: one framing for too long reads as static, so the cut that would
         # break it moves the frame even inside an idea.
-        if k > 0 and abs(new_zoom - zoom) <= 0.001 and (t - held_since) + s.duration > max_hold - 0.2:
+        if k > 0 and abs(new_zoom - zoom) <= 0.001 and _longest_still(held_since, t, s.duration, edges) > max_hold - 0.2:
             new_zoom = punch if zoom <= 1.001 else 1.0
-            kind, why = "rest", f"the framing has held {t - held_since:.1f} s (preset limit {max_hold:g} s): this cut moves it to {new_zoom:g}"
+            kind, why = "rest", f"nothing on screen has changed for {_longest_still(held_since, t, s.duration, edges):.1f} s (preset limit {max_hold:g} s): this cut moves the framing to {new_zoom:g}"
         changed = abs(new_zoom - zoom) > 0.001
         if changed:
             last_change_t = held_since = t

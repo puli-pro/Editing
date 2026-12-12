@@ -8,6 +8,7 @@ cannot answer stays '?' and is asked once. Pure functions over (word id, shown w
 from __future__ import annotations
 
 import copy
+import re
 
 STOP = {"the", "a", "an", "and", "or", "to", "of", "in", "on", "at", "for", "with", "is", "are", "it", "this", "that", "you", "your",
         "then", "now", "just", "can", "will", "మీ", "ఈ", "ఆ", "అని", "చేసి", "గా"}
@@ -30,6 +31,19 @@ def _after(toks: list, wid: str, n: int, stop_at: str | None = None) -> list[str
         if len(out) >= n:
             break
     return out
+
+
+def _before_noun(toks: list, wid: str, taken: set[str], reach: int = 4) -> str:
+    """The nearest Latin-letter noun within `reach` words before `wid` that is not filler, not an instruction and
+    not already a row. Latin only: Telugu-script words are the language around the noun, not a label to draw."""
+    prior = [(i, t) for i, t, _ in toks]
+    k = next((n for n, (i, _) in enumerate(prior) if i == wid), None)
+    if k is None:
+        return ""
+    for _, word in reversed(prior[max(0, k - reach):k]):
+        if re.fullmatch(r"[a-z][a-z'-]{2,}", word) and word not in STOP and word not in taken:
+            return word.capitalize()
+    return ""
 
 
 def _cap(words: list[str]) -> str:
@@ -78,6 +92,14 @@ def complete(prim: str, data: dict, toks: list) -> tuple[dict, list[str], list[s
                 if words and not _is_verb(words[-1]):       # a settings row is a thing, not an instruction: "Simple" yes, "చేసుకోండి" no
                     tap["row"] = _cap(words)
                     notes.append(f"tap row '{tap['row']}' from the word at {tap['at']}")
+                    continue
+                # Nothing to tap after the cue ("... details ఇక్కడ enter చేయండి"): the thing entered is the spoken noun
+                # just before it, unless it is already a row of its own.
+                named = {r.lower() for r in rows if r != "?"} | {str(x.get("row", "")).lower() for x in taps}
+                before = _before_noun(toks, tap["at"], named)
+                if before:
+                    tap["row"] = before
+                    notes.append(f"tap row '{before}' from the noun spoken just before {tap['at']}")
         data["rows"] = list(dict.fromkeys([t["row"] for t in taps if t.get("row") and t["row"] != "?"] + [r for r in rows if r != "?"]))
     elif prim == "definition_card":
         at = data.get("at")
