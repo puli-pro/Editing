@@ -50,6 +50,14 @@
 | `segments[].transition` | `ease` (default: a zoom change on continuous speech glides), `cut` (snap) or `flash` (a 3-frame flash of the theme's deep colour into this segment: use it into a new chapter, never on continuous speech mid-idea) |
 | `inserts[].pip` | cards only: keep the speaker in a ringed circle (shrinks in, grows back); cards may run up to 4 s |
 | `word_overrides` | `{word_id: {"text": ..., "was": ...}}` or a plain string: caption spelling fixes. `"text": ""` hides the word (e.g. two misheard words become one: "background" + ""). Never edit words.json |
+| `segments[].ramp_ms` | optional 150-1500: length of the zoom glide into this segment. `reels pacing --apply` writes it with `"pacing": "auto"`; `"pacing": "manual"` keeps your values |
+| `framing` | optional `{"grid": "eyes", "eye_line": 0.25-0.45 (default 0.355), "follow": true}`: every crop puts the detected eyes on the eye-line and follows them inside a segment (`follow: false` holds still); needs eye points (`reels eyes <slug>`); a segment's `center` beats it |
+| `segments[].layout` | optional `{"mode": "full_bleed" \| "lower_stage" \| "split_50_50" \| "blur_chapter" \| "cutout_foreground", "speaker": {"scale", "x", "y"}, "background": "wall" \| "blur" \| "#RRGGBB", "ease": false, "engine": "rvm" \| "mediapipe", "silhouette_s": seconds}` (`engine` and `silhouette_s` apply to `cutout_foreground` only; default speaker scale 0.56 for `lower_stage`, 0.36 for `blur_chapter`). `reels layouts --apply` proposes them; your layouts are never replaced. Absent = full-bleed as before |
+| `inserts[].mode: "stage"` | an opaque library clip in the free stage of a `lower_stage` / `cutout_foreground` segment; `slot`: `full` (default), `left`, `right`, `top`, `bottom` (before/after: the raw clip small beside the result). Written by `reels visuals --apply` |
+| `inserts[].place` | `"auto"`: the render places the graphic off faces, hands and torso, on the lead-room side, clear of captions (every `source: auto` insert); otherwise your `x`/`y` stand |
+| `inserts[].video_in_ms` / `video_out_ms` | optional 0-300: picture-side J/L-cut offsets for any insert |
+| `inserts[].voiceover` + `voiceover.allow` | a `card` with `voiceover: true` (the speaker leaves the screen, at most 13 s) needs plan `"voiceover": {"allow": true}`: the creator's OK |
+| `captions.routing` | `false` stops captions moving to a free strip when a face or gesturing hand sits in the caption band (default on) |
 
 Validation errors: unknown word ID, words from two takes in one segment, reversed range, zoom out of range,
 missing reason, total longer than the platform maximum. Warnings: outside the 15-60 s target, overlapping segments,

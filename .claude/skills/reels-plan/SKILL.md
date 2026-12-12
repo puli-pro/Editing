@@ -67,6 +67,14 @@ from this footage: theme from `reels look`, techniques from `reels techniques se
    ([references/creative-pass.md](references/creative-pass.md) 4b-4d). A payoff the hook promised may earn a moment
    with no cue word: add it with a reason (`techniques check` will name it as your judgment). UI demos show only the
    labels the speaker names plus neutral filler ("Other"); never imitate a real app's screens.
+9b. **Composition, only after the inserts exist.** `uv run reels eyes <slug>` (older projects: adds eye points),
+    `uv run reels hands <slug>` (CPU, cached; needs `reels setup --hands` once and the creator's OK to download),
+    then `uv run reels pacing <slug>` (glide length and where the framing moves, from the clip's own energy) and
+    `uv run reels layouts <slug>` (a large graphic makes the speaker step into a window; the graphic is fitted to the
+    stage). Read what they propose, then `--apply` what you agree with (both change the plan: re-approval). Set
+    `framing: {"grid": "eyes"}` so every crop puts the eyes on the eye-line and follows them. Give automatic graphics
+    `place: auto`. Nothing is placed from a fixed position: faces, eyes and hands decide, and the render warns when
+    no free space exists (read it, do not hide it).
 10. **Write two files**:
     - `edit_plan.json`, exactly as in [references/edit-plan-schema.md](references/edit-plan-schema.md) (inserts carry
       `template` + `data` with word IDs in `at`).
