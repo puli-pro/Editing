@@ -51,6 +51,7 @@ class Resolved:
     transition: str = "ease"     # into this segment: "ease" (zoom glides), "cut" (snap) or "flash" (theme colour: a chapter change)
     ramp_ms: int = 0             # length of the zoom glide INTO this segment (pacing); 0 = the default 10 frames
     layout: dict | None = None   # compositor layout (render/layout.py): {"mode": "lower_stage", "speaker": {scale, x, y}}; None = full_bleed
+    grid: str = ""               # plan `framing.grid: "eyes"`: eye-line lock and eye pivot (9:16 grid); "" = the face-centre framing
 
     @property
     def duration(self) -> float:
@@ -327,6 +328,12 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
                                    seg.get("transition", "cut" if seg.get("_tight") else "ease"),
                                    int(ramp or 0), seg.get("layout") if isinstance(seg.get("layout"), dict) else None))
 
+    framing = plan.get("framing") or {}
+    if not isinstance(framing, dict) or framing.get("grid") not in (None, "eyes"):
+        v.errors.append('framing.grid must be "eyes" (eye-line lock at ~35% of the height, punch-ins pivot on the eyes) or left out')
+    else:
+        for s in v.segments:
+            s.grid = framing.get("grid") or ""
     join_contiguous(v.segments, order)
     if max_hold and v.segments:
         first = by_id[v.segments[0].word_ids[0]]

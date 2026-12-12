@@ -14,6 +14,7 @@ from reels.plan.schema import FPS, Resolved
 OUT_W, OUT_H = 1080, 1920
 FADE_S = 0.03
 FACE_TARGET_Y = 0.40      # punch-ins put the face centre 40% down the frame
+EYE_LINE = 0.355          # the 9:16 grid (plan framing.grid "eyes"): the eyes sit 35.5% down, the middle of the 33-38% band
 
 
 from reels.render.layout import chains as layout_chains, resolve as resolve_layout, EASE_MS
@@ -44,8 +45,9 @@ def _even(v: float) -> int:
     return max(2, int(v) // 2 * 2)
 
 
-def crop_for(src_w: int, src_h: int, zoom: float, center: dict | None) -> Crop:
-    """Largest 9:16 window that fits the source, shrunk by zoom, placed around `center`."""
+def crop_for(src_w: int, src_h: int, zoom: float, center: dict | None, eye: dict | None = None) -> Crop:
+    """Largest 9:16 window that fits the source, shrunk by zoom, placed around `center`. With `eye` (the grid) the window
+    is placed so the eyes land on the eye-line, centred across, at every zoom: a punch-in pivots on the eyes."""
     if src_w / src_h >= OUT_W / OUT_H:
         base_h, base_w = src_h, src_h * OUT_W / OUT_H
     else:
@@ -55,6 +57,9 @@ def crop_for(src_w: int, src_h: int, zoom: float, center: dict | None) -> Crop:
     cy = (center or {}).get("y", (center or {}).get("cy", FACE_TARGET_Y))
     x = cx * src_w - w / 2
     y = cy * src_h - h * FACE_TARGET_Y
+    if eye:
+        x = eye["x"] * src_w - w / 2
+        y = eye["y"] * src_h - h * EYE_LINE
     x = min(max(x, 0), src_w - w)
     y = min(max(y, 0), src_h - h)
     return Crop(w, h, _even(x) if x >= 2 else 0, _even(y) if y >= 2 else 0)
@@ -106,8 +111,8 @@ def insert_chains(inserts: list, first_input: int, base: str = "vcat",
         if getattr(ins, "mode", "overlay") == "stage":
             x, y, w, h = ins.stage_box                       # opaque clip, cover-cropped to the free stage
             chains.append(f"[{first_input + k}:v]scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,"
-                          f"crop={w}:{h},format=yuv420p,setpts=PTS-STARTPTS+{ins.start:.4f}/TB[ins{k}]")
-            chains.append(f"[{label}][ins{k}]overlay=x={x}:y={y}:eof_action=pass:"
+                          f"crop={w}:{h},{stage_corners(w, h)},setpts=PTS-STARTPTS+{ins.start:.4f}/TB[ins{k}]")
+            chains.append(f"[{label}][ins{k}]overlay=x={x}:y={y}:eof_action=pass:format=auto:"
                           f"enable='between(t,{ins.start:.4f},{ins.end:.4f})'[{out}]")
             label = out
             continue
@@ -121,7 +126,16 @@ def insert_chains(inserts: list, first_input: int, base: str = "vcat",
     return chains, label
 
 
-def push_chain(push: float, frames: int) -> str:
+STAGE_RADIUS = 32
+
+
+def stage_corners(w: int, h: int, r: int = STAGE_RADIUS) -> str:
+    """Rounded corners for a stage clip, as an alpha channel (anti-aliased over one pixel), matching the speaker window."""
+    inside = f"pow(max(abs(X-{w / 2})-{w / 2 - r},0),2)+pow(max(abs(Y-{h / 2})-{h / 2 - r},0),2)"
+    return f"format=yuva420p,geq=lum='lum(X,Y)':cb='cb(X,Y)':cr='cr(X,Y)':a='clip(255*({r}+0.5-sqrt({inside}))+128,0,255)'"
+
+
+def push_chain(push: float, frames: int, pivot: float = FACE_TARGET_Y) -> str:
     """Slow push-in from 1.0 to `push` over the segment, anchored where faces sit (40% down).
 
     zoompan positions in whole pixels, which makes a slow zoom shimmer; working on a 2x canvas halves
@@ -131,7 +145,7 @@ def push_chain(push: float, frames: int) -> str:
     return (f",scale={OUT_W * 2}:{OUT_H * 2}:flags=bicubic,"
             # Ease in and out (half cosine): a linear 5% drift read as nothing on a phone (Phase 5 review).
             f"zoompan=z='1+{push - 1:.4f}*(1-cos(PI*on/{n}))/2':d=1:x='iw/2-(iw/zoom/2)':"
-            f"y='ih*{FACE_TARGET_Y}-(ih/zoom*{FACE_TARGET_Y})':s={OUT_W}x{OUT_H}:fps={FPS}")
+            f"y='ih*{pivot}-(ih/zoom*{pivot})':s={OUT_W}x{OUT_H}:fps={FPS}")
 
 
 def voice_chain(noisy: bool = False) -> str:
@@ -211,11 +225,11 @@ def motion_expr(keys: list[tuple[int, float]], frames: int) -> str:
     return expr
 
 
-def motion_chain(z_expr: str) -> str:
+def motion_chain(z_expr: str, pivot: float = FACE_TARGET_Y) -> str:
     """Keyframed zoom on a 2x canvas (zoompan steps in whole pixels; 2x halves each step), faces held 40% down."""
     return (f",scale={OUT_W * 2}:{OUT_H * 2}:flags=bicubic,"
             f"zoompan=z='{z_expr}':d=1:x='iw/2-(iw/zoom/2)':"
-            f"y='ih*{FACE_TARGET_Y}-(ih/zoom*{FACE_TARGET_Y})':s={OUT_W}x{OUT_H}:fps={FPS}")
+            f"y='ih*{pivot}-(ih/zoom*{pivot})':s={OUT_W}x{OUT_H}:fps={FPS}")
 
 
 FLASH_S = 0.1                    # each side of a chapter flash: 3 frames into the theme colour, 3 frames out
@@ -245,10 +259,11 @@ def filtergraph(segments: list[Resolved], crops: list[Crop], ass_name: str | Non
         d = s.duration
         push = (pushes or [1.0] * len(segments))[k]
         m = (motions or [None] * len(segments))[k]
+        pivot = EYE_LINE if getattr(s, "grid", "") == "eyes" else FACE_TARGET_Y
         if m:
-            motion = motion_chain(m)               # keyframed: zoom ramp from the previous framing, push, beats
+            motion = motion_chain(m, pivot)        # keyframed: zoom ramp from the previous framing, push, beats
         else:
-            motion = push_chain(push, s.frames or round(d * FPS)) if push and push > 1.0 else ""
+            motion = push_chain(push, s.frames or round(d * FPS), pivot) if push and push > 1.0 else ""
         # Fades only where the audio really jumps; a picture-only cut keeps the speech untouched (the demo's
         # 15 contiguous cuts each dipped the voice for 60 ms: "separate clips glued together").
         fade_in = k == 0 or not contiguous(segments[k - 1], s)

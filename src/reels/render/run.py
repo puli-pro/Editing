@@ -24,7 +24,7 @@ from reels.plan.qa_patch import apply_to_plan, load_patch, patch_sha256
 from reels.project import Project, ProjectError
 from reels.plan.schema import caption_mode, overrides_map
 from reels.plan.inserts import box, painted_rect
-from reels.render.captions_ass import build_ass
+from reels.render.captions_ass import build_ass, caption_zone
 from reels.render.graph import OUT_H, audio_only_graph, crop_for, encoder_args, filtergraph, segment_inputs
 
 
@@ -80,7 +80,14 @@ def framing_for(segments, probes, faces, zooms: list | None = None) -> tuple[lis
         else:
             center, how = speaker_center(faces.get(s.source) or {}, s.start, s.end)
         how_list.append(how)
-        crops.append(crop_for(p["width"], p["height"], (zooms or {}).get(k, s.zoom) if zooms else s.zoom, center))
+        eye = None
+        if getattr(s, "grid", "") == "eyes":                  # the 9:16 grid: eye-line lock, punch-ins pivot on the eyes
+            from reels.ingest.faces import eye_for
+
+            eye = eye_for(faces.get(s.source) or {}, s.start, s.end, center)
+            if eye:
+                how_list[-1] = f"{how}, eye-line"
+        crops.append(crop_for(p["width"], p["height"], (zooms or {}).get(k, s.zoom) if zooms else s.zoom, center, eye))
     return crops, how_list
 
 
@@ -300,6 +307,22 @@ def resolve_look(project, preset: dict) -> dict:
     return out
 
 
+def faces_in_frame(project, result, preset: dict) -> list:
+    """Every sampled face as it lands in the OUTPUT frame (crop, zoom ramps, layout), or [] without face data."""
+    from reels.qa.checks import faces_in_output
+
+    if not (project.analysis / "faces.json").exists() or not (project.analysis / "probe.json").exists():
+        return []
+    probes = project.read_json(project.analysis / "probe.json")
+    faces = project.read_json(project.analysis / "faces.json")
+    default_push = float((preset.get("punch_in") or {}).get("push_in") or 1.0)
+    zooms, _ = plan_motion(result.segments, default_push, _moment_factors(result, result.segments))
+    crops, _ = framing_for(result.segments, probes, faces, zooms)
+    info = {"segments": [{"source": s.source, "start": s.start, "end": s.end, "crop": c.__dict__, "layout": getattr(s, "layout", None)}
+                         for s, c in zip(result.segments, crops)]}
+    return faces_in_output(info, faces, probes)
+
+
 def caption_text_for(project, plan: dict, result, preset: dict, platform: dict, patch: dict) -> str | None:
     """The .ass captions exactly as the render burns them (shared with `reels golden`), or None if captions are off."""
     caps = plan.get("captions") or {}
@@ -314,6 +337,11 @@ def caption_text_for(project, plan: dict, result, preset: dict, platform: dict, 
     if style:
         preset = {**preset, "captions": {**(preset.get("captions") or {}), **style}}
     mode = caption_mode(plan, project.brief().get("speech_language"), project.brief().get("caption_mode"))
+    routed = []
+    if caps.get("routing", True):                    # Phase 17: move captions off faces (plan `captions.routing: false` to stop)
+        from reels.plan.caption_routing import routes as caption_routes
+
+        routed = caption_routes(faces_in_frame(project, result, preset), caption_zone(platform), int(patch.get("caption_y_px", 0)))
     return build_ass(result.segments, load_words(project), overrides_map(plan), preset, platform, mode=mode,
                      y_offset=int(patch.get("caption_y_px", 0)), glossary=_glossary(project),
                      backing=bool(patch.get("caption_backing")) or look_halo,
@@ -321,7 +349,8 @@ def caption_text_for(project, plan: dict, result, preset: dict, platform: dict, 
                      emphasis=set(caps.get("emphasis") or []) or None,
                      styles=_moment_styles(result, project, platform, preset),
                      display=caption_display(caps, preset),
-                     docks=[(i.start, i.end, i.dock_y) for i in result.inserts if getattr(i, "dock_y", 0)])
+                     docks=[(i.start, i.end, i.dock_y) for i in result.inserts if getattr(i, "dock_y", 0)],
+                     routes=routed)
 
 
 def _glossary(project) -> tuple[str, ...]:
@@ -364,14 +393,21 @@ def _refuse_inserts_on_faces(inserts, segments, crops, faces, probes, platform) 
     info = {"segments": [{"source": s.source, "start": s.start, "end": s.end, "crop": c.__dict__, "layout": getattr(s, "layout", None)}
                          for s, c in zip(segments, crops)]}
     faces_out = faces_in_output(info, faces, probes)
-    hits = face_hits(inserts, faces_out)
-    if not hits:
-        return
-    from reels.render.captions_ass import caption_zone
-
     cz = caption_zone(platform)
     zone = {**(platform.get("safe_zone") or {"x": [65, 1015], "y": [270, 1250]}),
             "band_top": cz["band_top"], "band_bottom": cz["y"][1]}
+    notes = []
+    from reels.plan.placement import place as compositor_place
+
+    for ins in inserts:                                  # Phase 17: the compositor places `place: auto` overlays
+        if ins.place == "auto" and ins.mode == "overlay":
+            spot = compositor_place(ins, faces_out, zone)
+            if spot:
+                notes.append(f"placed {ins.id}: x {spot[0]}, y {spot[1]}, scale {spot[2]} ({spot[3]})")
+                ins.x, ins.y, ins.scale = spot[0], spot[1], spot[2]
+    hits = face_hits(inserts, faces_out)
+    if not hits:
+        return notes
     lines, fixes = [], {}
     for iid, t in hits:
         ins = next(i for i in inserts if i.id == iid)
@@ -442,7 +478,8 @@ def run_render(slug: str, final: bool, log=print) -> Path:
             f"look slightly soft. Film in 4K for sharp punch-ins.")
 
     if result.inserts:
-        _refuse_inserts_on_faces(result.inserts, segments, crops, faces, probes, platform)
+        for note in _refuse_inserts_on_faces(result.inserts, segments, crops, faces, probes, platform) or []:
+            log(note)
 
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     out_dir = project.renders / ("final" if final else "draft")

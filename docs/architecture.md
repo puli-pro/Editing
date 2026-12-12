@@ -80,6 +80,7 @@ flowchart TD
     ingest --> prosody --> story --> beats
     story --> visuals
     story --> pacing
+    pacing -. "graphics over the speaker" .-> layouts["reels layouts<br/>speaker window, stage slots, silhouette"]:::code
     prosody --> pacing
     pacing -- "--apply: zoom · transition · ramp_ms" --> write
     plan_fixed["plan's punch-ins · caption pops · kinetic titles"]:::file --> visuals

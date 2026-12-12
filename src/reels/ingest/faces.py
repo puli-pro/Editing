@@ -186,6 +186,23 @@ def eye_point(face_info: dict, start: float, end: float) -> dict | None:
     return {"x": statistics.median(p["x"] for p in pts), "y": statistics.median(p["y"] for p in pts)}
 
 
+def eye_for(face_info: dict, start: float, end: float, center: dict | None) -> dict | None:
+    """Median eye-line of the face the crop is aimed at (the one nearest `center`) over [start, end], else None."""
+    pts = []
+    for s in face_info.get("samples", []):
+        if not start <= s["t"] <= end:
+            continue
+        fs = [f for f in _faces_of(s) if f.get("eye")]
+        if not fs:
+            continue
+        f = min(fs, key=lambda f: abs(f["cx"] - (center or {}).get("cx", (center or {}).get("x", f["cx"]))))
+        if center is None or abs(f["cx"] - center.get("cx", center.get("x", f["cx"]))) < TRACK_GAP:
+            pts.append(f["eye"])
+    if not pts:
+        return None
+    return {"x": statistics.median(p["x"] for p in pts), "y": statistics.median(p["y"] for p in pts)}
+
+
 def _faces_of(sample: dict) -> list[dict]:
     """Samples from before the landmarker switch hold one face at the top level."""
     return sample.get("faces") or ([{k: sample[k] for k in ("cx", "cy", "w", "h")} | {"jaw": None}]

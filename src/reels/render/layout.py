@@ -27,6 +27,8 @@ W, H = 1080, 1920
 MODES = ("full_bleed", "lower_stage", "split_50_50", "blur_chapter", "cutout_foreground")
 ENGINES = ("rvm", "mediapipe")
 EASE_MS = 400
+SILHOUETTE_BG = "#E9E4DA"        # a light paper tone: the dark shape reads against it
+REVEAL_S = 0.5                   # the colour comes back over this long
 MIN_SCALE, MAX_SCALE = 0.25, 1.0
 
 
@@ -39,6 +41,7 @@ class Layout:
     background: str = "blur"                              # blur | wall | #RRGGBB
     engine: str = "rvm"                                   # cutout_foreground: matte engine
     ease: bool = True
+    silhouette_s: float = 0.0        # cutout_foreground: the speaker is a flat dark shape for this long, then reveals
 
     @property
     def identity(self) -> bool:
@@ -111,8 +114,9 @@ def resolve(spec: dict | None) -> Layout:
         raise ValueError(f"layout mode {mode!r} is not one of {', '.join(MODES)}")
     x = min(max(x, 0), W - ww)
     y = min(max(y, 0), H - wh)
-    bg = str(spec.get("background") or ("wall" if mode == "cutout_foreground" else "blur"))
-    return Layout(mode, src, (x, y, ww, wh), radius, bg, str(spec.get("engine", "rvm")), spec.get("ease", True) is not False)
+    sil = float(spec.get("silhouette_s") or 0.0) if mode == "cutout_foreground" else 0.0
+    bg = str(spec.get("background") or (SILHOUETTE_BG if sil else "wall" if mode == "cutout_foreground" else "blur"))
+    return Layout(mode, src, (x, y, ww, wh), radius, bg, str(spec.get("engine", "rvm")), spec.get("ease", True) is not False, sil)
 
 
 def to_output(layout: Layout, box: tuple[float, float, float, float]) -> tuple[float, float, float, float] | None:
@@ -142,11 +146,20 @@ def _bg(k: int, layout: Layout, d: float) -> list[str]:
     if layout.background == "wall":
         # the wall beside the speaker: a side strip averaged to a few pixels and spread into a soft gradient, so the
         # clean background is the footage's own colour with no ghost of the person in it
-        return [f"[lbg{k}]crop=90:{H}:0:0,scale=6:12:flags=area,scale={W}:{H}:flags=bicubic,gblur=sigma=30,"
+        return [f"[lbg{k}]crop=90:{int(H * 0.52)}:0:0,scale=6:12:flags=area,scale={W}:{H}:flags=bicubic,gblur=sigma=30,"
                 f"eq=brightness=-0.05[lbgb{k}]"]
     # the background is the footage itself, small, blurred and dimmed: its colour is the video's colour
     return [f"[lbg{k}]scale=216:384:flags=bilinear,gblur=sigma=5,scale={W}:{H}:flags=bilinear,"
             f"eq=brightness=-0.2:saturation=0.75[lbgb{k}]"]
+
+
+def _reveal(layout: Layout) -> str:
+    """Silhouette opener: the speaker is a dark, colourless shape until `silhouette_s`, then the picture fades back in."""
+    if layout.silhouette_s <= 0:
+        return ""
+    s = layout.silhouette_s
+    k = f"min(max((t-{s:.3f})/{REVEAL_S},0),1)"
+    return (f",eq=brightness='-0.93*(1-{k})':contrast='0.6+0.4*{k}':saturation='{k}':eval=frame")
 
 
 def _ease(var: str, secs: float) -> str:
@@ -183,7 +196,7 @@ def chains(k: int, layout: Layout, d: float, src_label: str, out_label: str,
         settled = f"lw{k}0"
     else:
         win = f"[lw{k}0]crop={sw}:{sh}:{sx}:{sy},scale={dw}:{dh}:flags=lanczos,format=yuva420p" if not layout.matte else \
-              f"[lw{k}0]format=yuva420p,scale={dw}:{dh}:flags=lanczos"
+              f"[lw{k}0]format=yuva420p,scale={dw}:{dh}:flags=lanczos" + _reveal(layout)
         if layout.matte:
             out += [f"{win}[lws{k}]", _matte(k, matte_idx, d, f"lmr{k}"), f"[lmr{k}]scale={dw}:{dh}[lm{k}]", f"[lws{k}][lm{k}]alphamerge[lwm{k}]"]
             settled = f"lwm{k}"
@@ -237,6 +250,9 @@ def check(spec: dict | None) -> list[str]:
     bgc = spec.get("background")
     if bgc is not None and not (bgc in ("blur", "wall") or (isinstance(bgc, str) and len(bgc) == 7 and bgc[0] == "#")):
         errs.append("layout.background must be blur, wall or a colour like #101820")
+    if spec.get("silhouette_s") is not None and (mode != "cutout_foreground" or not isinstance(spec["silhouette_s"], (int, float))
+                                                 or not 0 < spec["silhouette_s"] <= 3):
+        errs.append("layout.silhouette_s (0-3 seconds) belongs to cutout_foreground")
     sp = spec.get("speaker")
     if sp is not None:
         if not isinstance(sp, dict):

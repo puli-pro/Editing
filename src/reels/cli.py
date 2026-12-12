@@ -14,7 +14,7 @@ from reels import __version__
 
 EXIT_NOT_BUILT = 2
 BUILT = {"ingest", "plan validate", "approve", "render", "qa", "sheet", "insert", "cutout",
-         "prosody", "story", "eyes", "visuals", "pacing", "assets", "refs analyze", "refs sheet", "refs aggregate", "refs promote", "refs extract", "refs atomize"}
+         "prosody", "story", "eyes", "visuals", "pacing", "layouts", "assets", "refs analyze", "refs sheet", "refs aggregate", "refs promote", "refs extract", "refs atomize"}
 
 # command name -> (phase that builds it, one-line help)
 PLANNED: dict[str, tuple[int, str]] = {
@@ -153,6 +153,9 @@ def _build_parser() -> argparse.ArgumentParser:
     pc = sub.add_parser("pacing", help="Transition and zoom pacing from the clip's own energy: glide length, where the framing changes, cut rhythm")
     pc.add_argument("slug")
     pc.add_argument("--apply", action="store_true", help="Write zoom, transition and ramp_ms into edit_plan.json (segments marked pacing: manual are kept; the plan needs re-approval)")
+    lp = sub.add_parser("layouts", help="Planner-chosen layouts: where a large graphic makes the speaker step into a window, and the graphic fitted to the stage")
+    lp.add_argument("slug")
+    lp.add_argument("--apply", action="store_true", help="Write the layouts (source: auto) and fitted graphic slots into edit_plan.json (a creator's layout is kept; the plan needs re-approval)")
     asx = sub.add_parser("assets", help="List the B-roll, screen recordings and product shots a video can use")
     asx.add_argument("slug")
     asx.add_argument("--check", action="store_true", help="Exit 1 when an asset has problems")
@@ -629,6 +632,41 @@ def _pacing(args: argparse.Namespace) -> int:
         project.plan_path.write_text(_json.dumps(new_plan, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"\nApplied to edit_plan.json: {len(rep['set'])} segment(s) set (pacing: auto); manual kept: {rep['kept_manual'] or 'none'}. "
               "The plan changed, so it needs your approval again (`reels approve`).")
+    return 0
+
+
+def _layouts(args: argparse.Namespace) -> int:
+    import json as _json
+
+    from reels.plan import layouts as lo
+    from reels.plan import story as st
+    from reels.plan.load import load_and_validate, load_words
+    from reels.project import Project, ProjectError
+
+    try:
+        project = Project.open(args.slug)
+        _, result, _, _ = load_and_validate(project)
+        words = load_words(project)
+    except ProjectError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    has_matte = (root / "models" / "rvm").exists() and any((root / "models" / "rvm").iterdir())
+    prop = lo.plan(result.segments, result.inserts, st.load(project), words, has_matte=has_matte)
+    print(f"Layouts for {args.slug}: {len(prop['segments'])} segment(s) need the speaker to step aside "
+          f"(matte model: {'yes' if has_matte else 'no, so no cutout'})")
+    for p in prop["segments"]:
+        print(f"- {p['id']}: {p['layout']['mode']}; {p['reason']}")
+    for h in prop["held"]:
+        print(f"held: {h}")
+    if args.apply and prop["segments"]:
+        plan = _json.loads(project.plan_path.read_text(encoding="utf-8"))
+        new_plan, rep = lo.apply(plan, prop)
+        project.plan_path.write_text(_json.dumps(new_plan, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"\nApplied: layouts on {rep['set']}, graphics fitted to the stage {rep['slots']}; creator layouts kept: "
+              f"{rep['kept_creator'] or 'none'}. The plan changed, so it needs your approval again (`reels approve`).")
     return 0
 
 
@@ -1343,6 +1381,8 @@ def main(argv: list[str] | None = None) -> int:
         return _visuals(args)
     if args.command == "pacing":
         return _pacing(args)
+    if args.command == "layouts":
+        return _layouts(args)
     if args.command == "assets":
         return _assets(args)
     if args.command == "prosody":

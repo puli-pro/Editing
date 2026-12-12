@@ -40,7 +40,7 @@ def _entry(slug_id: str, template: str, data: dict, from_word: str, to_word: str
     if card:
         e.update(mode="card", captions="dock")
     else:
-        e.update(x=0.5, y=ZONE_Y.get(meta.get("zone", "chest"), 0.6), scale=float(meta.get("scale", 0.8)))
+        e.update(x=0.5, y=ZONE_Y.get(meta.get("zone", "chest"), 0.6), scale=float(meta.get("scale", 0.8)), place="auto")
     return e
 
 

@@ -62,6 +62,9 @@ class Insert:
     dock_y: int = 0
     # stage: an opaque clip (library B-roll, screen recording) fills the layout's free stage rectangle (x, y, w, h).
     stage_box: tuple = ()
+    # overlay: "auto" = the compositor picks x, y and size at render time (plan/placement.py); x/y are only hints.
+    place: str = ""
+    voiceover: bool = False       # a card with no speaker window, only with the creator's OK (plan voiceover.allow)
 
 
 DOCK_Y_DEFAULT = 430          # docked captions: top of the safe zone plus room for a breadcrumb above
@@ -124,6 +127,13 @@ def resolve(plan: dict, segments: list[Resolved], words: list[Word], total: floa
         if end <= start:
             errors.append(f"{label}: to_word plays before from_word")
             continue
+        # J/L-cuts: the picture arrives before its words (video_in_ms) or stays after them (video_out_ms)
+        lead_ms, tail_ms = ins.get("video_in_ms", 0), ins.get("video_out_ms", 0)
+        if not all(isinstance(v, (int, float)) and LEAD_RANGE_MS[0] <= v <= LEAD_RANGE_MS[1] for v in (lead_ms, tail_ms)):
+            errors.append(f"{label}: video_in_ms and video_out_ms must be {LEAD_RANGE_MS[0]}-{LEAD_RANGE_MS[1]} ms")
+            continue
+        words_start, words_end = start, end
+        start, end = max(start - lead_ms / 1000, 0.0), min(end + tail_ms / 1000, total)
         mode = ins.get("mode", "overlay")
         if mode not in ("overlay", "card", "behind", "stage"):
             errors.append(f"{label}: mode must be overlay, card, behind or stage")
@@ -132,20 +142,23 @@ def resolve(plan: dict, segments: list[Resolved], words: list[Word], total: floa
             # A clip in the free space a layout leaves: the speaker keeps a window beside it (Phase 17). One shot only.
             from reels.render.layout import resolve as resolve_layout
 
-            s0, s1 = start, min(end, total)
+            s0, s1 = words_start, min(words_end, total)
             idx, t = -1, 0.0
             for k, sg in enumerate(segments):
                 if t - 1e-6 <= s0 and s1 <= t + sg.duration + 1e-6:
                     idx = k
+                    s0, s1 = max(start, t), min(end, t + sg.duration)      # a J/L offset never leaves the shot
                 t += sg.duration
             lay = resolve_layout(segments[idx].layout) if idx >= 0 else None
             if idx < 0:
                 errors.append(f"{label}: a stage clip must stay inside one shot (its words cross a cut)")
             elif lay.stage[2] * lay.stage[3] <= 0:
                 errors.append(f"{label}: this shot has no stage: give its segment a `layout` (lower_stage, split_50_50 or blur_chapter)")
+            elif ins.get("slot", "full") not in STAGE_SLOTS:
+                errors.append(f"{label}: slot must be one of {', '.join(STAGE_SLOTS)} (two clips side by side make a before/after canvas)")
             else:
                 inserts.append(Insert(iid, f, round(s0, 3), round(s1, 3), 0.5, 0.5, 1.0, ins.get("reason", ""),
-                                      mode="stage", segment=idx, stage_box=lay.stage))
+                                      mode="stage", segment=idx, stage_box=stage_slot(lay.stage, ins.get("slot", "full"))))
             continue
         if mode == "behind":
             # Text behind the speaker's head: a person matte puts them in front of it. Frame-aligned so matte and
@@ -174,7 +187,25 @@ def resolve(plan: dict, segments: list[Resolved], words: list[Word], total: floa
                                   mode="behind", segment=seg_idx, engine=engine))
             continue
         if mode == "card":
-            limit = CARD_DOCK_MAX_S if ins.get("captions") == "dock" else CARD_PIP_MAX_S if ins.get("pip") else CARD_MAX_S
+            vo = bool(ins.get("voiceover"))
+            if vo:
+                allow = (plan.get("voiceover") or {}) if isinstance(plan.get("voiceover"), dict) else {}
+                if not allow.get("allow"):
+                    errors.append(f"{label}: a voice-over card (no speaker window) needs the creator's OK: set "
+                                  f"\"voiceover\": {{\"allow\": true}} in the plan only when they have allowed it")
+                    continue
+                if end - start > VOICEOVER_MAX_S:
+                    errors.append(f"{label}: a voice-over card lasts at most {VOICEOVER_MAX_S:g} s (this one {end - start:.1f} s)")
+                    continue
+                if start < VOICEOVER_EDGE_S or end > total - VOICEOVER_EDGE_S:
+                    errors.append(f"{label}: a voice-over card must start and end on the speaker "
+                                  f"({VOICEOVER_EDGE_S:g} s of the speaker before and after)")
+                    continue
+                if any(c.mode == "card" and getattr(c, "voiceover", False) and c.start - VOICEOVER_EDGE_S < end and start < c.end + VOICEOVER_EDGE_S
+                       for c in inserts):
+                    errors.append(f"{label}: give the speaker {VOICEOVER_EDGE_S:g} s between voice-over cards")
+                    continue
+            limit = VOICEOVER_MAX_S if vo else CARD_DOCK_MAX_S if ins.get("captions") == "dock" else CARD_PIP_MAX_S if ins.get("pip") else CARD_MAX_S
             if end - start > limit:
                 # A UI demo needs 3-9 s to show its steps (technique graphics-ui-demo); the 2.5 s card limit made
                 # every real demo warn (Video_2 test). Docked captions keep the speaker's words on screen.
@@ -187,7 +218,7 @@ def resolve(plan: dict, segments: list[Resolved], words: list[Word], total: floa
                 errors.append(f"{label}: captions must be dock or hide")
                 continue
             inserts.append(Insert(iid, f, round(start, 3), round(min(end, total), 3), 0.5, 0.5, 1.0,
-                                  ins.get("reason", ""), mode="card", dock_y=dock_y))
+                                  ins.get("reason", ""), mode="card", dock_y=dock_y, voiceover=vo))
             continue
         x, y = ins.get("x", 0.5), ins.get("y", 0.5)
         scale = ins.get("scale", 1.0)
@@ -197,8 +228,12 @@ def resolve(plan: dict, segments: list[Resolved], words: list[Word], total: floa
         if not (isinstance(scale, (int, float)) and SCALE_RANGE[0] <= scale <= SCALE_RANGE[1]):
             errors.append(f"{label}: scale must be {SCALE_RANGE[0]}-{SCALE_RANGE[1]} (share of frame width)")
             continue
+        if ins.get("place") not in (None, "auto"):
+            errors.append(f"{label}: place must be auto (or leave it out and set x, y, scale yourself)")
+            continue
         inserts.append(Insert(iid, f, round(start, 3), round(min(end, total), 3), float(x), float(y),
-                              float(scale), ins.get("reason", ""), band=bool(ins.get("band", False))))
+                              float(scale), ins.get("reason", ""), band=bool(ins.get("band", False)),
+                              place=ins.get("place") or ""))
     for p, q in zip(sorted(inserts, key=lambda k: k.start), sorted(inserts, key=lambda k: k.start)[1:]):
         if q.start < p.end:
             warnings.append(f"inserts {p.id} and {q.id} overlap in time; one covers the other")
@@ -390,6 +425,22 @@ def visible_share(path: Path) -> float | None:
     except Exception:
         return None
     return out.stdout[0] / 255 if out.returncode == 0 and out.stdout else None
+
+
+VOICEOVER_MAX_S = 13.0      # a voice-over card (no speaker window) never runs longer, and starts and ends on the speaker
+VOICEOVER_EDGE_S = 1.0      # the speaker is on screen this long before the first and after the last voice-over card
+LEAD_RANGE_MS = (0, 300)    # video_in_ms / video_out_ms: J- and L-cut offsets for graphics (150-300 ms reads as a cut)
+STAGE_SLOTS = ("full", "left", "right", "top", "bottom")
+SLOT_GAP = 24
+
+
+def stage_slot(stage: tuple, slot: str) -> tuple:
+    """A part of the layout's free stage (x, y, w, h): two clips in `left` and `right` (or `top` and `bottom`) make a
+    before/after canvas (Phase 17), the raw take small beside the finished result."""
+    x, y, w, h = stage
+    hw, hh = (w - SLOT_GAP) // 2 // 2 * 2, (h - SLOT_GAP) // 2 // 2 * 2
+    return {"full": (x, y, w, h), "left": (x, y, hw, h), "right": (x + w - hw, y, hw, h),
+            "top": (x, y, w, hh), "bottom": (x, y + h - hh, w, hh)}[slot]
 
 
 def box(ins: Insert) -> tuple[int, int, int, int]:
