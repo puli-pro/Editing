@@ -16,20 +16,20 @@ flowchart TB
         DP["director pass"] --> P9["9 adaptive theme + devices"] --> P10["10 technique library"] --> P11["11 compatibility engine"]
         P11 --> P12["12 recipe atoms + relations"] --> P13["13 kinetic text"] --> P13b["13b Video_2 test"] --> P14["14 visual storytelling"]
     end
-    subgraph C["Story, pictures, compositor (14.5-17)"]
+    subgraph C["Story, pictures, compositor, sound (14.5-18)"]
         direction LR
         P145["14.5 quick wins"] --> P15["15 story graph + prosody"] --> P16["16 visual plan + primitives"] --> P165["16.5 primitives 2 +<br/>caption impact"]
-        P165 --> P166["16.6 auto-discovery"] --> P167["16.7 tiers + opt-ins"] --> P17["17 compositor + hands"]
+        P165 --> P166["16.6 auto-discovery"] --> P167["16.7 tiers + opt-ins"] --> P17["17 compositor + hands"] --> P18["18 sound"]
     end
-    subgraph D["Planned (18-20)"]
+    subgraph D["Planned (19-20)"]
         direction LR
-        NEXT["next: creator rates the<br/>Phase 15-17 clips"] -.-> P18["18 sound"] --> P19["19 story + motion QA"] --> P20["20 notes ledger, variants"]
+        NEXT["next: creator listens to<br/>Phase 18, rates 15-18"] -.-> P19["19 story + motion QA"] --> P20["20 notes ledger, variants"]
     end
     A --> B --> C --> D
     classDef done fill:#E6F7EC,stroke:#2E9B57,color:#0C2E19
     classDef next fill:#FFF6D6,stroke:#C9A23C,color:#3A2E0B
-    class P0,P1,P2,P3,P4,P5,P6,P7,P8,DP,P9,P10,P11,P12,P13,P13b,P14,P145,P15,P16,P165,P166,P167,P17 done
-    class NEXT,P18,P19,P20 next
+    class P0,P1,P2,P3,P4,P5,P6,P7,P8,DP,P9,P10,P11,P12,P13,P13b,P14,P145,P15,P16,P165,P166,P167,P17,P18 done
+    class NEXT,P19,P20 next
 ```
 
 | Phase | Deliverable | Status |
@@ -58,12 +58,12 @@ flowchart TB
 | 16.6 | Creative auto-discovery: needs from content, capability registry, autofill, sources ladder, `--apply` | **Done** (2026-12-12) |
 | 16.7 | Picture tiers, `visual_need`, requests not downloads, `brief.yaml` `visuals:` opt-ins; end-to-end run on three real clips | **Done** (2026-12-12; `docs/test-runs/2026-12-12-phase-16-7-e2e.md`) |
 | 17 | Compositor: layouts, stage clips, pacing, matte layer and glide, caption routing, content-aware placement, eye-line grid with a following window, planner layouts, silhouette, before/after, voice-over opt-in, J/L offsets, hands | **Done** (2026-12-12; typed transitions, hand-safe zoom and the creator's review are open) |
+| 18 | Sound: beat cues by graphic family, take leveling, room tone, music dip, `reels sound` | **Built on `phase-18`**; not yet listened to by the creator; room tone not audible on the repo's footage (all have music beds) |
 
-### Roadmap (Revision 7, 2026-12-10): 14.5-17 are built (rows above); 18-20 are planned, each starts with the creator's go-ahead
+### Roadmap (Revision 7, 2026-12-10): 14.5-18 are built (rows above); 19-20 are planned, each starts with the creator's go-ahead
 
 | Phase | Deliverable | Impact / cost |
 |---|---|---|
-| 18 | Sound: sfx-kit metadata, automatic cues on beat entries, room tone, take leveling, music-aware tightening | medium-high / medium |
 | 19 | Story and motion QA (incl. eye-line jump, skin tone, mute test, hook payoff, pacing arc), per-segment draft cache | high / medium |
 | 20 | Notes ledger, review rubric, `reels variants` (hook formulas, cover frame). Deferred until 15-18 produce publishable reels: `reels refs fetch`, sparse vision pass | medium-high / medium |
 
@@ -146,19 +146,22 @@ Audit report and real-footage evidence: [phase-17-compositor-audit.md](phase-17-
 - [x] **Planner-chosen layouts and `compose_slots`** (slice 5): `plan/layouts.py`, `reels layouts [--apply]`: a large graphic (>= 35% of the frame, >= 2 s) over a face moves the speaker into a window (`lower_stage`; `cutout_foreground` on a hook or turn when the matte model exists) and the graphic is fitted to the free stage; over continuous speech all spanned segments share the layout, over a jump cut it is held; a creator's layout is never replaced
 - [x] **Silhouette opener and before/after canvas** (slice 5): `layout.silhouette_s` (a dark colourless shape on paper, colour returns over 0.5 s, added to the opening hook by the planner); stage inserts take `slot: left|right|top|bottom` for the raw clip small beside the result
 - [x] **Voice-over card, opt-in** (slice 5): a `card` with `voiceover: true` needs plan `voiceover: {allow: true}` (the creator's OK), at most 13 s, starts and ends on the speaker (1 s each side), 1 s between such cards
-- [x] **J/L-cut offsets, picture side** (slice 5): `video_in_ms` / `video_out_ms` (0-300 ms) on any insert; a stage clip stays inside its shot. The audio side is Phase 18
+- [x] **J/L-cut offsets, picture side** (slice 5): `video_in_ms` / `video_out_ms` (0-300 ms) on any insert; a stage clip stays inside its shot. The audio side (a sound bridge) waits for the voice-over card in real use (Phase 18 note)
 - [x] **Audit fixes** (`phase-17-compositor-audit.md`): window follows the speaker, configurable eye-line, headroom guard, `split_50_50` aimed at the face (`band_y`), captions, fixed graphics, stage clips and automatic graphics placed against one shared obstacle list (faces first), unsolved caption moments warned at render
 - [x] **Hands**: `ingest/hands.py`, `reels hands`, `reels setup --hands`: MediaPipe Hand Landmarker from Hugging Face `litert-community/MediaPipe-HandLandmarker-Full` pinned to one revision (Apache-2.0, 7.8 MB, sha256 checked, same bytes as Google's file, no token), CPU, 3 fps over the kept ranges only, cached in `analysis/hands.json`, gesturing vs resting; placement and caption routing keep clear of hands. Rendered and inspected on video-2-e2e
 - [ ] open: typed transitions with frame-snapped junctions; zoom that protects gesturing hands; the matte's table edge; creator ratings of the Phase 15-17 clips (`reels techniques rate`); a watched render of real-nasa and my-first-reel with the grid and hands on; peak memory of the hand pass not measured
 - Exit: golden fingerprints of existing projects unchanged when no layout, grid or hands data is present (met: `reels golden check video-2` graph unchanged); 593 tests pass; real-footage stills and a rendered draft inspected
 
-### Phase 18: Sound
-- [ ] beat entry, exit and emphasis cues chosen from the beat grammar and the sfx-kit metadata; none during runs under 1 s
-- [ ] room-tone fill (-45 to -50 dB) and per-take leveling across jump cuts
-- [ ] music path: `equalizer` dip (-3 to -4 dB, 1-3.5 kHz) so speech stays clear on phones (voice high-pass at 80 Hz already exists)
-- [ ] audio side of J/L-cuts
-- [ ] tightening with a music bed (crossfade at cuts) or a voice-only recommendation printed at ingest
-- Exit: SFX timing within one frame; seam dips measured no worse than the source's own
+### Phase 18: Sound (built 2026-12-12 on branch `phase-18`)
+Everything is decided from the footage and the picture plan (`plan/sound.py`) and every option is optional: with none set the audio graph is byte-for-byte what it was.
+- [x] **Beat cues** (`beats` in the preset's `sfx.auto`, or `sfx_auto` per plan): each graphic sounds by its family through `BEAT_GRAMMAR` (a card or stage clip whooshes, a number or counter lands, a notification rings, a strike snaps, a meter or chart ticks, anything else pops). The grammar names roles both kits answer to (`pop`, `tick`, `whoosh.short`, `suck`, `land.light`, `bell`, `snap`), so `crisp` and `wyzowl` both work, and a role the kit lacks means silence, not a wrong sound. No sound during a graphic under 1 s; at most 2 cues in any 1 s; a quiet moment stays quiet; an explicit plan cue is never doubled. Opt-in: `beat_out` (a quiet reverse whoosh when a graphic that stayed 2 s or more leaves) and `emphasis` (a tick on the caption plan's picked words, 6 s apart, never within 0.45 s of a graphic's edge)
+- [x] **Take leveling** (`audio.level_takes`): the level of each run of picture-only cuts is the median voiced word level from `analysis/prosody.json`; a run more than 1.5 dB from the reel's median moves toward it by at most 4 dB (0.5 dB steps); contiguous segments share one gain so a picture-only cut never steps. Seen on real-nasa-e2e (two speakers): gains +4, -3, -2, -2 dB; on the one-speaker clips nothing moves
+- [x] **Room tone** (`audio.room_tone: auto | dB | false`): brown noise at the footage's own measured floor, clamped to -50..-45 dB, fixed seed, under everything and not ducked, so a seam dip or a tightened pause never reaches digital silence. Never on a source with a music bed, and never without a measured floor. Calibrated: FFmpeg's brown noise measures 16.8 dB under its amplitude, and a test re-checks the rendered level
+- [x] **Music dip** (`audio.music_dip_db`): a narrow cut at 2 kHz on the music path only, so speech stays clear on a phone speaker; measured -3.5 dB at 2 kHz and 0.0 dB at 200 Hz
+- [x] **`reels sound <slug>`** reports what the render will do (leveling per run, room tone, music dip, every cue with its reason) and prints the voice-only recommendation when the footage has music under the voice; the render uses the same functions
+- [x] The plan can override per reel: `audio: {level_takes, room_tone, music_dip_db}`; the `editorial` preset turns on `beats`, `level_takes`, `room_tone: auto` and `music_dip_db: -3.5`; the other presets are unchanged
+- [ ] not built: crossfade at jump cuts on a source with a music bed (an `acrossfade` chain shortens the audio against the picture; needs a compensating window per cut, so the 30 ms dips stay); sound bridges for J/L-cuts (the picture-side offsets are Phase 17; a bridge only makes sense once a card covers the speaker's lips, so it waits for the voice-over card in real use); tightening on a music bed (the bed would be cut: the recommendation is to record the voice alone)
+- Exit: SFX timing is unchanged (the stem and its alignment are the Phase 6 code; the new cues use it); the new audio filters render in real FFmpeg (38 tests in `tests/test_phase18.py`, including measured levels); the Phase 18 graph ran audio-only through FFmpeg on five real projects; `reels golden check video-2`: sfx changed (the grammar picks `snap` for the strike and `land.light` for the number instead of a pop), graph unchanged. Room tone could not be heard on real footage: every clip in this repo has a music bed (floor -39 to -41 dB), which the rule correctly skips
 
 ### Phase 19: Story and motion QA, caches
 - [ ] story QA: beat coverage, variety, visual changes per 10 s against measured references, hook promise paid (`open_loop_id` to `payoff_id`), pacing against `energy_target`

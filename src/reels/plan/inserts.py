@@ -65,6 +65,7 @@ class Insert:
     # overlay: "auto" = the compositor picks x, y and size at render time (plan/placement.py); x/y are only hints.
     place: str = ""
     voiceover: bool = False       # a card with no speaker window, only with the creator's OK (plan voiceover.allow)
+    template: str = ""            # the plan entry's template (hyperframes/templates name): the sound grammar reads it
 
 
 DOCK_Y_DEFAULT = 430          # docked captions: top of the safe zone plus room for a breadcrumb above
@@ -237,6 +238,9 @@ def resolve(plan: dict, segments: list[Resolved], words: list[Word], total: floa
     for p, q in zip(sorted(inserts, key=lambda k: k.start), sorted(inserts, key=lambda k: k.start)[1:]):
         if q.start < p.end:
             warnings.append(f"inserts {p.id} and {q.id} overlap in time; one covers the other")
+    by_id = {str(e.get("id")): str(e.get("template") or "") for e in raw if isinstance(e, dict)}
+    for i in inserts:
+        i.template = by_id.get(i.id, "")
     return inserts, errors, warnings
 
 

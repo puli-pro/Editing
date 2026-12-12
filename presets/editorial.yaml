@@ -50,8 +50,11 @@ brand:                                    # fallback tokens only: templates take
 sfx:                                      # "a sound on every move": graphics and cards, not every cut
   kit: crisp                              # sfx/crisp, an Earshot render (MIT, outputs free for any use)
   level_db: -4
-  auto: {insert_in: pop, card_in: whoosh.short, punch_in: none}
+  auto: {insert_in: pop, card_in: whoosh.short, punch_in: none, beats: true}   # beats (Phase 18): each graphic sounds by its family; beat_out / emphasis are opt-in
 audio:
   voice_polish: true                      # high-pass 80 Hz, gentle compression, de-ess (light denoise in noisy rooms)
+  level_takes: true                       # Phase 18: runs of takes far from the reel's median level move toward it (max 4 dB)
+  room_tone: auto                         # Phase 18: brown noise at the footage's own floor (-50..-45 dB) so seams never hit silence; never on a music bed
+  music_dip_db: -3.5                      # Phase 18: speech-presence dip (2 kHz) on the music path
   music: "a licensed bed 18 dB under the voice (plan music.gain_db -18)"
 ending: loop

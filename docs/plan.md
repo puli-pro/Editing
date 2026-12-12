@@ -566,7 +566,12 @@ conflicts with Revision 7, this section wins. Per-phase checklists: `docs/phases
 | 16.5 | Four primitives, caption impact, series title | The gap map was wrong on five devices that already existed; the real gap was that the planner never chose them |
 | 16.6 | Not in Revision 7 (creator note: discover, do not wait to be told) | `plan/needs.py`, `library/capabilities.yaml`, `plan/autofill.py`, `plan/sources.py`, `visual_overrides.json`; manual input is an override only |
 | 16.7 | Not in Revision 7 (autonomous asset-resolution review) | Only the good parts taken (`docs/asset-resolution-review.md`): tiers 1-5, `visual_need`, requests not downloads, opt-ins in `brief.yaml`. The stock fetcher and generated inserts are not built |
+| 18 | Beat cues, take leveling, room tone, music dip | Decided from the footage: levels from prosody, the floor from ingest diagnostics. Room tone refuses a music bed (every clip in the repo has one). The `editorial` preset turns the options on, so its `sfx` golden changes |
 | 17 | `layout` per segment, stage clips, caption zone routing, matte as a layer, eye-line grid, speaker glide, silhouette, before/after, voice-over opt-in, J/L offsets | Typed transitions are still open. The eye-line became configurable and the window follows the speaker (`plan/tracking.py`) after the audit found fixed assumptions. Captions, fixed graphics, stage clips and automatic graphics share one obstacle list. A hand landmarker (Hugging Face, pinned and sha-checked, CPU) was added so graphics and captions avoid gesturing hands |
+
+### 8.0 Phase 18 (2026-12-12)
+
+Sound was built as a planned set of measurable choices, not a mixing preset: beat cues by graphic family (kit-independent roles), take leveling from the speaker's own measured word levels, room tone at the footage's own noise floor (skipped on a music bed), and a speech-presence dip on the music path. The J/L audio side and music-bed crossfades were not built: a sound bridge needs the voice-over card in real use, and a crossfade chain shifts audio against the picture. Details and status: `docs/phases.md` Phase 18.
 
 ### 8.1 Decisions made while building
 

@@ -14,7 +14,7 @@ from reels import __version__
 
 EXIT_NOT_BUILT = 2
 BUILT = {"ingest", "plan validate", "approve", "render", "qa", "sheet", "insert", "cutout",
-         "prosody", "story", "eyes", "hands", "visuals", "pacing", "layouts", "assets", "refs analyze", "refs sheet", "refs aggregate", "refs promote", "refs extract", "refs atomize"}
+         "prosody", "story", "eyes", "hands", "visuals", "pacing", "layouts", "sound", "assets", "refs analyze", "refs sheet", "refs aggregate", "refs promote", "refs extract", "refs atomize"}
 
 # command name -> (phase that builds it, one-line help)
 PLANNED: dict[str, tuple[int, str]] = {
@@ -153,6 +153,8 @@ def _build_parser() -> argparse.ArgumentParser:
     pc = sub.add_parser("pacing", help="Transition and zoom pacing from the clip's own energy: glide length, where the framing changes, cut rhythm")
     pc.add_argument("slug")
     pc.add_argument("--apply", action="store_true", help="Write zoom, transition and ramp_ms into edit_plan.json (segments marked pacing: manual are kept; the plan needs re-approval)")
+    sn = sub.add_parser("sound", help="What the render will do with the sound: take leveling, room tone, music dip, and every sound cue with its reason")
+    sn.add_argument("slug")
     lp = sub.add_parser("layouts", help="Planner-chosen layouts: where a large graphic makes the speaker step into a window, and the graphic fitted to the stage")
     lp.add_argument("slug")
     lp.add_argument("--apply", action="store_true", help="Write the layouts (source: auto) and fitted graphic slots into edit_plan.json (a creator's layout is kept; the plan needs re-approval)")
@@ -634,6 +636,42 @@ def _hands(args: argparse.Namespace) -> int:
               f"{hd.activity(new['samples']):.0%} of them gesturing")
     hd.path_for(project.root).write_text(_json.dumps(cache, indent=1) + "\n", encoding="utf-8")
     print("Written analysis/hands.json. Captions and automatic graphics now avoid the hands (gesturing ones first).")
+    return 0
+
+
+def _sound(args: argparse.Namespace) -> int:
+    from reels.plan import sound
+    from reels.plan.load import load_and_validate
+    from reels.plan.prosody import by_id as pros_by_id
+    from reels.plan.prosody import load as load_prosody
+    from reels.project import Project, ProjectError
+
+    try:
+        project = Project.open(args.slug)
+        plan, result, _, preset = load_and_validate(project)
+    except ProjectError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    diag_path = project.analysis / "diagnostics.json"
+    diag = project.read_json(diag_path) if diag_path.exists() else None
+    audio = preset.get("audio") or {}
+    plan_audio = plan.get("audio") if isinstance(plan.get("audio"), dict) else {}
+    level_on = plan_audio.get("level_takes", audio.get("level_takes", False))
+    lines = sound.report(result.segments, pros_by_id(load_prosody(project)) if level_on else {}, diag, audio, plan_audio, result.sfx)
+    if not level_on:
+        lines.insert(0, "leveling: off (set audio.level_takes in the preset or plan to turn it on)")
+        lines.pop(1)
+    for n in result.warnings:
+        if n.startswith(("sound:", "sfx")):
+            lines.append(f"note: {n}")
+    for e in result.errors:
+        if e.startswith("sfx"):
+            lines.append(f"ERROR: {e}")
+    print("\n".join(lines))
+    sources = ((diag or {}).get("sources") or {}) if diag else {}
+    if any(s.get("music_bed") for s in sources.values()):
+        print("\nThis footage has music under the voice. Pauses cannot be tightened and every jump cut also cuts the music: "
+              "for the next shoot, record the voice alone and add the music in the edit (plan `music`).")
     return 0
 
 
@@ -1440,6 +1478,8 @@ def main(argv: list[str] | None = None) -> int:
         return _visuals(args)
     if args.command == "pacing":
         return _pacing(args)
+    if args.command == "sound":
+        return _sound(args)
     if args.command == "hands":
         return _hands(args)
     if args.command == "layouts":

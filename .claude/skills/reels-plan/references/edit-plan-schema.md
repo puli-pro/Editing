@@ -57,6 +57,7 @@
 | `inserts[].place` | `"auto"`: the render places the graphic off faces, hands and torso, on the lead-room side, clear of captions (every `source: auto` insert); otherwise your `x`/`y` stand |
 | `inserts[].video_in_ms` / `video_out_ms` | optional 0-300: picture-side J/L-cut offsets for any insert |
 | `inserts[].voiceover` + `voiceover.allow` | a `card` with `voiceover: true` (the speaker leaves the screen, at most 13 s) needs plan `"voiceover": {"allow": true}`: the creator's OK |
+| `audio` | optional `{"level_takes": bool, "room_tone": "auto" \| dB \| false, "music_dip_db": -6..0 \| false}`: beats the preset's `audio:`. Leveling moves a take at most 4 dB toward the reel's median (needs `reels prosody`); room tone is brown noise at the footage's measured floor (-50..-45 dB), never on a music bed; the dip is a 2 kHz cut on the music only. `reels sound <slug>` shows what will happen |
 | `captions.routing` | `false` stops captions moving to a free strip when a face or gesturing hand sits in the caption band (default on) |
 
 Validation errors: unknown word ID, words from two takes in one segment, reversed range, zoom out of range,

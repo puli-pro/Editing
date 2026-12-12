@@ -199,14 +199,15 @@ def voice_chain(noisy: bool = False) -> str:
 
 def mix_chain(duration: float, sfx_idx: int | None = None, music: dict | None = None,
               voice_target_lufs: float = -14.0, polish: bool = False, noisy: bool = False,
-              music_env: str | None = None) -> tuple[list[str], str]:
+              music_env: str | None = None, room_tone_db: float | None = None,
+              music_dip: tuple[float, float] | None = None) -> tuple[list[str], str]:
     """Voice ([acat]) + music bed + SFX stem -> one label, ready for the two-pass loudnorm.
 
     Voice first: the voice is polished (polish), the SFX stem dips under speech (sidechain on the voice) so a sound
     never masks a word, and the bed sits `gain_db` under the voice target, ducks under speech and follows the
     moments' envelope (music_env: a volume expression over t). amix normalize=0 keeps each level as set.
     """
-    if sfx_idx is None and not music and not polish:
+    if sfx_idx is None and not music and not polish and room_tone_db is None:
         return [], "acat"
     chains, mixed = [], []
     voice = "acat"
@@ -224,9 +225,10 @@ def mix_chain(duration: float, sfx_idx: int | None = None, music: dict | None = 
     if music:
         target = voice_target_lufs + music["gain_db"]
         env = f",volume='{music_env}':eval=frame" if music_env else ""
+        dip = f",equalizer=f={music_dip[0]:.0f}:t=q:w=0.8:g={music_dip[1]:.1f}" if music_dip else ""   # speech presence stays clear
         chains.append(f"[{music['idx']}:a]aformat=sample_rates=48000:channel_layouts=stereo,atrim=duration={duration:.4f},"
                       f"asetpts=PTS-STARTPTS,loudnorm=I={target:.1f}:TP=-2:LRA=11,"   # TP must be -9..0 (was -20: any music render failed)
-                      f"aresample=48000{env},afade=t=in:d=0.6,afade=t=out:st={max(duration - 1.2, 0):.4f}:d=1.2[mus]")
+                      f"aresample=48000{dip}{env},afade=t=in:d=0.6,afade=t=out:st={max(duration - 1.2, 0):.4f}:d=1.2[mus]")
         if music.get("duck", True):
             chains.append(f"[mus][key{k}]sidechaincompress=threshold=0.03:ratio=4:attack=20:release=350[musd]")
             k += 1
@@ -239,10 +241,19 @@ def mix_chain(duration: float, sfx_idx: int | None = None, music: dict | None = 
         # Sounds give way to words: 6:1 above a low threshold, fast attack, so a whoosh never covers a key name.
         chains.append(f"[sfxr][key{k}]sidechaincompress=threshold=0.02:ratio=6:attack=4:release=180[sfxa]")
         mixed.append("[sfxa]")
+    if room_tone_db is not None:
+        # A seam dip or a tightened pause never falls to digital silence: brown noise at the footage's own floor,
+        # under everything, not ducked (it is the room, not an effect).
+        amp = min(10 ** ((room_tone_db - BROWN_RMS_DB) / 20), 1.0)       # `a` is the peak; calibrate to the RMS asked for
+        chains.append(f"anoisesrc=d={duration:.4f}:c=brown:r=48000:a={amp:.5f}:s={ROOM_SEED},"
+                      f"aformat=sample_rates=48000:channel_layouts=stereo[room]")
+        mixed.append("[room]")
     chains.append(f"{''.join(mixed)}amix=inputs={len(mixed)}:normalize=0:duration=first[amix]")
     return chains, "amix"
 
 
+BROWN_RMS_DB = -16.8           # FFmpeg's brown noise measures this far below its `a` (tests/test_phase18 re-checks it)
+ROOM_SEED = 18                  # a fixed seed: the same reel always renders the same room
 RAMP_FRAMES = 10                 # an eased zoom move between framings on continuous speech: 0.33 s
 
 
@@ -294,7 +305,8 @@ def flash_chain(segments: list[Resolved], k: int, colour: str | None) -> str:
 def filtergraph(segments: list[Resolved], crops: list[Crop], ass_name: str | None, fonts_dir: str | None,
                 loudnorm: str, inserts: list | None = None, pushes: list[float] | None = None,
                 mix: dict | None = None, mattes: dict | None = None, motions: list | None = None,
-                grade: str = "", finish: str = "", flash: str | None = None, layout_mattes: dict | None = None) -> str:
+                grade: str = "", finish: str = "", flash: str | None = None, layout_mattes: dict | None = None,
+                gains: list[float] | None = None) -> str:
     chains = []
     for k, (s, c) in enumerate(zip(segments, crops)):
         d = s.duration
@@ -323,7 +335,7 @@ def filtergraph(segments: list[Resolved], crops: list[Crop], ass_name: str | Non
             chains += layout_chains(k, lay, d, pic, f"v{k}", (layout_mattes or {}).get(k), glide)
         chains.append(
             f"[{k}:a]aformat=sample_rates=48000:channel_layouts=stereo,apad,atrim=duration={d:.4f},"
-            f"asetpts=PTS-STARTPTS{fades}[a{k}]"
+            f"asetpts=PTS-STARTPTS{gain_filter(gains, k)}{fades}[a{k}]"
         )
     pairs = "".join(f"[v{k}][a{k}]" for k in range(len(segments)))
     chains.append(f"{pairs}concat=n={len(segments)}:v=1:a=1[vcat][acat]")
@@ -340,20 +352,26 @@ def filtergraph(segments: list[Resolved], crops: list[Crop], ass_name: str | Non
     return ";\n".join(chains) + "\n"
 
 
-def audio_only_graph(segments: list[Resolved], mix: dict | None = None) -> tuple[str, str]:
+def gain_filter(gains: list[float] | None, k: int) -> str:
+    """Take leveling (plan/sound.take_gains): a gain per segment, shared by a run of picture-only cuts."""
+    g = gains[k] if gains and k < len(gains) else 0.0
+    return f",volume={g:+.2f}dB" if g else ""
+
+
+def audio_only_graph(segments: list[Resolved], mix: dict | None = None, gains: list[float] | None = None) -> tuple[str, str]:
     """Returns (graph, label of the audio to measure)."""
-    graph = _audio_concat(segments)
+    graph = _audio_concat(segments, gains)
     audio_chains, audio = mix_chain(**(mix or {"duration": 0}))
     return ";\n".join([graph.rstrip("\n"), *audio_chains]) + "\n", audio
 
 
-def _audio_concat(segments: list[Resolved]) -> str:
+def _audio_concat(segments: list[Resolved], gains: list[float] | None = None) -> str:
     """Pass 1 of two-pass loudnorm: the same audio chain, measured, no video."""
     chains = []
     for k, s in enumerate(segments):
         d = s.duration
         chains.append(f"[{k}:a]aformat=sample_rates=48000:channel_layouts=stereo,apad,atrim=duration={d:.4f},"
-                      f"asetpts=PTS-STARTPTS[a{k}]")
+                      f"asetpts=PTS-STARTPTS{gain_filter(gains, k)}[a{k}]")
     chains.append("".join(f"[a{k}]" for k in range(len(segments))) + f"concat=n={len(segments)}:v=0:a=1[acat]")
     return ";\n".join(chains) + "\n"
 
