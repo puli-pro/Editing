@@ -56,6 +56,7 @@ flowchart TD
 
     subgraph S4["4 · Build and check (only when asked)"]
         insert("reels insert per beat or device<br/>HyperFrames → transparent .mov"):::render
+        sound("reels sound<br/>leveling · room tone · music dip · cues"):::code
         draft("reels render --draft<br/>eye-line grid, layouts, caption routing,<br/>placement off faces and hands"):::render
         qa("reels qa --fix --no-drift"):::code
         qaok{"QA pass?"}
@@ -86,6 +87,8 @@ flowchart TD
     layouts -- "--apply: layout · stage inserts" --> write
     ingest --> hands
     hands -. "analysis/hands.json: placement and caption routing at render" .-> draft
+    prosody -. "word levels: take leveling" .-> sound
+    sound -. "same functions as the render" .-> draft
     prosody --> pacing
     pacing -- "--apply: zoom · transition · ramp_ms" --> write
     plan_fixed["plan's punch-ins · caption pops · kinetic titles"]:::file --> visuals
@@ -384,7 +387,7 @@ flowchart LR
     flash --> concat["concat<br/>audio fades only at real jumps"]
     concat --> ov["overlay inserts: placed off faces, hands and torso;<br/>stage clips in the free stage; behind-the-head mattes"]
     ov --> ass["ass captions last<br/>caption band ~73%, routed to a free strip<br/>when a face or hand sits in it"]
-    ass --> mix["voice chain · SFX sidechained ·<br/>music envelope"]
+    ass --> mix["voice chain · take leveling · room tone ·<br/>SFX (beat grammar) sidechained ·<br/>music: speech dip + envelope"]
     mix --> loud["two-pass loudnorm<br/>-14 LUFS"]
     loud --> enc[["one encode 1080x1920"]]
 ```
@@ -582,6 +585,17 @@ flowchart TD
 | Pacing | `plan/pacing.py`, `reels pacing` | Glide length and framing changes from the clip's own energy |
 | Open | typed transitions, hand-safe zoom, the matte's table edge | see `docs/phases.md` Phase 17 |
 
+## Sound (Phase 18, built)
+
+| Part | Where | Rule |
+|---|---|---|
+| Beat cues | `plan/sound.beat_cues`, `plan/sfx.resolve` (`sfx.auto.beats`) | A graphic sounds by its family (`BEAT_GRAMMAR`: card / stage whoosh, number lands, notice rings, mark snaps, build ticks, overlay pops) with roles both kits share; silent under 1 s, at most 2 cues per second, quiet moments stay quiet; `beat_out` and `emphasis` opt-in |
+| Take leveling | `plan/sound.take_gains`, `graph.gain_filter` | Median voiced word level per run of picture-only cuts (from `analysis/prosody.json`); off-median runs move at most 4 dB; contiguous segments share a gain |
+| Room tone | `plan/sound.room_tone_db`, `graph.mix_chain` | Seeded brown noise at the measured floor (-50..-45 dB), not ducked; never on a music bed |
+| Music dip | `plan/sound.music_dip`, `graph.mix_chain` | 2 kHz cut on the music path only |
+| Report | `reels sound <slug>` | The render calls the same functions, so the report is what is rendered |
+| Settings | preset `audio:` and `sfx.auto:`; plan `audio:` wins | `level_takes`, `room_tone`, `music_dip_db`, `beats`, `beat_out`, `emphasis` |
+
 ## Target architecture: understand, intend, draw, check, learn (Phases 15-17 built, 18-20 planned)
 
 This is the shape `docs/plan.md` Revision 7 commits to. Built (Phases 15-17): prosody, the Story Graph, the Visual Plan,
@@ -703,7 +717,7 @@ flowchart LR
 One FFmpeg filtergraph: per segment `trim`/`atrim` → `crop` + `scale` → grade (`eq`) → zoom motion (`zoompan`, eased
 keys from framing changes, push-ins and moments) → vignette → chapter flash (`fade` through the theme colour) →
 `concat` (audio fades only at real jumps) → inserts and behind-the-head mattes (`overlay`) → `ass` captions last →
-voice chain, SFX (sidechained under the voice) and music envelope → two-pass loudnorm → one encode at 1080x1920.
+voice chain with take leveling, room tone, SFX (beat grammar, sidechained under the voice) and music (speech dip, envelope) → two-pass loudnorm → one encode at 1080x1920.
 Expensive inputs (transcripts, mattes) are cached by content hash.
 
 ## GPU budget (RTX 3050, 6 GB)

@@ -154,8 +154,17 @@ def resolve(plan: dict, segments: list[Resolved], words: list, inserts: list, pr
         return role
 
     explicit_inserts = {c.get("at_insert") for c in raw if isinstance(c, dict)}
+    if auto.get("beats"):
+        # Phase 18: the picture plan's graphics sound by their family (plan/sound.py); the older insert_in / card_in
+        # rules step aside for the inserts the grammar covers, so one graphic never gets two entry sounds.
+        from reels.plan.sound import beat_cues
+
+        emph = [(w, times[w][0]) for w in ((plan.get("captions") or {}).get("emphasis") or []) if w in times]
+        beats, notes = beat_cues([i for i in inserts if i.id not in explicit_inserts], kit["roles"], level, auto, emph, quiet)
+        wanted += [(b.id, b.role, b.time, b.gain_db, b.reason) for b in beats]
+        warnings += [f"sound: {n}" for n in notes]
     for ins in inserts:
-        if ins.id in explicit_inserts:
+        if ins.id in explicit_inserts or auto.get("beats"):
             continue
         role = rule("card_in" if getattr(ins, "mode", "overlay") == "card" else "insert_in")
         if role and any(q0 <= ins.start <= q1 for q0, q1 in quiet):

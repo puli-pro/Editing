@@ -51,11 +51,12 @@ def _nvenc_available(repo: Path) -> bool:
     return bool(json.loads(platform_file.read_text(encoding="utf-8")).get("nvenc"))
 
 
-def _measure_loudness(inputs: list[str], segments, work: Path, target: dict, mix: dict | None = None) -> str:
+def _measure_loudness(inputs: list[str], segments, work: Path, target: dict, mix: dict | None = None,
+                      gains: list[float] | None = None) -> str:
     """Two-pass loudnorm: measure the finished mix (voice, music, SFX), then normalise linearly to the target."""
     i, tp = target.get("integrated_lufs", -14), target.get("true_peak_dbtp", -1)
     graph = work / "loudness_pass1.txt"
-    audio_graph, label = audio_only_graph(segments, mix)
+    audio_graph, label = audio_only_graph(segments, mix, gains)
     graph.write_text(audio_graph.rstrip("\n") +
                      f";\n[{label}]loudnorm=I={i}:TP={tp}:LRA=11:print_format=json[aout]\n", encoding="utf-8")
     log = run([tool("ffmpeg"), "-hide_banner", "-nostats", *inputs, "-/filter_complex", graph.name,
@@ -640,15 +641,34 @@ def run_render(slug: str, final: bool, log=print) -> Path:
 
     env = music_envelope(result.moments)
 
+    # Phase 18 (all optional, all measured; plan/sound.py): take leveling, room tone, a speech-presence dip under music
+    from reels.plan import prosody as prosody_mod
+    from reels.plan import sound
+
+    audio_cfg = preset.get("audio") or {}
+    plan_audio = plan.get("audio") if isinstance(plan.get("audio"), dict) else {}
+    diag = project.read_json(project.analysis / "diagnostics.json") if (project.analysis / "diagnostics.json").exists() else None
+    gains: list[float] = []
+    if plan_audio.get("level_takes", audio_cfg.get("level_takes", False)):
+        pros = prosody_mod.by_id(prosody_mod.load(project))
+        gains, level_notes = sound.take_gains(segments, pros)
+        if not pros:
+            log("sound  leveling asked for but analysis/prosody.json is missing (run `reels prosody`): skipped")
+        for n in level_notes:
+            log(f"sound  level {n}")
+    room_db = sound.room_tone_db(diag, audio_cfg, plan_audio)
+    dip = sound.music_dip(audio_cfg, plan_audio)
+
     def mix_for(first_extra: int) -> dict | None:
-        if not stem and not result.music and not polish:
+        if not stem and not result.music and not polish and room_db is None:
             return None
         music = {**result.music, "idx": first_extra + (1 if stem else 0)} if result.music else None
         return {"duration": result.duration, "sfx_idx": first_extra if stem else None, "music": music,
-                "voice_target_lufs": voice_target, "polish": polish, "noisy": noisy, "music_env": env}
+                "voice_target_lufs": voice_target, "polish": polish, "noisy": noisy, "music_env": env,
+                "room_tone_db": room_db, "music_dip": dip}
 
     loudnorm = _measure_loudness(inputs + audio_inputs, segments, work, platform.get("loudness") or {},
-                                 mix_for(len(segments)))
+                                 mix_for(len(segments)), gains)
     if patch.get("gain_db"):
         loudnorm += f",volume={float(patch['gain_db']):+.2f}dB"
     graph = work / "graph.txt"
@@ -661,7 +681,7 @@ def run_render(slug: str, final: bool, log=print) -> Path:
     graph.write_text(filtergraph(segments, crops, ass_name, fonts_rel, loudnorm, result.inserts, pushes,
                                  mix_for(len(segments) + len(result.inserts) + len(matte_inputs) // 2), mattes,
                                  motions, preset.get("grade_filter", ""), preset.get("finish_filter", ""),
-                                 (preset.get("theme") or {}).get("deep"), layout_mattes=lmattes),
+                                 (preset.get("theme") or {}).get("deep"), layout_mattes=lmattes, gains=gains),
                      encoding="utf-8")
 
     nvenc = _nvenc_available(repo)

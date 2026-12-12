@@ -75,6 +75,7 @@ from this footage: theme from `reels look`, techniques from `reels techniques se
     `framing: {"grid": "eyes"}` so every crop puts the eyes on the eye-line and follows them. Give automatic graphics
     `place: auto`. Nothing is placed from a fixed position: faces, eyes and hands decide, and the render warns when
     no free space exists (read it, do not hide it).
+9c. **Sound.** `uv run reels sound <slug>` shows what the render will do: leveling between takes, room tone, the music dip, and every sound cue with its reason (graphics sound by what they are; nothing under 1 s). Change a cue with a plan `sfx` entry (it is never doubled), or switch automatic sounds off with `"sfx_auto": false`. A source with music under the voice cannot be tightened: say so, and recommend a voice-only recording next time.
 10. **Write two files**:
     - `edit_plan.json`, exactly as in [references/edit-plan-schema.md](references/edit-plan-schema.md) (inserts carry
       `template` + `data` with word IDs in `at`).
