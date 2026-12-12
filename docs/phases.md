@@ -121,12 +121,14 @@ Evaluated against what already exists; only the Good parts were taken (see `docs
 - Exit: a story with a broll idea and no library clip produces a tier-3 request and keeps the face; a library clip beats the request; the external budget caps requests
 
 ### Phase 17: Compositor
-- [ ] `layout_mode` in schema and `render/graph.py`; stills for each mode; face rule holds in every mode
+- [x] `layout` per segment in schema and `render/graph.py` (lower_stage, split_50_50, blur_chapter; `render/layout.py`); real-ffmpeg stills per mode in tests; face rule holds in every mode (faces mapped through the window); absent layout renders the same graph (video-2 graph fingerprint unchanged). Built 2026-12-12 on branch `phase-17` (slice 1)
+- [x] stage clips: `mode: stage` insert (opaque library clip cover-cropped into the free stage), written by `reels visuals --apply` for tier-2 assets with a `lower_stage` layout on the one segment the idea fits (held with a reason if it crosses a cut)
 - [ ] caption zone routing; typed transitions with frame-snapped junctions
 - [ ] transition and zoom pacing (gate review, real-nasa): transition length follows the clip's energy and cut rate; hold 1.00 and change framing only at topic shifts, never at most cuts
 - [ ] RVM matte as a layer: `cutout_foreground`, silhouette hook (windowed, GPU one step at a time)
 - [ ] 9:16 grid: eye-line lock (~33-38% of height), punch-in pivot on the eyes, consistent headroom, lead-room placement of chips
-- [ ] `speaker_transform` per segment (position, scale, easing between segments) so the speaker is never locked: slides aside to make room for a graphic, returns on the next idea; graphics laid out around the speaker from the free space (`compose_slots`); face rule holds at every position
+- [~] `speaker_transform` per segment: position and scale are set through `layout.speaker` (static per segment); easing between segments, and graphics laid out around the speaker from the free space (`compose_slots`), are still open
+- [ ] (was) `speaker_transform` easing so the speaker is never locked: slides aside to make room for a graphic, returns on the next idea; graphics laid out around the speaker from the free space (`compose_slots`); face rule holds at every position
 - [ ] cut-out on a clean generated background (colour from the footage) and a silhouette opener; `before_after_canvas` with a small raw clip (reference B)
 - [ ] voice-over card (no speaker window) only if the creator allows it: at most 13 s, starts and ends on the speaker
 - [ ] from the gate: the compositor chooses overlay placement (pop-ups above the head or in free space; hands and body, not only the face)

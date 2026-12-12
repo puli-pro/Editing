@@ -649,6 +649,22 @@ def _visuals(args: argparse.Namespace) -> int:
         project.plan_path.write_text(_json.dumps(new_plan, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"\nApplied to edit_plan.json: {len(rep['added'])} auto inserts ({', '.join(rep['added']) or 'none'}); "
               f"manual kept: {len(rep['kept_manual'])}; skipped where a manual insert overlaps: {rep['skipped'] or 'none'}; captions: {rep['captions']}.")
+        if rep.get("stage"):
+            import shutil
+            from reels.plan import assets as _assets
+
+            lib = {a.id: a for a in _assets.load(project)}
+            for sid, aid in rep["stage"]:
+                src, dst = lib[aid].path, project.root / "inserts" / f"{sid}.mp4"
+                dst.parent.mkdir(exist_ok=True)
+                if lib[aid].still:                    # a still becomes a short silent clip the stage can play
+                    import subprocess
+                    from reels.ff import tool
+                    subprocess.run([tool("ffmpeg"), "-v", "error", "-y", "-loop", "1", "-framerate", "30", "-t", "12", "-i", str(src),
+                                    "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p", "-an", str(dst)], check=True)
+                else:
+                    shutil.copyfile(src, dst)
+                print(f"stage clip: {aid} copied to inserts/{dst.name} (the segment gets a lower_stage layout)")
         for hid, fields in rep.get("held", []):
             print(f"held back: {hid} still needs {', '.join(fields)} (answer it in visual_overrides.json or brief.yaml, then --apply again)")
         print("Next: `uv run reels insert <slug> <id>` for each new insert (renders; ask first), then `reels plan validate`. "

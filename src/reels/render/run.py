@@ -161,7 +161,7 @@ def punch_room(project, result, t0: float, t1: float, platform: dict, preset: di
         return PUNCH_SCALE
     faces, probes = project.read_json(faces_p), project.read_json(probes_p)
     crops, _ = framing_for(result.segments, probes, faces)
-    info = {"segments": [{"source": s.source, "start": s.start, "end": s.end, "crop": c.__dict__}
+    info = {"segments": [{"source": s.source, "start": s.start, "end": s.end, "crop": c.__dict__, "layout": getattr(s, "layout", None)}
                          for s, c in zip(result.segments, crops)]}
     chins = [f[3] for t, f in faces_in_output(info, faces, probes) if t0 - 0.2 <= t <= t1 + 0.2]
     if not chins:
@@ -339,7 +339,7 @@ def _refuse_inserts_on_faces(inserts, segments, crops, faces, probes, platform) 
     from reels.plan.inserts import face_hits, free_spot
     from reels.qa.checks import faces_in_output
 
-    info = {"segments": [{"source": s.source, "start": s.start, "end": s.end, "crop": c.__dict__}
+    info = {"segments": [{"source": s.source, "start": s.start, "end": s.end, "crop": c.__dict__, "layout": getattr(s, "layout", None)}
                          for s, c in zip(segments, crops)]}
     faces_out = faces_in_output(info, faces, probes)
     hits = face_hits(inserts, faces_out)
@@ -509,7 +509,7 @@ def run_render(slug: str, final: bool, log=print) -> Path:
                      "painted": list(painted_rect(i))}
                     for i in result.inserts],
         "segments": [{"id": s.id, "source": s.source, "start": s.start, "end": s.end, "zoom": s.zoom,
-                      "crop": c.__dict__, "framing": how, "transition": getattr(s, "transition", "ease")}
+                      "crop": c.__dict__, "layout": getattr(s, "layout", None), "framing": how, "transition": getattr(s, "transition", "ease")}
                      for s, c, how in zip(segments, crops, framing)],
     }
     (out_dir / (out_path.stem + ".render.json")).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

@@ -60,6 +60,8 @@ class Insert:
     band: bool = False
     # card: captions dock at this y as the card's heading instead of hiding ("captions": "dock"); 0 = hide them.
     dock_y: int = 0
+    # stage: an opaque clip (library B-roll, screen recording) fills the layout's free stage rectangle (x, y, w, h).
+    stage_box: tuple = ()
 
 
 DOCK_Y_DEFAULT = 430          # docked captions: top of the safe zone plus room for a breadcrumb above
@@ -123,8 +125,27 @@ def resolve(plan: dict, segments: list[Resolved], words: list[Word], total: floa
             errors.append(f"{label}: to_word plays before from_word")
             continue
         mode = ins.get("mode", "overlay")
-        if mode not in ("overlay", "card", "behind"):
-            errors.append(f"{label}: mode must be overlay, card or behind")
+        if mode not in ("overlay", "card", "behind", "stage"):
+            errors.append(f"{label}: mode must be overlay, card, behind or stage")
+            continue
+        if mode == "stage":
+            # A clip in the free space a layout leaves: the speaker keeps a window beside it (Phase 17). One shot only.
+            from reels.render.layout import resolve as resolve_layout
+
+            s0, s1 = start, min(end, total)
+            idx, t = -1, 0.0
+            for k, sg in enumerate(segments):
+                if t - 1e-6 <= s0 and s1 <= t + sg.duration + 1e-6:
+                    idx = k
+                t += sg.duration
+            lay = resolve_layout(segments[idx].layout) if idx >= 0 else None
+            if idx < 0:
+                errors.append(f"{label}: a stage clip must stay inside one shot (its words cross a cut)")
+            elif lay.stage[2] * lay.stage[3] <= 0:
+                errors.append(f"{label}: this shot has no stage: give its segment a `layout` (lower_stage, split_50_50 or blur_chapter)")
+            else:
+                inserts.append(Insert(iid, f, round(s0, 3), round(s1, 3), 0.5, 0.5, 1.0, ins.get("reason", ""),
+                                      mode="stage", segment=idx, stage_box=lay.stage))
             continue
         if mode == "behind":
             # Text behind the speaker's head: a person matte puts them in front of it. Frame-aligned so matte and
@@ -206,6 +227,8 @@ def check_files(project_root: Path, inserts: list[Insert], safe_zone: dict | Non
             errors.append(f"insert {ins.id}: {ins.file} has no readable video stream")
             continue
         ins.width, ins.height = int(v["width"]), int(v["height"])
+        if ins.mode == "stage":
+            continue             # opaque, any aspect: it is cover-cropped to the stage
         if ins.mode in ("card", "behind"):
             if abs(ins.width / ins.height - OUT_W / OUT_H) > 0.01:
                 errors.append(f"insert {ins.id}: a {ins.mode} insert must be a 9:16 canvas (got {ins.width}x{ins.height})")
@@ -270,8 +293,8 @@ def face_hits(inserts: list[Insert], faces_out: list[tuple[float, tuple]]) -> li
     """
     out = []
     for ins in inserts:
-        if ins.mode in ("card", "behind"):
-            continue             # a card hides the speaker; behind text sits under the matted speaker
+        if ins.mode in ("card", "behind", "stage"):
+            continue             # a card hides the speaker; behind text sits under the matted speaker; the stage is clear of the window by construction
         rect = painted_rect(ins)
         for t, f in faces_out:
             if ins.start <= t <= ins.end and touches_face(rect, f):

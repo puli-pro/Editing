@@ -64,6 +64,11 @@ def build(doc: dict) -> list[dict]:
     out = []
     for it in doc["items"]:
         c = it["choice"]
+        if c["type"] == "asset":                 # a library clip fills the stage a layout leaves (Phase 17)
+            out.append({"id": f"{it['node']}-stage", "file": f"inserts/{it['node']}-stage.mp4", "mode": "stage",
+                        "from_word": it.get("graphic_from_word") or it["from_word"], "to_word": it["to_word"],
+                        "reason": it["reason"], "source": "auto", "_asset": c["asset"], "template": None})
+            continue
         if c["type"] != "primitive":
             continue
         out.append(_entry(f"{it['node']}-{c['name'].replace('_', '-')}", c["template"], c["data"],
@@ -79,9 +84,24 @@ def _overlap(a: dict, b: dict) -> bool:
 
 def apply(plan: dict, doc: dict) -> tuple[dict, dict]:
     """(new plan, report). Manual inserts win any time overlap by dropping the automatic one."""
+    plan = {**plan, "segments": [dict(s) for s in plan.get("segments") or []]}
+    for s in plan["segments"]:                   # an earlier automatic stage layout is re-derived from the plan below
+        if (s.get("layout") or {}).get("source") == "auto":
+            s.pop("layout")
     manual = [i for i in plan.get("inserts") or [] if i.get("source") != "auto"]
-    new, skipped, held = [], [], []
+    new, skipped, held, stage = [], [], [], []
     for e in build(doc):
+        if e.get("mode") == "stage":
+            seg = next((s for s in plan.get("segments") or [] if s["from_word"] <= e["from_word"] and e["to_word"] <= s["to_word"]), None)
+            if seg is None:
+                held.append((e["id"], ["a segment of its own: the idea crosses a cut, so split the segment on this idea first"]))
+                continue
+            if not seg.get("layout"):                 # a layout the creator wrote stays; ours is marked `source: auto`
+                seg["layout"] = {"mode": "lower_stage", "source": "auto"}
+            stage.append((e["id"], e.pop("_asset")))
+            e.pop("template", None)
+            new.append((e, None))
+            continue
         open_f = _open_fields(e["data"])
         if e["template"] == "ui-steps" and len(e["data"].get("steps") or []) < 2:
             open_f.append("steps (fewer than two rows are things the speaker names)")
@@ -100,7 +120,7 @@ def apply(plan: dict, doc: dict) -> tuple[dict, dict]:
         out["captions"] = caps
         cap_note = f"{len(picked.get('emphasis', []))} key words picked out"
     return out, {"added": [e["id"] for e, _ in new], "skipped": [(e["id"], m["id"]) for e, m in skipped],
-                 "kept_manual": [m["id"] for m in manual], "captions": cap_note, "held": held}
+                 "kept_manual": [m["id"] for m in manual], "captions": cap_note, "held": held, "stage": stage}
 
 
 def autoplace(project, fixes: dict) -> tuple[list[str], list[str]]:

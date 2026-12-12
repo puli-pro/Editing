@@ -1,0 +1,152 @@
+"""Compositor layouts (Phase 17): where the speaker sits when a graphic needs room.
+
+A segment's picture is the usual 1080x1920 crop. A layout turns it into a WINDOW (a rounded rectangle of that
+picture) over a calm BACKGROUND made from the same footage (blurred and dimmed, so the colour is the video's own).
+The free space above or beside the window is the STAGE: the planner and the insert placer put graphics there.
+
+    full_bleed    nothing changes (the default; a plan without `layout` renders exactly as before)
+    lower_stage   speaker window in the lower part, a tall stage above it (B-roll, a diagram, a chapter title)
+    split_50_50   the top half is the stage, the bottom half is a crop of the speaker at full width
+    blur_chapter  the speaker shrinks to a corner pip over a blurred full-frame stage (a chapter card)
+
+`speaker` overrides the window: {"scale": 0.5, "x": 0.5, "y": 0.62} (centre as fractions of the frame), so the speaker
+is never locked to one spot. The face rule holds in every mode: `to_output` maps a face box through the window, so the
+face-overlap, insert and caption checks all see where the face really is.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+W, H = 1080, 1920
+MODES = ("full_bleed", "lower_stage", "split_50_50", "blur_chapter")
+MIN_SCALE, MAX_SCALE = 0.25, 1.0
+
+
+@dataclass(frozen=True)
+class Layout:
+    mode: str = "full_bleed"
+    src: tuple[int, int, int, int] = (0, 0, W, H)        # the part of the picture shown (x, y, w, h)
+    dst: tuple[int, int, int, int] = (0, 0, W, H)        # where it lands in the output (x, y, w, h)
+    radius: int = 0
+
+    @property
+    def identity(self) -> bool:
+        return self.mode == "full_bleed"
+
+    @property
+    def stage(self) -> tuple[int, int, int, int]:
+        """The free rectangle for graphics (x, y, w, h), kept clear of the platform's top UI."""
+        x, y, w, h = self.dst
+        if self.mode == "lower_stage":
+            return (60, 230, W - 120, max(y - 230 - 30, 0))
+        if self.mode == "split_50_50":
+            return (0, 0, W, y)
+        if self.mode == "blur_chapter":
+            return (60, 230, W - 120, 900)
+        return (0, 0, 0, 0)
+
+
+def _even(v: float) -> int:
+    return max(2, int(round(v)) // 2 * 2)
+
+
+def resolve(spec: dict | None) -> Layout:
+    """Layout from a plan segment's `layout` ({"mode": ..., "speaker": {scale, x, y}}); None means full_bleed."""
+    if not spec:
+        return Layout()
+    mode = spec.get("mode", "full_bleed")
+    if mode == "full_bleed":
+        return Layout()
+    sp = spec.get("speaker") or {}
+    if mode == "lower_stage":
+        scale = float(sp.get("scale", 0.56))
+        ww, wh = _even(W * scale), _even(H * scale)
+        cx, cy = float(sp.get("x", 0.5)), sp.get("y")
+        x = round(cx * W - ww / 2)
+        y = round(float(cy) * H - wh / 2) if cy is not None else 1780 - wh
+        radius = 44
+        src = (0, 0, W, H)
+    elif mode == "split_50_50":
+        ww, wh = W, 960
+        x, y = 0, 960
+        src = (0, 288, W, 960)                 # the band around the face (the face sits ~40% down the picture)
+        radius = 0
+    elif mode == "blur_chapter":
+        scale = float(sp.get("scale", 0.36))
+        ww, wh = _even(W * scale), _even(H * scale)
+        x = round(float(sp.get("x", 0.80)) * W - ww / 2)
+        y = round(float(sp.get("y", 0.62)) * H - wh / 2)
+        radius = 36
+        src = (0, 0, W, H)
+    else:
+        raise ValueError(f"layout mode {mode!r} is not one of {', '.join(MODES)}")
+    x = min(max(x, 0), W - ww)
+    y = min(max(y, 0), H - wh)
+    return Layout(mode, src, (x, y, ww, wh), radius)
+
+
+def to_output(layout: Layout, box: tuple[float, float, float, float]) -> tuple[float, float, float, float] | None:
+    """A box in the full 1080x1920 picture -> the same box in the output frame (None when it is cropped away)."""
+    if layout.identity:
+        return box
+    sx, sy, sw, sh = layout.src
+    dx, dy, dw, dh = layout.dst
+    kx, ky = dw / sw, dh / sh
+    x0, y0, x1, y1 = (dx + (box[0] - sx) * kx, dy + (box[1] - sy) * ky, dx + (box[2] - sx) * kx, dy + (box[3] - sy) * ky)
+    x0, y0, x1, y1 = max(x0, dx), max(y0, dy), min(x1, dx + dw), min(y1, dy + dh)
+    return None if x1 <= x0 or y1 <= y0 else (x0, y0, x1, y1)
+
+
+def _mask(dw: int, dh: int, r: int, d: float) -> str:
+    """One rounded-rectangle alpha frame, looped for the segment's length (anti-aliased by one pixel)."""
+    inside = (f"pow(max(abs(X-{dw / 2})-{dw / 2 - r},0),2)+pow(max(abs(Y-{dh / 2})-{dh / 2 - r},0),2)")
+    return (f"color=c=white:s={dw}x{dh}:r=30,format=gray,"
+            f"geq=lum='clip(255*({r}-sqrt({inside}))+128,0,255)',"
+            f"trim=end_frame=1,loop=loop=-1:size=1,fps=30,trim=duration={d:.4f},setpts=PTS-STARTPTS")
+
+
+def chains(k: int, layout: Layout, d: float, src_label: str, out_label: str) -> list[str]:
+    """Filtergraph pieces that turn picture `src_label` (1080x1920) into `out_label` with this layout."""
+    if layout.identity:
+        return [f"[{src_label}]null[{out_label}]"]
+    sx, sy, sw, sh = layout.src
+    dx, dy, dw, dh = layout.dst
+    out = [
+        f"[{src_label}]split=2[lbg{k}][lwin{k}]",
+        # the background is the footage itself, small, blurred and dimmed: its colour is the video's colour
+        f"[lbg{k}]scale=216:384:flags=bilinear,gblur=sigma=5,scale={W}:{H}:flags=bilinear,"
+        f"eq=brightness=-0.2:saturation=0.75[lbgb{k}]",
+    ]
+    win = f"[lwin{k}]crop={sw}:{sh}:{sx}:{sy},scale={dw}:{dh}:flags=lanczos,format=yuva420p"
+    if layout.radius:
+        out += [f"{win}[lw{k}]", f"{_mask(dw, dh, layout.radius, d)}[lm{k}]", f"[lw{k}][lm{k}]alphamerge[lwm{k}]"]
+        top = f"lwm{k}"
+    else:
+        out.append(f"{win}[lw{k}]")
+        top = f"lw{k}"
+    out.append(f"[lbgb{k}][{top}]overlay=x={dx}:y={dy}:format=auto,format=yuv420p,setsar=1[{out_label}]")
+    return out
+
+
+def check(spec: dict | None) -> list[str]:
+    """Problems with a plan segment's `layout` value (empty = fine)."""
+    if spec is None:
+        return []
+    if not isinstance(spec, dict):
+        return ["layout must be an object like {\"mode\": \"lower_stage\"}"]
+    errs = []
+    mode = spec.get("mode", "full_bleed")
+    if mode not in MODES:
+        errs.append(f"layout mode {mode!r} must be one of {', '.join(MODES)}")
+    sp = spec.get("speaker")
+    if sp is not None:
+        if not isinstance(sp, dict):
+            errs.append("layout.speaker must be {scale, x, y}")
+        else:
+            sc = sp.get("scale", 0.5)
+            if not isinstance(sc, (int, float)) or not MIN_SCALE <= sc <= MAX_SCALE:
+                errs.append(f"layout.speaker.scale must be {MIN_SCALE}-{MAX_SCALE}")
+            for key in ("x", "y"):
+                if key in sp and (not isinstance(sp[key], (int, float)) or not 0 <= sp[key] <= 1):
+                    errs.append(f"layout.speaker.{key} must be a fraction 0-1")
+    return errs

@@ -270,12 +270,15 @@ def _caption_boxes_batch(ass_path: Path, fonts_dir: str, times: list[float], wid
 def faces_in_output(render_info: dict, faces: dict, probes: dict, width: int = 1080,
                     height: int = 1920) -> list[tuple[float, tuple[int, int, int, int]]]:
     """Map every sampled face onto the output frame: through each segment's crop and timeline."""
+    from reels.render.layout import resolve, to_output
+
     out = []
     offset = 0.0
     for seg in render_info["segments"]:
         dur = seg["end"] - seg["start"]
         src = probes[seg["source"]]
         c = seg["crop"]
+        lay = resolve(seg.get("layout"))
         sx, sy = width / c["w"], height / c["h"]
         for sample in (faces.get(seg["source"]) or {}).get("samples", []):
             if not seg["start"] <= sample["t"] <= seg["end"]:
@@ -287,6 +290,9 @@ def faces_in_output(render_info: dict, faces: dict, probes: dict, width: int = 1
                 box = ((fx0 - c["x"]) * sx, (fy0 - c["y"]) * sy, (fx1 - c["x"]) * sx, (fy1 - c["y"]) * sy)
                 if box[2] < 0 or box[0] > width or box[3] < 0 or box[1] > height:
                     continue                                  # face is outside this crop
+                box = to_output(lay, box)                     # a layout moves and shrinks the picture: so does the face
+                if box is None:
+                    continue
                 out.append((offset + sample["t"] - seg["start"], tuple(int(v) for v in box)))
         offset += dur
     return out

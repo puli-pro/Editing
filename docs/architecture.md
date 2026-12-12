@@ -531,7 +531,7 @@ flowchart TD
     lib[/"primitive library: beat primitives, registry blocks,<br/>user assets, icons"/]:::file
     pre{"pre-compose validator<br/>slideshow risk, assets, durations"}
     plan["Claude: edit_plan.json + plan.md<br/>layout_mode per segment"]:::claude
-    comp("render: layout modes, matte layer,<br/>typed transitions, caption zones"):::render
+    comp("render: layout modes (BUILT: lower_stage, split_50_50,<br/>blur_chapter; speaker window + stage), face rule through<br/>the window; matte layer, typed transitions: planned"):::render
     qa("QA: existing checks + story coverage,<br/>variety, flicker, text clipping, reading time"):::code
     fq["frame-qa + rubric<br/>hook, coherence, emotion, value, payoff"]:::claude
     ledger("NEW notes ledger<br/>every creator note typed, linked to its destination"):::code
@@ -558,6 +558,7 @@ flowchart TD
 |---|---|---|
 | `reels beats` windows of 4-6 s scored by cue words | `reels visuals` over Story Graph idea units | cue families as priors, the primitives, run cap and face check-ins |
 | key word by number, glossary, English term | stressed word from prosody, confirmed by the Story Graph | `captions.emphasis` override |
+| Compositor layouts (Phase 17, slice 1) | `render/layout.py`, `render/graph.py`, `plan/inserts.py` (`mode: stage`), `qa/checks.faces_in_output` | A segment may carry `layout` `{mode, speaker:{scale,x,y}}`: the speaker becomes a rounded window over a blurred, dimmed copy of the same footage; the free `stage` holds a library clip or a graphic. `faces_in_output` maps every face through the window, so the face, caption and insert checks see where the face really is. No `layout` = the same graph as before |
 | one layout (full-bleed speaker, cards) | `layout_mode` per segment | full-bleed stays the default; absent field = today's render |
 | matte only for text behind the head | matte as a general layer | RVM worker isolation, MediaPipe fallback |
 | QA proves compliance | plus story coverage and motion checks | every existing check and the patch whitelist |

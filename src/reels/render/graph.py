@@ -16,6 +16,8 @@ FADE_S = 0.03
 FACE_TARGET_Y = 0.40      # punch-ins put the face centre 40% down the frame
 
 
+from reels.render.layout import chains as layout_chains, resolve as resolve_layout
+
 @dataclass
 class Crop:
     w: int
@@ -87,6 +89,14 @@ def insert_chains(inserts: list, first_input: int, base: str = "vcat",
             continue
         x, y, w, h = box(ins)
         out = f"vins{k}"
+        if getattr(ins, "mode", "overlay") == "stage":
+            x, y, w, h = ins.stage_box                       # opaque clip, cover-cropped to the free stage
+            chains.append(f"[{first_input + k}:v]scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,"
+                          f"crop={w}:{h},format=yuv420p,setpts=PTS-STARTPTS+{ins.start:.4f}/TB[ins{k}]")
+            chains.append(f"[{label}][ins{k}]overlay=x={x}:y={y}:eof_action=pass:"
+                          f"enable='between(t,{ins.start:.4f},{ins.end:.4f})'[{out}]")
+            label = out
+            continue
         if getattr(ins, "mode", "overlay") == "card":
             x, y, w, h = 0, 0, OUT_W, OUT_H
         chains.append(f"[{first_input + k}:v]format=yuva420p,scale={w}:{h}:flags=lanczos,"
@@ -231,11 +241,15 @@ def filtergraph(segments: list[Resolved], crops: list[Crop], ass_name: str | Non
         fade_out = k == len(segments) - 1 or not contiguous(s, segments[k + 1])
         fades = (f",afade=t=in:d={FADE_S}" if fade_in else "") + (
             f",afade=t=out:st={max(d - FADE_S, 0):.4f}:d={FADE_S}" if fade_out else "")
+        lay = resolve_layout(getattr(s, "layout", None))
+        pic = f"p{k}" if not lay.identity else f"v{k}"      # a layout takes the finished picture and recomposes it
         chains.append(
             f"[{k}:v]fps={FPS},tpad=stop_mode=clone:stop_duration=0.5,trim=duration={d:.4f},setpts=PTS-STARTPTS,"
             f"crop={c.w}:{c.h}:{c.x}:{c.y},scale={OUT_W}:{OUT_H}:flags=lanczos{grade}{motion}{finish}"
-            f"{flash_chain(segments, k, flash)},setsar=1,format=yuv420p[v{k}]"
+            f"{flash_chain(segments, k, flash)},setsar=1,format=yuv420p[{pic}]"
         )
+        if not lay.identity:
+            chains += layout_chains(k, lay, d, pic, f"v{k}")
         chains.append(
             f"[{k}:a]aformat=sample_rates=48000:channel_layouts=stereo,apad,atrim=duration={d:.4f},"
             f"asetpts=PTS-STARTPTS{fades}[a{k}]"

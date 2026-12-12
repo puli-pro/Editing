@@ -314,7 +314,8 @@ Why: the pipeline matches cue words and windows of 4-6 s; it does not understand
 2b. **Phase 16.5 Primitive set 2 + caption impact (BUILT 2026-12-12 on branch `phase-16.5`, from the gate review and `docs/creative-benchmark.md`)**: `plan/caption_impact.py` (picked words, `captions.highlight/emphasis_style/emphasis_scale`), four new primitives (counter-stack, recap-pills, device-screen, waveform), planner rules for state, level, sound, counters, recap, follow pill, persistent series title. Not yet: inserting `persistent` titles and caption keys into `edit_plan.json` is still Claude's step after review; the transitions/zoom pacing item is Phase 17.
    user assets (screen recordings, B-roll), annotation, timeline, chart, before/after; slideshow-risk validator.
    **GATE: after 15 + 16, render and rate 2-3 unseen real clips before Phase 17 (docs/plan.md §7.6).**
-3. **Phase 17 Compositor:** `layout_mode` (lower_stage, split_50_50, cutout_foreground, before_after_canvas), caption
+3. **Phase 17 Compositor, slice 1 BUILT 2026-12-12 on `phase-17`:** `render/layout.py` (lower_stage, split_50_50, blur_chapter; speaker window over a blurred copy), `layout` on segments, `mode: stage` inserts, faces mapped through the window, tier-2 assets fill the stage. NOT yet: transition/zoom pacing, RVM `cutout_foreground`, eye-line grid, speaker easing between segments, `before_after_canvas`, voice-over card, J/L offsets, caption zone routing and compositor-chosen overlay placement beyond `--autoplace`. The ratings gate (docs/plan.md A2) was waived by the creator's go-ahead.
+3b. **Phase 17 plan (whole):** `layout_mode` (lower_stage, split_50_50, cutout_foreground, before_after_canvas), caption
    zone routing, typed transitions, matte as a general layer.
 4. **Phase 18 Sound:** sfx-kit metadata (sync, ducking), automatic cues on beat entries, room tone and take leveling,
    music-aware tightening.

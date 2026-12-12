@@ -49,6 +49,7 @@ class Resolved:
     push: float | None = None    # slow push-in: zoom multiplier reached by the segment's last frame
     tight: bool = False          # a jump cut made by pause tightening: never re-joined to its neighbour
     transition: str = "ease"     # into this segment: "ease" (zoom glides), "cut" (snap) or "flash" (theme colour: a chapter change)
+    layout: dict | None = None   # compositor layout (render/layout.py): {"mode": "lower_stage", "speaker": {scale, x, y}}; None = full_bleed
 
     @property
     def duration(self) -> float:
@@ -284,6 +285,10 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
             v.errors.append(f"{label}: zoom {zoom} outside 1.0-{max_zoom}")
         if seg.get("transition", "ease") not in ("ease", "cut", "flash"):
             v.errors.append(f"{label}: transition must be ease, cut or flash")
+        from reels.render.layout import check as check_layout
+
+        for problem in check_layout(seg.get("layout")):
+            v.errors.append(f"{label}: {problem}")
         push = seg.get("push")
         if push is not None and not (isinstance(push, (int, float)) and 1.0 <= push <= PUSH_MAX):
             v.errors.append(f"{label}: push {push} outside 1.0-{PUSH_MAX} (a slow push-in, not a punch-in)")
@@ -312,7 +317,8 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
         v.segments.append(Resolved(sid, wa.source, start, round(start + frames / FPS, 4), zoom, center,
                                    [w.id for w in span], " ".join(w.text for w in span), seg.get("reason", ""),
                                    frames, float(push) if push else None, bool(seg.get("_tight")),
-                                   seg.get("transition", "cut" if seg.get("_tight") else "ease")))
+                                   seg.get("transition", "cut" if seg.get("_tight") else "ease"),
+                                   seg.get("layout") if isinstance(seg.get("layout"), dict) else None))
 
     join_contiguous(v.segments, order)
     if max_hold and v.segments:
