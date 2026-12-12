@@ -10,6 +10,8 @@ what every stage did, what broke and how it was fixed, what is still open, timin
 | 2026-12-11 | one insert under HyperFrames 0.10.34 (alpha path) | 72 frames identical to 0.10.2 | [2026-12-hyperframes-0.10.34-alpha.md](2026-12-hyperframes-0.10.34-alpha.md) |
 | 2026-12-12 | video-2, real-nasa, my-first-reel (`-e2e` copies) through story, visuals, insert, draft, QA | drafts only; six bugs fixed | [2026-12-12-phase-16-7-e2e.md](2026-12-12-phase-16-7-e2e.md) |
 | 2026-12-12 | video-2-e2e with the eye-line grid, auto placement and hands; real-footage stills and a rendered draft | compositor audit and hands evidence | [../phase-17-compositor-audit.md](../phase-17-compositor-audit.md) |
+| 2026-12-12 | Phase 18 audio acceptance on five real projects (audio-only graph runs) | measured, not yet listened to | [phase-18-audio-acceptance.md](phase-18-audio-acceptance.md) |
+| 2026-12-12 | Phase 19 acceptance audit: video-2 copy, five draft renders (normal, cache cold / warm / edit) | six pipeline fixes; cache 28% faster warm, audio sample-identical | [phase-19-audit.md](phase-19-audit.md) |
 
 Next run: a clip with a different speaker or setting (outdoor, two people, English, retakes) to test what Video_2
 could not.

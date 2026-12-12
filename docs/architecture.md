@@ -57,8 +57,8 @@ flowchart TD
     subgraph S4["4 · Build and check (only when asked)"]
         insert("reels insert per beat or device<br/>HyperFrames → transparent .mov"):::render
         sound("reels sound<br/>leveling · room tone · music dip · cues"):::code
-        draft("reels render --draft<br/>eye-line grid, layouts, caption routing,<br/>placement off faces and hands"):::render
-        qa("reels qa --fix --no-drift"):::code
+        draft("reels render --draft<br/>eye-line grid, layouts, caption routing,<br/>placement off faces and hands<br/>opt-in --segment-cache (never --final)"):::render
+        qa("reels qa --fix --no-drift<br/>+ story and motion rows"):::code
         qaok{"QA pass?"}
         frameqa["frame-qa subagent<br/>contact sheet + visual checklist"]:::claude
         notes{"creator's notes?"}
@@ -378,6 +378,7 @@ One FFmpeg filtergraph renders the reel in a single encode:
 
 ```mermaid
 flowchart LR
+    segc[("renders/.segcache<br/>draft, opt-in: finished picture + audio at 48 kHz stereo<br/>for each unchanged segment (never --final)")] -. "cache hit replaces<br/>trim to flash" .-> concat
     seg["per segment<br/>trim / atrim"] --> crop["crop + scale<br/>eyes on the eye-line, window follows the speaker<br/>(plan/tracking.py, crop_at)"]
     crop --> lay["layout (if any)<br/>lower_stage · split_50_50 · blur_chapter ·<br/>cutout_foreground (RVM matte); glide between layouts"]
     lay --> grade["grade eq<br/>from look.json"]
@@ -443,7 +444,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-    draft["draft render"]:::render --> qa("reels qa<br/>spec · loudness · safe zone · faces ·<br/>contrast · sync · SFX · retention ·<br/>flicker · seek · reading time · opening frame · clipping"):::code
+    draft["draft render"]:::render --> qa("reels qa<br/>spec · loudness · safe zone · faces ·<br/>contrast · sync · SFX · retention ·<br/>flicker · seek · reading time · opening frame · clipping ·<br/>story: coverage · variety · density · hook payoff · pacing ·<br/>motion: eye jump · steady speaker · cut rhythm · skin tone"):::code
     qa --> kind{"failure kind?"}
     kind -- "mechanical<br/>words_per_card, halo, offsets" --> patch["qa_patch.json<br/>whitelisted, bound to the plan hash"]:::file --> draft
     kind -- creative --> replan["plan change<br/>new approval"]:::claude
@@ -582,7 +583,8 @@ flowchart TD
 | Captions | `plan/caption_routing.py`, `render/captions_ass.py` | Move only where a face core (or a hand that stays twice within 0.8 s) sits in the band; the face rule wins |
 | Placement | `plan/placement.py`, inserts with `place: auto` | Off the face, hands and torso, on the lead-room side, clear of captions and other graphics |
 | Hands | `ingest/hands.py`, `reels hands`, `reels setup --hands` | Pinned, sha-checked Hugging Face model, CPU, 3 fps over the kept ranges only, cached on model hash + source size + ranges |
-| Pacing | `plan/pacing.py`, `reels pacing` | Glide length and framing changes from the clip's own energy |
+| Pacing | `plan/pacing.py`, `reels pacing` | Glide length and framing changes from the clip's own energy; the preset hold limit measures the longest stretch with no change of picture, and a graphic's entry or exit counts as one (Phase 19 audit: framing changed at 11 of 11 cuts before, 6 of 11 after) |
+| Eye height across cuts | `render/run._match_neighbours` | A window that can slide takes the eye height of an adjacent pinned cut when they differ by more than 60 px, as far as the frame edge allows (196 px to 37 px on video-2); a creator's `eye_line`, layouts and other sources are never touched |
 | Open | typed transitions, hand-safe zoom, the matte's table edge | see `docs/phases.md` Phase 17 |
 
 ## Sound (Phase 18, built)
@@ -603,7 +605,10 @@ flowchart TD
 | Story checks | `qa/story.py`, called from `qa/run.story_findings` | Beat coverage (an idea that asks for a picture has one; a recorded gap only warns), variety, visual changes per 10 s, hook payoff (`open_loop_id` to `payoff_id`), pacing against `energy_target`, persistent title, caption impact |
 | Motion checks | `qa/story.py` | Eye-line jump between adjacent cuts (> 60 px), speaker steady inside a segment, cut rhythm (framing changes at 80% of cuts fails), skin-tone hue shift after the grade (frames from the render and the source) |
 | Frame review | `.claude/agents/frame-qa.md` | The mute test, and colour / eye-line jumps across the sheet |
-| Segment cache | `render/segment_cache.py`, `graph.segment_video_chain`, `graph.cacheable` | Draft only, opt-in: a cacheable segment's picture (with its float-PCM source audio) is rendered once into `renders/.segcache/` and read back by the one-pass graph; keyed by the filter text, the source's size and mtime, the cut window and the FFmpeg build. Layout segments stay live |
+| Visual Plan decisions in coverage | `qa/story.check_beat_coverage`, `qa/run.story_findings` | A deliberate face hold (`choice.type: face` with a reason) passes (warns above 6 s); a picture drawn but held for open `?` fields warns naming them; a capability gap warns; an idea with no record still fails |
+| Tap rows | `plan/autofill.py` `_before_noun` | A UI tap cue with nothing usable after it takes the nearest spoken Latin noun within four words before it, so a mockup is not held for an empty row |
+| Skin tone sampling | `qa/story.face_visible` | Skips moments a card, stage clip or overlay hides the face |
+| Segment cache | `render/segment_cache.py`, `graph.segment_video_chain`, `graph.cacheable` | Draft only, opt-in: a cacheable segment's picture (with its audio already converted by the graph's own `aformat`, 48 kHz stereo float PCM, so cached and normal audio are sample-identical; schema 2) is rendered once into `renders/.segcache/` and read back by the one-pass graph; keyed by the filter text, the source's size and mtime, the cut window and the FFmpeg build. Layout segments stay live. Measured on a 49.6 s draft: warm 28% faster, cold about 9 s slower, one edit rebuilds 2 of 12 segments, 117 MB (`docs/test-runs/phase-19-audit.md`) |
 
 ```mermaid
 flowchart LR
@@ -633,12 +638,12 @@ flowchart TD
     story["reels story (built): Claude writes the Story Graph<br/>idea units on word IDs: role, entities, relations,<br/>emphasis, visual intent, hook and loop candidates"]:::claude
     sval{"story valid?<br/>full coverage, one hook, legal order"}
     priors("existing cue families<br/>priors and fallback"):::code
-    visuals("reels visuals (built)<br/>intent to primitive or asset,<br/>layout mode; bridge and sound cue: Phase 18"):::code
+    visuals("reels visuals (built)<br/>intent to primitive or asset,<br/>layout mode; sound cues: Phase 18 (built)"):::code
     lib[/"primitive library: beat primitives, registry blocks,<br/>user assets, icons"/]:::file
     pre{"pre-compose validator<br/>slideshow risk, assets, durations"}
     plan["Claude: edit_plan.json + plan.md<br/>layout_mode per segment"]:::claude
     comp("render: layout modes, matte layer, glide, placement and<br/>hands (all built); typed transitions: planned"):::render
-    qa("QA: existing checks + story coverage,<br/>variety, flicker, text clipping, reading time"):::code
+    qa("QA (built): existing checks + story coverage,<br/>variety, density, hook payoff, motion, flicker,<br/>text clipping, reading time"):::code
     fq["frame-qa + rubric<br/>hook, coherence, emotion, value, payoff"]:::claude
     ledger("NEW notes ledger<br/>every creator note typed, linked to its destination"):::code
     pipe["pipeline change, rating or rule"]:::claude

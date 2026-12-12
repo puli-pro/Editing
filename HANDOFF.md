@@ -1,8 +1,8 @@
 # HANDOFF: reels (Claude-directed 9:16 reel editor)
 
-Updated 2026-12-12 after Phases 0-18 (Phase 18, sound, is on branch `phase-18`, not yet merged): the first whole-pipeline run (Video_2) ended in a creator-approved final, the
-creator's review became Phase 14, and Phases 14.5-17 then added the story graph, the Visual Plan, picture tiers and the
-compositor with hand awareness (everything on `main` once merged; see §3). Read this first, then `CLAUDE.md`. Goal: a new session continues with zero
+Updated 2026-12-12 after Phases 0-19 (all merged into `main`): the first whole-pipeline run (Video_2) ended in a creator-approved final, the
+creator's review became Phase 14, and Phases 14.5-19 then added the story graph, the Visual Plan, picture tiers, the
+compositor with hand awareness, sound, and story and motion QA with a draft cache (see §3). Read this first, then `CLAUDE.md`. Goal: a new session continues with zero
 context loss and never re-litigates a settled decision.
 
 ---
@@ -16,9 +16,9 @@ context loss and never re-litigates a settled decision.
 2. Read, in order:
    1. this file
    2. `CLAUDE.md` (hard rules, core development rules, creative principles, commands)
-   3. `docs/test-runs/2026-12-12-phase-16-7-e2e.md` and `docs/phase-17-compositor-audit.md` (the latest real runs and the compositor audit); `docs/test-runs/2026-12-video-2.md` for the first approved final
+   3. `docs/test-runs/phase-19-audit.md` (the latest acceptance audit), `docs/test-runs/2026-12-12-phase-16-7-e2e.md` and `docs/phase-17-compositor-audit.md`; `docs/test-runs/2026-12-video-2.md` for the first approved final
    4. `docs/phases.md` (status log)
-   5. `docs/plan.md` (plan of record; Revision 8 is the newest and wins: what Phases 14.5-17 built; Revision 7 holds the Phase 18-20 roadmap)
+   5. `docs/plan.md` (plan of record; Revision 8 is the newest and wins: what Phases 14.5-19 built; Revision 7 holds the Phase 20 roadmap)
    6. `docs/creative-direction.md` and `docs/creative-intelligence-schema.md` (what good looks like; the data model)
    7. `docs/architecture.md`
 3. Shell (PowerShell; refresh PATH in old shells):
@@ -90,10 +90,9 @@ for any video, with the creator approving every final. Telugu, English and Tengl
 
 ### Branches and remote
 - Remote `origin` = https://github.com/puli-pro/Editing.
-- `main` holds Phases 0-17 (Phase 17 and everything before it, merged by fast-forward and pushed on 2026-12-12 at the
-  creator's request). Start new work on a new branch from `main`; push and merge only when the user says so.
+- `main` holds Phases 0-19 (Phases 18 and 19 merged with merge commits on 2026-12-12; pushed at the creator's request). Start new work on a new branch from `main`; push and merge only when the user says so.
 - Merged phase branches (`phase-12-recipes`, `phase-13-kinetic-text`, `phase-14.5`, `phase-15`, `phase-16`, `phase-16.5`,
-  `phase-17`, `hyperframes-bump`, `gate-15-16`, `registry-audit`) can be deleted.
+  `phase-17`, `phase-18`, `phase-19`, `hyperframes-bump`, `gate-15-16`, `registry-audit`) can be deleted.
 - Older branches (`phase-1`..`phase-8`, `director-pass`, `phase-9-devices`, `hardening`, `creative-pass`,
   `real-clip-fixes`, `plan-binding-tenglish`, `cleanup-docs-cli`) are merged and can be deleted.
 
@@ -122,7 +121,8 @@ for any video, with the creator approving every final. Telugu, English and Tengl
 | 16.6 | creative auto-discovery: `plan/needs.py`, `library/capabilities.yaml`, `plan/autofill.py`, `plan/sources.py`, `visual_overrides.json`, `reels visuals --apply` |
 | 16.7 | picture tiers 1-5, story `visual_need` / `visual_why` / `broll_query`, requests not downloads, `brief.yaml` `visuals:` opt-ins and budget; end-to-end run on video-2, real-nasa, my-first-reel (six bugs fixed) |
 | 17 | compositor: layouts (`lower_stage`, `split_50_50`, `blur_chapter`, `cutout_foreground`), stage clips and slots, `reels pacing`, speaker glide, caption zone routing, `place: auto` placement, `framing.grid: "eyes"` with a following window (`plan/tracking.py`), `reels layouts`, silhouette opener, before/after, voice-over opt-in, J/L picture offsets, hands (`reels hands`, pinned Hugging Face model) |
-| 18 | sound (`plan/sound.py`, branch `phase-18`): beat cues by graphic family (kit-independent roles, nothing under 1 s, max 2 per second), take leveling from prosody (max 4 dB, runs of contiguous cuts share a gain), room tone at the measured floor (-50..-45 dB, never on a music bed), a 2 kHz music dip, `reels sound`; options live in the preset `audio:` / `sfx.auto:` and the plan `audio:`; the `editorial` preset turns them on |
+| 18 | sound (`plan/sound.py`): beat cues by graphic family (kit-independent roles, nothing under 1 s, max 2 per second), take leveling from prosody (max 4 dB, runs of contiguous cuts share a gain), room tone at the measured floor (-50..-45 dB, never on a music bed), a 2 kHz music dip, `reels sound`; options live in the preset `audio:` / `sfx.auto:` and the plan `audio:`; the `editorial` preset turns them on |
+| 19 | story and motion QA (`qa/story.py`: beat coverage that reads the Visual Plan's decisions, variety, visual changes per 10 s, hook payoff, pacing arc, eye jump, steady speaker, cut rhythm, skin tone, caption impact, series title) and the opt-in draft segment cache (`render/segment_cache.py`, `--segment-cache`, schema 2, audio at the graph's format). Audit fixes: `plan/autofill.py` takes the noun before a tap, `plan/pacing.py` counts graphics as picture changes, `render/run._match_neighbours` keeps one eye height across cuts. Cache measured: warm 28% faster, cold about 9 s slower, 117 MB per 49.6 s draft (`docs/test-runs/phase-19-audit.md`) |
 
 ### Library numbers (2026-12-12)
 - **Techniques:** 96 (25 proven, 46 built, 25 candidate).
@@ -294,13 +294,13 @@ References in `refs/`:
 
 ### Not yet done (connect at the exact time)
 1. **wyzowl sfx-kit into the presets.** All 320 sounds are installed and loadable (`sfx/wyzowl/`, `kit: wyzowl`) but NO
-   preset uses them. Connect when: (a) the creator has listened to a test reel with the kit, (b) Phase 18 (Sound) starts,
+   preset uses them. Connect when: (a) the creator has listened to a test reel with the kit, (b) the creator has listened to a Phase 18 draft,
    or (c) the creator says so. How: set `sfx: {kit: wyzowl, level_db: -4, auto: {insert_in: pop, card_in: whoosh.short,
    punch_in: none}}` in one preset first (`editorial`), listen, rate with `reels techniques rate`, then the others;
    decide `sfx.under_voice` by ear. Aliases for the old role names are in `plan/sfx_wyzowl.py`.
 2. **A full draft render on HyperFrames 0.10.34** (only one insert was rendered): do it with the first real clip of
    the Phase 15/16 gate, or earlier if the creator asks.
-3. Phases 14.5-17 are built. Next: the creator rates the Phase 15-17 clips (`reels techniques rate`), then the Phase 18 (Sound) go-ahead. Open inside Phase 17: typed transitions, hand-safe zoom, the matte's table edge.
+3. Phases 14.5-19 are built and merged. Next: the creator watches a draft of a real clip with Phases 17-19 on, listens to the Phase 18 sound, rates the Phase 15-19 clips (`reels techniques rate`), then the Phase 20 go-ahead. Open inside Phase 17: typed transitions, hand-safe zoom, the matte's table edge.
 
 ### Waiting on the user
 1. Feedback received (2026-12-10) and built as Phase 14. Next: the go-ahead to re-plan Video_2 with the whole chain (story, visuals, pacing, layouts, hands), then a draft, then a new approval. Also: re-render real-nasa and my-first-reel with eyes and hands (both ingested, not yet rendered with them).
@@ -314,7 +314,7 @@ References in `refs/`:
 8. More references, including "Reference Reel #001" (luxury real estate) media, so the cinematic techniques get
    measured evidence.
 
-### Roadmap: Phases 14.5-17 BUILT (below, kept as the record); Phases 18-20 planned (planned 2026-12-10; `docs/plan.md` Revision 7, `docs/phases.md`)
+### Roadmap: Phases 14.5-19 BUILT (below, kept as the record); Phase 20 planned (planned 2026-12-10; `docs/plan.md` Revision 7, `docs/phases.md`)
 Why: the pipeline matches cue words and windows of 4-6 s; it does not understand the script. Order = impact over cost.
 0. **Quick wins (branch `phase-14.5`; DONE: insert cache, framecheck, readcheck, free-space guard, wyzowl sfx-kit loader (installed, CC0, not yet in any preset); 344 tests pass; HyperFrames 0.10.34, alpha render verified, merged into main):** insert cache (content hash incl. HyperFrames version); `wyzowl/sfx-kit` loader (CC0, ~67 MB: ask before
    download); HyperFrames upgrade 0.10.2 to the research's 0.10.31 in a branch with a parity check of the 23
@@ -330,8 +330,8 @@ Why: the pipeline matches cue words and windows of 4-6 s; it does not understand
    user assets (screen recordings, B-roll), annotation, timeline, chart, before/after; slideshow-risk validator.
    **GATE: after 15 + 16, render and rate 2-3 unseen real clips before Phase 17 (docs/plan.md §7.6).**
 3. **Phase 17 Compositor, slice 1 BUILT 2026-12-12 on `phase-17`:** `render/layout.py` (lower_stage, split_50_50, blur_chapter; speaker window over a blurred copy), `layout` on segments, `mode: stage` inserts, faces mapped through the window, tier-2 assets fill the stage. NOT yet: transition/zoom pacing, RVM `cutout_foreground`, eye-line grid, speaker easing between segments, `before_after_canvas`, voice-over card, J/L offsets, caption zone routing and compositor-chosen overlay placement beyond `--autoplace`. The ratings gate (docs/plan.md A2) was waived by the creator's go-ahead.
-3h. **Phase 19 Story and motion QA + draft cache BUILT 2026-12-12 on `phase-19`** (see `docs/phases.md` Phase 19): `qa/story.py` (coverage, variety, 10 s density, hook payoff, pacing arc, eye jump, steady speaker, cut rhythm, skin tone, caption impact, persistent title; called from `qa/run.story_findings`), `render/segment_cache.py` (`reels render <slug> --draft --segment-cache`), `graph.segment_video_chain` / `cacheable`, mute test in `agents/frame-qa.md`. Run on the video-2 draft: beat coverage FAIL (n07, n11 have no picture), cut rhythm FAIL (11 of 11 cuts reframe), eye line WARN. Audited 2026-12-12 (`docs/test-runs/phase-19-audit.md`): cache warm 28% faster, audio sample-identical; fixes in `plan/autofill.py` (tap rows), `plan/pacing.py` (hold limit counts graphics), `render/run._match_neighbours` (eye height across cuts), `qa/story.py` (reads Visual Plan decisions, skin tone skips hidden faces). NOT done: "visual changes per 10 s" uses a preset floor, not a measured reference. Phase 18 was merged into `main` locally 2026-12-12 (not pushed); the audio acceptance report is `docs/test-runs/phase-18-audio-acceptance.md` (finding: the wyzowl kit is ~24 dB quieter than crisp; not changed).
-3g. **Phase 18 Sound BUILT 2026-12-12 on `phase-18`** (see `docs/phases.md` Phase 18): `plan/sound.py`, `reels sound <slug>`, `graph.gain_filter` / `mix_chain(room_tone_db, music_dip)`, `Insert.template`, `sfx.auto.beats`. NOT built: music-bed crossfades, J/L sound bridges. Heard by nobody yet: the creator should listen to a draft of a clip with `beats` on (and the wyzowl kit, if wanted: `sfx: {kit: wyzowl}`), then `reels techniques rate`. Room tone needs a clip without a music bed to be heard at all. `reels golden check video-2` now reports `sfx: changed` (snap for the strike, land.light for the number).
+3h. **Phase 19 Story and motion QA + draft cache BUILT and AUDITED 2026-12-12, merged** (see `docs/phases.md` Phase 19): `qa/story.py` (coverage, variety, 10 s density, hook payoff, pacing arc, eye jump, steady speaker, cut rhythm, skin tone, caption impact, persistent title; called from `qa/run.story_findings`), `render/segment_cache.py` (`reels render <slug> --draft --segment-cache`), `graph.segment_video_chain` / `cacheable`, mute test in `agents/frame-qa.md`. Run on the video-2 draft: beat coverage FAIL (n07, n11 have no picture), cut rhythm FAIL (11 of 11 cuts reframe), eye line WARN. Audited 2026-12-12 (`docs/test-runs/phase-19-audit.md`): cache warm 28% faster, audio sample-identical; fixes in `plan/autofill.py` (tap rows), `plan/pacing.py` (hold limit counts graphics), `render/run._match_neighbours` (eye height across cuts), `qa/story.py` (reads Visual Plan decisions, skin tone skips hidden faces). NOT done: "visual changes per 10 s" uses a preset floor, not a measured reference. Phase 18 was merged into `main` locally 2026-12-12 (not pushed); the audio acceptance report is `docs/test-runs/phase-18-audio-acceptance.md` (finding: the wyzowl kit is ~24 dB quieter than crisp; not changed).
+3g. **Phase 18 Sound BUILT 2026-12-12, merged** (see `docs/phases.md` Phase 18): `plan/sound.py`, `reels sound <slug>`, `graph.gain_filter` / `mix_chain(room_tone_db, music_dip)`, `Insert.template`, `sfx.auto.beats`. NOT built: music-bed crossfades, J/L sound bridges. Heard by nobody yet: the creator should listen to a draft of a clip with `beats` on (and the wyzowl kit, if wanted: `sfx: {kit: wyzowl}`), then `reels techniques rate`. Room tone needs a clip without a music bed to be heard at all. `reels golden check video-2` now reports `sfx: changed` (snap for the strike, land.light for the number).
 3f. **Hands BUILT 2026-12-12 on `phase-17`:** `reels setup --hands` (pinned HF model, sha-checked, in `tools.lock.yaml`), `reels hands <slug>` (CPU, cached, `analysis/hands.json`), `qa/checks.hands_in_output`, `placement.place(hands=)`, `caption_routing.routes(hands=)`, shared `run._frame_data`. Run `reels hands <slug>` after ingest for any project that uses auto inserts or captions on a gesturing speaker; the render says when it is missing. Real draft rendered on video-2-e2e. Open: zoom does not yet protect gesturing hands, peak memory not measured, real-nasa and my-first-reel not re-rendered.
 3e. **Phase 17 compositor audit DONE 2026-12-12** (creator's checklist, `My_suggestions.md` 298-598; full report `docs/phase-17-compositor-audit.md`): window follows the speaker (`plan/tracking.py`), `framing.eye_line` / `framing.follow`, eye pivot from `Crop.eye_y`, headroom guard, manual `center` wins over the grid, no-eye-data warning, `split_50_50` `band_y` from the face, one obstacle list for captions + graphics + stage (`run.fixed_rects`, `placement.place(obstacles)`, `caption_routing.routes(blocked)`), `run.caption_conflicts`. 570 tests OK; real-footage stills on video-2 `step-2`. Open: hands (needs the MediaPipe hand model: ask the creator before downloading), `reels eyes real-nasa` / `my-first-reel` to give them eye data, a watched render, matte table edge.
 3d. **Phase 17 slices 4-6 BUILT 2026-12-12 on `phase-17`** (every remaining Phase 17 item): `plan/caption_routing.py` (captions leave faces, `captions.routing`), `plan/placement.py` (`place: auto` overlays off face/body, lead-room side), plan `framing.grid: "eyes"` (eye-line 35.5%, eye pivot), `plan/layouts.py` + `reels layouts` (planner picks `lower_stage`/`cutout_foreground`, fits graphics to the stage = compose_slots, silhouette opener on the opening hook), `slot: left|right|top|bottom` stage inserts (before/after canvas), `video_in_ms`/`video_out_ms` J/L offsets, opt-in `voiceover` cards (plan `voiceover.allow`), rounded stage corners, wall colour sampled from the upper strip. Tests 541 OK. NOT verified: any of it in a rendered video on real footage (no render this turn, by rule); the matte still keeps the table edge; typed transitions and the audio side of J/L-cuts are Phase 18 items.
@@ -339,7 +339,7 @@ Why: the pipeline matches cue words and windows of 4-6 s; it does not understand
 3a. **Phase 17 slice 2 BUILT 2026-12-12 on `phase-17`:** `plan/pacing.py`, `reels pacing [--apply]`, `ramp_ms` and `pacing: auto|manual` on segments (see docs/phases.md). `--apply` changes the plan, so it needs re-approval. Next slices: matte cutout + speaker easing, before_after_canvas, caption routing for group shots.
 3b. **Phase 17 plan (whole):** `layout_mode` (lower_stage, split_50_50, cutout_foreground, before_after_canvas), caption
    zone routing, typed transitions, matte as a general layer.
-4. **Phase 18 Sound:** sfx-kit metadata (sync, ducking), automatic cues on beat entries, room tone and take leveling,
+4. **Phase 18 Sound (BUILT, see 3g):** sfx-kit metadata (sync, ducking), automatic cues on beat entries, room tone and take leveling,
    music-aware tightening.
 5. **Phase 19 Story and motion QA + draft cache (BUILT, see 3h):** beat coverage, variety, visual changes per 10 s, text clipping and
    reading time, flicker, hook payoff, pacing arc, eye-line jump, skin tone, mute test.

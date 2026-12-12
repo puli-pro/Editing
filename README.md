@@ -8,11 +8,11 @@ measurements, retrieves the editing techniques this video earns from a growing t
 edit plan. **You approve the plan.** Then FFmpeg renders it, the program checks its own work, and Claude reviews a
 single contact sheet before you see the result.
 
-> **Status (2026-12-12):** Phases 0-17 are on `main`. What it does: Telugu/English captions, approval gate, render
+> **Status (2026-12-12):** Phases 0-19 are on `main`. What it does: Telugu/English captions, approval gate, render
 > and QA, presets, word-timed graphics and devices, sound design, text behind the head, adaptive theme, a learning
 > loop, a technique library with a compatibility engine, a Story Graph (what each idea is for, how it was said), a
 > Visual Plan (a picture for every idea, chosen from what the content needs), and a compositor that frames the
-> speaker on the eye-line, follows them, and keeps captions and graphics off faces and gesturing hands. Details:
+> speaker on the eye-line, follows them, and keeps captions and graphics off faces and gesturing hands, sounds its graphics and levels the takes (Phase 18), and checks its own story and motion, with an opt-in draft cache (Phase 19). Details:
 > [docs/phases.md](docs/phases.md); current state: [HANDOFF.md](HANDOFF.md); latest runs:
 > [docs/test-runs/](docs/test-runs/) and [docs/phase-17-compositor-audit.md](docs/phase-17-compositor-audit.md).
 
