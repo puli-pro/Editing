@@ -5,17 +5,27 @@ as of that phase (the library has grown since); the current numbers and state ar
 Durations are estimates. Full detail: [plan.md](plan.md), "Phased build plan".
 
 ```mermaid
-flowchart LR
-    P0["0 setup + ASR bake-off"] --> P1["1 one reel + approval gate"] --> P2["2 Telugu captions"]
-    P2 --> P3["3 QA loop + hooks"] --> P4["4 skills"] --> P5["5 presets, inserts,<br/>reference intelligence v1"]
-    P5 --> P6["6 sound"] --> P7["7 behind-the-head matte"] --> P8["8 learning + hardening"]
-    P8 --> DP["director pass"] --> P9["9 adaptive theme + devices"] --> P10["10 technique library"]
-    P10 --> P11["11 compatibility engine"] --> P12["12 recipe atoms + relations"] --> P13["13 kinetic text"]
-    P13 --> P13b["13b Video_2 whole-pipeline test"] --> P14["14 visual storytelling engine"]
-    P14 --> P145["14.5 quick wins"] --> P15["15 story graph + prosody"] --> P16["16 visual plan + primitives"]
-    P16 --> P165["16.5 primitives 2 +<br/>caption impact"] --> P166["16.6 auto-discovery"] --> P167["16.7 tiers + opt-ins"]
-    P167 --> P17["17 compositor + hands"] -.-> NEXT["next: creator rates the<br/>Phase 15-17 clips"] --> P18["18 sound"]
-    P18 --> P19["19 story + motion QA"] --> P20["20 notes ledger, variants"]
+flowchart TB
+    subgraph A["Foundations (0-8)"]
+        direction LR
+        P0["0 setup + ASR bake-off"] --> P1["1 one reel +<br/>approval gate"] --> P2["2 Telugu captions"] --> P3["3 QA loop + hooks"] --> P4["4 skills"]
+        P4 --> P5["5 presets, inserts,<br/>reference intelligence v1"] --> P6["6 sound"] --> P7["7 behind-the-head matte"] --> P8["8 learning + hardening"]
+    end
+    subgraph B["Creative intelligence (director pass, 9-14)"]
+        direction LR
+        DP["director pass"] --> P9["9 adaptive theme + devices"] --> P10["10 technique library"] --> P11["11 compatibility engine"]
+        P11 --> P12["12 recipe atoms + relations"] --> P13["13 kinetic text"] --> P13b["13b Video_2 test"] --> P14["14 visual storytelling"]
+    end
+    subgraph C["Story, pictures, compositor (14.5-17)"]
+        direction LR
+        P145["14.5 quick wins"] --> P15["15 story graph + prosody"] --> P16["16 visual plan + primitives"] --> P165["16.5 primitives 2 +<br/>caption impact"]
+        P165 --> P166["16.6 auto-discovery"] --> P167["16.7 tiers + opt-ins"] --> P17["17 compositor + hands"]
+    end
+    subgraph D["Planned (18-20)"]
+        direction LR
+        NEXT["next: creator rates the<br/>Phase 15-17 clips"] -.-> P18["18 sound"] --> P19["19 story + motion QA"] --> P20["20 notes ledger, variants"]
+    end
+    A --> B --> C --> D
     classDef done fill:#E6F7EC,stroke:#2E9B57,color:#0C2E19
     classDef next fill:#FFF6D6,stroke:#C9A23C,color:#3A2E0B
     class P0,P1,P2,P3,P4,P5,P6,P7,P8,DP,P9,P10,P11,P12,P13,P13b,P14,P145,P15,P16,P165,P166,P167,P17 done
