@@ -311,13 +311,18 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
                 return f"{{\\an8\\pos({width // 2},{y})}}"
         return ""
 
-    def place(t0: str | float) -> str:
-        """Where this caption sits: a docked card's heading, else a face-free strip (Phase 17), else the band."""
+    def place(t0: float, t1: float | None = None) -> str:
+        """Where this caption sits: a docked card's heading, else a face-free strip (Phase 17), else the band.
+        A strip is used when it covers most of the card, not merely its first frame: a card that starts a frame
+        before a cut would otherwise carry the strip into the next shot (two-tutorials test run, 45.1 s)."""
         d = dock(t0)
         if d:
             return d
         for a, b, y in routes or []:                    # a face sits in the caption band, so the words move
-            if a <= t0 < b:
+            if t1 is None or t1 <= t0:
+                if a <= t0 < b:
+                    return f"{{\\an8\\pos({width // 2},{y})}}"
+            elif min(t1, b) - max(t0, a) >= 0.5 * (t1 - t0):
                 return f"{{\\an8\\pos({width // 2},{y})}}"
         return ""
 
@@ -380,7 +385,7 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
                 # The label carries the words in caps on the alert box; no accent inside it (the box is the accent).
                 words_up = " ".join(_escape(display_text(w.text, "upper", punct)) for w in card)
                 tag_style = "Telugu" if style == "Telugu" else "Tag"
-                events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{tag_style},,0,0,0,,{place(t0)}{fade or pop}{words_up}")
+                events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{tag_style},,0,0,0,,{place(t0, t1)}{fade or pop}{words_up}")
                 continue
             parts = []
             for w in card:
@@ -395,7 +400,7 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
                 # showed (found in frame review).
                 start = round(punch * 0.88)
                 size = f"{{\\fscx{start}\\fscy{start}\\t(0,110,\\fscx{punch}\\fscy{punch})}}"
-            lead = place(t0) + blur + fade + size
+            lead = place(t0, t1) + blur + fade + size
             events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{lead}{' '.join(parts)}")
             continue
         if display == "key_phrases":
@@ -424,7 +429,7 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
                 parts.append(text)
             size = (r"{\fscx106\fscy106\t(0,120,\fscx120\fscy120)}" if anim in ("pop", "punch") and not fade
                     else (pop if anim in ("fade", "focus") and not fade else "") + r"{\fscx120\fscy120}")
-            events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{place(t0)}{blur}{fade}{size}{' '.join(parts)}")
+            events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{place(t0, t1)}{blur}{fade}{size}{' '.join(parts)}")
             continue
         if keywords:
             # One event per card; only its key word carries the accent (plan emphasis, else key_word()).
@@ -446,7 +451,7 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
                 if style == "Telugu" and not is_telugu(w.text):
                     text = f"{{\\fn{latin_font}}}{text}{{\\fn{telugu_font}}}"
                 parts.append(text)
-            events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{place(t0)}{blur}{fade or pop}{' '.join(parts)}")
+            events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{place(t0, t1)}{blur}{fade or pop}{' '.join(parts)}")
             continue
         for wi, active in enumerate(card):
             t0 = active.start
@@ -464,6 +469,6 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
             if ho is None:
                 continue
             t0, t1, fade = ho
-            lead = place(t0) + blur + (fade or (pop if wi == 0 else ""))
+            lead = place(t0, t1) + blur + (fade or (pop if wi == 0 else ""))
             events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{lead}{' '.join(parts)}")
     return "\n".join(head + events) + "\n"

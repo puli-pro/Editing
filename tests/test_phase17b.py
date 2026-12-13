@@ -35,6 +35,26 @@ class CaptionRoutingTests(unittest.TestCase):
         faces = [(1.0, (400, 1050, 680, 1400)), (1.5, (400, 1050, 680, 1400)), (6.0, (400, 1050, 680, 1400))]
         self.assertEqual(len(CR.routes(faces, ZONE)), 2)
 
+    def test_a_window_stops_at_the_cut_after_its_faces(self):
+        # two-tutorials test run (2026-12-14): the strip chosen for a speaker in a window layout ran 0.25 s past the
+        # cut into a full-frame shot, where it sat on the mouth.
+        faces = [(t, (400, 1050, 680, 1400)) for t in (44.0, 44.5, 45.0)] + [(45.5, (300, 500, 780, 1000))]
+        (a, b, _), = CR.routes(faces, ZONE, cuts=[30.0, 45.09])
+        self.assertGreater(b, 45.0)
+        self.assertLessEqual(b, 45.09)
+        (a2, b2, _), = CR.routes(faces, ZONE)
+        self.assertGreater(b2, 45.09, "without cuts the window keeps its half-step reach")
+
+    def test_a_window_keeps_running_across_a_cut_its_faces_span(self):
+        faces = [(t, (400, 1050, 680, 1400)) for t in (1.0, 1.5, 2.0, 2.5)]
+        (a, b, _), = CR.routes(faces, ZONE, cuts=[1.7])
+        self.assertLess(a, 1.0)
+        self.assertGreater(b, 2.5)
+
+    def test_cut_times_add_up_segment_lengths(self):
+        from types import SimpleNamespace as N
+        self.assertEqual(CR.cut_times([N(start=10, end=12.5), N(start=0, end=3), N(start=5, end=6)]), [2.5, 5.5])
+
     def test_group_shots_with_no_free_strip_are_reported_not_hidden(self):
         faces = [(1.0, (364, 588, 687, 911)), (1.0, (540, 1157, 936, 1553))]
         self.assertEqual(CR.routes(faces, ZONE), [])
@@ -51,6 +71,18 @@ class CaptionRoutingTests(unittest.TestCase):
         self.assertIn("\\an8\\pos(540,600)", ass)
         quiet = build_ass(seg, w, {}, {"captions": {}}, platform, routes=[(0.0, 100.0, 600)], quiet=[(0.0, 100.0)])
         self.assertNotIn("Dialogue", quiet, "a route must not bring back captions a card suppressed")
+
+    def test_a_card_that_starts_just_before_a_route_ends_stays_in_the_band(self):
+        from reels.plan.schema import Resolved
+        from reels.render.captions_ass import build_ass
+        from tests.test_phase16 import narrate
+        w = narrate(["one two three four five six"], step=0.5)
+        seg = [Resolved("a", w[0].source, w[0].start, w[-1].end + 0.2, 1.0, None, [x.id for x in w], "", "", 0)]
+        platform = {"safe_zone": {"x": [65, 1015], "y": [270, 1470]}, "caption_band": {"y": [1340, 1470]}}
+        first = [ln for ln in build_ass(seg, w, {}, {"captions": {}}, platform).splitlines() if ln.startswith("Dialogue")][0]
+        t0 = sum(float(p) * m for p, m in zip(first.split(",")[1].split(":"), (3600, 60, 1)))
+        ass = build_ass(seg, w, {}, {"captions": {}}, platform, routes=[(0.0, t0 + 0.02, 600)])
+        self.assertNotIn("\\pos(540,600)", ass.splitlines()[[i for i, ln in enumerate(ass.splitlines()) if ln.startswith("Dialogue")][0]])
 
 
 class PlacementTests(unittest.TestCase):

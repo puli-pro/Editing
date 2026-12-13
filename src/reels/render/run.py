@@ -433,7 +433,10 @@ def caption_conflicts(project, plan: dict, result, preset: dict, platform: dict,
 
     faces_out = faces_in_frame(project, result, preset)
     zone, off = caption_zone(platform), int(patch.get("caption_y_px", 0))
-    routed = caption_routes(faces_out, zone, off, blocked=fixed_rects(result.inserts), hands=hands_in_frame(project, result, preset))
+    from reels.plan.caption_routing import cut_times
+
+    routed = caption_routes(faces_out, zone, off, blocked=fixed_rects(result.inserts), hands=hands_in_frame(project, result, preset),
+                            cuts=cut_times(result.segments))
     return routing_check(routed, faces_out, zone, off)
 
 
@@ -489,10 +492,12 @@ def caption_text_for(project, plan: dict, result, preset: dict, platform: dict, 
     mode = caption_mode(plan, project.brief().get("speech_language"), project.brief().get("caption_mode"))
     routed = []
     if caps.get("routing", True):                    # Phase 17: move captions off faces (plan `captions.routing: false` to stop)
+        from reels.plan.caption_routing import cut_times
         from reels.plan.caption_routing import routes as caption_routes
 
         routed = caption_routes(faces_in_frame(project, result, preset), caption_zone(platform), int(patch.get("caption_y_px", 0)),
-                                blocked=fixed_rects(result.inserts), hands=hands_in_frame(project, result, preset))
+                                blocked=fixed_rects(result.inserts), hands=hands_in_frame(project, result, preset),
+                                cuts=cut_times(result.segments))
     return build_ass(result.segments, load_words(project), overrides_map(plan), preset, platform, mode=mode,
                      y_offset=int(patch.get("caption_y_px", 0)), glossary=_glossary(project),
                      backing=bool(patch.get("caption_backing")) or look_halo,
@@ -558,7 +563,9 @@ def _refuse_inserts_on_faces(inserts, segments, crops, faces, probes, platform, 
     # Captions, graphics and the speaker are decided together: fixed graphics (the creator's, stage clips) first, then
     # the caption strips that move off faces, then each automatic graphic around all of them and around each other.
     obstacles = fixed_rects(inserts)
-    for a, b, y in caption_routes(faces_out, caption_zone(platform), blocked=obstacles, hands=hands_out):
+    from reels.plan.caption_routing import cut_times
+
+    for a, b, y in caption_routes(faces_out, caption_zone(platform), blocked=obstacles, hands=hands_out, cuts=cut_times(segments)):
         obstacles.append((a, b, (zone["x"][0], y, zone["x"][1], y + CARD_H)))
     for ins in sorted(inserts, key=lambda i: i.start):   # Phase 17: the compositor places `place: auto` overlays
         if ins.place == "auto" and ins.mode == "overlay":

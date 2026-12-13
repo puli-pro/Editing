@@ -40,14 +40,27 @@ def _hand_in_band(hand: tuple, band: tuple) -> bool:
     return band[1] < y1 and band[3] > y0 and min(x1, band[2]) - max(x0, band[0]) >= 0.3 * max(1, x1 - x0)
 
 
+def cut_times(segments) -> list[float]:
+    """Output times of the cuts between segments (each segment plays end - start seconds)."""
+    out, t = [], 0.0
+    for s in list(segments)[:-1]:
+        t += float(s.end) - float(s.start)
+        out.append(round(t, 3))
+    return out
+
+
 def routes(faces_out: list[tuple[float, tuple]], zone: dict, y_offset: int = 0, step_s: float = STEP_S,
-           blocked: list | None = None, hands: list | None = None) -> list[tuple[float, float, int]]:
+           blocked: list | None = None, hands: list | None = None,
+           cuts: list[float] | None = None) -> list[tuple[float, float, int]]:
     """[(start, end, y_top)] windows where captions move. `faces_out`: [(t, (x0, y0, x1, y1))] in output pixels.
     `blocked`: [(t0, t1, rect)] graphics that are already fixed on screen: a strip that would sit on one is not used, so
     captions and graphics are decided together (the caption strip wins over an automatic graphic, which moves instead).
     `hands`: [(t, box, gesturing)]: a face in the band always moves the captions (hard rule); a gesturing hand moves them
     only if it stays in the band (twice within HAND_HOLD_S) and a strip free of every hand exists, so a passing wave does
-    not make the captions jump. A strip free of the hands is preferred for face moves too, but the face rule wins."""
+    not make the captions jump. A strip free of the hands is preferred for face moves too, but the face rule wins.
+    `cuts`: output times where one segment ends; a window never reaches across a cut its faces were not seen on both
+    sides of, because the next shot can frame the face somewhere else (two-tutorials test run: a strip chosen above a
+    speaker in a window layout carried over the cut into a full-frame shot and sat on the mouth)."""
     band = _band(zone, y_offset)
     by_t: dict[float, list[tuple]] = {}
     for t, b in faces_out:
@@ -69,6 +82,12 @@ def routes(faces_out: list[tuple[float, tuple]], zone: dict, y_offset: int = 0, 
         head = min(b[1] - int(HAIR * (b[3] - b[1])) for b in faces)
         below, above = chin + GAP, head - GAP - CARD_H
         a, b = round(group[0][0] - step_s / 2, 2), round(group[-1][0] + step_s / 2, 2)
+        before = [c for c in cuts or [] if c <= group[0][0]]
+        after = [c for c in cuts or [] if c > group[-1][0]]
+        if before:
+            a = max(a, before[-1])
+        if after:
+            b = min(b, after[0])
         face_forced = any(t in face_hot for t, _ in group)
         y = None
         for obstacles in ([*(blocked or []), *hand_blocked], blocked) if face_forced else ([*(blocked or []), *hand_blocked],):
