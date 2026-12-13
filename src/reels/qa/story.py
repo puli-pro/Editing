@@ -313,13 +313,35 @@ def check_speaker_steady(render_info: dict, px: int = PATH_JUMP_PX) -> list[Find
     return [Finding("speaker position", "pass", "the speaker never jumps within a segment")]
 
 
+REFRAME_PX = 24                      # the crop window moves by more than this at a cut: a new framing
+
+
+def _window(seg: dict) -> tuple[float, float, float, float] | None:
+    """The crop window a segment shows (x, y, w, h). Measurements stored beside it (eye_y, the follow path) are not
+    framing: two segments of one shot measure slightly different eye heights and must still count as one framing."""
+    crop = seg.get("crop") or {}
+    try:
+        return tuple(float(crop[k]) for k in ("x", "y", "w", "h"))  # type: ignore[return-value]
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def _reframed(a: dict, b: dict, px: float = REFRAME_PX) -> bool:
+    if abs(float(a.get("zoom") or 1.0) - float(b.get("zoom") or 1.0)) > 1e-3:
+        return True
+    wa, wb = _window(a), _window(b)
+    if wa is None or wb is None:
+        return wa != wb
+    return max(abs(p - q) for p, q in zip(wa, wb)) > px
+
+
 def check_cut_rhythm(render_info: dict) -> list[Finding]:
     """Framing that changes at most cuts reads as restless: a cut should change the picture on purpose, not by habit."""
     segs = render_info.get("segments") or []
     cuts = reframes = 0
     for a, b in zip(segs, segs[1:]):
         cuts += 1
-        if a.get("zoom") != b.get("zoom") or a.get("crop") != b.get("crop"):
+        if _reframed(a, b):
             reframes += 1
     if cuts < MIN_CUTS_FOR_RHYTHM:
         return [Finding("cut rhythm", "pass", f"{cuts} cut(s); rhythm not applicable")]

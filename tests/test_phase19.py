@@ -130,6 +130,14 @@ class MotionTests(unittest.TestCase):
         segs = [seg(str(k), k * 3, k * 3 + 3, zoom=1.0 if k < 5 else 1.2) for k in range(8)]
         self.assertEqual(S.check_cut_rhythm(info(segs))[0].level, "pass")
 
+    def test_measured_eye_height_is_not_a_reframe(self):
+        # two-tutorials test run (2026-12-14): every segment stored its own measured eye_y beside one full-frame crop,
+        # and QA called all 10 cuts reframes. Only the window (and zoom) is framing.
+        segs = [seg(str(k), k * 3, k * 3 + 3, eye=0.36 + k * 0.01) for k in range(8)]
+        self.assertEqual(S.check_cut_rhythm(info(segs))[0].level, "pass")
+        moved = [seg(str(k), k * 3, k * 3 + 3, x=(k % 2) * 120) for k in range(8)]
+        self.assertEqual(S.check_cut_rhythm(info(moved))[0].level, "fail")
+
 
 class CaptionAndTitleTests(unittest.TestCase):
     def test_captions_that_emphasise_nothing_fail(self):
