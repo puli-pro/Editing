@@ -321,9 +321,17 @@ def build_insert(slug: str, insert_id: str, template: str | None = None, text: s
     v = next(s for s in ffprobe_json(out)["streams"] if s.get("codec_type") == "video")
     log(f"insert {insert_id}: {out} ({v['width']}x{v['height']}, {v.get('pix_fmt')})"
         + (" [cached render, HyperFrames skipped]" if hit else ""))
-    from reels.plan.fingerprints import stamp_insert
+    from reels.plan.fingerprints import contexts_for, stamp_insert
 
     entry = next((e for e in entries if e.get("id") == insert_id), None)
     if entry and entry.get("file") and (project.root / entry["file"]).resolve() == out.resolve():
-        stamp_insert(project.root, entry)
+        context = None
+        try:
+            from reels.plan.load import load_and_validate, load_words
+
+            plan_now, result, _, _ = load_and_validate(project)
+            context = contexts_for(project.root, plan_now, result.inserts, result.segments, load_words(project)).get(insert_id)
+        except Exception as exc:                      # an invalid plan: stamp the entry alone, and say so
+            log(f"insert {insert_id}: the plan does not validate ({exc}), so only its plan entry is stamped")
+        stamp_insert(project.root, entry, context)
     return out

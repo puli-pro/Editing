@@ -58,8 +58,8 @@ class BuildTests(unittest.TestCase):
         def run(argv):
             calls.append(argv[0])
             if argv[0] == "pacing":
-                n = json.loads(p.plan_path.read_text(encoding="utf-8"))["n"]
-                p.plan_path.write_text(json.dumps({"n": change(n)}), encoding="utf-8")
+                plan = json.loads(p.plan_path.read_text(encoding="utf-8"))      # planners keep the fields they do not own
+                p.plan_path.write_text(json.dumps({**plan, "n": change(plan["n"])}), encoding="utf-8")
             return 0
 
         return build.build(p, run, log=lambda *_: None), calls, p

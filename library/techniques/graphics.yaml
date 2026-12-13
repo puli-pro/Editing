@@ -117,23 +117,202 @@
   character: {energy: 2, attention: primary, register: [informational]}
   name: Phone lock-screen demo
   summary: A phone frame showing a lock screen or notification for features that live there (edge lighting, alerts).
-  signals: {all: [tutorial_steps]}
-  cost: 1.5
-  apply: {auto: "not built: a phone-frame template"}
+  signals: {any: [tutorial_steps, warning]}
+  cost: 0
+  on_demand: true
+  apply: {insert_template: device-screen}
   verify: ["phone looks like a phone, not a box", "effect on the spoken word"]
   evidence:
     - {source: "ref:creator-edit", kind: observed, confidence: 0.8, at: "50-53s", note: "10:24 lock screen with edge lighting"}
-  status: candidate
+    - {source: "review:phase-16.5", kind: review, confidence: 0.6, note: "device-screen template built and checked as stills (Phase 16.5)"}
+  status: built
 
 - id: graphics-waveform-on-sound
   category: graphics
   character: {energy: 2, attention: secondary, register: [informational, playful]}
   name: Waveform when sound is heard
   summary: An audio waveform across the chest when the words are about hearing something.
-  signals: {all: [spoken_levels]}
-  cost: 1
-  apply: {auto: "not built: a waveform template"}
+  signals: {any: [spoken_levels, music_bed]}
+  cost: 0
+  on_demand: true
+  apply: {insert_template: waveform}
   verify: ["waveform moves with the voice", "clear of the face"]
   evidence:
     - {source: "ref:creator-edit", kind: observed, confidence: 0.7, at: "26-28s"}
-  status: candidate
+    - {source: "review:phase-16.5", kind: review, confidence: 0.6, note: "waveform template built and checked as stills (Phase 16.5)"}
+  status: built
+
+# Visual Plan primitives (Phases 14-16.5), tied to the Compatibility Engine (2026-12-13). `reels visuals` finds the need
+# idea by idea; these entries let the engine allow or refuse each kind of picture for this reel (signals, avoid,
+# conflicts, ratings). `on_demand`: allowed for the reel, used only where the Visual Plan finds the need, so a chosen
+# one the plan does not use is not a warning, and `cost: 0` because the Visual Plan's own restraint counts each use.
+
+- id: graphics-stat-split
+  category: graphics
+  character: {energy: 2, attention: secondary, register: [informational, editorial]}
+  name: A number split against its meaning
+  summary: Two numbers or a number and its label side by side, landing on the spoken figure.
+  signals: {any: [spoken_metric, story_proof, story_contrast, number_in_hook]}
+  cost: 0
+  on_demand: true
+  apply: {insert_template: stat-split}
+  verify: ["the number matches what is said", "lands on its word", "clear of the face"]
+  evidence:
+    - {source: "user:2026-12-10", kind: user, confidence: 0.6, note: "Revision 6 beat primitive: the creator's review asked for a picture for every idea"}
+  status: built
+
+- id: graphics-counter-stack
+  category: graphics
+  character: {energy: 2, attention: secondary, register: [informational, playful]}
+  name: Counters that stack up
+  summary: Spoken quantities stack as counters that tick up on their words.
+  signals: {any: [spoken_metric, story_proof, number_in_hook, list_content]}
+  cost: 0
+  on_demand: true
+  apply: {insert_template: counter-stack}
+  verify: ["each count on its word", "no more than three counters"]
+  evidence:
+    - {source: "user:2026-12-12", kind: user, confidence: 0.6, note: "Phase 16.5 primitive set 2, from the creator's references (creative benchmark)"}
+  status: built
+
+- id: graphics-chart-story
+  category: graphics
+  character: {energy: 2, attention: secondary, register: [informational, editorial]}
+  name: A small chart that tells the change
+  summary: A few bars or a line that grow on the spoken result.
+  signals: {any: [spoken_metric, story_proof]}
+  cost: 0
+  on_demand: true
+  apply: {insert_template: chart-story}
+  verify: ["values match the words", "readable at phone size", "grows on the result word"]
+  evidence:
+    - {source: "review:phase-16", kind: review, confidence: 0.6, note: "Phase 16 primitive, stills checked on the contact sheet"}
+  status: built
+
+- id: graphics-comparison-strike
+  category: graphics
+  character: {energy: 2, attention: secondary, register: [informational, editorial, playful]}
+  name: The old way struck through
+  summary: The wrong or old option is struck through on the turn, the right one stays.
+  signals: {any: [story_contrast, secret_or_reveal, warning]}
+  cost: 0
+  on_demand: true
+  apply: {insert_template: comparison-strike}
+  verify: ["the strike lands on the turn word", "both sides read in one glance"]
+  evidence:
+    - {source: "user:2026-12-10", kind: user, confidence: 0.6, note: "Revision 6 beat primitive: the creator's review asked for a picture for every idea"}
+  status: built
+
+- id: graphics-before-after
+  category: graphics
+  character: {energy: 2, attention: secondary, register: [informational, editorial]}
+  name: Before and after
+  summary: Two states side by side with a wipe from before to after on the reveal.
+  signals: {any: [story_contrast, secret_or_reveal]}
+  cost: 0
+  on_demand: true
+  apply: {insert_template: before-after}
+  verify: ["before and after are labelled", "the wipe lands on the reveal"]
+  evidence:
+    - {source: "review:phase-16", kind: review, confidence: 0.6, note: "Phase 16 primitive, stills checked on the contact sheet"}
+  status: built
+
+- id: graphics-flow-diagram
+  category: graphics
+  character: {energy: 2, attention: secondary, register: [informational]}
+  name: A flow of the process
+  summary: Boxes and arrows that light up step by step as the process is described.
+  signals: {any: [tutorial_steps, story_steps, list_content]}
+  cost: 0
+  on_demand: true
+  apply: {insert_template: flow-diagram}
+  verify: ["each box on its spoken step", "three to five boxes", "labels are the speaker's words"]
+  evidence:
+    - {source: "user:2026-12-10", kind: user, confidence: 0.6, note: "Revision 6 beat primitive: the creator's review asked for a picture for every idea"}
+  status: built
+
+- id: graphics-timeline
+  category: graphics
+  character: {energy: 2, attention: secondary, register: [informational, editorial]}
+  name: A timeline of what happens when
+  summary: Points on a line that appear as the steps or dates are spoken.
+  signals: {any: [story_steps, list_content, tutorial_steps]}
+  cost: 0
+  on_demand: true
+  apply: {insert_template: timeline}
+  verify: ["each point on its word", "no crowded edges"]
+  evidence:
+    - {source: "review:phase-16", kind: review, confidence: 0.6, note: "Phase 16 primitive, stills checked on the contact sheet"}
+  status: built
+
+- id: graphics-search-pill
+  category: graphics
+  character: {energy: 2, attention: secondary, register: [informational]}
+  name: What to search or type
+  summary: A search field or code pill that types the exact words or code the speaker says.
+  signals: {any: [tutorial_steps, brand_names]}
+  cost: 0
+  on_demand: true
+  apply: {insert_template: search-pill}
+  verify: ["the typed text is exactly what is said", "readable at phone size"]
+  evidence:
+    - {source: "user:2026-12-10", kind: user, confidence: 0.6, note: "Revision 6 beat primitive: the creator's review asked for a picture for every idea"}
+  status: built
+
+- id: graphics-definition-card
+  category: graphics
+  character: {energy: 1, attention: secondary, register: [informational, editorial]}
+  name: A term and what it means
+  summary: The named term with a one-line meaning, when the speaker defines or introduces it.
+  signals: {any: [tutorial_steps, story_steps, story_proof, list_content, story]}
+  avoid: [visual_led]
+  cost: 0
+  on_demand: true
+  apply: {insert_template: definition-card}
+  verify: ["the meaning is the speaker's, not invented", "short enough to read in its window"]
+  evidence:
+    - {source: "review:phase-16", kind: review, confidence: 0.6, note: "Phase 16 primitive, stills checked on the contact sheet"}
+  status: built
+
+- id: graphics-notification
+  category: graphics
+  character: {energy: 2, attention: secondary, register: [informational, playful]}
+  name: A phone notification
+  summary: An alert slides in above the head when the words are about a message, an alert or a payment arriving.
+  signals: {any: [tutorial_steps, warning, spoken_actions]}
+  cost: 0
+  on_demand: true
+  apply: {insert_template: notification}
+  verify: ["the text is what the speaker says arrives", "never imitates a real app"]
+  evidence:
+    - {source: "review:phase-16", kind: review, confidence: 0.6, note: "built in our own style after the registry audit (docs/registry-audit.md)"}
+  status: built
+
+- id: graphics-annotation
+  category: graphics
+  character: {energy: 2, attention: secondary, register: [informational]}
+  name: Point at the thing
+  summary: A ring or arrow with a short label on the part of a recording or picture the speaker points to.
+  signals: {any: [tutorial_steps]}
+  cost: 0
+  on_demand: true
+  apply: {insert_template: annotation}
+  verify: ["it points at the right thing", "label is the spoken word"]
+  evidence:
+    - {source: "review:phase-16", kind: review, confidence: 0.6, note: "Phase 16 primitive, stills checked on the contact sheet"}
+  status: built
+
+- id: graphics-recap-pills
+  category: graphics
+  character: {energy: 2, attention: secondary, register: [informational, editorial]}
+  name: A recap of the parts
+  summary: The video's own parts as pills, each ticked as it is recalled at the end.
+  signals: {any: [list_content, story_steps]}
+  cost: 0
+  on_demand: true
+  apply: {insert_template: recap-pills}
+  verify: ["labels match the parts as spoken", "ticks on their words"]
+  evidence:
+    - {source: "user:2026-12-12", kind: user, confidence: 0.6, note: "Phase 16.5 primitive set 2, from the creator's references (creative benchmark)"}
+  status: built
+

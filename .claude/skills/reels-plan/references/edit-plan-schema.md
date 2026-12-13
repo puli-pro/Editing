@@ -28,6 +28,7 @@
 | Field | Rule |
 |---|---|
 | `platform` | `reels` or `shorts` (sets safe zones and length limits) |
+| `transcript` | written by `reels plan build`: the sha256 of `analysis/words.json` this plan was made from. Validation refuses the plan if words.json changed since (the error prints the new value); a plan without it gets a warning. Do not write it by hand |
 | `preset` | a file in `presets/` without `.yaml` |
 | `segments[].id` | unique, short, readable (`hook`, `step-2`) |
 | `from_word`, `to_word` | word IDs in the **same take**, in order. Segments play in list order and may come from different takes |

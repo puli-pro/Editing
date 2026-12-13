@@ -67,11 +67,13 @@ def _longest_still(held_since: float, t: float, dur: float, edges: list[float]) 
 
 
 def plan(segments: list, words: list, story: dict | None, prosody: dict | None = None, max_hold: float = 8.0,
-         graphic_edges: list[float] | None = None) -> dict:
+         graphic_edges: list[float] | None = None, punches: bool = True) -> dict:
     """{"segments": [{id, zoom, transition, ramp_ms, kind, reason}], "energy": e, ...}
 
     `graphic_edges`: output times where a graphic comes or goes. The picture changes there, so the hold limit counts
-    from the latest of a framing change and a graphic edge: a reel full of graphics is not static between them."""
+    from the latest of a framing change and a graphic edge: a reel full of graphics is not static between them.
+    `punches`: whether this reel's recipe took punch-ins on new ideas and jump cuts (the Compatibility Engine's call,
+    `motion-punch-in-idea-change`). Without them a new idea holds the framing; the hold limit still moves it."""
     by_id = {w.id: w for w in words}
     order = {w.id: i for i, w in enumerate(words)}
     pro = {w["id"]: w for w in (prosody or {}).get("words", [])} if prosody else None
@@ -99,7 +101,10 @@ def plan(segments: list, words: list, story: dict | None, prosody: dict | None =
             if shift or jump:
                 kind = "topic" if shift else "jump"
                 want = punch if zoom <= 1.001 else 1.0
-                if t - last_change_t >= dwell:
+                if not punches:
+                    why = (f"{'a new idea' if shift else 'a jump cut'}, but this reel's recipe takes no punch-ins "
+                           "(Compatibility Engine): the framing holds")
+                elif t - last_change_t >= dwell:
                     new_zoom = want
                     why = (f"{'a new idea (' + prev_node['role'] + ' to ' + node['role'] + ')' if shift else 'a jump cut'}: "
                            f"{'punch-in ' + str(punch) if want > 1 else 'back to 1.00'}")
@@ -129,11 +134,17 @@ def plan(segments: list, words: list, story: dict | None, prosody: dict | None =
             "segments": out, "changes": changes, "cuts": max(len(out) - 1, 0)}
 
 
+PUNCH_TECHNIQUE = "motion-punch-in-idea-change"
+
+
 def judged(prop: dict, engine) -> dict:
-    """The engine's say on rhythm: a snap or flash only when this reel's recipe took it, punch-ins likewise."""
-    punches = engine.chose("motion-punch-in-idea-change")
-    segs = [{**p, "transition": engine.transition(p["transition"]), "zoom": p["zoom"] if punches else 1.0}
-            for p in prop["segments"]]
+    """The engine's say on transitions: a flash only when this reel's recipe took it. Punch-ins are the engine's call
+    too, but inside plan(punches=...), so the hold-limit moves and every reason stay true."""
+    segs = []
+    for p in prop["segments"]:
+        tr = engine.transition(p["transition"])
+        segs.append({**p, "transition": tr} if tr == p["transition"] else
+                    {**p, "transition": tr, "reason": p["reason"] + f"; {p['transition']} is not in this reel's recipe, so {tr}"})
     return {**prop, "segments": segs}
 
 

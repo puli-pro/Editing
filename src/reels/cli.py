@@ -709,11 +709,12 @@ def _pacing(args: argparse.Namespace) -> int:
     story = st.load(project)
     pros = load_prosody(project)
     edges = sorted({e for i in result.inserts for e in (i.start, i.end)})
-    prop = pc.plan(result.segments, words, story, pros, max_hold=float((preset.get("pacing") or {}).get("allow_hold_up_to_s", 8)),
-                   graphic_edges=edges)
     from reels.plan.engine import Engine
 
-    prop = pc.judged(prop, Engine.for_project(project))
+    engine = Engine.for_project(project)
+    prop = pc.plan(result.segments, words, story, pros, max_hold=float((preset.get("pacing") or {}).get("allow_hold_up_to_s", 8)),
+                   graphic_edges=edges, punches=engine.chose(pc.PUNCH_TECHNIQUE))
+    prop = pc.judged(prop, engine)
     print(f"Pacing for {args.slug}: energy {prop['energy']} (0 calm .. 1 energetic), glide {prop['glide_ms']} ms, "
           f"hold 1.00, punch {prop['punch']}, dwell {prop['dwell_s']} s; {prop['changes']} framing change(s) in {prop['cuts']} cut(s)")
     if story is None:
@@ -861,6 +862,18 @@ def _visuals(args: argparse.Namespace) -> int:
         from reels.plan.visuals_apply import apply as apply_visuals
 
         new_plan, rep = apply_visuals(plan, doc)
+        # An automatic graphic is never planned over a misheard word nobody has answered: it waits for the answer.
+        from reels.plan.asr_fix import unconfirmed_on_screen
+
+        waits = {}
+        for h in unconfirmed_on_screen(project, new_plan, result.segments, words):
+            auto_ids = {i["id"] for i in new_plan.get("inserts") or [] if i.get("source") == "auto"}
+            if h["insert"] in auto_ids:
+                waits.setdefault(h["insert"], []).append(f"the answer for \"{h['was']}\" ({h['word']})")
+        if waits:
+            new_plan = {**new_plan, "inserts": [i for i in new_plan["inserts"] if i.get("id") not in waits]}
+            rep["added"] = [a for a in rep["added"] if a not in waits]
+            rep["held"] = [*rep.get("held", []), *waits.items()]
         project.plan_path.write_text(_json.dumps(new_plan, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"\nApplied to edit_plan.json: {len(rep['added'])} auto inserts ({', '.join(rep['added']) or 'none'}); "
               f"manual kept: {len(rep['kept_manual'])}; skipped where a manual insert overlaps: {rep['skipped'] or 'none'}; captions: {rep['captions']}.")
