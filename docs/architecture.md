@@ -587,6 +587,24 @@ flowchart TD
 | Eye height across cuts | `render/run._match_neighbours` | A window that can slide takes the eye height of an adjacent pinned cut when they differ by more than 60 px, as far as the frame edge allows (196 px to 37 px on video-2); a creator's `eye_line`, layouts and other sources are never touched |
 | Open | typed transitions, hand-safe zoom, the matte's table edge | see `docs/phases.md` Phase 17 |
 
+## One build, one selector, nothing silent (Phase 19.5, 2026-12-13)
+
+```mermaid
+flowchart LR
+  ingest[reels ingest] -->|near misses| fix[asr-fix --apply]
+  fix --> prof[profile] --> vis[visuals] --> pace[pacing] --> lay[layouts]
+  lay -->|plan changed| prof
+  lay -->|unchanged| done[plan settled]
+  engine[Compatibility Engine] -.-> vis & pace & lay
+```
+
+| Part | Where | Rule |
+|---|---|---|
+| One build | `plan/build.py`, `reels plan build` | Fixed order, repeated until a round changes nothing (6 at most; a swing is reported) |
+| One selector | `plan/engine.py` | A choice whose template, effect, moment or transition the library covers is used only if the recipe took it; uncovered things are not judged. `visuals`, `pacing`, `layouts`, `moments`, `devices` and word moments ask it; `beats` is a view of the Visual Plan |
+| Approval covers the inputs | `plan/fingerprints.py`, `plan/approval.py` | `approved.json` also holds hashes of words.json, the brief, the caption glossary and every graphic; `--final` names what changed. Older approvals are not blocked |
+| Stale graphics | `reels insert` writes `inserts/<id>.src.json` | `plan validate` fails when the plan entry changed since the graphic was drawn (graphics drawn earlier are not judged) |
+
 ## Speaker compositions (2026-12-13)
 
 ```mermaid

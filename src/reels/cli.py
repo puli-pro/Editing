@@ -188,6 +188,8 @@ def _build_parser() -> argparse.ArgumentParser:
     plan_sub = plan.add_subparsers(dest="plan_command", metavar="<plan command>", required=True)
     pv = plan_sub.add_parser("validate", help=PLANNED["plan validate"][1])
     pv.add_argument("slug")
+    pb = plan_sub.add_parser("build", help="Run the planners in a fixed order until the plan stops changing (renders nothing)")
+    pb.add_argument("slug")
 
     asr = sub.add_parser("asr", help="Speech-to-text: transcribe and benchmark engines (Phase 0)")
     asr_sub = asr.add_subparsers(dest="asr_command", metavar="<asr command>", required=True)
@@ -272,7 +274,7 @@ def _phase1(args: argparse.Namespace) -> int:
             run_ingest(args.slug, force=args.force)
             return 0
         if args.command == "plan":
-            return _plan_validate(args.slug)
+            return _plan_build(args.slug) if args.plan_command == "build" else _plan_validate(args.slug)
         if args.command == "approve":
             return _approve(args.slug)
         if args.command == "render":
@@ -439,6 +441,25 @@ def _plan_validate(slug: str) -> int:
     return 0 if result.ok else 1
 
 
+def _plan_build(slug: str) -> int:
+    from reels.plan.build import build
+    from reels.project import Project
+
+    project = Project.open(slug)
+    try:
+        out = build(project, main)
+    except RuntimeError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    if not out["converged"]:
+        print(f"error: the planners did not settle after {out['rounds']} round(s); the plan is left as the last round made it",
+              file=sys.stderr)
+        return 1
+    print(f"Plan settled after {out['rounds']} round(s). Nothing was rendered; new graphics need `reels insert`, "
+          "and the plan needs your approval.")
+    return 0
+
+
 def _approve(slug: str) -> int:
     from reels.plan.approval import approve
     from reels.plan.load import load_and_validate
@@ -452,7 +473,11 @@ def _approve(slug: str) -> int:
     from reels.paths import find_repo_root
 
     preset_path = find_repo_root() / "presets" / f"{plan.get('preset')}.yaml"
-    approve(project.plan_path, project.approved_path, _summary(result, plan), preset_path=preset_path)
+    from reels.plan.fingerprints import render_inputs
+
+    on_disk = json.loads(project.plan_path.read_text(encoding="utf-8"))
+    approve(project.plan_path, project.approved_path, _summary(result, plan), preset_path=preset_path,
+            inputs=render_inputs(project, on_disk))
     print(f"Approved. Final render: uv run reels render {slug} --final")
     return 0
 
@@ -476,6 +501,13 @@ def _moments(args: argparse.Namespace) -> int:
 
     plan = _json.loads(project.plan_path.read_text(encoding="utf-8"))
     cands = suggest(load_words(project), result.segments, lib, overrides_map(plan), _glossary(project))
+    from reels.plan.engine import Engine
+
+    engine = Engine.for_project(project)
+    dropped = [c for c in cands if not engine.allows("moment", c["type"])]
+    cands = [c for c in cands if c not in dropped]
+    for c in dropped:
+        print(f"not suggested, {c['type']} at {c['from_word']}: {engine.judge('moment', c['type'])[2]}")
     lines = [f"# Moment suggestions: {args.slug}", "",
              "Candidates from cue words and questions. Choose the few that carry the reel (a moment a minute is plenty),",
              "then add them to edit_plan.json `moments` with a reason. Recipes: library/moments.yaml.", ""]
@@ -551,32 +583,9 @@ def _asr_fix(args: argparse.Namespace) -> int:
 
 
 def _beats(args: argparse.Namespace) -> int:
-    import json as _json
-
-    from reels.plan.beats import markdown, script
-    from reels.plan.load import load_and_validate, load_words
-    from reels.plan.schema import overrides_map
-    from reels.project import Project, ProjectError
-    from reels.render.run import _glossary
-
-    try:
-        project = Project.open(args.slug)
-        _, result, _, _ = load_and_validate(project)
-    except ProjectError as exc:
-        print(f"error: {exc}", file=sys.stderr)
-        return 1
-    from reels.plan.story import load as load_story
-
-    plan = _json.loads(project.plan_path.read_text(encoding="utf-8"))
-    res = script(load_words(project), result.segments, overrides_map(plan), _glossary(project),
-                 story=load_story(project))
-    md = markdown(args.slug, res)
-    out = project.analysis / "beats.md"
-    out.write_text(md + "\n", encoding="utf-8")
-    (project.analysis / "beats.json").write_text(_json.dumps(res, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(md)
-    print(f"Written to {out}")
-    return 0
+    """The Visual Plan as a beat script: one planner, so `beats` and `visuals` can no longer disagree."""
+    args.view, args.apply, args.check = "beats", False, False
+    return _visuals(args)
 
 
 def _assets(args: argparse.Namespace) -> int:
@@ -702,6 +711,9 @@ def _pacing(args: argparse.Namespace) -> int:
     edges = sorted({e for i in result.inserts for e in (i.start, i.end)})
     prop = pc.plan(result.segments, words, story, pros, max_hold=float((preset.get("pacing") or {}).get("allow_hold_up_to_s", 8)),
                    graphic_edges=edges)
+    from reels.plan.engine import Engine
+
+    prop = pc.judged(prop, Engine.for_project(project))
     print(f"Pacing for {args.slug}: energy {prop['energy']} (0 calm .. 1 energetic), glide {prop['glide_ms']} ms, "
           f"hold 1.00, punch {prop['punch']}, dwell {prop['dwell_s']} s; {prop['changes']} framing change(s) in {prop['cuts']} cut(s)")
     if story is None:
@@ -750,12 +762,9 @@ def _layouts(args: argparse.Namespace) -> int:
     has_matte = (root / "models" / "rvm").exists() and any((root / "models" / "rvm").iterdir())
     # The library's compositions, as far as the Compatibility Engine chose them for this video, placed by eye-line.
     from reels.plan import compose as cm
-    from reels.refs import techniques as tq
-    from reels.refs.profile import load as load_profile
-    from reels.refs.profile import write as write_profile
+    from reels.plan.engine import Engine
 
-    prof = load_profile(project) or (write_profile(project) and load_profile(project))
-    recipe = tq.select(tq.load(), prof)
+    recipe = Engine.for_project(project).recipe
     faces_p, probe_p = project.analysis / "faces.json", project.analysis / "probe.json"
     eyes = cm.eyes_for(result.segments, project.read_json(probe_p), project.read_json(faces_p)) if faces_p.exists() else {}
     graphics = cm.sized(result.inserts, _json.loads(project.plan_path.read_text(encoding="utf-8")).get("inserts") or [])
@@ -771,7 +780,7 @@ def _layouts(args: argparse.Namespace) -> int:
         print(f"- {p['id']}: {p['layout']['mode']}; {p['reason']}")
     for h in prop["held"]:
         print(f"held: {h}")
-    if args.apply and prop["segments"]:
+    if args.apply:
         plan = _json.loads(project.plan_path.read_text(encoding="utf-8"))
         new_plan, rep = lo.apply(plan, prop)
         if eyes:                                               # the move aims the eyes, so the grid follows them
@@ -787,6 +796,7 @@ def _visuals(args: argparse.Namespace) -> int:
 
     from reels.plan import story as st
     from reels.plan import visuals as vz
+    from reels.plan.engine import Engine
     from reels.plan.assets import load as load_assets
     from reels.plan.inserts import output_times
     from reels.plan.load import load_and_validate, load_words
@@ -816,7 +826,7 @@ def _visuals(args: argparse.Namespace) -> int:
     doc = vz.plan(words, result.segments, overrides_map(plan), _glossary(project), story, assets,
                   prosody=load_prosody(project), emphasis=emphasis, plan_inserts=plan.get("inserts") or [],
                   handle=(project.brief().get("handle") or None), picks=picks,
-                  opts=project.brief().get("visuals") or {})
+                  opts=project.brief().get("visuals") or {}, engine=Engine.for_project(project))
     res = vz.check(doc, assets, plan.get("inserts") or [], times, result.segments, emphasis)
     from reels.plan import caption_impact as ci
 
@@ -829,6 +839,12 @@ def _visuals(args: argparse.Namespace) -> int:
            f"```json\n{_json.dumps(cap_plan['captions'], ensure_ascii=False)}\n```\n\n"
            + "".join(f"- {p['id']} `{p['text']}` at {p['at']} s ({p['why']})\n" for p in cap_plan["picks"])
            + "".join(f"- warning: {w}\n" for w in warn))
+    if getattr(args, "view", "") == "beats":
+        md = vz.beat_view(args.slug, doc)
+        (project.analysis / "beats.md").write_text(md + "\n", encoding="utf-8")
+        print(md)
+        print(f"Written to {project.analysis / 'beats.md'}")
+        return 0
     (project.analysis / "visuals.md").write_text(md, encoding="utf-8")
     (project.analysis / "visuals.json").write_text(_json.dumps({**doc, "check": res}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     if doc.get("gaps"):
@@ -945,6 +961,13 @@ def _devices(args: argparse.Namespace) -> int:
     plan = _json.loads(project.plan_path.read_text(encoding="utf-8"))
     cands = suggest(load_words(project), result.segments, lib, overrides_map(plan), _glossary(project),
                     project.brief(), plan)
+    from reels.plan.engine import Engine
+
+    engine = Engine.for_project(project)
+    templates = {name: d.get("template") for name, d in lib.items() if isinstance(d, dict)}
+    for c in [c for c in cands if templates.get(c["device"]) and not engine.allows("insert_template", templates[c["device"]])]:
+        print(f"not suggested, {c['device']}: {engine.judge('insert_template', templates[c['device']])[2]}")
+        cands.remove(c)
     lines = [f"# Device suggestions: {args.slug}", "",
              "What the words earn. Choose few (one device on screen at a time, one per idea), fill `data` with word IDs,",
              "and add them to edit_plan.json `inserts` as {id, template, data, from_word, to_word, reason}.",

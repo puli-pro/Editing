@@ -4,6 +4,8 @@ Date 2026-12-13, `main` after Phase 19. Method: every stage traced in the code, 
 (`video-2`, 51.7 s Telugu-English tutorial with a music bed) in scratch copies. No pipeline code was changed and no
 video was rendered. The approved project was only read.
 
+Status after Phase 19.5 (same day): findings 1, 2, 3 and 7 are addressed (`plan/fingerprints.py`, `reels plan build`); 4 partly (near misses reported at ingest, `asr-fix` runs first in the build); 5 partly (`beats` is a view of `visuals`); 6 and 8 are open. The text below is the audit as written.
+
 ## Verdict
 
 The measuring and rendering parts are sound. The pipeline is **not yet consistent or self-checking between stages**.

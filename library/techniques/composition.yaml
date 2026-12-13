@@ -40,3 +40,17 @@
   evidence:
     - {source: "user:2026-12-13", kind: user, confidence: 0.7, note: "layout cuts reposition the speaker for the content"}
   status: built
+
+- id: typography-spoken-word-large
+  category: typography
+  character: {energy: 0, attention: secondary, register: []}
+  name: The named thing set large as it is said
+  summary: Where the face holds the screen, the term being named goes up large above the head, then clears.
+  signals: {any: []}
+  core: true
+  cost: 0
+  apply: {insert_template: word-swap}
+  verify: ["only a word spelled for certain", "never over another graphic or the face"]
+  evidence:
+    - {source: "user:2026-12-13", kind: user, confidence: 0.9, note: "spoken words used as captions only; editors design them"}
+  status: built

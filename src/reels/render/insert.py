@@ -15,6 +15,7 @@ needs no network.
 from __future__ import annotations
 
 import hashlib
+import json
 import html
 import os
 import re
@@ -312,10 +313,17 @@ def build_insert(slug: str, insert_id: str, template: str | None = None, text: s
 
     from reels.diskguard import free_space_guard
 
+    plan_file = project.root / "edit_plan.json"
+    entries = (json.loads(plan_file.read_text(encoding="utf-8")).get("inserts") or []) if plan_file.exists() else []
     hit = insert_cache.render_cached(project.root, inputs, ext, out, render, use_cache=use_cache,
                                      before_render=lambda: free_space_guard([project.root, Path(tempfile.gettempdir())],
                                                                             need_gb=MIN_FREE_GB, what="insert render"))
     v = next(s for s in ffprobe_json(out)["streams"] if s.get("codec_type") == "video")
     log(f"insert {insert_id}: {out} ({v['width']}x{v['height']}, {v.get('pix_fmt')})"
         + (" [cached render, HyperFrames skipped]" if hit else ""))
+    from reels.plan.fingerprints import stamp_insert
+
+    entry = next((e for e in entries if e.get("id") == insert_id), None)
+    if entry and entry.get("file") and (project.root / entry["file"]).resolve() == out.resolve():
+        stamp_insert(project.root, entry)
     return out

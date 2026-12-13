@@ -124,6 +124,10 @@ def apply(plan_dict: dict, prop: dict) -> tuple[dict, dict]:
     rep = {"set": [], "slots": [], "kept_creator": []}
     by_seg = {s["id"]: s for s in new["segments"]}
     by_ins = {i["id"]: i for i in new["inserts"]}
+    proposed = {p["id"] for p in prop["segments"]}
+    for s in new["segments"]:                        # an auto layout nobody asks for any more goes
+        if s.get("layout") and s["layout"].get("source") == "auto" and s["id"] not in proposed:
+            del s["layout"]
     for p in prop["segments"]:
         seg = by_seg.get(p["id"])
         if seg is None:

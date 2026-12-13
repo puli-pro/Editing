@@ -129,6 +129,14 @@ def plan(segments: list, words: list, story: dict | None, prosody: dict | None =
             "segments": out, "changes": changes, "cuts": max(len(out) - 1, 0)}
 
 
+def judged(prop: dict, engine) -> dict:
+    """The engine's say on rhythm: a snap or flash only when this reel's recipe took it, punch-ins likewise."""
+    punches = engine.chose("motion-punch-in-idea-change")
+    segs = [{**p, "transition": engine.transition(p["transition"]), "zoom": p["zoom"] if punches else 1.0}
+            for p in prop["segments"]]
+    return {**prop, "segments": segs}
+
+
 def apply(plan_doc: dict, proposal: dict) -> tuple[dict, dict]:
     """Write the proposal into the edit plan's segments. `pacing: manual` segments keep every field they have."""
     by = {p["id"]: p for p in proposal["segments"]}

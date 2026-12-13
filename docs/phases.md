@@ -19,7 +19,7 @@ flowchart TB
     subgraph C["Story, pictures, compositor, sound (14.5-18)"]
         direction LR
         P145["14.5 quick wins"] --> P15["15 story graph + prosody"] --> P16["16 visual plan + primitives"] --> P165["16.5 primitives 2 +<br/>caption impact"]
-        P165 --> P166["16.6 auto-discovery"] --> P167["16.7 tiers + opt-ins"] --> P17["17 compositor + hands"] --> P18["18 sound"] --> P19["19 story + motion QA"] --> P195["19.5 words + compositions"]
+        P165 --> P166["16.6 auto-discovery"] --> P167["16.7 tiers + opt-ins"] --> P17["17 compositor + hands"] --> P18["18 sound"] --> P19["19 story + motion QA"] --> P195["19.5 words, compositions,<br/>one build + one selector"]
     end
     subgraph D["Planned (20)"]
         direction LR
@@ -60,7 +60,7 @@ flowchart TB
 | 17 | Compositor: layouts, stage clips, pacing, matte layer and glide, caption routing, content-aware placement, eye-line grid with a following window, planner layouts, silhouette, before/after, voice-over opt-in, J/L offsets, hands | **Done** (2026-12-12; typed transitions, hand-safe zoom and the creator's review are open) |
 | 18 | Sound: beat cues by graphic family, take leveling, room tone, music dip, `reels sound` | **Done** (merged 2026-12-12); audio measured, not yet listened to by the creator (`docs/test-runs/phase-18-audio-acceptance.md`); the wyzowl kit is about 24 dB quieter than crisp |
 | 19 | Story and motion QA (`qa/story.py`), draft segment cache (`--segment-cache`) | **Done** (merged 2026-12-12), audited (`docs/test-runs/phase-19-audit.md`); not yet seen by the creator on a watched reel |
-| 19.5 | Words as design (`plan/wordplay.py`); speaker compositions from the library, chosen by the Compatibility Engine and placed by eye-line (`plan/compose.py`, `library/compositions.yaml`); wajidsarwar4 reference card | **Built** (2026-12-13); stills and unit tests only, no video rendered, not yet reviewed by the creator |
+| 19.5 | Words as design (`plan/wordplay.py`); speaker compositions from the library, chosen by the Compatibility Engine and placed by eye-line (`plan/compose.py`, `library/compositions.yaml`); wajidsarwar4 reference card; `reels plan build`, the engine as one selector (`plan/engine.py`), fingerprints in the approval | **Built** (2026-12-13); stills and unit tests only, no video rendered, not yet reviewed by the creator |
 
 ### Roadmap (Revision 7, 2026-12-10): 14.5-19 are built (rows above); 20 is planned, each starts with the creator's go-ahead
 
@@ -79,7 +79,15 @@ speaker should not be locked to one spot.
 - [x] Reference card and evidence (`library/refs/wajid-before-after.md`).
 - [ ] Movement inside one cut (a layout still holds a whole segment).
 - [ ] Creator review of a rendered draft; a warmer cut-out ground and larger graphics if asked.
-- [ ] Open findings of `pipeline-audit-2026-12-13.md` (none fixed yet).
+
+Architecture review, steps 1, 2 and 4:
+- [x] Approval covers transcript, brief, glossary and graphics; stale graphics fail validation; near misses reported at ingest.
+- [x] `reels plan build`, identical on a second run (checked on copies of two real videos).
+- [x] The planners ask the Compatibility Engine; `beats` is a view of the Visual Plan.
+- [ ] Review step 3: watch and rate a real draft (`projects/my-first-reel-review` is set up; 6 graphics and the draft are not rendered).
+- [ ] Remaining audit findings: brief fields `audience`, `tone`, `must_keep`, `call_to_action` unread; no golden plans.
+- [ ] Side compositions can put a graphic partly outside the safe zone (seen on the review copy).
+- [ ] Review steps 5-9: category layer, time anchors, vision pass, brief into decisions, more references.
 
 ## Phases 15-20: planned scope and exit tests (Revision 7)
 

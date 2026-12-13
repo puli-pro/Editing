@@ -120,6 +120,18 @@ def run_ingest(slug: str, force: bool = False, log=print) -> Path:
                                        else f.get("reason", "skipped")))
     project.write_json(project.analysis / "faces.json", faces)
 
+    # Misheard English words are reported now, before anything is planned on them (`reels asr-fix` applies them).
+    from reels.learn.glossary import english_terms
+    from reels.plan.asr_fix import propose
+
+    terms = tuple(dict.fromkeys([*(str(g) for g in project.brief().get("glossary") or []), *english_terms()]))
+    fixes = propose(transcript.words, [w.id for w in transcript.words], {}, terms)
+    project.write_json(project.analysis / "asr_near_misses.json", fixes)
+    if fixes:
+        sure = sum(f["level"] == "auto" for f in fixes)
+        log(f"asr    {sure} sure and {len(fixes) - sure} doubtful near miss(es): run `uv run reels asr-fix {slug} --apply` "
+            "as soon as edit_plan.json has its segments, before any graphic is planned")
+
     packed = pack(slug, transcript, probes, faces, settings, diagnostics)
     out = project.analysis / "takes_packed.md"
     out.write_text(packed, encoding="utf-8")

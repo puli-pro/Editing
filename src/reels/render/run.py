@@ -19,6 +19,7 @@ from reels.ff import FFmpegError, run, tool
 from reels.ingest.faces import speaker_center
 from reels.paths import find_repo_root
 from reels.plan.approval import check_approved
+from reels.plan.fingerprints import render_inputs
 from reels.plan.load import load_and_validate, load_words
 from reels.plan.qa_patch import apply_to_plan, load_patch, patch_sha256
 from reels.project import Project, ProjectError
@@ -618,7 +619,8 @@ def run_render(slug: str, final: bool, log=print, segment_cache: bool | None = N
                            f"{slug}`:\n  " + "\n  ".join(result.errors))
     if final:
         approved = check_approved(project.plan_path, project.approved_path,
-                                  repo / "presets" / f"{plan.get('preset')}.yaml")
+                                  repo / "presets" / f"{plan.get('preset')}.yaml",
+                                  inputs=render_inputs(project, json.loads(project.plan_path.read_text(encoding="utf-8"))))
         if "qa_patch_sha256" in approved and approved["qa_patch_sha256"] != patch_sha256(project.root):
             log("warning: the QA patch changed after you approved (mechanical fixes only); "
                 "the final render uses the current qa_patch.json")

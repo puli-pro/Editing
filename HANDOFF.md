@@ -26,7 +26,7 @@ context loss and never re-litigates a settled decision.
    $env:PYTHONUTF8='1'; $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
    ```
    Everything runs through uv: `uv run reels <command>`; tests: `uv run python -m unittest discover -s tests`.
-4. Sanity: `uv run reels doctor` (ready, 1 WARN expected: NVENC needs NVIDIA driver 610+). Tests: 703 pass (about 2-3 min warm; longer cold,
+4. Sanity: `uv run reels doctor` (ready, 1 WARN expected: NVENC needs NVIDIA driver 610+). Tests: 708 pass (about 2-3 min warm; longer cold,
    because the MediaPipe cutout and hand tests load models). `reels hands` needs `reels setup --hands` once.
 5. **No video renders unless the user asks for one** (core development rule). Verify code with unit tests and
    templates as still pages in the browser. The preview config is the parent folder's `E:\Editing\.claude\launch.json`
@@ -230,8 +230,15 @@ References in `refs/`:
 ### 8.0c Phase 19.5: words as design, speaker compositions (2026-12-13)
 
 Creator notes: spoken words were only captions, and the speaker never moved. Built: `plan/wordplay.py` (word moments, written by `reels visuals --apply`) and `plan/compose.py` with `library/compositions.yaml` and `library/techniques/composition.yaml` (`reels layouts`). Checked with stills and unit tests; **no video rendered, not yet reviewed**. Next: a draft of my-first-reel for the creator's review (run `reels eyes my-first-reel` first: it has no eye data).
-Known limits: moves happen only between cuts; wide graphics rarely fit beside the speaker; the cut-out ground is a flat wall tone; lead words of a word moment are not spell-checked; before a graphic is rendered its size is taken from `template.json`; only `reels layouts` reads the engine's recipe. The golden snapshot of video-2 reports captions and sound changed (new phone-brand loanwords and word moments): re-snapshot after the creator accepts.
-The 2026-12-13 pipeline audit (`docs/pipeline-audit-2026-12-13.md`: re-transcription moves cuts, stale inserts reused, non-idempotent planners) is reported and **not fixed**.
+Known limits: moves happen only between cuts; wide graphics rarely fit beside the speaker; the cut-out ground is a flat wall tone; lead words of a word moment are not spell-checked; before a graphic is rendered its size is taken from `template.json`; the engine judges only what a library technique names. The golden snapshot of video-2 reports captions and sound changed (new phone-brand loanwords and word moments): re-snapshot after the creator accepts.
+The 2026-12-13 pipeline audit's silent failures and non-idempotent planners are addressed below; its other findings stay open.
+
+### 8.0d Phase 19.5, continued: architecture review, steps 1-4 (2026-12-13)
+
+The review (`E:\Editing\Reels editor architecture review against Main_Idea.md`) lists nine next steps; only 1-4 were asked for.
+Done: 1 (fingerprints in the approval, stale-graphic check, near misses at ingest, asr-fix before graphics), 2 (`reels plan build`), 4 (`plan/engine.py`).
+**Open: step 3.** No draft of Phases 15-19.5 has been watched or rated. `projects/my-first-reel-review` is set up (local, gitignored): render its six missing graphics and the draft, then record the creator's verdict with `reels techniques rate`.
+Known limits of step 4: only templates, effects, moments and transitions a technique names are judged; devices and capabilities without a technique pass.
 
 ## 4. Key decisions (settled; do not re-open without new evidence)
 

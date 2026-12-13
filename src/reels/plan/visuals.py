@@ -412,7 +412,7 @@ def _tier(it: dict) -> int:
 def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, story: dict,
          assets: list[Asset] | None = None, prosody: dict | None = None, emphasis: list[str] | None = None,
          plan_inserts: list[dict] | None = None, handle: str | None = None, picks: dict | None = None,
-         opts: dict | None = None) -> dict:
+         opts: dict | None = None, engine=None) -> dict:
     """The visual plan: {total_s, target, items: [...], confirm: [...], coverage}.
     `segments` are the plan's resolved segments: their punch-ins, the caption `emphasis` words and the plan's kinetic
     inserts are fixed moments the planner works AROUND (a graphic never enters within FOCAL_WINDOW_S of one)."""
@@ -545,6 +545,7 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
                   reason="recap: the video's own parts as a closing list, each ticked on the idea")
         it["_conf"], it["_data"] = {"recap_pills": []}, {"recap_pills": rc["data"]}
         confirm.append(f"{rc['node']}: recap labels come from the emphasised word of each step: confirm or rename them")
+    left = _by_engine(items, engine) if engine else []
     _restrain(items, total)
     fixed = focal_events([], plan_inserts, times, segments, emphasis)
     for it in items:
@@ -563,13 +564,17 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
     requests = _requests(items, node_by, opts or {}, total, toks_of)
     for it in items:
         it["tier"] = _tier(it)
+    if engine:
+        persistent = [p for p in persistent if engine.allows("insert_template", p["template"])]
     wordplay = _wordplay(items, persistent, toks_of, segments, times, plan_inserts)
+    if engine and not engine.allows("insert_template", "word-swap"):
+        wordplay = []
     warnings = []
     used = {i["choice"].get("asset") for i in items}
     for aid in (opts or {}).get("must_include") or []:
         if aid not in used:
             warnings.append(f"must_include {aid}: no idea matched its tags, so it was not placed (add tags or name the idea in visual_overrides.json)")
-    return {"requests": requests, "warnings": warnings, "needs": needs, "gaps": gaps, "persistent": persistent, "wordplay": wordplay, "slug": story.get("slug"), "story_status": story.get("status", "draft"), "total_s": total, "target": [lo, hi],
+    return {"requests": requests, "warnings": warnings, "needs": needs, "gaps": gaps, "persistent": persistent, "wordplay": wordplay, "engine": left, "slug": story.get("slug"), "story_status": story.get("status", "draft"), "total_s": total, "target": [lo, hi],
             "items": items, "confirm": confirm, "count": len(graphics), "under_target": len(graphics) < lo,
             "coverage": coverage(items)}
 
@@ -636,6 +641,44 @@ def _clear_of(it: dict, fixed: list[dict], word_starts: list[tuple[str, float]])
 def _name(it: dict) -> str | None:
     c = it["choice"]
     return c.get("name") if c["type"] == "primitive" else c.get("asset") if c["type"] == "asset" else None
+
+
+def _by_engine(items: list[dict], engine) -> list[str]:
+    """The Compatibility Engine's say on each idea's picture, before variety and restraint: a rejected picture gives way
+    to the next one in the idea's chain, else to the face; a kinetic effect follows the reel's chosen one."""
+    notes = []
+    for it in items:
+        c = it["choice"]
+        if c["type"] != "primitive":
+            continue
+        if not engine.allows("insert_template", c["template"]):
+            why = engine.judge("insert_template", c["template"])[2]
+            alt = next((p for p in it["chain"] if p in it.get("_data", {}) and p != c["name"]
+                        and engine.allows("insert_template", B.PRIMITIVES[p])), None)
+            notes.append(f"{it['node']}: {c['name']} not used ({why})")
+            if alt:
+                c.update(name=alt, template=B.PRIMITIVES[alt], data=it["_data"][alt])
+                it["reason"] += f"; the engine rejected the first picture, so {alt.replace('_', ' ')}"
+            else:
+                it["choice"] = {"type": "face"}
+                it["reason"] = f"the engine rejected {c['name'].replace('_', ' ')}: the face holds this idea"
+                continue
+        c = it["choice"]
+        if c["template"] == "kinetic-text" and (c.get("data") or {}).get("effect"):
+            c["data"] = {**c["data"], "effect": engine.effect_for(c["data"]["effect"])}
+    return notes
+
+
+def beat_view(slug: str, doc: dict) -> str:
+    """What the viewer sees, idea by idea (`reels beats`)."""
+    lines = [f"# Beats: {slug}", "", "| time | idea | on screen | why |", "|---|---|---|---|"]
+    for it in doc["items"]:
+        c = it["choice"]
+        what = "face" if c["type"] == "face" else c.get("name") or c.get("asset_id") or c["type"]
+        lines.append(f"| {it['start']:.1f}-{it['end']:.1f} s | {it['role']} | {what} | {it.get('reason', '')} |")
+    lines += ["", "## Rejected by the Compatibility Engine", ""]
+    lines += [f"- {n}" for n in doc.get("engine") or []] or ["- nothing"]
+    return "\n".join(lines)
 
 
 def _restrain(items: list[dict], total: float) -> None:

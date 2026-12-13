@@ -595,9 +595,12 @@ Open: typed transitions with frame-snapped junctions; zoom that protects gesturi
 
 The creator's review: spoken words were used only as captions, and the speaker stayed in one place. Built as Phase 19.5:
 word moments (`plan/wordplay.py`) and library compositions chosen by the Compatibility Engine and placed by eye-line
-(`plan/compose.py`, `library/compositions.yaml`). This is the first planner that reads the engine's recipe; the other
-planners still do not, which is the next wiring step. Creative moves are added as library data, not code. Also open:
-movement within a cut, and the findings in `pipeline-audit-2026-12-13.md`.
+(`plan/compose.py`, `library/compositions.yaml`). Creative moves are added as library data, not code.
+
+Also in Phase 19.5, from the architecture review against Main_Idea (steps 1, 2 and 4): approval covers the transcript,
+brief, glossary and graphics; `reels plan build` gives the same plan on a second run; the planners ask the
+Compatibility Engine (`plan/engine.py`) and `beats` is a view of the Visual Plan. Open: watching and rating a real
+draft (step 3), steps 5-9, movement within a cut, and the unread brief fields.
 
 ## Conclusion
 

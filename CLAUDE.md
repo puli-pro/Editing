@@ -58,7 +58,8 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 | `reels asr bench <audio>` / `reels asr transcribe` | Time a speech-to-text engine / write words.json | 0 |
 | `reels new <slug>` | Project folder from the template | 1 |
 | `reels ingest <slug>` | Probe, speech audio, words.json, silences, faces, takes_packed.md | 1 |
-| `reels plan validate <slug>` | Checks edit_plan.json against the schema | 1 |
+| `reels plan validate <slug>` | Checks edit_plan.json against the schema; a graphic drawn before its plan entry changed is an error | 1 |
+| `reels plan build <slug>` | asr-fix, then profile, visuals, pacing and layouts in order until the plan stops changing (same plan on a second run); renders nothing | 19.5 |
 | `reels approve <slug>` | User only. Hashes the plan into approved.json | 1 |
 | `reels render <slug> --draft / --final [--autoplace]` | One-pass FFmpeg render; `--autoplace` moves `source:auto` inserts off faces | 1 |
 | `reels captions <slug>` | Every caption word with ID, confidence and flags, for proposing fixes | 3+ |
@@ -81,7 +82,7 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 | `reels render <slug> --draft --segment-cache` / `reels qa` story and motion rows | Draft only: reuse each unchanged segment's picture from `renders/.segcache` (`reels clean --cache` empties it) / QA also checks beat coverage, variety, visual changes per 10 s, hook payoff, pacing arc, eye-line jump, cut rhythm, skin tone, caption impact, persistent title | 19 |
 | `reels eyes <slug>` | Re-run face detection only to add eye points (no speech-to-text) | 15 |
 | `reels prosody <slug>` / `reels story <slug> [--check]` | How each word was said (loudness, pace, pauses, stress) / Story Graph: what each idea is for (hook, claim, step, proof, turn, cta), emphasis, need; Claude reviews the draft; `beats` follows it | 15 |
-| `reels beats <slug>` | Visual Beat Script: one picture per idea every 4-6 s (flow, code pill, strike, stat split, checklist, UI mockup), analysis/beats.md | 14 |
+| `reels beats <slug>` | The Visual Plan read idea by idea, with what the Compatibility Engine rejected (analysis/beats.md) | 14, 19.5 |
 | `reels devices <slug>` | Suggest editorial devices and built `kinetic-text` animations the words earn (excluding `latin_only` on Telugu); library/devices.yaml, library/techniques/text_animations.yaml | 9 / 13 |
 | `reels learn <slug>` | Record the creator's corrections (from the first rendered draft to the approved plan), caption fixes into learnings/glossary.yaml; then `/reels-learn` writes LESSONS.md | 8 |
 | `reels cover <slug> --text "..."` | Reels grid cover: clearest face frame, mouth closed, hook line off the face | 8 |
@@ -92,7 +93,7 @@ A command from a later phase prints which phase builds it and exits with code 2.
 
 ## Where things are
 - **Creative reference for every final export: https://santoshclaudeskill.pages.dev/** — read `docs/creative-direction.md` before choosing a look, a preset or an insert. Our hard rules (nothing on the face, safe zone, licences) win over it.
-- Plan of record: `docs/plan.md` (later revisions win on conflicts; Revision 8 is the newest: what Phases 14.5-19 built (all merged); Revision 7 holds the Phase 20 roadmap, planned not built). Test-run records: `docs/test-runs/` (prove each phase on an unseen real clip). Phase status: `docs/phases.md`. Architecture: `docs/architecture.md`.
+- Plan of record: `docs/plan.md` (later revisions win on conflicts; Revision 9 is the newest: Phase 19.5; Revision 8: what Phases 14.5-19 built (all merged); Revision 7 holds the Phase 20 roadmap, planned not built). Test-run records: `docs/test-runs/` (prove each phase on an unseen real clip). Phase status: `docs/phases.md`. Architecture: `docs/architecture.md`.
 - Per video: `projects/<slug>/` (brief.yaml, raw/, analysis/, plan.md, edit_plan.json, approved.json, qa_patch.json, inserts/, renders/, qa/, covers/, history/). One project per video: every file in raw/ is a take.
 - Current state, numbers and pending work: `HANDOFF.md` §3 and §7.
 - Looks: `presets/`. Platform specs and safe zones: `platforms/`. Lessons: `learnings/LESSONS.md` (read before planning) and `learnings/glossary.yaml`. Security and pins: `docs/security.md`, `tools.lock.yaml`.

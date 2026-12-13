@@ -105,6 +105,9 @@ def load_and_validate(project: Project, with_patch: bool = True) -> tuple[dict, 
     durations = {name: p["duration"] for name, p in probes.items()}
     max_zoom = float((preset.get("punch_in") or {}).get("max_zoom_from_4k", 2.0))
 
+    from reels.plan.fingerprints import stale_inserts
+
+    stale = stale_inserts(project.root, plan)
     brief = project.brief()
     speech_language = brief.get("speech_language")
     rendered_plan = apply_to_plan(plan, load_patch(project.root, plan)) if with_patch else plan
@@ -136,6 +139,8 @@ def load_and_validate(project: Project, with_patch: bool = True) -> tuple[dict, 
                                                       "band_top": cz["band_top"], "band_bottom": cz["y"][1]})
         result.inserts = resolved
         result.errors += errors + file_errors
+        result.errors += [f"insert {i}: the graphic is out of date (the plan changed after it was drawn); "
+                          f"run `uv run reels insert {project.slug} {i}`" for i in stale]
         result.warnings = drop_holds_broken_by_inserts(result.warnings, result.segments, resolved)
         result.warnings += warnings + file_warnings
     if result.segments and rendered_plan.get("moments"):
