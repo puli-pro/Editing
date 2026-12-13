@@ -105,6 +105,7 @@
   evidence:
     - {source: "site:santosh", kind: observed, confidence: 0.7, note: "cut every pause and breath"}
     - {source: "measure:creative-pass", kind: measured, confidence: 0.7, note: "pauses 220-320 ms kept the voice natural"}
+    - {source: "research:resources/auto-editor", kind: research, confidence: 0.3, note: "audio/motion threshold silence cutting with margins"}
   status: proven
 
 - id: pacing-change-every-hold-limit
@@ -120,6 +121,7 @@
   evidence:
     - {source: "ref:santosh-after", kind: measured, confidence: 0.6, note: "about 2.5 s shots"}
     - {source: "review:phase6", kind: review, confidence: 0.6, note: "retention line added"}
+    - {source: "research:resources/openmontage", kind: research, confidence: 0.35, note: "short-form guardrail: max 3 s without visual change (idea only, AGPL)"}
   measure: {field: visual.changes_per_10s, op: ">=", value: 2.0}
   status: proven
 
@@ -225,3 +227,63 @@
   evidence:
     - {source: "user:2026-12-02", kind: user, confidence: 0.6, note: "director moments (library/moments.yaml), from the creator's direction of 2026-12-02"}
   status: built
+
+# --- Consolidated from research_notes Library.md and end_to_end_repos.md (2026-12-13) ---------------------------
+
+- id: structure-last-clean-take
+  category: structure
+  character: {energy: 0, attention: invisible, register: []}
+  name: The last complete, clean take of each line
+  summary: The script is rebuilt from the takes; each line uses its last complete clean take, starting 0.05-0.07 s before the first word and never cut inside a word.
+  signals: {any: [jump_cuts]}
+  core: true
+  cost: 0
+  apply: {auto: "reels-plan step 6 (references/take-selection.md); edit_plan word IDs keep cuts on word edges"}
+  verify: ["no line plays twice", "no cut clips a first or last syllable", "short pauses confirmed with silencedetect, not Whisper alone"]
+  evidence:
+    - {source: "research:resources/tenfoldmarc-video-edit-skill", kind: research, confidence: 0.5, note: "take selection rule (end_to_end_repos.md 4); idea only, the repo has no licence"}
+    - {source: "research:resources/video-use", kind: research, confidence: 0.4, note: "never cut inside a word; pad cuts 30-200 ms"}
+  status: built
+
+- id: structure-three-spine-choice
+  category: structure
+  character: {energy: 0, attention: invisible, register: []}
+  name: Pick the spine from three drafts
+  summary: Before cutting, draft three structures (before/after, countdown, twist) and keep the one the footage supports that is least expected.
+  signals: {any: [story, list_content, story_contrast, story_payoff]}
+  cost: 0
+  apply: {auto: "not built: reels-plan writes one structure; it would list three in plan.md and say why one won"}
+  verify: ["plan.md names three candidate spines and the reason for the choice"]
+  pairs_with: [hook-strongest-line-first]
+  evidence:
+    - {source: "research:resources/lemo-opuscar", kind: research, confidence: 0.35, note: "DIRECTOR.md treatment rule; docs are CC BY-NC, so the idea only (Library.md 1.4)"}
+  status: candidate
+
+- id: structure-silence-before-turn
+  category: structure
+  character: {energy: 1, attention: ambient, register: [cinematic, editorial]}
+  name: A held silence before the big turn
+  summary: At most two real silences, each just before a key turn; music out, nothing moves, then the turn lands.
+  signals: {any: [story_contrast, secret_or_reveal, story_payoff]}
+  avoid: [fast_speech]
+  cost: 0.5
+  apply: {auto: "not built: the planner keeps pauses the speaker makes (moment pause) but does not place one before a turn"}
+  verify: ["the silence sits right before the turn, not after it", "no more than two in a reel", "under about 0.8 s"]
+  pairs_with: [moment-deliberate-pause, sound-music-drop-on-secret]
+  evidence:
+    - {source: "research:resources/lemo-opuscar", kind: research, confidence: 0.35, note: "two genuine silences before key turns (idea only, CC BY-NC docs)"}
+  status: candidate
+
+- id: structure-clip-scoring-long-source
+  category: structure
+  character: {energy: 0, attention: invisible, register: []}
+  name: Score moments before clipping a long recording
+  summary: From a long podcast or talk, candidate segments are scored on hook, coherence, emotion, value density and payoff, snapped to sentence and silence edges, and shown as a table to pick from.
+  signals: {any: [long_reel]}
+  cost: 0
+  apply: {auto: "not built: no long-to-short pre-slicing stage; reels starts from raw takes of one short"}
+  verify: ["each chosen clip opens on a complete sentence and closes on a payoff", "the table shows scores and reasons"]
+  evidence:
+    - {source: "research:resources/claude-shorts", kind: research, confidence: 0.4, note: "5-dimension rubric + boundary snapping (end_to_end_repos.md 3)"}
+    - {source: "research:resources/openshorts", kind: research, confidence: 0.3}
+  status: candidate

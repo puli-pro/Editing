@@ -48,6 +48,9 @@ This repo turns raw 9:16 talking-head takes into finished Reels/Shorts.
   the recipe `reels techniques select` gives for this video, not from memory; check the result with
   `reels techniques check`. New references add evidence (`reels refs extract`), never free-form notes alone.
   Learn only from explicit evaluations (`reels techniques rate`), never from "it was generated, so it worked".
+- Tools, repos, licences and production rules live in `library/resources/` (`tools.yaml`, `rules.yaml`). Before
+  building a candidate technique, `reels resources show <technique-id>` lists where to build it from and under what
+  licence; copy only `use: reuse` code, and keep the notice in THIRD_PARTY_LICENSES.md.
 
 ## Commands
 Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m unittest discover -s tests`.
@@ -71,6 +74,7 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 | `reels profile <slug>` | The video as signals (list? spoken steps? close-up? flat light? language?) in analysis/profile.json | 10 |
 | `reels techniques select\|check <slug>` | Recipe of techniques this video earns (analysis/techniques.md) / does the plan's combination hold together + qa/visual_checklist.md | 10 |
 | `reels techniques search\|list\|show\|validate\|index\|promote` / `reels refs extract <ref-id>` | Search the technique library, status advice / add a reference's evidence and relations | 10-11 |
+| `reels resources search\|list\|show\|rules\|validate` | Search tools, repos, licences and production rules; `show <technique-id>` lists a technique's sources | library |
 | `reels techniques rate <slug> --good --bad --recipe` | Explicit evaluation (creator or frame review) that the ranking learns from | 11 |
 | `reels techniques blueprint <slug>`, `reels recipes ...`, `reels relations ...`, `reels refs atomize <ref-id>` | Editing blueprint from recipe atoms; creative atoms from references; the relation graph; extract atoms | 12 |
 | `reels asr-fix <slug> [--apply]` | Misheard English loanwords: sure fixes into `word_overrides` (marked `auto`, listed for veto), ambiguous ones asked | 14 |

@@ -93,6 +93,7 @@
     - {source: "ref:santosh-claude", kind: observed, confidence: 0.6, at: "0.75-1.5s", note: "LOOK THE SAME behind the head"}
     - {source: "site:santosh", kind: observed, confidence: 0.7, note: "most used look"}
     - {source: "measure:phase7", kind: measured, confidence: 0.8, note: "67% visible on a 1.12x shot, 84% at 1.0x"}
+    - {source: "research:resources/tenfoldmarc-video-edit-skill", kind: research, confidence: 0.4, note: "behind-head words only when ~70% of each letter shows (idea only)"}
   card_match: {field: hook, any: ["behind", "headline", "behind his head", "behind the head"]}
   status: built
 
@@ -122,6 +123,7 @@
   verify: ["no cut in the first 3 s", "hook words big, beside the face, never on it"]
   evidence:
     - {source: "ref:santosh-claude", kind: measured, confidence: 0.6, note: "0 cuts in 3 s, type builds in"}
+    - {source: "research:resources/ghost-editor", kind: research, confidence: 0.35, note: "kinetic.mjs hook block shows the word-card timing"}
   status: candidate
 
 - id: hook-flash-word-card
@@ -152,4 +154,74 @@
   evidence:
     - {source: "ref:santosh-after", kind: observed, confidence: 0.75, at: "0.50s, 2.75s"}
     - {source: "ref:santosh-claude", kind: observed, confidence: 0.6, at: "0.00s", note: "fan of phone cards"}
+    - {source: "research:resources/facecammaxxing", kind: research, confidence: 0.3, note: "talking-head card effects with face tracking (MIT); reuse reels/cutout"}
+  status: candidate
+
+# --- Consolidated from research_notes Library.md and end_to_end_repos.md (2026-12-13) ---------------------------
+# Sources are `research:resources/<tool id>` (library/resources/tools.yaml). Research is weaker evidence than a
+# reference we measured, so confidence stays at 0.3-0.5 until a reel of ours proves it.
+
+- id: hook-first-line-formula
+  category: hook
+  character: {energy: 0, attention: invisible, register: []}
+  name: The first line names the change
+  summary: The opening line says the subject and what changed (or the problem and the one fix) in 15 words or fewer; never "in this video", a date or a bare number.
+  signals: {any: []}
+  avoid: [visual_led]
+  core: true
+  cost: 0
+  apply: {auto: "not built: plan validate does not yet score the opening line against the three templates"}
+  verify: ["opening line under 15 words", "it names a subject and a change, a count, or a problem and its fix",
+           "no weak opener: 'in this video', a date, a format label, a number on its own"]
+  pairs_with: [hook-strongest-line-first, hook-text-in-first-second]
+  evidence:
+    - {source: "research:resources/kadalcc-shorts-skills", kind: research, confidence: 0.5, note: "first-line skill: 3 tested opener templates, 10-15 words, weak-opener list (Library.md 1.1)"}
+  status: candidate
+
+- id: hook-zoom-pullback-number
+  category: hook
+  character: {energy: 3, attention: primary, register: [playful, informational]}
+  name: Oversized number pulls back on frame 0
+  summary: Frame 0 opens on the key number or glyph at about 2.7x and pulls back at a constant perceived speed into the claim, landing with a small spring as the footage punches in.
+  signals: {all: [number_in_hook]}
+  avoid: [calm_speech]
+  slot: hook.graphic
+  cost: 1
+  apply: {auto: "not built: a hook mode in kinetic-text or hook-card (log-space pullback S0*(1/S0)^e plus spring settle)"}
+  verify: ["the number is readable on frame 0", "the pullback feels even, not fast-then-slow",
+           "the claim stays up for its reading hold (about 0.3 s a word, 1 s minimum)"]
+  pairs_with: [motion-punch-in-idea-change]
+  evidence:
+    - {source: "research:resources/ghost-editor", kind: research, confidence: 0.45, note: "scripts/lib/kinetic.mjs hook block (MIT), Library.md 1.3"}
+  status: candidate
+
+- id: hook-silhouette-intro
+  category: hook
+  character: {energy: 2, attention: primary, register: [cinematic, editorial]}
+  name: Silhouette intro
+  summary: The speaker opens as a cut-out silhouette against the hook words, then the full picture comes in on the first stressed word.
+  signals: {any: [story, secret_or_reveal, question_hook]}
+  avoid: [no_face, wide_shot]
+  slot: hook.graphic
+  cost: 1.5
+  apply: {auto: "not built: a hook template over the person matte (reels/cutout)"}
+  verify: ["the outline reads as the speaker, not a blob", "colour returns on a stressed word, under 1.5 s"]
+  pairs_with: [hook-text-in-first-second]
+  evidence:
+    - {source: "research:resources/facecammaxxing", kind: research, confidence: 0.3, note: "name and preview only (examples/silhouette-intro.json); read the spec before building"}
+  status: candidate
+
+- id: hook-lead-in-hero-word
+  category: hook
+  character: {energy: 2, attention: primary, register: [editorial]}
+  name: Small lead-in over one hero word
+  summary: A short lead-in line in small type sits above one oversized hero word, podcast-clip style, while the speaker keeps talking.
+  signals: {any: [story, secret_or_reveal, question_hook]}
+  avoid: [list_content]
+  slot: hook.graphic
+  cost: 1
+  apply: {auto: "not built: a lead-in + hero-word layout (word-swap shows a lead and a big word, but swaps on names)"}
+  verify: ["lead-in readable in one glance", "the hero word is the word being said", "clear of the face and hair"]
+  evidence:
+    - {source: "research:resources/facecammaxxing", kind: research, confidence: 0.35, note: "podcast-hook: lead-in above an oversized hero word (Library.md 1.2)"}
   status: candidate

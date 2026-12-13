@@ -130,6 +130,13 @@ def _build_parser() -> argparse.ArgumentParser:
     tq.add_argument("--source", choices=["human", "review"], default="human",
                     help="rate: the creator's verdict or the frame review's checklist result")
     tq.add_argument("--note", default="", help="rate: why")
+    rs = sub.add_parser("resources", help="Resources catalogue: tools, repos, licences and production rules (library/resources)")
+    rs.add_argument("action", choices=["list", "search", "show", "rules", "validate"])
+    rs.add_argument("target", nargs="?", default="", help="search words, a resource id (show) or a technique id (show)")
+    rs.add_argument("--area", default=None, help="only resources for this area (colour, caption, qa...)")
+    rs.add_argument("--use", default=None, choices=["reuse", "study", "external", "avoid"])
+    rs.add_argument("--status", default=None,
+                    choices=["adopted", "partial", "planned", "reference", "lead", "rejected", "enforced", "differs", "not_yet"])
     rc = sub.add_parser("recipes", help="Creative atoms from references: list, search, show, validate")
     rc.add_argument("action", choices=["list", "search", "show", "validate"])
     rc.add_argument("target", nargs="?", default="", help="search words or a recipe id (show)")
@@ -1020,6 +1027,55 @@ def _profile(args: argparse.Namespace) -> int:
     return 0
 
 
+def _resources(args: argparse.Namespace) -> int:
+    import json as _json
+
+    from reels.refs import resources as rs
+    from reels.refs import techniques as tq
+
+    tools, rules = rs.load(), rs.load_rules()
+    if args.action == "validate":
+        errors = rs.validate(tools, rules, tq.load())
+        for e in errors:
+            print(f"error: {e}", file=sys.stderr)
+        print(f"{len(tools)} resources, {len(rules)} rules, {len(errors)} error(s)")
+        return 1 if errors else 0
+    if args.action == "show":
+        r = next((r for r in tools if r["id"] == args.target), None)
+        if r:
+            print(_json.dumps(r, indent=2, ensure_ascii=False))
+            return 0
+        found = rs.for_technique(tools, args.target)
+        if not found:
+            print(f"error: no resource or technique source {args.target!r}", file=sys.stderr)
+            return 1
+        print(f"Sources for technique {args.target}:")
+        for r in found:
+            print(f"  {r['id']:<30} {r['use']:<8} {r['licence']:<14} {r['url']}")
+        return 0
+    if args.action == "rules":
+        q = rs._tokens(args.target)
+        for x in rules:
+            text = " ".join([x["id"], x.get("area", ""), x.get("rule", "")]).lower()
+            if args.area and x.get("area") != args.area:
+                continue
+            if args.status and (x.get("reels") or {}).get("status") != args.status:
+                continue
+            if q and not all(w in text for w in q):
+                continue
+            st = x.get("reels") or {}
+            print(f"{x['id']}  [{x['area']}, reels: {st.get('status')}]\n  {x['rule']}")
+            if st.get("where"):
+                print(f"  where: {st['where']}")
+        return 0
+    hits = rs.search(tools, args.target, area=args.area, use=args.use, status=args.status,
+                     limit=200 if args.action == "list" else 25)
+    for score, r in hits:
+        print(f"  {r['id']:<30} {r['use']:<8} {r['status']:<9} {r['licence']:<14} {r['what'][:70]}")
+    print(f"{len(hits)} resource(s). `reels resources show <id>` for parts, techniques and notes.")
+    return 0
+
+
 def _techniques(args: argparse.Namespace) -> int:
     import json as _json
 
@@ -1048,6 +1104,10 @@ def _techniques(args: argparse.Namespace) -> int:
         print(_json.dumps({k: v for k, v in t.items() if not k.startswith("_")}, indent=2, ensure_ascii=False))
         if t.get("_stats"):
             print(f"outcomes: {t['_stats']}")
+        from reels.refs import resources as rs
+
+        for r in rs.for_technique(rs.load(), t["id"]):
+            print(f"source: {r['id']} ({r['use']}, {r['licence']}) {r['url']}")
         return 0
     if args.action == "promote":
         advice = tq.promotions(items)
@@ -1558,6 +1618,8 @@ def main(argv: list[str] | None = None) -> int:
         return _profile(args)
     if args.command == "techniques":
         return _techniques(args)
+    if args.command == "resources":
+        return _resources(args)
     if args.command == "recipes":
         return _recipes(args)
     if args.command == "relations":

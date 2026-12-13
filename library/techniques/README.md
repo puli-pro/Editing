@@ -73,4 +73,5 @@ were used together: relation, source, time, reason; and how combinations were ra
 
 `site:santosh` (the creative reference site), `ref:<id>` (a measured reference in refs/), `creator-edit:<slug>`
 (the creator's own hand edit), `user:<date>` (the creator's direct note), `review:<phase>` (an art review or frame
-check of our render), `research:<doc>` (a cited finding), `measure:<what>` (our own measurement).
+check of our render), `research:<doc>` (a cited finding), `research:resources/<id>` (a tool or repo in library/resources/tools.yaml,
+checked by `reels resources validate`), `measure:<what>` (our own measurement).

@@ -82,6 +82,8 @@
   verify: ["motion blur in the direction of travel", "sync unchanged"]
   evidence:
     - {source: "ref:creator-edit", kind: observed, confidence: 0.6, at: "45.6s", note: "slide from card to speaker"}
+    - {source: "research:resources/ghost-editor", kind: research, confidence: 0.45, note: "transitions.py own_whip on YUV planes + floor(t*fps+1e-4)/fps junctions, stock FFmpeg"}
+    - {source: "research:resources/xfade-easing", kind: research, confidence: 0.35, note: "eased xfade/overlay expressions, no custom FFmpeg build"}
   status: candidate
 
 - id: motion-slow-push
@@ -151,4 +153,115 @@
   verify: ["no speech is ever sped up"]
   evidence:
     - {source: "review:backlog", kind: review, confidence: 0.3}
+  status: candidate
+
+# --- Consolidated from research_notes Library.md and end_to_end_repos.md (2026-12-13) ---------------------------
+# render/graph.py builds ease, cut and flash today. The typed transitions below are candidates until a segment
+# transition can name them; ghost-editor's transitions.py (MIT) shows how on stock FFmpeg (warped-PTS xfade easing,
+# NumPy YUV whip/zoomblur/softwipe, junctions snapped with floor(t*fps+1e-4)/fps).
+
+- id: transition-zoom-blur
+  category: transition
+  character: {energy: 3, attention: secondary, register: [playful, informational]}
+  name: Zoom-blur into the next idea
+  summary: A fast radial blur pushes out of one shot and into the next on a topic turn or chapter change.
+  signals: {any: [list_content, energetic_voice, dynamic_footage]}
+  avoid: [calm_speech, calm_footage]
+  cost: 0.5
+  apply: {auto: "not built: needs a typed segment transition (zoomblur) in render/graph.py"}
+  verify: ["under 0.3 s", "speech audio never faded or retimed", "no frame skipped or repeated at the junction"]
+  pairs_with: [structure-chapter-cards]
+  conflicts: [transition-dip-to-black]
+  evidence:
+    - {source: "research:resources/ghost-editor", kind: research, confidence: 0.45, note: "transitions.py punchy set: whip, zoom_blur, scaled_push, flash"}
+    - {source: "research:resources/gl-transitions", kind: research, confidence: 0.3, note: "CrossZoom / LinearBlur shaders"}
+  status: candidate
+
+- id: transition-dip-to-black
+  category: transition
+  character: {energy: 1, attention: ambient, register: [cinematic, editorial]}
+  name: Dip to black between chapters of a story
+  summary: A short dip through black marks a change of time or place in a story; never inside a continuous thought.
+  signals: {any: [story, calm_footage, visual_led]}
+  avoid: [fast_speech, list_content]
+  cost: 0.5
+  apply: {auto: "not built: needs a typed segment transition (dip) in render/graph.py"}
+  verify: ["only at a real change of time or place", "black lasts 2-6 frames", "voice continuous or cut on a pause"]
+  pairs_with: [pacing-slow-open-fast-highlights]
+  evidence:
+    - {source: "research:resources/ghost-editor", kind: research, confidence: 0.4, note: "transitions.py subtle set: dissolve, soft_wipe, crosswarp, dip_black"}
+  status: candidate
+
+- id: transition-split-edit
+  category: transition
+  character: {energy: 0, attention: invisible, register: [cinematic, editorial]}
+  name: Sound leads or trails the cut (J and L cuts)
+  summary: Across a cut to B-roll or another source, the next sound starts a beat before the picture (J) or the last sound runs on under the new picture (L).
+  signals: {any: [visual_led, story]}
+  avoid: [single_take]
+  cost: 0
+  apply: {auto: "not built: graph cuts picture and sound together across sources (picture-only cuts exist inside one take)"}
+  verify: ["the lead or trail is 0.2-0.6 s", "no word is cut", "the cut feels motivated by the sound"]
+  evidence:
+    - {source: "research:resources/lemo-opuscar", kind: research, confidence: 0.35, note: "J-cuts and L-cuts used intentionally (idea only)"}
+    - {source: "research:resources/roughcut", kind: research, confidence: 0.2}
+  status: candidate
+
+- id: transition-glitch-static
+  category: transition
+  character: {energy: 3, attention: secondary, register: [playful]}
+  name: Static glitch on a warning
+  summary: A few frames of static or channel split carry the cut into a warning or a mistake, then the speaker returns clean.
+  signals: {any: [warning]}
+  avoid: [calm_speech, story]
+  on_demand: true
+  cost: 0.5
+  apply: {auto: "not built: needs a typed segment transition (static wipe) in render/graph.py"}
+  verify: ["3-6 frames", "only on the warning, once a reel", "never over the face for longer than the glitch"]
+  pairs_with: [caption-alert-tag]
+  evidence:
+    - {source: "research:resources/ghost-editor", kind: research, confidence: 0.35, note: "transitions.py static_wipe"}
+  status: candidate
+
+- id: motion-camera-shake-impact
+  category: motion
+  character: {energy: 3, attention: secondary, register: [playful]}
+  name: Short camera shake on an impact
+  summary: A damped two-to-four-frame shake on the impact word of a warning or a punchline, picture only.
+  signals: {any: [warning, secret_or_reveal, energetic_voice]}
+  avoid: [calm_speech, calm_footage]
+  on_demand: true
+  cost: 0.5
+  apply: {auto: "not built: a damped shake on the segment transform (hyperframes registry camera-shake shows the curve)"}
+  verify: ["the shake settles within 0.25 s", "no black edges show", "once or twice a reel at most"]
+  pairs_with: [motion-snap-reveal]
+  evidence:
+    - {source: "research:resources/hyperframes", kind: research, confidence: 0.35, note: "registry primitive camera-shake (Library.md 2.1)"}
+  status: candidate
+
+- id: motion-still-ken-burns
+  category: motion
+  character: {energy: 1, attention: ambient, register: [cinematic, editorial, informational]}
+  name: Stills move instead of freezing
+  summary: A still photo used as B-roll gets a slow eased zoom or pan toward its subject so it never sits frozen on screen.
+  signals: {any: [visual_led, story, story_proof]}
+  cost: 0
+  apply: {auto: "not built: library stills play as static images in lower_stage"}
+  verify: ["the move is under 110% and eased", "it drifts toward the subject, not off it"]
+  evidence:
+    - {source: "research:resources/leebkit", kind: research, confidence: 0.35, note: "offline image-to-motion presets for 1-10 stills (Library.md 2.4)"}
+  status: candidate
+
+- id: motion-screen-auto-zoom
+  category: motion
+  character: {energy: 1, attention: secondary, register: [informational]}
+  name: Screen recordings zoom to the click
+  summary: A screen recording zooms smoothly onto the area being clicked or typed into, inside a rounded window on a soft backdrop.
+  signals: {all: [tutorial_steps]}
+  cost: 0.5
+  apply: {auto: "not built: screen recordings play unzoomed in their window"}
+  verify: ["the zoom follows the action, not the cursor jitter", "text inside the zoom is sharp enough to read"]
+  pairs_with: [graphics-ui-demo]
+  evidence:
+    - {source: "research:resources/openscreen", kind: research, confidence: 0.4, note: "auto-zoom onto cursor/UI targets, rounded padding, backdrop gradients (Library.md 6.2)"}
   status: candidate

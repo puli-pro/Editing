@@ -145,6 +145,7 @@
   verify: ["Latin script only", "final word is legible for at least 0.8 s after decode"]
   evidence:
     - {source: "user:2026-12-04", kind: user, confidence: 0.6, note: "candidate kinetic text vocabulary; latin_only"}
+    - {source: "research:resources/ghost-editor", kind: research, confidence: 0.35, note: "build source: kinetic.mjs scramble mode (width-locked glyph cells) / hyperframes scramble-reveal"}
   status: candidate
 
 - id: text-anim-rgb-glitch
@@ -159,6 +160,7 @@
   verify: ["glitch settles within 0.35 s so text stays readable", "never sits on the face"]
   evidence:
     - {source: "user:2026-12-04", kind: user, confidence: 0.6, note: "candidate kinetic text vocabulary"}
+    - {source: "research:resources/animejs", kind: research, confidence: 0.35, note: "build source: Splitting.js CSS + SVG filters"}
   status: candidate
 
 - id: text-anim-letter-flip
@@ -175,6 +177,7 @@
   verify: ["Latin script only", "perspective flip completes cleanly"]
   evidence:
     - {source: "user:2026-12-04", kind: user, confidence: 0.6, note: "candidate kinetic text vocabulary; latin_only"}
+    - {source: "research:resources/ghost-editor", kind: research, confidence: 0.35, note: "build source: kinetic.mjs drum / flipstack 3D flips"}
   status: candidate
 
 - id: text-anim-sine-wave
@@ -191,6 +194,7 @@
   verify: ["Latin script only", "wave amplitude stays inside the safe zone"]
   evidence:
     - {source: "user:2026-12-04", kind: user, confidence: 0.6, note: "candidate kinetic text vocabulary; latin_only"}
+    - {source: "research:resources/animejs", kind: research, confidence: 0.35, note: "build source: Anime.js v4 splitText chars + stagger"}
   status: candidate
 
 - id: text-anim-3d-extrude
@@ -205,6 +209,7 @@
   verify: ["extrusion depth matches theme deep tone", "text readable at phone size"]
   evidence:
     - {source: "user:2026-12-04", kind: user, confidence: 0.6, note: "candidate kinetic text vocabulary"}
+    - {source: "research:resources/animejs", kind: research, confidence: 0.35, note: "build source: Anime.js splitText / Splitting.js CSS variables"}
   status: candidate
 
 - id: text-anim-liquid-fill
@@ -219,6 +224,7 @@
   verify: ["fill level finishes with the beat", "outline contrast readable before fill"]
   evidence:
     - {source: "user:2026-12-04", kind: user, confidence: 0.6, note: "candidate kinetic text vocabulary"}
+    - {source: "research:resources/animejs", kind: research, confidence: 0.35, note: "build source: clip-path wave via Splitting.js CSS variables"}
   status: candidate
 
 - id: text-anim-decode-marker
@@ -235,6 +241,7 @@
   verify: ["Latin script only", "marker sweeps after decode settles"]
   evidence:
     - {source: "user:2026-12-04", kind: user, confidence: 0.6, note: "candidate kinetic text vocabulary; latin_only"}
+    - {source: "research:resources/ghost-editor", kind: research, confidence: 0.35, note: "build source: kinetic.mjs scramble + marker brush"}
   status: candidate
 
 - id: text-anim-blur-bounce
@@ -249,6 +256,7 @@
   verify: ["bounce settles within 0.4 s", "whole-word scaling without layout jitter"]
   evidence:
     - {source: "user:2026-12-04", kind: user, confidence: 0.6, note: "candidate kinetic text vocabulary"}
+    - {source: "research:resources/animejs", kind: research, confidence: 0.35, note: "build source: Anime.js spring + blur; hyperframes blur-in"}
   status: candidate
 
 - id: text-anim-zoom-shake
@@ -263,6 +271,7 @@
   verify: ["shake dampens immediately after impact", "text never enters the face zone"]
   evidence:
     - {source: "user:2026-12-04", kind: user, confidence: 0.6, note: "candidate kinetic text vocabulary"}
+    - {source: "research:resources/ghost-editor", kind: research, confidence: 0.35, note: "build source: kinetic.mjs damped lock-shake; hyperframes camera-shake"}
   status: candidate
 
 - id: text-anim-strike-rotate
@@ -277,6 +286,7 @@
   verify: ["strikethrough lands cleanly before replacement word", "whole-word rotation keeps Telugu intact"]
   evidence:
     - {source: "user:2026-12-04", kind: user, confidence: 0.6, note: "candidate kinetic text vocabulary"}
+    - {source: "research:resources/ghost-editor", kind: research, confidence: 0.35, note: "build source: kinetic.mjs not-X-to-Y strike-and-swap"}
   status: candidate
 
 - id: text-anim-rise-squiggle
@@ -291,6 +301,7 @@
   verify: ["squiggle draws in the theme accent", "underline never clips the text baseline"]
   evidence:
     - {source: "user:2026-12-04", kind: user, confidence: 0.6, note: "candidate kinetic text vocabulary"}
+    - {source: "research:resources/ghost-editor", kind: research, confidence: 0.35, note: "build source: kinetic.mjs headline brush with feTurbulence 12 fps boil"}
   status: candidate
 
 - id: text-anim-outline-extrude
@@ -305,4 +316,70 @@
   verify: ["stroke and fill contrast read clearly on phone", "shadow plate uses theme deep colour"]
   evidence:
     - {source: "user:2026-12-04", kind: user, confidence: 0.6, note: "candidate kinetic text vocabulary"}
+    - {source: "research:resources/animejs", kind: research, confidence: 0.35, note: "build source: Anime.js splitText / Splitting.js CSS variables"}
+  status: candidate
+
+# === Consolidated from research_notes Library.md (2026-12-13): 4 more candidate treatments ======================
+# Source modes in ghost-editor scripts/lib/kinetic.mjs (MIT, seek-safe painter runtime) and Anime.js v4 splitText
+# (MIT). Telugu: split only on whole words or Intl.Segmenter graphemes, never inside an akshara.
+
+- id: text-anim-drum-roll
+  category: typography
+  slot: text.animation
+  character: {energy: 2, attention: secondary, register: [playful, informational]}
+  name: Drum roll kinetic text
+  summary: Words step past on a 3D cylinder (rotateX) one per spoken word, with a soft vertical fade at the edges.
+  signals: {any: [list_content, brand_names, spoken_metric]}
+  avoid: [calm_speech]
+  cost: 0.5
+  apply: {auto: "not built: kinetic-text candidate (drum)"}
+  verify: ["each word faces the camera on its onset", "the cylinder never clips the safe zone"]
+  evidence:
+    - {source: "research:resources/ghost-editor", kind: research, confidence: 0.4, note: "kinetic.mjs drum mode"}
+  status: candidate
+
+- id: text-anim-flip-stack
+  category: typography
+  slot: text.animation
+  character: {energy: 2, attention: secondary, register: [playful, editorial]}
+  name: Flip-stack cards
+  summary: Each new word drops in as a card hinged at its top edge, stacking over the last with a slight scatter.
+  signals: {any: [list_content, story_steps, brand_names]}
+  cost: 0.5
+  apply: {auto: "not built: kinetic-text candidate (flipstack)"}
+  verify: ["the stack stays inside the safe zone", "older cards stay legible or leave"]
+  evidence:
+    - {source: "research:resources/ghost-editor", kind: research, confidence: 0.4, note: "kinetic.mjs flipstack mode (hinged -100deg cascade)"}
+  status: candidate
+
+- id: text-anim-spring-letters
+  category: typography
+  slot: text.animation
+  latin_only: true
+  character: {energy: 3, attention: secondary, register: [playful]}
+  name: Spring letters
+  summary: Each letter drops in on a damped spring with a little tilt and squash; Latin-only.
+  signals: {any: [energetic_voice, goal_views, spoken_actions]}
+  avoid: [calm_speech, story]
+  cost: 0.5
+  apply: {auto: "not built: kinetic-text candidate (spring)"}
+  verify: ["letters settle within 0.4 s", "no letter overshoots out of the safe zone"]
+  evidence:
+    - {source: "research:resources/ghost-editor", kind: research, confidence: 0.4, note: "kinetic.mjs spring mode (3-channel damped spring per letter)"}
+    - {source: "research:resources/animejs", kind: research, confidence: 0.3, note: "splitText chars + spring easing"}
+  status: candidate
+
+- id: text-anim-circle-marker
+  category: typography
+  slot: text.animation
+  character: {energy: 2, attention: secondary, register: [editorial, informational]}
+  name: Hand-drawn circle around the key word
+  summary: A hand-drawn ring draws itself around the key word on its beat, with a slight 12 fps line boil; whole-word safe.
+  signals: {any: [secret_or_reveal, warning, story_proof]}
+  cost: 0.5
+  apply: {auto: "not built: kinetic-text candidate (circle marker brush)"}
+  verify: ["the ring closes on the spoken word", "boil is subtle, not shaking"]
+  evidence:
+    - {source: "research:resources/ghost-editor", kind: research, confidence: 0.4, note: "headline brushes under/marker/box/strike with feTurbulence boil"}
+    - {source: "research:resources/remotion-elements", kind: research, confidence: 0.25, note: "Circle Marker text effect (visual spec)"}
   status: candidate

@@ -1,0 +1,153 @@
+# Production rules and numbers gathered from the research, each with where reels stands on it.
+# A rule here is knowledge, not a creative choice: creative choices live in library/techniques/*.yaml.
+# reels.status: enforced (code or QA does it) | partial | differs (reels chose other numbers on purpose) |
+#               not_yet (worth adding) . `where` names the file when we checked it on 2026-12-13.
+
+# --- Cutting and assembly ---------------------------------------------------------------------------------------
+
+- id: never-cut-inside-a-word
+  area: pacing
+  rule: Cuts land on word or silence edges only; pad 30-200 ms because ASR word times drift 50-100 ms.
+  sources: [video-use, tenfoldmarc-video-edit-skill, claude-shorts]
+  reels: {status: enforced, where: "edit_plan word IDs + silence edge snapping (plan/schema.py)"}
+
+- id: last-clean-take
+  area: structure
+  rule: Rebuild the script from the takes and keep the last complete clean take of each line; start 0.05-0.07 s before the first word; confirm short pauses with silencedetect.
+  sources: [tenfoldmarc-video-edit-skill]
+  reels: {status: enforced, where: ".claude/skills/reels-plan/references/take-selection.md"}
+
+- id: fades-at-every-join
+  area: sound
+  rule: A short audio fade (about 30 ms) at every real jump; none on picture-only cuts inside one take.
+  sources: [video-use]
+  reels: {status: enforced, where: "render/graph.py contiguous(); plan/sound.py room tone fills the dip"}
+
+- id: subtitles-last
+  area: caption
+  rule: Burn captions last in the filter chain, on output-timeline times (output = word.start - segment_start + segment_offset).
+  sources: [video-use]
+  reels: {status: enforced, where: "single-pass FFmpeg graph with ASS captions (render/graph.py)"}
+
+- id: frame-snapped-junctions
+  area: transition
+  rule: Snap transition and overlay junctions with floor(t*fps + 1e-4)/fps so a browser-rendered overlay never skips or repeats a frame at a cut.
+  sources: [ghost-editor]
+  reels: {status: not_yet}
+
+- id: matte-frame-parity
+  area: cutout
+  rule: The cutout must have exactly as many frames as the a-roll, or the matte drifts.
+  sources: [tenfoldmarc-video-edit-skill]
+  reels: {status: enforced, where: "reels/cutout frame-parity assertion (Phase 7)"}
+
+- id: approve-strategy-before-cutting
+  area: workflow
+  rule: Show the plan (EDL table or strategy) and get a yes before rendering; then self-check every cut and fix at most 3 times.
+  sources: [video-use, tenfoldmarc-video-edit-skill, claude-shorts]
+  reels: {status: partial, where: "plan.md + approved.json gate; no automatic +-1.5 s cut-window self-review loop"}
+
+# --- Screen, safe zones and reading ----------------------------------------------------------------------------
+
+- id: safe-zone-numbers
+  area: composition
+  rule: Keep words and faces inside the platform safe zone on 1080x1920.
+  value:
+    reels_ours: "x 65-1015, y 270-1250; captions band y 1340-1470 (creator's choice)"
+    all_platforms: "x 120-888, y 288-1248, plus TikTok's right column x>=780,y>=840 (short-form-safe-zones)"
+    openmontage: "900x1400 centred; bottom dead zones 300-320 px"
+    tenfoldmarc: "top 220, bottom 450 (nothing below y 1470), sides 35, right 100 from y 1155"
+  sources: [short-form-safe-zones, openmontage, tenfoldmarc-video-edit-skill]
+  reels: {status: differs, where: "platforms/reels.yaml; add a --platform all check before cross-posting"}
+
+- id: reading-time
+  area: typography
+  rule: Words stay up long enough to read.
+  value:
+    reels_ours: "0.35 s a word plus a base, min 1.4 s (1.0 s for one word)"
+    ghost_editor: "max(1, 0.3*words, 1 + 0.25*max(0, words-3))"
+    bbc_vertical: "25 characters a line, 180 wpm, 0.3 s a word"
+  sources: [ghost-editor, short-form-captions, lemo-opuscar]
+  reels: {status: enforced, where: "qa/readcheck.py check_reading_hold"}
+
+- id: text-clipped-inside-its-box
+  area: qa
+  rule: Check text against its own CSS box in the browser (getBoundingClientRect), not only the overlay alpha, to catch words cut off inside a card.
+  sources: [lemo-opuscar]
+  reels: {status: not_yet, where: "qa/readcheck.py reads overlay alpha only"}
+
+- id: one-frame-flicker
+  area: qa
+  rule: Render frames forward and out of order and compare (seek determinism); flag 1-frame blank flashes and luma jumps over 6.
+  sources: [ghost-editor]
+  reels: {status: enforced, where: "qa/framecheck.py (Phase 14.5): one-frame flicker + seek determinism"}
+
+- id: cover-grid-crop
+  area: composition
+  rule: Cover text inside the centred 3:4 crop (1080x1440) the profile grid shows, with a minimum headline size and 4.5:1 contrast.
+  sources: [kadalcc-shorts-skills, shorts-kit]
+  reels: {status: not_yet, where: "render/cover.py"}
+
+- id: first-frame-text
+  area: hook
+  rule: The Shorts feed shows frame 1, not the thumbnail, so the hook text must be on frame 1.
+  sources: [kadalcc-shorts-skills]
+  reels: {status: partial, where: "hook-text-in-first-second checks 1.0 s, not frame 1"}
+
+# --- Pacing and sound --------------------------------------------------------------------------------------------
+
+- id: hold-and-cut-rate
+  area: pacing
+  rule: No more than about 3 s without a visual change on talking heads; 20-40 cuts a minute; 180-200 wpm reads as brisk.
+  sources: [openmontage]
+  reels: {status: differs, where: "presets visual_change_every_s [2.0, 3.5], allow_hold_up_to_s 6 (per preset, per footage)"}
+
+- id: loudness-target
+  area: sound
+  rule: -14 LUFS integrated, true peak at or under -1 dBTP; sound effects peak under -3 dBTP before mixing.
+  sources: [openmontage, wyzowl-sfx-kit]
+  reels: {status: enforced, where: "platforms/*.yaml loudness + qa/checks.py"}
+
+- id: sfx-placement-formula
+  area: sound
+  rule: Place a sound at start = moment - sync.at, where sync.meets says what the moment is (instant, action-start, move-peak, arrival, release); stretch risers to the move with rate = span / moment length.
+  sources: [wyzowl-sfx-kit]
+  reels: {status: partial, where: "plan/sfx.py onset/peak alignment; sfx_wyzowl.py reads the metadata"}
+
+- id: post-mix-asr-check
+  area: qa
+  rule: Re-transcribe the final mix and compare with the plan to catch slipped cuts or broken audio.
+  sources: [lemo-opuscar]
+  reels: {status: partial, where: "qa/drift.py re-transcription drift"}
+
+# --- Machine and workflow ------------------------------------------------------------------------------------------
+
+- id: render-free-space
+  area: render
+  rule: Check free space on both the project drive and the temp drive before a HyperFrames render (it extracts full-size frames to temp).
+  sources: [ai-video-studio]
+  reels: {status: not_yet, where: "render/insert.py, doctor"}
+
+- id: windows-gotchas
+  area: render
+  rule: "On Windows: open files as utf-8; force Whisper to the device you set up (cublas64_12.dll crash otherwise); Smart App Control can block HyperFrames' unsigned sharp; retry temp cleanup on EBUSY."
+  sources: [tenfoldmarc-video-edit-skill, lemo-opuscar]
+  reels: {status: partial, where: "docs/windows-setup.md"}
+
+- id: every-note-becomes-a-rule
+  area: workflow
+  rule: Every correction from a review becomes a rule in a skill, a preset or the library, not only a fix to one video.
+  sources: [herk-edit-kit, ghost-editor]
+  reels: {status: enforced, where: "CLAUDE.md 'Pipeline first'; reels learn; reels techniques rate"}
+
+- id: llm-reads-text-not-frames
+  area: workflow
+  rule: Give the model a packed transcript (phrases with times) and pull contact sheets or filmstrips only at decision points; tile QA frames 3x4 to cut review tokens.
+  sources: [video-use, video-talkcraft]
+  reels: {status: enforced, where: "qa/sheet.py 4x3 QA sheet for the frame-qa subagent; refs cut_sheet.py"}
+
+- id: licence-before-reuse
+  area: workflow
+  rule: Re-read the LICENSE at the commit you adopt. Copy only MIT, Apache-2.0, BSD, ISC, CC0 or Unlicense code, with its notice in THIRD_PARTY_LICENSES.md; GPL tools stay in a separate process; AGPL, PolyForm, CC BY-NC and unlicensed repos are ideas only.
+  sources: [robust-video-matting, openmontage, video-talkcraft, claude-video-effects, tenfoldmarc-video-edit-skill]
+  reels: {status: enforced, where: "THIRD_PARTY_LICENSES.md; docs/registry-audit.md"}

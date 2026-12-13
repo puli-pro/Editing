@@ -54,3 +54,37 @@
   evidence:
     - {source: "user:2026-12-13", kind: user, confidence: 0.9, note: "spoken words used as captions only; editors design them"}
   status: built
+
+# --- Consolidated from research_notes Library.md (2026-12-13) -----------------------------------------------------
+
+- id: composition-over-the-shoulder-cards
+  category: composition
+  character: {energy: 2, attention: primary, register: [cinematic, editorial]}
+  name: Camera pushes past the shoulder onto the cards
+  summary: The frame pushes past the speaker's shoulder (matte in front) onto before/after cards floating behind them.
+  signals: {any: [story_contrast, story_proof]}
+  avoid: [no_face, wide_shot]
+  requires: [composition-cutout-clean-stage]
+  on_demand: true
+  cost: 0
+  apply: {auto: "not built: a depth layout (matte in front, cards behind) with a push"}
+  verify: ["the shoulder stays in front of the cards", "cards readable once the push settles"]
+  pairs_with: [graphics-before-after]
+  evidence:
+    - {source: "research:resources/facecammaxxing", kind: research, confidence: 0.35, note: "over-the-shoulder effect (examples/over-the-shoulder.json)"}
+  status: candidate
+
+- id: composition-cover-grid-safe
+  category: composition
+  character: {energy: 0, attention: invisible, register: []}
+  name: Cover text survives the profile grid crop
+  summary: The cover's hook text sits inside the centred 3:4 crop (1080x1440) the profile grid shows, large enough to read as a small thumbnail.
+  signals: {any: []}
+  core: true
+  cost: 0
+  apply: {auto: "not built: render/cover.py places the line by the face but does not yet check the 3:4 crop or a minimum size"}
+  verify: ["hook text fully inside y 240-1680", "cap height readable at grid size", "text contrast 4.5:1 or more"]
+  evidence:
+    - {source: "research:resources/kadalcc-shorts-skills", kind: research, confidence: 0.45, note: "cover-crop + headline-size skills (Library.md 6.3)"}
+    - {source: "research:resources/shorts-kit", kind: research, confidence: 0.25, note: "WCAG contrast for cover headlines"}
+  status: candidate
