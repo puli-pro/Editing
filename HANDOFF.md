@@ -90,7 +90,9 @@ for any video, with the creator approving every final. Telugu, English and Tengl
 
 ### Branches and remote
 - Remote `origin` = https://github.com/puli-pro/Editing.
-- `main` holds Phases 0-19 (Phases 18 and 19 merged with merge commits on 2026-12-12; pushed at the creator's request). Start new work on a new branch from `main`; push and merge only when the user says so.
+- `main` holds Phases 0-19.5, the steps 1-4 fixes (`fix/steps-1-4-gaps`), the library consolidation and playbook
+  (`library-consolidation`) and the content-aware pass (`content-aware-pipeline`), merged and pushed 2026-12-14 at the
+  creator's request. Start new work on a new branch from `main`; push and merge only when the user says so.
 - Merged phase branches (`phase-12-recipes`, `phase-13-kinetic-text`, `phase-14.5`, `phase-15`, `phase-16`, `phase-16.5`,
   `phase-17`, `phase-18`, `phase-19`, `hyperframes-bump`, `gate-15-16`, `registry-audit`) can be deleted.
 - Older branches (`phase-1`..`phase-8`, `director-pass`, `phase-9-devices`, `hardening`, `creative-pass`,
