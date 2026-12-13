@@ -1,0 +1,24 @@
+# When a picture or story event earns a sound (knowledge base 17.1-17.3). `role` is our kit role name (sfx/kit.json,
+# plan/sfx_wyzowl.py ALIASES); `wyzowl` names a CC0 sound in sfx/wyzowl/ that fits when no role does yet.
+# reels: auto (plan/sound.py places it from a graphic's family or a moment), moment (library/moments.yaml type),
+#        not_yet (no rule places it; a plan can still add the cue by hand).
+# Voice first: every cue sits under the words (under_voiceover_db); the loudest sound is kept for the main reveal.
+
+- {event: "fast camera move or whip", role: whoosh.short, align: "peak of the move", reels: auto, caution: "no long tail over the next line"}
+- {event: "card or full-screen board arrives", role: whoosh.short, align: "0.18 s before the card's first word", reels: auto, caution: "family card/stage in plan/sound.py"}
+- {event: "chip, label or overlay appears", role: pop, align: "on contact", reels: auto, caution: "not on every element; max 2 cues a second"}
+- {event: "number lands or counts up", role: tick, align: "on the spoken number", reels: auto, caution: "family number"}
+- {event: "chart or meter builds", role: swell, align: "across the build", reels: auto, caution: "family build"}
+- {event: "strike-through or annotation mark", role: snap, align: "when the mark lands", reels: auto, caution: "family mark"}
+- {event: "notification or alert", role: bell, align: "on arrival", reels: auto, caution: "family notice"}
+- {event: "UI tap, switch or typing", role: click, wyzowl: mechanical-switch-light, align: "on the visible interaction", reels: auto, caution: "only real interactions"}
+- {event: "typewriter or search text types", role: text, align: "with the characters", reels: auto, caution: "match the rhythm of the letters"}
+- {event: "secret or reveal", role: null, align: "music drops 0.35 s before", reels: moment, caution: "silence can beat a louder hit (moments secret / reveal)"}
+- {event: "payoff word or punchline snap", role: hit, align: "on the word, a lift just before", reels: moment, caution: "reserve the loudest hit for this"}
+- {event: "freeze frame or capture", role: null, wyzowl: mechanical-shutter-light, align: "on the freeze frame", reels: not_yet, caution: "only when the picture implies a capture"}
+- {event: "page or card turn", role: null, wyzowl: props-page-turn, align: "mid-turn", reels: not_yet, caution: "only for page-like transitions"}
+- {event: "paper card, collage or editorial stamp", role: null, wyzowl: foley-paper-slide, align: "on contact", reels: not_yet, caution: "subtle; matches the material (sound-tactile-editorial-foley)"}
+- {event: "glitch transition or mistake", role: null, wyzowl: digital-glitch-subtle, align: "on the glitch frames", reels: not_yet, caution: "with transition-glitch-static only"}
+- {event: "slow opening reveal", role: riser, align: "peak as the reveal lands (sync.meets arrival)", reels: not_yet, caution: "sound-atmospheric-riser; stretch to the move"}
+- {event: "beat-synced montage cut", role: null, align: "measured onset (librosa)", reels: not_yet, caution: "never force every cut to the beat"}
+- {event: "jump cut inside speech", role: null, align: "room tone fills the 30 ms seam", reels: auto, caution: "no effect on plain cuts"}

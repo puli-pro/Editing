@@ -277,3 +277,67 @@
     - {source: "research:resources/ghost-editor", kind: research, confidence: 0.4, note: "readingHold(words) = max(1, 0.3*words, 1 + 0.25*max(0, words-3))"}
     - {source: "research:resources/short-form-captions", kind: research, confidence: 0.4, note: "bbc-vertical: 25 chars a line, 180 wpm, 0.3 s a word"}
   status: built
+
+# --- From the knowledge base, Part II section 13 (caption families), 2026-12-13 ----------------------------------
+# `caption.motion` decides how cards arrive; the content picks it instead of one default for every video.
+
+- id: caption-pop-in
+  category: caption
+  character: {energy: 2, attention: invisible, register: [playful, informational]}
+  name: Cards pop in word by word
+  summary: Each caption card arrives with a short scale pop and the spoken word fills in, for brisk talking heads.
+  signals: {any: [fast_speech, energetic_voice, list_content, goal_views]}
+  avoid: [calm_speech, visual_led]
+  slot: caption.motion
+  cost: 0
+  apply: {preset: {captions.animation: pop}}
+  verify: ["the pop is short and does not blur the word", "fill follows the voice, not ahead of it"]
+  evidence:
+    - {source: "measure:presets", kind: measured, confidence: 0.5, note: "editorial, clean-punch, high-energy use animation pop"}
+    - {source: "research:resources/remotion-elements", kind: research, confidence: 0.3, note: "Popping Word caption family"}
+  status: built
+
+- id: caption-still-cards
+  category: caption
+  character: {energy: 1, attention: invisible, register: [editorial, cinematic]}
+  name: Calm captions that simply appear
+  summary: Phrase-length cards appear without a pop for calm stories, interviews and premium edits, so reading stays easy.
+  signals: {any: [calm_speech, story, visual_led, many_pauses]}
+  avoid: [fast_speech, energetic_voice]
+  slot: caption.motion
+  cost: 0
+  apply: {preset: {captions.animation: none}}
+  verify: ["cards change on phrase boundaries", "no card shorter than its reading time"]
+  evidence:
+    - {source: "measure:presets", kind: measured, confidence: 0.5, note: "calm-story sets animation none, 3-4 words a card"}
+    - {source: "research:resources/remotion-elements", kind: research, confidence: 0.3, note: "Basic caption family"}
+  status: built
+
+- id: caption-box-backing
+  category: caption
+  character: {energy: 1, attention: invisible, register: [informational, playful]}
+  name: A translucent box behind busy backgrounds
+  summary: On busy or moving backgrounds the caption line gets one translucent box behind it, so it reads without a heavy outline.
+  signals: {any: [dynamic_footage, flat_light]}
+  avoid: [visual_led]
+  cost: 0
+  apply: {preset: {captions.style: box}}
+  verify: ["one box per line, not per word", "box never covers the mouth"]
+  evidence:
+    - {source: "measure:captions_ass", kind: measured, confidence: 0.5, note: "render/captions_ass.py supports style box"}
+    - {source: "research:resources/remotion-elements", kind: research, confidence: 0.3, note: "Rounded caption family"}
+  status: built
+
+- id: caption-weight-shift
+  category: caption
+  character: {energy: 1, attention: secondary, register: [editorial]}
+  name: The key word gets heavier, not louder
+  summary: Emphasis by a heavier weight of the same face instead of a colour or size change; quiet and editorial.
+  signals: {any: [story, calm_speech]}
+  slot: caption.emphasis
+  cost: 0
+  apply: {auto: "not built: a bold-weight emphasis_style in captions_ass.py (needs the Bold font files)"}
+  verify: ["only one word a card is heavier", "Telugu keeps its own weight pairing"]
+  evidence:
+    - {source: "research:resources/remotion-captions-themes", kind: research, confidence: 0.3, note: "weight-shift caption theme"}
+  status: candidate

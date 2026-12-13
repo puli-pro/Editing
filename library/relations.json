@@ -920,6 +920,30 @@
  },
  {
   "id": "rel-0037",
+  "from": "caption-colour-accent",
+  "to": "caption-weight-shift",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": null,
+   "typography": -0.8,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot caption.emphasis: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0038",
   "from": "caption-dock-on-demo",
   "to": "caption-serif-accent-latin",
   "level": "technique",
@@ -945,7 +969,7 @@
   ]
  },
  {
-  "id": "rel-0038",
+  "id": "rel-0039",
   "from": "caption-dock-on-demo",
   "to": "colour-real-world-semantics",
   "level": "technique",
@@ -971,7 +995,7 @@
   ]
  },
  {
-  "id": "rel-0039",
+  "id": "rel-0040",
   "from": "caption-dock-on-demo",
   "to": "colour-theme-from-footage",
   "level": "technique",
@@ -997,7 +1021,7 @@
   ]
  },
  {
-  "id": "rel-0040",
+  "id": "rel-0041",
   "from": "caption-dock-on-demo",
   "to": "colour-vignette-flat-light",
   "level": "technique",
@@ -1023,7 +1047,7 @@
   ]
  },
  {
-  "id": "rel-0041",
+  "id": "rel-0042",
   "from": "caption-dock-on-demo",
   "to": "graphics-follow-profile",
   "level": "technique",
@@ -1049,7 +1073,7 @@
   ]
  },
  {
-  "id": "rel-0042",
+  "id": "rel-0043",
   "from": "caption-dock-on-demo",
   "to": "graphics-handle-signature",
   "level": "technique",
@@ -1075,35 +1099,9 @@
   ]
  },
  {
-  "id": "rel-0043",
-  "from": "caption-dock-on-demo",
-  "to": "graphics-level-meter",
-  "level": "technique",
-  "type": "co_occurs",
-  "dimensions": {
-   "pacing": null,
-   "typography": null,
-   "transition": null,
-   "sound": null,
-   "visual": 0.6,
-   "emotion": 1.0
-  },
-  "score": 0.2,
-  "confidence": 0.4,
-  "basis": "observed",
-  "evidence": [
-   {
-    "at": "",
-    "reason": "chosen together for one reel",
-    "relation": "same reel",
-    "source": "ref:creator-edit"
-   }
-  ]
- },
- {
   "id": "rel-0044",
   "from": "caption-dock-on-demo",
-  "to": "graphics-lock-screen-demo",
+  "to": "graphics-level-meter",
   "level": "technique",
   "type": "co_occurs",
   "dimensions": {
@@ -1129,6 +1127,32 @@
  {
   "id": "rel-0045",
   "from": "caption-dock-on-demo",
+  "to": "graphics-lock-screen-demo",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0046",
+  "from": "caption-dock-on-demo",
   "to": "graphics-tap-actions",
   "level": "technique",
   "type": "co_occurs",
@@ -1153,7 +1177,7 @@
   ]
  },
  {
-  "id": "rel-0046",
+  "id": "rel-0047",
   "from": "caption-dock-on-demo",
   "to": "graphics-toggle-tiles",
   "level": "technique",
@@ -1179,7 +1203,7 @@
   ]
  },
  {
-  "id": "rel-0047",
+  "id": "rel-0048",
   "from": "caption-dock-on-demo",
   "to": "graphics-ui-demo",
   "level": "technique",
@@ -1207,7 +1231,7 @@
   ]
  },
  {
-  "id": "rel-0048",
+  "id": "rel-0049",
   "from": "caption-dock-on-demo",
   "to": "graphics-ui-demo",
   "level": "technique",
@@ -1239,7 +1263,7 @@
   ]
  },
  {
-  "id": "rel-0049",
+  "id": "rel-0050",
   "from": "caption-dock-on-demo",
   "to": "graphics-ui-demo",
   "level": "technique",
@@ -1263,7 +1287,7 @@
   ]
  },
  {
-  "id": "rel-0050",
+  "id": "rel-0051",
   "from": "caption-dock-on-demo",
   "to": "graphics-waveform-on-sound",
   "level": "technique",
@@ -1289,7 +1313,7 @@
   ]
  },
  {
-  "id": "rel-0051",
+  "id": "rel-0052",
   "from": "caption-dock-on-demo",
   "to": "hook-number-promise-header",
   "level": "technique",
@@ -1315,7 +1339,7 @@
   ]
  },
  {
-  "id": "rel-0052",
+  "id": "rel-0053",
   "from": "caption-dock-on-demo",
   "to": "hook-word-swap-names",
   "level": "technique",
@@ -1341,35 +1365,9 @@
   ]
  },
  {
-  "id": "rel-0053",
-  "from": "caption-dock-on-demo",
-  "to": "structure-bookend",
-  "level": "technique",
-  "type": "co_occurs",
-  "dimensions": {
-   "pacing": null,
-   "typography": null,
-   "transition": null,
-   "sound": null,
-   "visual": 0.6,
-   "emotion": 0.0
-  },
-  "score": 0.2,
-  "confidence": 0.4,
-  "basis": "observed",
-  "evidence": [
-   {
-    "at": "",
-    "reason": "chosen together for one reel",
-    "relation": "same reel",
-    "source": "ref:creator-edit"
-   }
-  ]
- },
- {
   "id": "rel-0054",
   "from": "caption-dock-on-demo",
-  "to": "structure-breadcrumb",
+  "to": "structure-bookend",
   "level": "technique",
   "type": "co_occurs",
   "dimensions": {
@@ -1395,7 +1393,7 @@
  {
   "id": "rel-0055",
   "from": "caption-dock-on-demo",
-  "to": "structure-chapter-cards",
+  "to": "structure-breadcrumb",
   "level": "technique",
   "type": "co_occurs",
   "dimensions": {
@@ -1404,7 +1402,7 @@
    "transition": null,
    "sound": null,
    "visual": 0.6,
-   "emotion": 1.0
+   "emotion": 0.0
   },
   "score": 0.2,
   "confidence": 0.4,
@@ -1421,7 +1419,7 @@
  {
   "id": "rel-0056",
   "from": "caption-dock-on-demo",
-  "to": "structure-recap-checklist",
+  "to": "structure-chapter-cards",
   "level": "technique",
   "type": "co_occurs",
   "dimensions": {
@@ -1447,7 +1445,7 @@
  {
   "id": "rel-0057",
   "from": "caption-dock-on-demo",
-  "to": "transition-blur-into-card",
+  "to": "structure-recap-checklist",
   "level": "technique",
   "type": "co_occurs",
   "dimensions": {
@@ -1456,7 +1454,7 @@
    "transition": null,
    "sound": null,
    "visual": 0.6,
-   "emotion": -0.5
+   "emotion": 1.0
   },
   "score": 0.2,
   "confidence": 0.4,
@@ -1473,7 +1471,7 @@
  {
   "id": "rel-0058",
   "from": "caption-dock-on-demo",
-  "to": "transition-flash-into-chapter",
+  "to": "transition-blur-into-card",
   "level": "technique",
   "type": "co_occurs",
   "dimensions": {
@@ -1499,7 +1497,7 @@
  {
   "id": "rel-0059",
   "from": "caption-dock-on-demo",
-  "to": "transition-whip-slide",
+  "to": "transition-flash-into-chapter",
   "level": "technique",
   "type": "co_occurs",
   "dimensions": {
@@ -1525,6 +1523,32 @@
  {
   "id": "rel-0060",
   "from": "caption-dock-on-demo",
+  "to": "transition-whip-slide",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0061",
+  "from": "caption-dock-on-demo",
   "to": "typography-condensed-display",
   "level": "technique",
   "type": "co_occurs",
@@ -1549,7 +1573,7 @@
   ]
  },
  {
-  "id": "rel-0061",
+  "id": "rel-0062",
   "from": "caption-dock-on-demo",
   "to": "typography-type-roles",
   "level": "technique",
@@ -1575,7 +1599,31 @@
   ]
  },
  {
-  "id": "rel-0062",
+  "id": "rel-0063",
+  "from": "caption-glow-emphasis",
+  "to": "caption-weight-shift",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": -0.8,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -0.5
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot caption.emphasis: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0064",
   "from": "caption-karaoke-pill",
   "to": "caption-key-word-only",
   "level": "technique",
@@ -1599,7 +1647,7 @@
   ]
  },
  {
-  "id": "rel-0063",
+  "id": "rel-0065",
   "from": "caption-key-word-only",
   "to": "caption-karaoke-pill",
   "level": "technique",
@@ -1623,61 +1671,9 @@
   ]
  },
  {
-  "id": "rel-0064",
-  "from": "caption-key-word-only",
-  "to": "hook-floating-cards-around-head",
-  "level": "technique",
-  "type": "co_occurs",
-  "dimensions": {
-   "pacing": null,
-   "typography": null,
-   "transition": null,
-   "sound": null,
-   "visual": null,
-   "emotion": null
-  },
-  "score": 0.2,
-  "confidence": 0.4,
-  "basis": "observed",
-  "evidence": [
-   {
-    "at": "",
-    "reason": "chosen together for one reel",
-    "relation": "same reel",
-    "source": "ref:santosh-after"
-   }
-  ]
- },
- {
-  "id": "rel-0065",
-  "from": "caption-key-word-only",
-  "to": "hook-uncut-opening-with-word-cards",
-  "level": "technique",
-  "type": "co_occurs",
-  "dimensions": {
-   "pacing": null,
-   "typography": null,
-   "transition": null,
-   "sound": null,
-   "visual": null,
-   "emotion": null
-  },
-  "score": 0.2,
-  "confidence": 0.4,
-  "basis": "observed",
-  "evidence": [
-   {
-    "at": "",
-    "reason": "chosen together for one reel",
-    "relation": "same reel",
-    "source": "ref:santosh-after"
-   }
-  ]
- },
- {
   "id": "rel-0066",
   "from": "caption-key-word-only",
-  "to": "pacing-change-every-hold-limit",
+  "to": "hook-floating-cards-around-head",
   "level": "technique",
   "type": "co_occurs",
   "dimensions": {
@@ -1703,6 +1699,58 @@
  {
   "id": "rel-0067",
   "from": "caption-key-word-only",
+  "to": "hook-uncut-opening-with-word-cards",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:santosh-after"
+   }
+  ]
+ },
+ {
+  "id": "rel-0068",
+  "from": "caption-key-word-only",
+  "to": "pacing-change-every-hold-limit",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:santosh-after"
+   }
+  ]
+ },
+ {
+  "id": "rel-0069",
+  "from": "caption-key-word-only",
   "to": "structure-claim-cutaway",
   "level": "technique",
   "type": "co_occurs",
@@ -1727,7 +1775,31 @@
   ]
  },
  {
-  "id": "rel-0068",
+  "id": "rel-0070",
+  "from": "caption-pop-in",
+  "to": "caption-still-cards",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot caption.motion: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0071",
   "from": "caption-serif-accent-latin",
   "to": "caption-colour-accent",
   "level": "technique",
@@ -1751,7 +1823,7 @@
   ]
  },
  {
-  "id": "rel-0069",
+  "id": "rel-0072",
   "from": "caption-serif-accent-latin",
   "to": "caption-glow-emphasis",
   "level": "technique",
@@ -1775,7 +1847,31 @@
   ]
  },
  {
-  "id": "rel-0070",
+  "id": "rel-0073",
+  "from": "caption-serif-accent-latin",
+  "to": "caption-weight-shift",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": null,
+   "typography": -0.8,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.33
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot caption.emphasis: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0074",
   "from": "caption-serif-accent-latin",
   "to": "colour-real-world-semantics",
   "level": "technique",
@@ -1801,7 +1897,7 @@
   ]
  },
  {
-  "id": "rel-0071",
+  "id": "rel-0075",
   "from": "caption-serif-accent-latin",
   "to": "colour-theme-from-footage",
   "level": "technique",
@@ -1827,7 +1923,7 @@
   ]
  },
  {
-  "id": "rel-0072",
+  "id": "rel-0076",
   "from": "caption-serif-accent-latin",
   "to": "colour-vignette-flat-light",
   "level": "technique",
@@ -1853,7 +1949,7 @@
   ]
  },
  {
-  "id": "rel-0073",
+  "id": "rel-0077",
   "from": "caption-serif-accent-latin",
   "to": "graphics-follow-profile",
   "level": "technique",
@@ -1879,7 +1975,7 @@
   ]
  },
  {
-  "id": "rel-0074",
+  "id": "rel-0078",
   "from": "caption-serif-accent-latin",
   "to": "graphics-handle-signature",
   "level": "technique",
@@ -1905,7 +2001,7 @@
   ]
  },
  {
-  "id": "rel-0075",
+  "id": "rel-0079",
   "from": "caption-serif-accent-latin",
   "to": "graphics-level-meter",
   "level": "technique",
@@ -1931,7 +2027,7 @@
   ]
  },
  {
-  "id": "rel-0076",
+  "id": "rel-0080",
   "from": "caption-serif-accent-latin",
   "to": "graphics-lock-screen-demo",
   "level": "technique",
@@ -1957,7 +2053,7 @@
   ]
  },
  {
-  "id": "rel-0077",
+  "id": "rel-0081",
   "from": "caption-serif-accent-latin",
   "to": "graphics-tap-actions",
   "level": "technique",
@@ -1983,7 +2079,7 @@
   ]
  },
  {
-  "id": "rel-0078",
+  "id": "rel-0082",
   "from": "caption-serif-accent-latin",
   "to": "graphics-toggle-tiles",
   "level": "technique",
@@ -2009,7 +2105,7 @@
   ]
  },
  {
-  "id": "rel-0079",
+  "id": "rel-0083",
   "from": "caption-serif-accent-latin",
   "to": "graphics-ui-demo",
   "level": "technique",
@@ -2035,7 +2131,7 @@
   ]
  },
  {
-  "id": "rel-0080",
+  "id": "rel-0084",
   "from": "caption-serif-accent-latin",
   "to": "graphics-waveform-on-sound",
   "level": "technique",
@@ -2061,7 +2157,7 @@
   ]
  },
  {
-  "id": "rel-0081",
+  "id": "rel-0085",
   "from": "caption-serif-accent-latin",
   "to": "hook-number-promise-header",
   "level": "technique",
@@ -2087,7 +2183,7 @@
   ]
  },
  {
-  "id": "rel-0082",
+  "id": "rel-0086",
   "from": "caption-serif-accent-latin",
   "to": "hook-word-swap-names",
   "level": "technique",
@@ -2113,7 +2209,7 @@
   ]
  },
  {
-  "id": "rel-0083",
+  "id": "rel-0087",
   "from": "caption-serif-accent-latin",
   "to": "structure-bookend",
   "level": "technique",
@@ -2139,7 +2235,7 @@
   ]
  },
  {
-  "id": "rel-0084",
+  "id": "rel-0088",
   "from": "caption-serif-accent-latin",
   "to": "structure-breadcrumb",
   "level": "technique",
@@ -2165,7 +2261,7 @@
   ]
  },
  {
-  "id": "rel-0085",
+  "id": "rel-0089",
   "from": "caption-serif-accent-latin",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -2191,7 +2287,7 @@
   ]
  },
  {
-  "id": "rel-0086",
+  "id": "rel-0090",
   "from": "caption-serif-accent-latin",
   "to": "structure-recap-checklist",
   "level": "technique",
@@ -2217,7 +2313,7 @@
   ]
  },
  {
-  "id": "rel-0087",
+  "id": "rel-0091",
   "from": "caption-serif-accent-latin",
   "to": "transition-blur-into-card",
   "level": "technique",
@@ -2243,7 +2339,7 @@
   ]
  },
  {
-  "id": "rel-0088",
+  "id": "rel-0092",
   "from": "caption-serif-accent-latin",
   "to": "transition-flash-into-chapter",
   "level": "technique",
@@ -2269,7 +2365,7 @@
   ]
  },
  {
-  "id": "rel-0089",
+  "id": "rel-0093",
   "from": "caption-serif-accent-latin",
   "to": "transition-whip-slide",
   "level": "technique",
@@ -2295,7 +2391,7 @@
   ]
  },
  {
-  "id": "rel-0090",
+  "id": "rel-0094",
   "from": "caption-serif-accent-latin",
   "to": "typography-condensed-display",
   "level": "technique",
@@ -2321,7 +2417,7 @@
   ]
  },
  {
-  "id": "rel-0091",
+  "id": "rel-0095",
   "from": "caption-serif-accent-latin",
   "to": "typography-type-roles",
   "level": "technique",
@@ -2347,7 +2443,7 @@
   ]
  },
  {
-  "id": "rel-0092",
+  "id": "rel-0096",
   "from": "caption-small-sentence-case",
   "to": "caption-caps-chunks",
   "level": "technique",
@@ -2371,7 +2467,7 @@
   ]
  },
  {
-  "id": "rel-0093",
+  "id": "rel-0097",
   "from": "caption-small-sentence-case",
   "to": "colour-dark-ground-white-type",
   "level": "technique",
@@ -2397,7 +2493,7 @@
   ]
  },
  {
-  "id": "rel-0094",
+  "id": "rel-0098",
   "from": "caption-small-sentence-case",
   "to": "colour-theme-from-footage",
   "level": "technique",
@@ -2423,7 +2519,7 @@
   ]
  },
  {
-  "id": "rel-0095",
+  "id": "rel-0099",
   "from": "caption-small-sentence-case",
   "to": "graphics-spec-chip",
   "level": "technique",
@@ -2449,7 +2545,7 @@
   ]
  },
  {
-  "id": "rel-0096",
+  "id": "rel-0100",
   "from": "caption-small-sentence-case",
   "to": "hook-behind-head-headline",
   "level": "technique",
@@ -2475,7 +2571,7 @@
   ]
  },
  {
-  "id": "rel-0097",
+  "id": "rel-0101",
   "from": "caption-small-sentence-case",
   "to": "hook-flash-word-card",
   "level": "technique",
@@ -2501,7 +2597,7 @@
   ]
  },
  {
-  "id": "rel-0098",
+  "id": "rel-0102",
   "from": "caption-small-sentence-case",
   "to": "hook-floating-cards-around-head",
   "level": "technique",
@@ -2527,7 +2623,7 @@
   ]
  },
  {
-  "id": "rel-0099",
+  "id": "rel-0103",
   "from": "caption-small-sentence-case",
   "to": "structure-claim-cutaway",
   "level": "technique",
@@ -2553,7 +2649,7 @@
   ]
  },
  {
-  "id": "rel-0100",
+  "id": "rel-0104",
   "from": "caption-small-sentence-case",
   "to": "typography-type-roles",
   "level": "technique",
@@ -2579,7 +2675,7 @@
   ]
  },
  {
-  "id": "rel-0101",
+  "id": "rel-0105",
   "from": "colour-cool-clean-tech",
   "to": "colour-gentle-grade",
   "level": "technique",
@@ -2603,7 +2699,7 @@
   ]
  },
  {
-  "id": "rel-0102",
+  "id": "rel-0106",
   "from": "colour-cool-clean-tech",
   "to": "colour-matte-fade",
   "level": "technique",
@@ -2627,7 +2723,7 @@
   ]
  },
  {
-  "id": "rel-0103",
+  "id": "rel-0107",
   "from": "colour-dark-ground-white-type",
   "to": "hook-behind-head-headline",
   "level": "technique",
@@ -2653,7 +2749,7 @@
   ]
  },
  {
-  "id": "rel-0104",
+  "id": "rel-0108",
   "from": "colour-dark-ground-white-type",
   "to": "hook-floating-cards-around-head",
   "level": "technique",
@@ -2679,7 +2775,7 @@
   ]
  },
  {
-  "id": "rel-0105",
+  "id": "rel-0109",
   "from": "colour-dark-ground-white-type",
   "to": "typography-type-roles",
   "level": "technique",
@@ -2705,7 +2801,7 @@
   ]
  },
  {
-  "id": "rel-0106",
+  "id": "rel-0110",
   "from": "colour-film-print-look",
   "to": "colour-cool-clean-tech",
   "level": "technique",
@@ -2729,104 +2825,8 @@
   ]
  },
  {
-  "id": "rel-0107",
-  "from": "colour-film-print-look",
-  "to": "colour-gentle-grade",
-  "level": "technique",
-  "type": "conflicts",
-  "dimensions": {
-   "pacing": null,
-   "typography": null,
-   "transition": null,
-   "sound": null,
-   "visual": null,
-   "emotion": null
-  },
-  "score": -1.0,
-  "confidence": 0.8,
-  "basis": "curated",
-  "evidence": [
-   {
-    "source": "library",
-    "note": "conflicts"
-   }
-  ]
- },
- {
-  "id": "rel-0108",
-  "from": "colour-film-print-look",
-  "to": "colour-matte-fade",
-  "level": "technique",
-  "type": "alternative",
-  "dimensions": {
-   "pacing": 1.0,
-   "typography": null,
-   "transition": null,
-   "sound": null,
-   "visual": 0.6,
-   "emotion": 1.0
-  },
-  "score": 0.0,
-  "confidence": 0.7,
-  "basis": "curated",
-  "evidence": [
-   {
-    "source": "library",
-    "note": "same slot colour.grade: choose one"
-   }
-  ]
- },
- {
-  "id": "rel-0109",
-  "from": "colour-film-print-look",
-  "to": "colour-teal-orange",
-  "level": "technique",
-  "type": "alternative",
-  "dimensions": {
-   "pacing": 0.2,
-   "typography": null,
-   "transition": null,
-   "sound": null,
-   "visual": 0.6,
-   "emotion": 0.33
-  },
-  "score": 0.0,
-  "confidence": 0.7,
-  "basis": "curated",
-  "evidence": [
-   {
-    "source": "library",
-    "note": "same slot colour.grade: choose one"
-   }
-  ]
- },
- {
-  "id": "rel-0110",
-  "from": "colour-footage-gradient-backdrop",
-  "to": "composition-cutout-clean-stage",
-  "level": "technique",
-  "type": "requires",
-  "dimensions": {
-   "pacing": 0.2,
-   "typography": null,
-   "transition": null,
-   "sound": null,
-   "visual": 0.6,
-   "emotion": 0.0
-  },
-  "score": 0.8,
-  "confidence": 0.8,
-  "basis": "curated",
-  "evidence": [
-   {
-    "source": "library",
-    "note": "colour-footage-gradient-backdrop needs composition-cutout-clean-stage (or another of its requires)"
-   }
-  ]
- },
- {
   "id": "rel-0111",
-  "from": "colour-matte-fade",
+  "from": "colour-film-print-look",
   "to": "colour-gentle-grade",
   "level": "technique",
   "type": "conflicts",
@@ -2850,6 +2850,102 @@
  },
  {
   "id": "rel-0112",
+  "from": "colour-film-print-look",
+  "to": "colour-matte-fade",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot colour.grade: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0113",
+  "from": "colour-film-print-look",
+  "to": "colour-teal-orange",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.33
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot colour.grade: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0114",
+  "from": "colour-footage-gradient-backdrop",
+  "to": "composition-cutout-clean-stage",
+  "level": "technique",
+  "type": "requires",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.8,
+  "confidence": 0.8,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "colour-footage-gradient-backdrop needs composition-cutout-clean-stage (or another of its requires)"
+   }
+  ]
+ },
+ {
+  "id": "rel-0115",
+  "from": "colour-matte-fade",
+  "to": "colour-gentle-grade",
+  "level": "technique",
+  "type": "conflicts",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": -1.0,
+  "confidence": 0.8,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "conflicts"
+   }
+  ]
+ },
+ {
+  "id": "rel-0116",
   "from": "colour-real-world-semantics",
   "to": "colour-theme-from-footage",
   "level": "technique",
@@ -2875,7 +2971,7 @@
   ]
  },
  {
-  "id": "rel-0113",
+  "id": "rel-0117",
   "from": "colour-real-world-semantics",
   "to": "colour-vignette-flat-light",
   "level": "technique",
@@ -2901,7 +2997,7 @@
   ]
  },
  {
-  "id": "rel-0114",
+  "id": "rel-0118",
   "from": "colour-real-world-semantics",
   "to": "graphics-follow-profile",
   "level": "technique",
@@ -2927,7 +3023,7 @@
   ]
  },
  {
-  "id": "rel-0115",
+  "id": "rel-0119",
   "from": "colour-real-world-semantics",
   "to": "graphics-handle-signature",
   "level": "technique",
@@ -2953,7 +3049,7 @@
   ]
  },
  {
-  "id": "rel-0116",
+  "id": "rel-0120",
   "from": "colour-real-world-semantics",
   "to": "graphics-level-meter",
   "level": "technique",
@@ -2985,113 +3081,9 @@
   ]
  },
  {
-  "id": "rel-0117",
-  "from": "colour-real-world-semantics",
-  "to": "graphics-lock-screen-demo",
-  "level": "technique",
-  "type": "co_occurs",
-  "dimensions": {
-   "pacing": null,
-   "typography": null,
-   "transition": null,
-   "sound": null,
-   "visual": null,
-   "emotion": null
-  },
-  "score": 0.2,
-  "confidence": 0.4,
-  "basis": "observed",
-  "evidence": [
-   {
-    "at": "",
-    "reason": "chosen together for one reel",
-    "relation": "same reel",
-    "source": "ref:creator-edit"
-   }
-  ]
- },
- {
-  "id": "rel-0118",
-  "from": "colour-real-world-semantics",
-  "to": "graphics-tap-actions",
-  "level": "technique",
-  "type": "co_occurs",
-  "dimensions": {
-   "pacing": null,
-   "typography": null,
-   "transition": null,
-   "sound": null,
-   "visual": null,
-   "emotion": null
-  },
-  "score": 0.2,
-  "confidence": 0.4,
-  "basis": "observed",
-  "evidence": [
-   {
-    "at": "",
-    "reason": "chosen together for one reel",
-    "relation": "same reel",
-    "source": "ref:creator-edit"
-   }
-  ]
- },
- {
-  "id": "rel-0119",
-  "from": "colour-real-world-semantics",
-  "to": "graphics-toggle-tiles",
-  "level": "technique",
-  "type": "co_occurs",
-  "dimensions": {
-   "pacing": null,
-   "typography": null,
-   "transition": null,
-   "sound": null,
-   "visual": null,
-   "emotion": null
-  },
-  "score": 0.35,
-  "confidence": 0.6,
-  "basis": "observed",
-  "evidence": [
-   {
-    "at": "40s",
-    "reason": "on screen at the same moment",
-    "relation": "same moment",
-    "source": "ref:creator-edit"
-   }
-  ]
- },
- {
-  "id": "rel-0120",
-  "from": "colour-real-world-semantics",
-  "to": "graphics-ui-demo",
-  "level": "technique",
-  "type": "co_occurs",
-  "dimensions": {
-   "pacing": null,
-   "typography": null,
-   "transition": null,
-   "sound": null,
-   "visual": null,
-   "emotion": null
-  },
-  "score": 0.35,
-  "confidence": 0.6,
-  "basis": "observed",
-  "evidence": [
-   {
-    "at": "33s",
-    "reason": "on screen at the same moment",
-    "relation": "same moment",
-    "source": "ref:creator-edit"
-   }
-  ]
- },
- {
   "id": "rel-0121",
   "from": "colour-real-world-semantics",
-  "to": "graphics-waveform-on-sound",
+  "to": "graphics-lock-screen-demo",
   "level": "technique",
   "type": "co_occurs",
   "dimensions": {
@@ -3117,7 +3109,7 @@
  {
   "id": "rel-0122",
   "from": "colour-real-world-semantics",
-  "to": "hook-number-promise-header",
+  "to": "graphics-tap-actions",
   "level": "technique",
   "type": "co_occurs",
   "dimensions": {
@@ -3143,7 +3135,7 @@
  {
   "id": "rel-0123",
   "from": "colour-real-world-semantics",
-  "to": "hook-word-swap-names",
+  "to": "graphics-toggle-tiles",
   "level": "technique",
   "type": "co_occurs",
   "dimensions": {
@@ -3154,14 +3146,14 @@
    "visual": null,
    "emotion": null
   },
-  "score": 0.2,
-  "confidence": 0.4,
+  "score": 0.35,
+  "confidence": 0.6,
   "basis": "observed",
   "evidence": [
    {
-    "at": "",
-    "reason": "chosen together for one reel",
-    "relation": "same reel",
+    "at": "40s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
     "source": "ref:creator-edit"
    }
   ]
@@ -3169,7 +3161,33 @@
  {
   "id": "rel-0124",
   "from": "colour-real-world-semantics",
-  "to": "structure-bookend",
+  "to": "graphics-ui-demo",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "33s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0125",
+  "from": "colour-real-world-semantics",
+  "to": "graphics-waveform-on-sound",
   "level": "technique",
   "type": "co_occurs",
   "dimensions": {
@@ -3193,35 +3211,9 @@
   ]
  },
  {
-  "id": "rel-0125",
-  "from": "colour-real-world-semantics",
-  "to": "structure-breadcrumb",
-  "level": "technique",
-  "type": "co_occurs",
-  "dimensions": {
-   "pacing": null,
-   "typography": null,
-   "transition": null,
-   "sound": null,
-   "visual": null,
-   "emotion": null
-  },
-  "score": 0.35,
-  "confidence": 0.6,
-  "basis": "observed",
-  "evidence": [
-   {
-    "at": "33.2s",
-    "reason": "on screen at the same moment",
-    "relation": "same moment",
-    "source": "ref:creator-edit"
-   }
-  ]
- },
- {
   "id": "rel-0126",
   "from": "colour-real-world-semantics",
-  "to": "structure-chapter-cards",
+  "to": "hook-number-promise-header",
   "level": "technique",
   "type": "co_occurs",
   "dimensions": {
@@ -3232,14 +3224,14 @@
    "visual": null,
    "emotion": null
   },
-  "score": 0.35,
-  "confidence": 0.6,
+  "score": 0.2,
+  "confidence": 0.4,
   "basis": "observed",
   "evidence": [
    {
-    "at": "44s",
-    "reason": "on screen at the same moment",
-    "relation": "same moment",
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
     "source": "ref:creator-edit"
    }
   ]
@@ -3247,7 +3239,7 @@
  {
   "id": "rel-0127",
   "from": "colour-real-world-semantics",
-  "to": "structure-recap-checklist",
+  "to": "hook-word-swap-names",
   "level": "technique",
   "type": "co_occurs",
   "dimensions": {
@@ -3273,7 +3265,7 @@
  {
   "id": "rel-0128",
   "from": "colour-real-world-semantics",
-  "to": "transition-blur-into-card",
+  "to": "structure-bookend",
   "level": "technique",
   "type": "co_occurs",
   "dimensions": {
@@ -3299,7 +3291,7 @@
  {
   "id": "rel-0129",
   "from": "colour-real-world-semantics",
-  "to": "transition-flash-into-chapter",
+  "to": "structure-breadcrumb",
   "level": "technique",
   "type": "co_occurs",
   "dimensions": {
@@ -3310,14 +3302,14 @@
    "visual": null,
    "emotion": null
   },
-  "score": 0.2,
-  "confidence": 0.4,
+  "score": 0.35,
+  "confidence": 0.6,
   "basis": "observed",
   "evidence": [
    {
-    "at": "",
-    "reason": "chosen together for one reel",
-    "relation": "same reel",
+    "at": "33.2s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
     "source": "ref:creator-edit"
    }
   ]
@@ -3325,7 +3317,7 @@
  {
   "id": "rel-0130",
   "from": "colour-real-world-semantics",
-  "to": "transition-whip-slide",
+  "to": "structure-chapter-cards",
   "level": "technique",
   "type": "co_occurs",
   "dimensions": {
@@ -3336,14 +3328,14 @@
    "visual": null,
    "emotion": null
   },
-  "score": 0.2,
-  "confidence": 0.4,
+  "score": 0.35,
+  "confidence": 0.6,
   "basis": "observed",
   "evidence": [
    {
-    "at": "",
-    "reason": "chosen together for one reel",
-    "relation": "same reel",
+    "at": "44s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
     "source": "ref:creator-edit"
    }
   ]
@@ -3351,7 +3343,7 @@
  {
   "id": "rel-0131",
   "from": "colour-real-world-semantics",
-  "to": "typography-condensed-display",
+  "to": "structure-recap-checklist",
   "level": "technique",
   "type": "co_occurs",
   "dimensions": {
@@ -3377,7 +3369,7 @@
  {
   "id": "rel-0132",
   "from": "colour-real-world-semantics",
-  "to": "typography-type-roles",
+  "to": "transition-blur-into-card",
   "level": "technique",
   "type": "co_occurs",
   "dimensions": {
@@ -3402,6 +3394,110 @@
  },
  {
   "id": "rel-0133",
+  "from": "colour-real-world-semantics",
+  "to": "transition-flash-into-chapter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0134",
+  "from": "colour-real-world-semantics",
+  "to": "transition-whip-slide",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0135",
+  "from": "colour-real-world-semantics",
+  "to": "typography-condensed-display",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0136",
+  "from": "colour-real-world-semantics",
+  "to": "typography-type-roles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0137",
   "from": "colour-teal-orange",
   "to": "colour-cool-clean-tech",
   "level": "technique",
@@ -3425,7 +3521,7 @@
   ]
  },
  {
-  "id": "rel-0134",
+  "id": "rel-0138",
   "from": "colour-teal-orange",
   "to": "colour-gentle-grade",
   "level": "technique",
@@ -3449,7 +3545,7 @@
   ]
  },
  {
-  "id": "rel-0135",
+  "id": "rel-0139",
   "from": "colour-teal-orange",
   "to": "colour-matte-fade",
   "level": "technique",
@@ -3473,7 +3569,7 @@
   ]
  },
  {
-  "id": "rel-0136",
+  "id": "rel-0140",
   "from": "colour-theme-from-footage",
   "to": "colour-vignette-flat-light",
   "level": "technique",
@@ -3499,7 +3595,7 @@
   ]
  },
  {
-  "id": "rel-0137",
+  "id": "rel-0141",
   "from": "colour-theme-from-footage",
   "to": "graphics-follow-profile",
   "level": "technique",
@@ -3525,7 +3621,7 @@
   ]
  },
  {
-  "id": "rel-0138",
+  "id": "rel-0142",
   "from": "colour-theme-from-footage",
   "to": "graphics-handle-signature",
   "level": "technique",
@@ -3551,7 +3647,7 @@
   ]
  },
  {
-  "id": "rel-0139",
+  "id": "rel-0143",
   "from": "colour-theme-from-footage",
   "to": "graphics-level-meter",
   "level": "technique",
@@ -3577,7 +3673,7 @@
   ]
  },
  {
-  "id": "rel-0140",
+  "id": "rel-0144",
   "from": "colour-theme-from-footage",
   "to": "graphics-lock-screen-demo",
   "level": "technique",
@@ -3603,7 +3699,7 @@
   ]
  },
  {
-  "id": "rel-0141",
+  "id": "rel-0145",
   "from": "colour-theme-from-footage",
   "to": "graphics-spec-chip",
   "level": "technique",
@@ -3629,7 +3725,7 @@
   ]
  },
  {
-  "id": "rel-0142",
+  "id": "rel-0146",
   "from": "colour-theme-from-footage",
   "to": "graphics-tap-actions",
   "level": "technique",
@@ -3655,7 +3751,7 @@
   ]
  },
  {
-  "id": "rel-0143",
+  "id": "rel-0147",
   "from": "colour-theme-from-footage",
   "to": "graphics-toggle-tiles",
   "level": "technique",
@@ -3681,7 +3777,7 @@
   ]
  },
  {
-  "id": "rel-0144",
+  "id": "rel-0148",
   "from": "colour-theme-from-footage",
   "to": "graphics-ui-demo",
   "level": "technique",
@@ -3713,7 +3809,7 @@
   ]
  },
  {
-  "id": "rel-0145",
+  "id": "rel-0149",
   "from": "colour-theme-from-footage",
   "to": "graphics-waveform-on-sound",
   "level": "technique",
@@ -3739,7 +3835,7 @@
   ]
  },
  {
-  "id": "rel-0146",
+  "id": "rel-0150",
   "from": "colour-theme-from-footage",
   "to": "hook-flash-word-card",
   "level": "technique",
@@ -3765,7 +3861,7 @@
   ]
  },
  {
-  "id": "rel-0147",
+  "id": "rel-0151",
   "from": "colour-theme-from-footage",
   "to": "hook-number-promise-header",
   "level": "technique",
@@ -3791,7 +3887,7 @@
   ]
  },
  {
-  "id": "rel-0148",
+  "id": "rel-0152",
   "from": "colour-theme-from-footage",
   "to": "hook-word-swap-names",
   "level": "technique",
@@ -3817,7 +3913,7 @@
   ]
  },
  {
-  "id": "rel-0149",
+  "id": "rel-0153",
   "from": "colour-theme-from-footage",
   "to": "structure-bookend",
   "level": "technique",
@@ -3843,7 +3939,7 @@
   ]
  },
  {
-  "id": "rel-0150",
+  "id": "rel-0154",
   "from": "colour-theme-from-footage",
   "to": "structure-breadcrumb",
   "level": "technique",
@@ -3869,113 +3965,9 @@
   ]
  },
  {
-  "id": "rel-0151",
-  "from": "colour-theme-from-footage",
-  "to": "structure-chapter-cards",
-  "level": "technique",
-  "type": "co_occurs",
-  "dimensions": {
-   "pacing": null,
-   "typography": null,
-   "transition": null,
-   "sound": null,
-   "visual": null,
-   "emotion": null
-  },
-  "score": 0.2,
-  "confidence": 0.4,
-  "basis": "observed",
-  "evidence": [
-   {
-    "at": "",
-    "reason": "chosen together for one reel",
-    "relation": "same reel",
-    "source": "ref:creator-edit"
-   }
-  ]
- },
- {
-  "id": "rel-0152",
-  "from": "colour-theme-from-footage",
-  "to": "structure-claim-cutaway",
-  "level": "technique",
-  "type": "co_occurs",
-  "dimensions": {
-   "pacing": null,
-   "typography": null,
-   "transition": null,
-   "sound": null,
-   "visual": null,
-   "emotion": null
-  },
-  "score": 0.35,
-  "confidence": 0.6,
-  "basis": "observed",
-  "evidence": [
-   {
-    "at": "2.37s",
-    "reason": "on screen at the same moment",
-    "relation": "same moment",
-    "source": "ref:santosh-chips"
-   }
-  ]
- },
- {
-  "id": "rel-0153",
-  "from": "colour-theme-from-footage",
-  "to": "structure-recap-checklist",
-  "level": "technique",
-  "type": "co_occurs",
-  "dimensions": {
-   "pacing": null,
-   "typography": null,
-   "transition": null,
-   "sound": null,
-   "visual": null,
-   "emotion": null
-  },
-  "score": 0.2,
-  "confidence": 0.4,
-  "basis": "observed",
-  "evidence": [
-   {
-    "at": "",
-    "reason": "chosen together for one reel",
-    "relation": "same reel",
-    "source": "ref:creator-edit"
-   }
-  ]
- },
- {
-  "id": "rel-0154",
-  "from": "colour-theme-from-footage",
-  "to": "transition-blur-into-card",
-  "level": "technique",
-  "type": "co_occurs",
-  "dimensions": {
-   "pacing": null,
-   "typography": null,
-   "transition": null,
-   "sound": null,
-   "visual": null,
-   "emotion": null
-  },
-  "score": 0.2,
-  "confidence": 0.4,
-  "basis": "observed",
-  "evidence": [
-   {
-    "at": "",
-    "reason": "chosen together for one reel",
-    "relation": "same reel",
-    "source": "ref:creator-edit"
-   }
-  ]
- },
- {
   "id": "rel-0155",
   "from": "colour-theme-from-footage",
-  "to": "transition-flash-into-chapter",
+  "to": "structure-chapter-cards",
   "level": "technique",
   "type": "co_occurs",
   "dimensions": {
@@ -4001,7 +3993,7 @@
  {
   "id": "rel-0156",
   "from": "colour-theme-from-footage",
-  "to": "transition-whip-slide",
+  "to": "structure-claim-cutaway",
   "level": "technique",
   "type": "co_occurs",
   "dimensions": {
@@ -4012,22 +4004,22 @@
    "visual": null,
    "emotion": null
   },
-  "score": 0.2,
-  "confidence": 0.4,
+  "score": 0.35,
+  "confidence": 0.6,
   "basis": "observed",
   "evidence": [
    {
-    "at": "",
-    "reason": "chosen together for one reel",
-    "relation": "same reel",
-    "source": "ref:creator-edit"
+    "at": "2.37s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:santosh-chips"
    }
   ]
  },
  {
   "id": "rel-0157",
   "from": "colour-theme-from-footage",
-  "to": "typography-condensed-display",
+  "to": "structure-recap-checklist",
   "level": "technique",
   "type": "co_occurs",
   "dimensions": {
@@ -4053,6 +4045,110 @@
  {
   "id": "rel-0158",
   "from": "colour-theme-from-footage",
+  "to": "transition-blur-into-card",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0159",
+  "from": "colour-theme-from-footage",
+  "to": "transition-flash-into-chapter",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0160",
+  "from": "colour-theme-from-footage",
+  "to": "transition-whip-slide",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0161",
+  "from": "colour-theme-from-footage",
+  "to": "typography-condensed-display",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0162",
+  "from": "colour-theme-from-footage",
   "to": "typography-type-roles",
   "level": "technique",
   "type": "co_occurs",
@@ -4077,7 +4173,7 @@
   ]
  },
  {
-  "id": "rel-0159",
+  "id": "rel-0163",
   "from": "colour-vignette-flat-light",
   "to": "graphics-follow-profile",
   "level": "technique",
@@ -4103,7 +4199,7 @@
   ]
  },
  {
-  "id": "rel-0160",
+  "id": "rel-0164",
   "from": "colour-vignette-flat-light",
   "to": "graphics-handle-signature",
   "level": "technique",
@@ -4129,7 +4225,7 @@
   ]
  },
  {
-  "id": "rel-0161",
+  "id": "rel-0165",
   "from": "colour-vignette-flat-light",
   "to": "graphics-level-meter",
   "level": "technique",
@@ -4155,113 +4251,9 @@
   ]
  },
  {
-  "id": "rel-0162",
-  "from": "colour-vignette-flat-light",
-  "to": "graphics-lock-screen-demo",
-  "level": "technique",
-  "type": "co_occurs",
-  "dimensions": {
-   "pacing": 0.2,
-   "typography": null,
-   "transition": null,
-   "sound": null,
-   "visual": -0.4,
-   "emotion": -1.0
-  },
-  "score": 0.2,
-  "confidence": 0.4,
-  "basis": "observed",
-  "evidence": [
-   {
-    "at": "",
-    "reason": "chosen together for one reel",
-    "relation": "same reel",
-    "source": "ref:creator-edit"
-   }
-  ]
- },
- {
-  "id": "rel-0163",
-  "from": "colour-vignette-flat-light",
-  "to": "graphics-tap-actions",
-  "level": "technique",
-  "type": "co_occurs",
-  "dimensions": {
-   "pacing": 0.2,
-   "typography": null,
-   "transition": null,
-   "sound": null,
-   "visual": -0.4,
-   "emotion": -1.0
-  },
-  "score": 0.2,
-  "confidence": 0.4,
-  "basis": "observed",
-  "evidence": [
-   {
-    "at": "",
-    "reason": "chosen together for one reel",
-    "relation": "same reel",
-    "source": "ref:creator-edit"
-   }
-  ]
- },
- {
-  "id": "rel-0164",
-  "from": "colour-vignette-flat-light",
-  "to": "graphics-toggle-tiles",
-  "level": "technique",
-  "type": "co_occurs",
-  "dimensions": {
-   "pacing": 0.2,
-   "typography": null,
-   "transition": null,
-   "sound": null,
-   "visual": -0.4,
-   "emotion": -1.0
-  },
-  "score": 0.2,
-  "confidence": 0.4,
-  "basis": "observed",
-  "evidence": [
-   {
-    "at": "",
-    "reason": "chosen together for one reel",
-    "relation": "same reel",
-    "source": "ref:creator-edit"
-   }
-  ]
- },
- {
-  "id": "rel-0165",
-  "from": "colour-vignette-flat-light",
-  "to": "graphics-ui-demo",
-  "level": "technique",
-  "type": "co_occurs",
-  "dimensions": {
-   "pacing": 0.2,
-   "typography": null,
-   "transition": null,
-   "sound": null,
-   "visual": -0.4,
-   "emotion": -1.0
-  },
-  "score": 0.2,
-  "confidence": 0.4,
-  "basis": "observed",
-  "evidence": [
-   {
-    "at": "",
-    "reason": "chosen together for one reel",
-    "relation": "same reel",
-    "source": "ref:creator-edit"
-   }
-  ]
- },
- {
   "id": "rel-0166",
   "from": "colour-vignette-flat-light",
-  "to": "graphics-waveform-on-sound",
+  "to": "graphics-lock-screen-demo",
   "level": "technique",
   "type": "co_occurs",
   "dimensions": {
@@ -4287,6 +4279,110 @@
  {
   "id": "rel-0167",
   "from": "colour-vignette-flat-light",
+  "to": "graphics-tap-actions",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0168",
+  "from": "colour-vignette-flat-light",
+  "to": "graphics-toggle-tiles",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0169",
+  "from": "colour-vignette-flat-light",
+  "to": "graphics-ui-demo",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0170",
+  "from": "colour-vignette-flat-light",
+  "to": "graphics-waveform-on-sound",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0171",
+  "from": "colour-vignette-flat-light",
   "to": "hook-number-promise-header",
   "level": "technique",
   "type": "co_occurs",
@@ -4311,7 +4407,7 @@
   ]
  },
  {
-  "id": "rel-0168",
+  "id": "rel-0172",
   "from": "colour-vignette-flat-light",
   "to": "hook-word-swap-names",
   "level": "technique",
@@ -4337,7 +4433,7 @@
   ]
  },
  {
-  "id": "rel-0169",
+  "id": "rel-0173",
   "from": "colour-vignette-flat-light",
   "to": "structure-bookend",
   "level": "technique",
@@ -4363,7 +4459,7 @@
   ]
  },
  {
-  "id": "rel-0170",
+  "id": "rel-0174",
   "from": "colour-vignette-flat-light",
   "to": "structure-breadcrumb",
   "level": "technique",
@@ -4389,7 +4485,7 @@
   ]
  },
  {
-  "id": "rel-0171",
+  "id": "rel-0175",
   "from": "colour-vignette-flat-light",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -4415,7 +4511,7 @@
   ]
  },
  {
-  "id": "rel-0172",
+  "id": "rel-0176",
   "from": "colour-vignette-flat-light",
   "to": "structure-recap-checklist",
   "level": "technique",
@@ -4441,7 +4537,7 @@
   ]
  },
  {
-  "id": "rel-0173",
+  "id": "rel-0177",
   "from": "colour-vignette-flat-light",
   "to": "transition-blur-into-card",
   "level": "technique",
@@ -4467,7 +4563,7 @@
   ]
  },
  {
-  "id": "rel-0174",
+  "id": "rel-0178",
   "from": "colour-vignette-flat-light",
   "to": "transition-flash-into-chapter",
   "level": "technique",
@@ -4493,7 +4589,7 @@
   ]
  },
  {
-  "id": "rel-0175",
+  "id": "rel-0179",
   "from": "colour-vignette-flat-light",
   "to": "transition-whip-slide",
   "level": "technique",
@@ -4519,7 +4615,7 @@
   ]
  },
  {
-  "id": "rel-0176",
+  "id": "rel-0180",
   "from": "colour-vignette-flat-light",
   "to": "typography-condensed-display",
   "level": "technique",
@@ -4545,7 +4641,7 @@
   ]
  },
  {
-  "id": "rel-0177",
+  "id": "rel-0181",
   "from": "colour-vignette-flat-light",
   "to": "typography-type-roles",
   "level": "technique",
@@ -4571,7 +4667,7 @@
   ]
  },
  {
-  "id": "rel-0178",
+  "id": "rel-0182",
   "from": "colour-warm-neutral-luxury",
   "to": "colour-cool-clean-tech",
   "level": "technique",
@@ -4595,7 +4691,7 @@
   ]
  },
  {
-  "id": "rel-0179",
+  "id": "rel-0183",
   "from": "colour-warm-neutral-luxury",
   "to": "colour-film-print-look",
   "level": "technique",
@@ -4619,7 +4715,7 @@
   ]
  },
  {
-  "id": "rel-0180",
+  "id": "rel-0184",
   "from": "colour-warm-neutral-luxury",
   "to": "colour-matte-fade",
   "level": "technique",
@@ -4643,7 +4739,7 @@
   ]
  },
  {
-  "id": "rel-0181",
+  "id": "rel-0185",
   "from": "colour-warm-neutral-luxury",
   "to": "colour-teal-orange",
   "level": "technique",
@@ -4667,7 +4763,7 @@
   ]
  },
  {
-  "id": "rel-0182",
+  "id": "rel-0186",
   "from": "composition-circle-speaker-on-cards",
   "to": "hook-paper-card-pip",
   "level": "technique",
@@ -4691,7 +4787,7 @@
   ]
  },
  {
-  "id": "rel-0183",
+  "id": "rel-0187",
   "from": "composition-circle-speaker-on-cards",
   "to": "structure-section-card-pip",
   "level": "technique",
@@ -4715,7 +4811,7 @@
   ]
  },
  {
-  "id": "rel-0184",
+  "id": "rel-0188",
   "from": "composition-cta-in-caption-band",
   "to": "graphics-follow-chip",
   "level": "technique",
@@ -4739,7 +4835,7 @@
   ]
  },
  {
-  "id": "rel-0185",
+  "id": "rel-0189",
   "from": "composition-cta-in-caption-band",
   "to": "graphics-follow-profile",
   "level": "technique",
@@ -4763,7 +4859,7 @@
   ]
  },
  {
-  "id": "rel-0186",
+  "id": "rel-0190",
   "from": "composition-cta-in-caption-band",
   "to": "graphics-tap-actions",
   "level": "technique",
@@ -4787,7 +4883,7 @@
   ]
  },
  {
-  "id": "rel-0187",
+  "id": "rel-0191",
   "from": "composition-cutout-clean-stage",
   "to": "composition-speaker-below-graphic",
   "level": "technique",
@@ -4813,7 +4909,7 @@
   ]
  },
  {
-  "id": "rel-0188",
+  "id": "rel-0192",
   "from": "composition-cutout-clean-stage",
   "to": "composition-speaker-steps-aside",
   "level": "technique",
@@ -4839,7 +4935,7 @@
   ]
  },
  {
-  "id": "rel-0189",
+  "id": "rel-0193",
   "from": "composition-over-the-shoulder-cards",
   "to": "composition-cutout-clean-stage",
   "level": "technique",
@@ -4863,7 +4959,7 @@
   ]
  },
  {
-  "id": "rel-0190",
+  "id": "rel-0194",
   "from": "composition-over-the-shoulder-cards",
   "to": "graphics-before-after",
   "level": "technique",
@@ -4887,7 +4983,7 @@
   ]
  },
  {
-  "id": "rel-0191",
+  "id": "rel-0195",
   "from": "composition-props-on-chest",
   "to": "graphics-level-meter",
   "level": "technique",
@@ -4913,7 +5009,7 @@
   ]
  },
  {
-  "id": "rel-0192",
+  "id": "rel-0196",
   "from": "composition-speaker-below-graphic",
   "to": "composition-speaker-steps-aside",
   "level": "technique",
@@ -4939,7 +5035,31 @@
   ]
  },
  {
-  "id": "rel-0193",
+  "id": "rel-0197",
+  "from": "composition-split-screen-compare",
+  "to": "composition-speaker-below-graphic",
+  "level": "technique",
+  "type": "complements",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.6
+  },
+  "score": 0.6,
+  "confidence": 0.6,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "pairs_with"
+   }
+  ]
+ },
+ {
+  "id": "rel-0198",
   "from": "graphics-follow-profile",
   "to": "graphics-follow-chip",
   "level": "technique",
@@ -4963,7 +5083,7 @@
   ]
  },
  {
-  "id": "rel-0194",
+  "id": "rel-0199",
   "from": "graphics-follow-profile",
   "to": "graphics-follow-chip",
   "level": "technique",
@@ -4987,7 +5107,7 @@
   ]
  },
  {
-  "id": "rel-0195",
+  "id": "rel-0200",
   "from": "graphics-follow-profile",
   "to": "graphics-handle-signature",
   "level": "technique",
@@ -5013,7 +5133,7 @@
   ]
  },
  {
-  "id": "rel-0196",
+  "id": "rel-0201",
   "from": "graphics-follow-profile",
   "to": "graphics-level-meter",
   "level": "technique",
@@ -5039,7 +5159,7 @@
   ]
  },
  {
-  "id": "rel-0197",
+  "id": "rel-0202",
   "from": "graphics-follow-profile",
   "to": "graphics-lock-screen-demo",
   "level": "technique",
@@ -5065,7 +5185,7 @@
   ]
  },
  {
-  "id": "rel-0198",
+  "id": "rel-0203",
   "from": "graphics-follow-profile",
   "to": "graphics-tap-actions",
   "level": "technique",
@@ -5091,7 +5211,7 @@
   ]
  },
  {
-  "id": "rel-0199",
+  "id": "rel-0204",
   "from": "graphics-follow-profile",
   "to": "graphics-toggle-tiles",
   "level": "technique",
@@ -5117,7 +5237,7 @@
   ]
  },
  {
-  "id": "rel-0200",
+  "id": "rel-0205",
   "from": "graphics-follow-profile",
   "to": "graphics-ui-demo",
   "level": "technique",
@@ -5143,7 +5263,7 @@
   ]
  },
  {
-  "id": "rel-0201",
+  "id": "rel-0206",
   "from": "graphics-follow-profile",
   "to": "graphics-waveform-on-sound",
   "level": "technique",
@@ -5169,7 +5289,7 @@
   ]
  },
  {
-  "id": "rel-0202",
+  "id": "rel-0207",
   "from": "graphics-follow-profile",
   "to": "hook-number-promise-header",
   "level": "technique",
@@ -5195,7 +5315,7 @@
   ]
  },
  {
-  "id": "rel-0203",
+  "id": "rel-0208",
   "from": "graphics-follow-profile",
   "to": "hook-word-swap-names",
   "level": "technique",
@@ -5221,7 +5341,7 @@
   ]
  },
  {
-  "id": "rel-0204",
+  "id": "rel-0209",
   "from": "graphics-follow-profile",
   "to": "structure-bookend",
   "level": "technique",
@@ -5247,7 +5367,7 @@
   ]
  },
  {
-  "id": "rel-0205",
+  "id": "rel-0210",
   "from": "graphics-follow-profile",
   "to": "structure-breadcrumb",
   "level": "technique",
@@ -5273,7 +5393,7 @@
   ]
  },
  {
-  "id": "rel-0206",
+  "id": "rel-0211",
   "from": "graphics-follow-profile",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -5299,7 +5419,7 @@
   ]
  },
  {
-  "id": "rel-0207",
+  "id": "rel-0212",
   "from": "graphics-follow-profile",
   "to": "structure-recap-checklist",
   "level": "technique",
@@ -5325,7 +5445,7 @@
   ]
  },
  {
-  "id": "rel-0208",
+  "id": "rel-0213",
   "from": "graphics-follow-profile",
   "to": "transition-blur-into-card",
   "level": "technique",
@@ -5351,7 +5471,7 @@
   ]
  },
  {
-  "id": "rel-0209",
+  "id": "rel-0214",
   "from": "graphics-follow-profile",
   "to": "transition-flash-into-chapter",
   "level": "technique",
@@ -5377,7 +5497,7 @@
   ]
  },
  {
-  "id": "rel-0210",
+  "id": "rel-0215",
   "from": "graphics-follow-profile",
   "to": "transition-whip-slide",
   "level": "technique",
@@ -5403,7 +5523,7 @@
   ]
  },
  {
-  "id": "rel-0211",
+  "id": "rel-0216",
   "from": "graphics-follow-profile",
   "to": "typography-condensed-display",
   "level": "technique",
@@ -5429,7 +5549,7 @@
   ]
  },
  {
-  "id": "rel-0212",
+  "id": "rel-0217",
   "from": "graphics-follow-profile",
   "to": "typography-type-roles",
   "level": "technique",
@@ -5455,7 +5575,7 @@
   ]
  },
  {
-  "id": "rel-0213",
+  "id": "rel-0218",
   "from": "graphics-handle-signature",
   "to": "graphics-level-meter",
   "level": "technique",
@@ -5481,7 +5601,7 @@
   ]
  },
  {
-  "id": "rel-0214",
+  "id": "rel-0219",
   "from": "graphics-handle-signature",
   "to": "graphics-lock-screen-demo",
   "level": "technique",
@@ -5507,7 +5627,7 @@
   ]
  },
  {
-  "id": "rel-0215",
+  "id": "rel-0220",
   "from": "graphics-handle-signature",
   "to": "graphics-tap-actions",
   "level": "technique",
@@ -5533,7 +5653,7 @@
   ]
  },
  {
-  "id": "rel-0216",
+  "id": "rel-0221",
   "from": "graphics-handle-signature",
   "to": "graphics-toggle-tiles",
   "level": "technique",
@@ -5559,7 +5679,7 @@
   ]
  },
  {
-  "id": "rel-0217",
+  "id": "rel-0222",
   "from": "graphics-handle-signature",
   "to": "graphics-ui-demo",
   "level": "technique",
@@ -5585,7 +5705,7 @@
   ]
  },
  {
-  "id": "rel-0218",
+  "id": "rel-0223",
   "from": "graphics-handle-signature",
   "to": "graphics-waveform-on-sound",
   "level": "technique",
@@ -5611,7 +5731,7 @@
   ]
  },
  {
-  "id": "rel-0219",
+  "id": "rel-0224",
   "from": "graphics-handle-signature",
   "to": "hook-number-promise-header",
   "level": "technique",
@@ -5637,7 +5757,7 @@
   ]
  },
  {
-  "id": "rel-0220",
+  "id": "rel-0225",
   "from": "graphics-handle-signature",
   "to": "hook-word-swap-names",
   "level": "technique",
@@ -5663,7 +5783,7 @@
   ]
  },
  {
-  "id": "rel-0221",
+  "id": "rel-0226",
   "from": "graphics-handle-signature",
   "to": "structure-bookend",
   "level": "technique",
@@ -5689,7 +5809,7 @@
   ]
  },
  {
-  "id": "rel-0222",
+  "id": "rel-0227",
   "from": "graphics-handle-signature",
   "to": "structure-breadcrumb",
   "level": "technique",
@@ -5715,7 +5835,7 @@
   ]
  },
  {
-  "id": "rel-0223",
+  "id": "rel-0228",
   "from": "graphics-handle-signature",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -5741,7 +5861,7 @@
   ]
  },
  {
-  "id": "rel-0224",
+  "id": "rel-0229",
   "from": "graphics-handle-signature",
   "to": "structure-recap-checklist",
   "level": "technique",
@@ -5767,7 +5887,7 @@
   ]
  },
  {
-  "id": "rel-0225",
+  "id": "rel-0230",
   "from": "graphics-handle-signature",
   "to": "transition-blur-into-card",
   "level": "technique",
@@ -5793,7 +5913,7 @@
   ]
  },
  {
-  "id": "rel-0226",
+  "id": "rel-0231",
   "from": "graphics-handle-signature",
   "to": "transition-flash-into-chapter",
   "level": "technique",
@@ -5819,7 +5939,7 @@
   ]
  },
  {
-  "id": "rel-0227",
+  "id": "rel-0232",
   "from": "graphics-handle-signature",
   "to": "transition-whip-slide",
   "level": "technique",
@@ -5845,7 +5965,7 @@
   ]
  },
  {
-  "id": "rel-0228",
+  "id": "rel-0233",
   "from": "graphics-handle-signature",
   "to": "typography-condensed-display",
   "level": "technique",
@@ -5871,7 +5991,7 @@
   ]
  },
  {
-  "id": "rel-0229",
+  "id": "rel-0234",
   "from": "graphics-handle-signature",
   "to": "typography-type-roles",
   "level": "technique",
@@ -5897,7 +6017,7 @@
   ]
  },
  {
-  "id": "rel-0230",
+  "id": "rel-0235",
   "from": "graphics-level-meter",
   "to": "graphics-lock-screen-demo",
   "level": "technique",
@@ -5923,7 +6043,7 @@
   ]
  },
  {
-  "id": "rel-0231",
+  "id": "rel-0236",
   "from": "graphics-level-meter",
   "to": "graphics-spec-chip",
   "level": "technique",
@@ -5947,7 +6067,7 @@
   ]
  },
  {
-  "id": "rel-0232",
+  "id": "rel-0237",
   "from": "graphics-level-meter",
   "to": "graphics-tap-actions",
   "level": "technique",
@@ -5973,7 +6093,7 @@
   ]
  },
  {
-  "id": "rel-0233",
+  "id": "rel-0238",
   "from": "graphics-level-meter",
   "to": "graphics-toggle-tiles",
   "level": "technique",
@@ -5999,7 +6119,7 @@
   ]
  },
  {
-  "id": "rel-0234",
+  "id": "rel-0239",
   "from": "graphics-level-meter",
   "to": "graphics-ui-demo",
   "level": "technique",
@@ -6025,7 +6145,7 @@
   ]
  },
  {
-  "id": "rel-0235",
+  "id": "rel-0240",
   "from": "graphics-level-meter",
   "to": "graphics-waveform-on-sound",
   "level": "technique",
@@ -6051,7 +6171,7 @@
   ]
  },
  {
-  "id": "rel-0236",
+  "id": "rel-0241",
   "from": "graphics-level-meter",
   "to": "hook-number-promise-header",
   "level": "technique",
@@ -6077,7 +6197,7 @@
   ]
  },
  {
-  "id": "rel-0237",
+  "id": "rel-0242",
   "from": "graphics-level-meter",
   "to": "hook-word-swap-names",
   "level": "technique",
@@ -6103,7 +6223,7 @@
   ]
  },
  {
-  "id": "rel-0238",
+  "id": "rel-0243",
   "from": "graphics-level-meter",
   "to": "structure-bookend",
   "level": "technique",
@@ -6129,7 +6249,7 @@
   ]
  },
  {
-  "id": "rel-0239",
+  "id": "rel-0244",
   "from": "graphics-level-meter",
   "to": "structure-breadcrumb",
   "level": "technique",
@@ -6155,7 +6275,7 @@
   ]
  },
  {
-  "id": "rel-0240",
+  "id": "rel-0245",
   "from": "graphics-level-meter",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -6181,7 +6301,7 @@
   ]
  },
  {
-  "id": "rel-0241",
+  "id": "rel-0246",
   "from": "graphics-level-meter",
   "to": "structure-recap-checklist",
   "level": "technique",
@@ -6207,7 +6327,7 @@
   ]
  },
  {
-  "id": "rel-0242",
+  "id": "rel-0247",
   "from": "graphics-level-meter",
   "to": "transition-blur-into-card",
   "level": "technique",
@@ -6233,7 +6353,7 @@
   ]
  },
  {
-  "id": "rel-0243",
+  "id": "rel-0248",
   "from": "graphics-level-meter",
   "to": "transition-flash-into-chapter",
   "level": "technique",
@@ -6259,7 +6379,7 @@
   ]
  },
  {
-  "id": "rel-0244",
+  "id": "rel-0249",
   "from": "graphics-level-meter",
   "to": "transition-whip-slide",
   "level": "technique",
@@ -6285,7 +6405,7 @@
   ]
  },
  {
-  "id": "rel-0245",
+  "id": "rel-0250",
   "from": "graphics-level-meter",
   "to": "typography-condensed-display",
   "level": "technique",
@@ -6311,7 +6431,7 @@
   ]
  },
  {
-  "id": "rel-0246",
+  "id": "rel-0251",
   "from": "graphics-level-meter",
   "to": "typography-type-roles",
   "level": "technique",
@@ -6337,7 +6457,7 @@
   ]
  },
  {
-  "id": "rel-0247",
+  "id": "rel-0252",
   "from": "graphics-lock-screen-demo",
   "to": "graphics-tap-actions",
   "level": "technique",
@@ -6363,7 +6483,7 @@
   ]
  },
  {
-  "id": "rel-0248",
+  "id": "rel-0253",
   "from": "graphics-lock-screen-demo",
   "to": "graphics-toggle-tiles",
   "level": "technique",
@@ -6389,7 +6509,7 @@
   ]
  },
  {
-  "id": "rel-0249",
+  "id": "rel-0254",
   "from": "graphics-lock-screen-demo",
   "to": "graphics-ui-demo",
   "level": "technique",
@@ -6415,7 +6535,7 @@
   ]
  },
  {
-  "id": "rel-0250",
+  "id": "rel-0255",
   "from": "graphics-lock-screen-demo",
   "to": "graphics-waveform-on-sound",
   "level": "technique",
@@ -6441,7 +6561,7 @@
   ]
  },
  {
-  "id": "rel-0251",
+  "id": "rel-0256",
   "from": "graphics-lock-screen-demo",
   "to": "hook-number-promise-header",
   "level": "technique",
@@ -6467,7 +6587,7 @@
   ]
  },
  {
-  "id": "rel-0252",
+  "id": "rel-0257",
   "from": "graphics-lock-screen-demo",
   "to": "hook-word-swap-names",
   "level": "technique",
@@ -6493,7 +6613,7 @@
   ]
  },
  {
-  "id": "rel-0253",
+  "id": "rel-0258",
   "from": "graphics-lock-screen-demo",
   "to": "structure-bookend",
   "level": "technique",
@@ -6519,7 +6639,7 @@
   ]
  },
  {
-  "id": "rel-0254",
+  "id": "rel-0259",
   "from": "graphics-lock-screen-demo",
   "to": "structure-breadcrumb",
   "level": "technique",
@@ -6545,7 +6665,7 @@
   ]
  },
  {
-  "id": "rel-0255",
+  "id": "rel-0260",
   "from": "graphics-lock-screen-demo",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -6571,7 +6691,7 @@
   ]
  },
  {
-  "id": "rel-0256",
+  "id": "rel-0261",
   "from": "graphics-lock-screen-demo",
   "to": "structure-recap-checklist",
   "level": "technique",
@@ -6597,7 +6717,7 @@
   ]
  },
  {
-  "id": "rel-0257",
+  "id": "rel-0262",
   "from": "graphics-lock-screen-demo",
   "to": "transition-blur-into-card",
   "level": "technique",
@@ -6623,7 +6743,7 @@
   ]
  },
  {
-  "id": "rel-0258",
+  "id": "rel-0263",
   "from": "graphics-lock-screen-demo",
   "to": "transition-flash-into-chapter",
   "level": "technique",
@@ -6649,7 +6769,7 @@
   ]
  },
  {
-  "id": "rel-0259",
+  "id": "rel-0264",
   "from": "graphics-lock-screen-demo",
   "to": "transition-whip-slide",
   "level": "technique",
@@ -6675,7 +6795,7 @@
   ]
  },
  {
-  "id": "rel-0260",
+  "id": "rel-0265",
   "from": "graphics-lock-screen-demo",
   "to": "typography-condensed-display",
   "level": "technique",
@@ -6701,7 +6821,7 @@
   ]
  },
  {
-  "id": "rel-0261",
+  "id": "rel-0266",
   "from": "graphics-lock-screen-demo",
   "to": "typography-type-roles",
   "level": "technique",
@@ -6727,7 +6847,7 @@
   ]
  },
  {
-  "id": "rel-0262",
+  "id": "rel-0267",
   "from": "graphics-spec-chip",
   "to": "hook-flash-word-card",
   "level": "technique",
@@ -6753,7 +6873,7 @@
   ]
  },
  {
-  "id": "rel-0263",
+  "id": "rel-0268",
   "from": "graphics-spec-chip",
   "to": "structure-claim-cutaway",
   "level": "technique",
@@ -6779,7 +6899,7 @@
   ]
  },
  {
-  "id": "rel-0264",
+  "id": "rel-0269",
   "from": "graphics-tap-actions",
   "to": "graphics-toggle-tiles",
   "level": "technique",
@@ -6805,7 +6925,7 @@
   ]
  },
  {
-  "id": "rel-0265",
+  "id": "rel-0270",
   "from": "graphics-tap-actions",
   "to": "graphics-ui-demo",
   "level": "technique",
@@ -6831,7 +6951,7 @@
   ]
  },
  {
-  "id": "rel-0266",
+  "id": "rel-0271",
   "from": "graphics-tap-actions",
   "to": "graphics-waveform-on-sound",
   "level": "technique",
@@ -6857,7 +6977,7 @@
   ]
  },
  {
-  "id": "rel-0267",
+  "id": "rel-0272",
   "from": "graphics-tap-actions",
   "to": "hook-number-promise-header",
   "level": "technique",
@@ -6883,7 +7003,7 @@
   ]
  },
  {
-  "id": "rel-0268",
+  "id": "rel-0273",
   "from": "graphics-tap-actions",
   "to": "hook-word-swap-names",
   "level": "technique",
@@ -6909,7 +7029,7 @@
   ]
  },
  {
-  "id": "rel-0269",
+  "id": "rel-0274",
   "from": "graphics-tap-actions",
   "to": "structure-bookend",
   "level": "technique",
@@ -6935,7 +7055,7 @@
   ]
  },
  {
-  "id": "rel-0270",
+  "id": "rel-0275",
   "from": "graphics-tap-actions",
   "to": "structure-breadcrumb",
   "level": "technique",
@@ -6961,7 +7081,7 @@
   ]
  },
  {
-  "id": "rel-0271",
+  "id": "rel-0276",
   "from": "graphics-tap-actions",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -6987,7 +7107,7 @@
   ]
  },
  {
-  "id": "rel-0272",
+  "id": "rel-0277",
   "from": "graphics-tap-actions",
   "to": "structure-recap-checklist",
   "level": "technique",
@@ -7013,7 +7133,7 @@
   ]
  },
  {
-  "id": "rel-0273",
+  "id": "rel-0278",
   "from": "graphics-tap-actions",
   "to": "transition-blur-into-card",
   "level": "technique",
@@ -7039,7 +7159,7 @@
   ]
  },
  {
-  "id": "rel-0274",
+  "id": "rel-0279",
   "from": "graphics-tap-actions",
   "to": "transition-flash-into-chapter",
   "level": "technique",
@@ -7065,7 +7185,7 @@
   ]
  },
  {
-  "id": "rel-0275",
+  "id": "rel-0280",
   "from": "graphics-tap-actions",
   "to": "transition-whip-slide",
   "level": "technique",
@@ -7091,7 +7211,7 @@
   ]
  },
  {
-  "id": "rel-0276",
+  "id": "rel-0281",
   "from": "graphics-tap-actions",
   "to": "typography-condensed-display",
   "level": "technique",
@@ -7117,7 +7237,7 @@
   ]
  },
  {
-  "id": "rel-0277",
+  "id": "rel-0282",
   "from": "graphics-tap-actions",
   "to": "typography-type-roles",
   "level": "technique",
@@ -7143,7 +7263,7 @@
   ]
  },
  {
-  "id": "rel-0278",
+  "id": "rel-0283",
   "from": "graphics-texture-backdrop",
   "to": "hook-paper-card-pip",
   "level": "technique",
@@ -7167,7 +7287,7 @@
   ]
  },
  {
-  "id": "rel-0279",
+  "id": "rel-0284",
   "from": "graphics-texture-backdrop",
   "to": "structure-section-card-pip",
   "level": "technique",
@@ -7191,7 +7311,7 @@
   ]
  },
  {
-  "id": "rel-0280",
+  "id": "rel-0285",
   "from": "graphics-toggle-tiles",
   "to": "graphics-ui-demo",
   "level": "technique",
@@ -7217,7 +7337,7 @@
   ]
  },
  {
-  "id": "rel-0281",
+  "id": "rel-0286",
   "from": "graphics-toggle-tiles",
   "to": "graphics-waveform-on-sound",
   "level": "technique",
@@ -7243,7 +7363,7 @@
   ]
  },
  {
-  "id": "rel-0282",
+  "id": "rel-0287",
   "from": "graphics-toggle-tiles",
   "to": "hook-number-promise-header",
   "level": "technique",
@@ -7269,139 +7389,9 @@
   ]
  },
  {
-  "id": "rel-0283",
-  "from": "graphics-toggle-tiles",
-  "to": "hook-word-swap-names",
-  "level": "technique",
-  "type": "co_occurs",
-  "dimensions": {
-   "pacing": 0.2,
-   "typography": null,
-   "transition": null,
-   "sound": null,
-   "visual": 0.6,
-   "emotion": -0.5
-  },
-  "score": 0.2,
-  "confidence": 0.4,
-  "basis": "observed",
-  "evidence": [
-   {
-    "at": "",
-    "reason": "chosen together for one reel",
-    "relation": "same reel",
-    "source": "ref:creator-edit"
-   }
-  ]
- },
- {
-  "id": "rel-0284",
-  "from": "graphics-toggle-tiles",
-  "to": "structure-bookend",
-  "level": "technique",
-  "type": "co_occurs",
-  "dimensions": {
-   "pacing": 1.0,
-   "typography": null,
-   "transition": null,
-   "sound": null,
-   "visual": 0.6,
-   "emotion": 0.0
-  },
-  "score": 0.2,
-  "confidence": 0.4,
-  "basis": "observed",
-  "evidence": [
-   {
-    "at": "",
-    "reason": "chosen together for one reel",
-    "relation": "same reel",
-    "source": "ref:creator-edit"
-   }
-  ]
- },
- {
-  "id": "rel-0285",
-  "from": "graphics-toggle-tiles",
-  "to": "structure-breadcrumb",
-  "level": "technique",
-  "type": "co_occurs",
-  "dimensions": {
-   "pacing": 0.2,
-   "typography": null,
-   "transition": null,
-   "sound": null,
-   "visual": 0.6,
-   "emotion": 0.0
-  },
-  "score": 0.2,
-  "confidence": 0.4,
-  "basis": "observed",
-  "evidence": [
-   {
-    "at": "",
-    "reason": "chosen together for one reel",
-    "relation": "same reel",
-    "source": "ref:creator-edit"
-   }
-  ]
- },
- {
-  "id": "rel-0286",
-  "from": "graphics-toggle-tiles",
-  "to": "structure-chapter-cards",
-  "level": "technique",
-  "type": "co_occurs",
-  "dimensions": {
-   "pacing": 1.0,
-   "typography": null,
-   "transition": null,
-   "sound": null,
-   "visual": 0.6,
-   "emotion": 1.0
-  },
-  "score": 0.35,
-  "confidence": 0.6,
-  "basis": "observed",
-  "evidence": [
-   {
-    "at": "44s",
-    "reason": "on screen at the same moment",
-    "relation": "same moment",
-    "source": "ref:creator-edit"
-   }
-  ]
- },
- {
-  "id": "rel-0287",
-  "from": "graphics-toggle-tiles",
-  "to": "structure-recap-checklist",
-  "level": "technique",
-  "type": "co_occurs",
-  "dimensions": {
-   "pacing": 1.0,
-   "typography": null,
-   "transition": null,
-   "sound": null,
-   "visual": 0.6,
-   "emotion": 1.0
-  },
-  "score": 0.2,
-  "confidence": 0.4,
-  "basis": "observed",
-  "evidence": [
-   {
-    "at": "",
-    "reason": "chosen together for one reel",
-    "relation": "same reel",
-    "source": "ref:creator-edit"
-   }
-  ]
- },
- {
   "id": "rel-0288",
   "from": "graphics-toggle-tiles",
-  "to": "transition-blur-into-card",
+  "to": "hook-word-swap-names",
   "level": "technique",
   "type": "co_occurs",
   "dimensions": {
@@ -7427,6 +7417,136 @@
  {
   "id": "rel-0289",
   "from": "graphics-toggle-tiles",
+  "to": "structure-bookend",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0290",
+  "from": "graphics-toggle-tiles",
+  "to": "structure-breadcrumb",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0291",
+  "from": "graphics-toggle-tiles",
+  "to": "structure-chapter-cards",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.35,
+  "confidence": 0.6,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "44s",
+    "reason": "on screen at the same moment",
+    "relation": "same moment",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0292",
+  "from": "graphics-toggle-tiles",
+  "to": "structure-recap-checklist",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0293",
+  "from": "graphics-toggle-tiles",
+  "to": "transition-blur-into-card",
+  "level": "technique",
+  "type": "co_occurs",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.5
+  },
+  "score": 0.2,
+  "confidence": 0.4,
+  "basis": "observed",
+  "evidence": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:creator-edit"
+   }
+  ]
+ },
+ {
+  "id": "rel-0294",
+  "from": "graphics-toggle-tiles",
   "to": "transition-flash-into-chapter",
   "level": "technique",
   "type": "co_occurs",
@@ -7451,7 +7571,7 @@
   ]
  },
  {
-  "id": "rel-0290",
+  "id": "rel-0295",
   "from": "graphics-toggle-tiles",
   "to": "transition-whip-slide",
   "level": "technique",
@@ -7477,7 +7597,7 @@
   ]
  },
  {
-  "id": "rel-0291",
+  "id": "rel-0296",
   "from": "graphics-toggle-tiles",
   "to": "typography-condensed-display",
   "level": "technique",
@@ -7503,7 +7623,7 @@
   ]
  },
  {
-  "id": "rel-0292",
+  "id": "rel-0297",
   "from": "graphics-toggle-tiles",
   "to": "typography-type-roles",
   "level": "technique",
@@ -7529,7 +7649,7 @@
   ]
  },
  {
-  "id": "rel-0293",
+  "id": "rel-0298",
   "from": "graphics-ui-demo",
   "to": "graphics-waveform-on-sound",
   "level": "technique",
@@ -7555,7 +7675,7 @@
   ]
  },
  {
-  "id": "rel-0294",
+  "id": "rel-0299",
   "from": "graphics-ui-demo",
   "to": "hook-number-promise-header",
   "level": "technique",
@@ -7581,7 +7701,7 @@
   ]
  },
  {
-  "id": "rel-0295",
+  "id": "rel-0300",
   "from": "graphics-ui-demo",
   "to": "hook-word-swap-names",
   "level": "technique",
@@ -7607,7 +7727,7 @@
   ]
  },
  {
-  "id": "rel-0296",
+  "id": "rel-0301",
   "from": "graphics-ui-demo",
   "to": "structure-bookend",
   "level": "technique",
@@ -7633,7 +7753,7 @@
   ]
  },
  {
-  "id": "rel-0297",
+  "id": "rel-0302",
   "from": "graphics-ui-demo",
   "to": "structure-breadcrumb",
   "level": "technique",
@@ -7659,7 +7779,7 @@
   ]
  },
  {
-  "id": "rel-0298",
+  "id": "rel-0303",
   "from": "graphics-ui-demo",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -7685,7 +7805,7 @@
   ]
  },
  {
-  "id": "rel-0299",
+  "id": "rel-0304",
   "from": "graphics-ui-demo",
   "to": "structure-claim-cutaway",
   "level": "technique",
@@ -7709,7 +7829,7 @@
   ]
  },
  {
-  "id": "rel-0300",
+  "id": "rel-0305",
   "from": "graphics-ui-demo",
   "to": "structure-recap-checklist",
   "level": "technique",
@@ -7735,7 +7855,7 @@
   ]
  },
  {
-  "id": "rel-0301",
+  "id": "rel-0306",
   "from": "graphics-ui-demo",
   "to": "transition-blur-into-card",
   "level": "technique",
@@ -7761,7 +7881,7 @@
   ]
  },
  {
-  "id": "rel-0302",
+  "id": "rel-0307",
   "from": "graphics-ui-demo",
   "to": "transition-flash-into-chapter",
   "level": "technique",
@@ -7787,7 +7907,7 @@
   ]
  },
  {
-  "id": "rel-0303",
+  "id": "rel-0308",
   "from": "graphics-ui-demo",
   "to": "transition-whip-slide",
   "level": "technique",
@@ -7813,7 +7933,7 @@
   ]
  },
  {
-  "id": "rel-0304",
+  "id": "rel-0309",
   "from": "graphics-ui-demo",
   "to": "typography-condensed-display",
   "level": "technique",
@@ -7839,7 +7959,7 @@
   ]
  },
  {
-  "id": "rel-0305",
+  "id": "rel-0310",
   "from": "graphics-ui-demo",
   "to": "typography-type-roles",
   "level": "technique",
@@ -7865,7 +7985,7 @@
   ]
  },
  {
-  "id": "rel-0306",
+  "id": "rel-0311",
   "from": "graphics-waveform-on-sound",
   "to": "hook-number-promise-header",
   "level": "technique",
@@ -7891,7 +8011,7 @@
   ]
  },
  {
-  "id": "rel-0307",
+  "id": "rel-0312",
   "from": "graphics-waveform-on-sound",
   "to": "hook-word-swap-names",
   "level": "technique",
@@ -7917,7 +8037,7 @@
   ]
  },
  {
-  "id": "rel-0308",
+  "id": "rel-0313",
   "from": "graphics-waveform-on-sound",
   "to": "structure-bookend",
   "level": "technique",
@@ -7943,7 +8063,7 @@
   ]
  },
  {
-  "id": "rel-0309",
+  "id": "rel-0314",
   "from": "graphics-waveform-on-sound",
   "to": "structure-breadcrumb",
   "level": "technique",
@@ -7969,7 +8089,7 @@
   ]
  },
  {
-  "id": "rel-0310",
+  "id": "rel-0315",
   "from": "graphics-waveform-on-sound",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -7995,7 +8115,7 @@
   ]
  },
  {
-  "id": "rel-0311",
+  "id": "rel-0316",
   "from": "graphics-waveform-on-sound",
   "to": "structure-recap-checklist",
   "level": "technique",
@@ -8021,7 +8141,7 @@
   ]
  },
  {
-  "id": "rel-0312",
+  "id": "rel-0317",
   "from": "graphics-waveform-on-sound",
   "to": "transition-blur-into-card",
   "level": "technique",
@@ -8047,7 +8167,7 @@
   ]
  },
  {
-  "id": "rel-0313",
+  "id": "rel-0318",
   "from": "graphics-waveform-on-sound",
   "to": "transition-flash-into-chapter",
   "level": "technique",
@@ -8073,7 +8193,7 @@
   ]
  },
  {
-  "id": "rel-0314",
+  "id": "rel-0319",
   "from": "graphics-waveform-on-sound",
   "to": "transition-whip-slide",
   "level": "technique",
@@ -8099,7 +8219,7 @@
   ]
  },
  {
-  "id": "rel-0315",
+  "id": "rel-0320",
   "from": "graphics-waveform-on-sound",
   "to": "typography-condensed-display",
   "level": "technique",
@@ -8125,7 +8245,7 @@
   ]
  },
  {
-  "id": "rel-0316",
+  "id": "rel-0321",
   "from": "graphics-waveform-on-sound",
   "to": "typography-type-roles",
   "level": "technique",
@@ -8151,7 +8271,31 @@
   ]
  },
  {
-  "id": "rel-0317",
+  "id": "rel-0322",
+  "from": "hook-behind-head-headline",
+  "to": "hook-editorial-headline",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.33
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0323",
   "from": "hook-behind-head-headline",
   "to": "hook-flash-word-card",
   "level": "technique",
@@ -8175,7 +8319,7 @@
   ]
  },
  {
-  "id": "rel-0318",
+  "id": "rel-0324",
   "from": "hook-behind-head-headline",
   "to": "hook-floating-cards-around-head",
   "level": "technique",
@@ -8199,7 +8343,7 @@
   ]
  },
  {
-  "id": "rel-0319",
+  "id": "rel-0325",
   "from": "hook-behind-head-headline",
   "to": "hook-floating-cards-around-head",
   "level": "technique",
@@ -8225,7 +8369,7 @@
   ]
  },
  {
-  "id": "rel-0320",
+  "id": "rel-0326",
   "from": "hook-behind-head-headline",
   "to": "hook-lead-in-hero-word",
   "level": "technique",
@@ -8249,7 +8393,31 @@
   ]
  },
  {
-  "id": "rel-0321",
+  "id": "rel-0327",
+  "from": "hook-behind-head-headline",
+  "to": "hook-proof-first",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.5
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0328",
   "from": "hook-behind-head-headline",
   "to": "hook-silhouette-intro",
   "level": "technique",
@@ -8273,7 +8441,31 @@
   ]
  },
  {
-  "id": "rel-0322",
+  "id": "rel-0329",
+  "from": "hook-behind-head-headline",
+  "to": "hook-split-comparison",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0330",
   "from": "hook-behind-head-headline",
   "to": "hook-uncut-opening-with-word-cards",
   "level": "technique",
@@ -8297,7 +8489,7 @@
   ]
  },
  {
-  "id": "rel-0323",
+  "id": "rel-0331",
   "from": "hook-behind-head-headline",
   "to": "hook-zoom-pullback-number",
   "level": "technique",
@@ -8321,7 +8513,7 @@
   ]
  },
  {
-  "id": "rel-0324",
+  "id": "rel-0332",
   "from": "hook-behind-head-headline",
   "to": "typography-type-roles",
   "level": "technique",
@@ -8347,7 +8539,79 @@
   ]
  },
  {
-  "id": "rel-0325",
+  "id": "rel-0333",
+  "from": "hook-editorial-headline",
+  "to": "graphics-texture-backdrop",
+  "level": "technique",
+  "type": "complements",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.6,
+  "confidence": 0.6,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "pairs_with"
+   }
+  ]
+ },
+ {
+  "id": "rel-0334",
+  "from": "hook-editorial-headline",
+  "to": "hook-split-comparison",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0335",
+  "from": "hook-editorial-headline",
+  "to": "text-anim-circle-marker",
+  "level": "technique",
+  "type": "complements",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.0
+  },
+  "score": 0.6,
+  "confidence": 0.6,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "pairs_with"
+   }
+  ]
+ },
+ {
+  "id": "rel-0336",
   "from": "hook-first-line-formula",
   "to": "hook-strongest-line-first",
   "level": "technique",
@@ -8371,7 +8635,7 @@
   ]
  },
  {
-  "id": "rel-0326",
+  "id": "rel-0337",
   "from": "hook-first-line-formula",
   "to": "hook-text-in-first-second",
   "level": "technique",
@@ -8395,7 +8659,31 @@
   ]
  },
  {
-  "id": "rel-0327",
+  "id": "rel-0338",
+  "from": "hook-flash-word-card",
+  "to": "hook-editorial-headline",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.5
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0339",
   "from": "hook-flash-word-card",
   "to": "hook-floating-cards-around-head",
   "level": "technique",
@@ -8419,7 +8707,7 @@
   ]
  },
  {
-  "id": "rel-0328",
+  "id": "rel-0340",
   "from": "hook-flash-word-card",
   "to": "hook-lead-in-hero-word",
   "level": "technique",
@@ -8443,7 +8731,31 @@
   ]
  },
  {
-  "id": "rel-0329",
+  "id": "rel-0341",
+  "from": "hook-flash-word-card",
+  "to": "hook-proof-first",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.6
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0342",
   "from": "hook-flash-word-card",
   "to": "hook-silhouette-intro",
   "level": "technique",
@@ -8467,7 +8779,31 @@
   ]
  },
  {
-  "id": "rel-0330",
+  "id": "rel-0343",
+  "from": "hook-flash-word-card",
+  "to": "hook-split-comparison",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.6
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0344",
   "from": "hook-flash-word-card",
   "to": "hook-zoom-pullback-number",
   "level": "technique",
@@ -8491,7 +8827,7 @@
   ]
  },
  {
-  "id": "rel-0331",
+  "id": "rel-0345",
   "from": "hook-flash-word-card",
   "to": "structure-claim-cutaway",
   "level": "technique",
@@ -8517,7 +8853,31 @@
   ]
  },
  {
-  "id": "rel-0332",
+  "id": "rel-0346",
+  "from": "hook-floating-cards-around-head",
+  "to": "hook-editorial-headline",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 0.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0347",
   "from": "hook-floating-cards-around-head",
   "to": "hook-lead-in-hero-word",
   "level": "technique",
@@ -8541,7 +8901,31 @@
   ]
  },
  {
-  "id": "rel-0333",
+  "id": "rel-0348",
+  "from": "hook-floating-cards-around-head",
+  "to": "hook-proof-first",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 1.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0349",
   "from": "hook-floating-cards-around-head",
   "to": "hook-silhouette-intro",
   "level": "technique",
@@ -8565,7 +8949,31 @@
   ]
  },
  {
-  "id": "rel-0334",
+  "id": "rel-0350",
+  "from": "hook-floating-cards-around-head",
+  "to": "hook-split-comparison",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.33
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0351",
   "from": "hook-floating-cards-around-head",
   "to": "hook-uncut-opening-with-word-cards",
   "level": "technique",
@@ -8591,7 +8999,7 @@
   ]
  },
  {
-  "id": "rel-0335",
+  "id": "rel-0352",
   "from": "hook-floating-cards-around-head",
   "to": "hook-zoom-pullback-number",
   "level": "technique",
@@ -8615,7 +9023,7 @@
   ]
  },
  {
-  "id": "rel-0336",
+  "id": "rel-0353",
   "from": "hook-floating-cards-around-head",
   "to": "pacing-change-every-hold-limit",
   "level": "technique",
@@ -8641,7 +9049,7 @@
   ]
  },
  {
-  "id": "rel-0337",
+  "id": "rel-0354",
   "from": "hook-floating-cards-around-head",
   "to": "structure-claim-cutaway",
   "level": "technique",
@@ -8667,7 +9075,7 @@
   ]
  },
  {
-  "id": "rel-0338",
+  "id": "rel-0355",
   "from": "hook-floating-cards-around-head",
   "to": "typography-type-roles",
   "level": "technique",
@@ -8693,7 +9101,79 @@
   ]
  },
  {
-  "id": "rel-0339",
+  "id": "rel-0356",
+  "from": "hook-lead-in-hero-word",
+  "to": "hook-editorial-headline",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 1.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0357",
+  "from": "hook-lead-in-hero-word",
+  "to": "hook-proof-first",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 0.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0358",
+  "from": "hook-lead-in-hero-word",
+  "to": "hook-split-comparison",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0359",
   "from": "hook-number-promise-header",
   "to": "hook-behind-head-headline",
   "level": "technique",
@@ -8717,7 +9197,31 @@
   ]
  },
  {
-  "id": "rel-0340",
+  "id": "rel-0360",
+  "from": "hook-number-promise-header",
+  "to": "hook-editorial-headline",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0361",
   "from": "hook-number-promise-header",
   "to": "hook-flash-word-card",
   "level": "technique",
@@ -8741,7 +9245,7 @@
   ]
  },
  {
-  "id": "rel-0341",
+  "id": "rel-0362",
   "from": "hook-number-promise-header",
   "to": "hook-floating-cards-around-head",
   "level": "technique",
@@ -8765,7 +9269,7 @@
   ]
  },
  {
-  "id": "rel-0342",
+  "id": "rel-0363",
   "from": "hook-number-promise-header",
   "to": "hook-lead-in-hero-word",
   "level": "technique",
@@ -8789,7 +9293,7 @@
   ]
  },
  {
-  "id": "rel-0343",
+  "id": "rel-0364",
   "from": "hook-number-promise-header",
   "to": "hook-paper-card-pip",
   "level": "technique",
@@ -8813,7 +9317,7 @@
   ]
  },
  {
-  "id": "rel-0344",
+  "id": "rel-0365",
   "from": "hook-number-promise-header",
   "to": "hook-paper-card-pip",
   "level": "technique",
@@ -8841,7 +9345,31 @@
   ]
  },
  {
-  "id": "rel-0345",
+  "id": "rel-0366",
+  "from": "hook-number-promise-header",
+  "to": "hook-proof-first",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.33
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0367",
   "from": "hook-number-promise-header",
   "to": "hook-silhouette-intro",
   "level": "technique",
@@ -8865,7 +9393,31 @@
   ]
  },
  {
-  "id": "rel-0346",
+  "id": "rel-0368",
+  "from": "hook-number-promise-header",
+  "to": "hook-split-comparison",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 1.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0369",
   "from": "hook-number-promise-header",
   "to": "hook-uncut-opening-with-word-cards",
   "level": "technique",
@@ -8889,7 +9441,7 @@
   ]
  },
  {
-  "id": "rel-0347",
+  "id": "rel-0370",
   "from": "hook-number-promise-header",
   "to": "hook-word-swap-names",
   "level": "technique",
@@ -8913,7 +9465,7 @@
   ]
  },
  {
-  "id": "rel-0348",
+  "id": "rel-0371",
   "from": "hook-number-promise-header",
   "to": "hook-word-swap-names",
   "level": "technique",
@@ -8945,7 +9497,7 @@
   ]
  },
  {
-  "id": "rel-0349",
+  "id": "rel-0372",
   "from": "hook-number-promise-header",
   "to": "hook-zoom-pullback-number",
   "level": "technique",
@@ -8969,7 +9521,7 @@
   ]
  },
  {
-  "id": "rel-0350",
+  "id": "rel-0373",
   "from": "hook-number-promise-header",
   "to": "structure-bookend",
   "level": "technique",
@@ -8997,7 +9549,7 @@
   ]
  },
  {
-  "id": "rel-0351",
+  "id": "rel-0374",
   "from": "hook-number-promise-header",
   "to": "structure-bookend",
   "level": "technique",
@@ -9029,7 +9581,7 @@
   ]
  },
  {
-  "id": "rel-0352",
+  "id": "rel-0375",
   "from": "hook-number-promise-header",
   "to": "structure-breadcrumb",
   "level": "technique",
@@ -9055,7 +9607,7 @@
   ]
  },
  {
-  "id": "rel-0353",
+  "id": "rel-0376",
   "from": "hook-number-promise-header",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -9081,7 +9633,7 @@
   ]
  },
  {
-  "id": "rel-0354",
+  "id": "rel-0377",
   "from": "hook-number-promise-header",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -9109,7 +9661,7 @@
   ]
  },
  {
-  "id": "rel-0355",
+  "id": "rel-0378",
   "from": "hook-number-promise-header",
   "to": "structure-recap-checklist",
   "level": "technique",
@@ -9135,7 +9687,7 @@
   ]
  },
  {
-  "id": "rel-0356",
+  "id": "rel-0379",
   "from": "hook-number-promise-header",
   "to": "transition-blur-into-card",
   "level": "technique",
@@ -9161,7 +9713,7 @@
   ]
  },
  {
-  "id": "rel-0357",
+  "id": "rel-0380",
   "from": "hook-number-promise-header",
   "to": "transition-flash-into-chapter",
   "level": "technique",
@@ -9187,7 +9739,7 @@
   ]
  },
  {
-  "id": "rel-0358",
+  "id": "rel-0381",
   "from": "hook-number-promise-header",
   "to": "transition-whip-slide",
   "level": "technique",
@@ -9213,7 +9765,7 @@
   ]
  },
  {
-  "id": "rel-0359",
+  "id": "rel-0382",
   "from": "hook-number-promise-header",
   "to": "typography-condensed-display",
   "level": "technique",
@@ -9239,7 +9791,7 @@
   ]
  },
  {
-  "id": "rel-0360",
+  "id": "rel-0383",
   "from": "hook-number-promise-header",
   "to": "typography-type-roles",
   "level": "technique",
@@ -9265,7 +9817,7 @@
   ]
  },
  {
-  "id": "rel-0361",
+  "id": "rel-0384",
   "from": "hook-paper-card-pip",
   "to": "hook-behind-head-headline",
   "level": "technique",
@@ -9289,7 +9841,31 @@
   ]
  },
  {
-  "id": "rel-0362",
+  "id": "rel-0385",
+  "from": "hook-paper-card-pip",
+  "to": "hook-editorial-headline",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 0.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0386",
   "from": "hook-paper-card-pip",
   "to": "hook-flash-word-card",
   "level": "technique",
@@ -9313,7 +9889,7 @@
   ]
  },
  {
-  "id": "rel-0363",
+  "id": "rel-0387",
   "from": "hook-paper-card-pip",
   "to": "hook-floating-cards-around-head",
   "level": "technique",
@@ -9337,7 +9913,7 @@
   ]
  },
  {
-  "id": "rel-0364",
+  "id": "rel-0388",
   "from": "hook-paper-card-pip",
   "to": "hook-lead-in-hero-word",
   "level": "technique",
@@ -9361,7 +9937,31 @@
   ]
  },
  {
-  "id": "rel-0365",
+  "id": "rel-0389",
+  "from": "hook-paper-card-pip",
+  "to": "hook-proof-first",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 1.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0390",
   "from": "hook-paper-card-pip",
   "to": "hook-silhouette-intro",
   "level": "technique",
@@ -9385,7 +9985,31 @@
   ]
  },
  {
-  "id": "rel-0366",
+  "id": "rel-0391",
+  "from": "hook-paper-card-pip",
+  "to": "hook-split-comparison",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.33
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0392",
   "from": "hook-paper-card-pip",
   "to": "hook-uncut-opening-with-word-cards",
   "level": "technique",
@@ -9409,7 +10033,7 @@
   ]
  },
  {
-  "id": "rel-0367",
+  "id": "rel-0393",
   "from": "hook-paper-card-pip",
   "to": "hook-word-swap-names",
   "level": "technique",
@@ -9433,7 +10057,7 @@
   ]
  },
  {
-  "id": "rel-0368",
+  "id": "rel-0394",
   "from": "hook-paper-card-pip",
   "to": "hook-zoom-pullback-number",
   "level": "technique",
@@ -9457,7 +10081,151 @@
   ]
  },
  {
-  "id": "rel-0369",
+  "id": "rel-0395",
+  "from": "hook-proof-first",
+  "to": "graphics-before-after",
+  "level": "technique",
+  "type": "complements",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.6,
+  "confidence": 0.6,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "pairs_with"
+   }
+  ]
+ },
+ {
+  "id": "rel-0396",
+  "from": "hook-proof-first",
+  "to": "graphics-stat-split",
+  "level": "technique",
+  "type": "complements",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 1.0
+  },
+  "score": 0.6,
+  "confidence": 0.6,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "pairs_with"
+   }
+  ]
+ },
+ {
+  "id": "rel-0397",
+  "from": "hook-proof-first",
+  "to": "hook-editorial-headline",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 0.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0398",
+  "from": "hook-proof-first",
+  "to": "hook-first-line-formula",
+  "level": "technique",
+  "type": "complements",
+  "dimensions": {
+   "pacing": null,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": null,
+   "emotion": null
+  },
+  "score": 0.6,
+  "confidence": 0.6,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "pairs_with"
+   }
+  ]
+ },
+ {
+  "id": "rel-0399",
+  "from": "hook-proof-first",
+  "to": "hook-split-comparison",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.33
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0400",
+  "from": "hook-silhouette-intro",
+  "to": "hook-editorial-headline",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.33
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0401",
   "from": "hook-silhouette-intro",
   "to": "hook-lead-in-hero-word",
   "level": "technique",
@@ -9481,7 +10249,55 @@
   ]
  },
  {
-  "id": "rel-0370",
+  "id": "rel-0402",
+  "from": "hook-silhouette-intro",
+  "to": "hook-proof-first",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.5
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0403",
+  "from": "hook-silhouette-intro",
+  "to": "hook-split-comparison",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0404",
   "from": "hook-silhouette-intro",
   "to": "hook-text-in-first-second",
   "level": "technique",
@@ -9505,7 +10321,7 @@
   ]
  },
  {
-  "id": "rel-0371",
+  "id": "rel-0405",
   "from": "hook-slow-cinematic-reveal",
   "to": "hook-behind-head-headline",
   "level": "technique",
@@ -9529,7 +10345,31 @@
   ]
  },
  {
-  "id": "rel-0372",
+  "id": "rel-0406",
+  "from": "hook-slow-cinematic-reveal",
+  "to": "hook-editorial-headline",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0407",
   "from": "hook-slow-cinematic-reveal",
   "to": "hook-flash-word-card",
   "level": "technique",
@@ -9553,7 +10393,7 @@
   ]
  },
  {
-  "id": "rel-0373",
+  "id": "rel-0408",
   "from": "hook-slow-cinematic-reveal",
   "to": "hook-floating-cards-around-head",
   "level": "technique",
@@ -9577,7 +10417,7 @@
   ]
  },
  {
-  "id": "rel-0374",
+  "id": "rel-0409",
   "from": "hook-slow-cinematic-reveal",
   "to": "hook-lead-in-hero-word",
   "level": "technique",
@@ -9601,7 +10441,7 @@
   ]
  },
  {
-  "id": "rel-0375",
+  "id": "rel-0410",
   "from": "hook-slow-cinematic-reveal",
   "to": "hook-number-promise-header",
   "level": "technique",
@@ -9625,7 +10465,7 @@
   ]
  },
  {
-  "id": "rel-0376",
+  "id": "rel-0411",
   "from": "hook-slow-cinematic-reveal",
   "to": "hook-paper-card-pip",
   "level": "technique",
@@ -9649,7 +10489,31 @@
   ]
  },
  {
-  "id": "rel-0377",
+  "id": "rel-0412",
+  "from": "hook-slow-cinematic-reveal",
+  "to": "hook-proof-first",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0413",
   "from": "hook-slow-cinematic-reveal",
   "to": "hook-silhouette-intro",
   "level": "technique",
@@ -9673,7 +10537,31 @@
   ]
  },
  {
-  "id": "rel-0378",
+  "id": "rel-0414",
+  "from": "hook-slow-cinematic-reveal",
+  "to": "hook-split-comparison",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0415",
   "from": "hook-slow-cinematic-reveal",
   "to": "hook-uncut-opening-with-word-cards",
   "level": "technique",
@@ -9697,7 +10585,7 @@
   ]
  },
  {
-  "id": "rel-0379",
+  "id": "rel-0416",
   "from": "hook-slow-cinematic-reveal",
   "to": "hook-word-swap-names",
   "level": "technique",
@@ -9721,7 +10609,7 @@
   ]
  },
  {
-  "id": "rel-0380",
+  "id": "rel-0417",
   "from": "hook-slow-cinematic-reveal",
   "to": "hook-zoom-pullback-number",
   "level": "technique",
@@ -9745,7 +10633,7 @@
   ]
  },
  {
-  "id": "rel-0381",
+  "id": "rel-0418",
   "from": "hook-slow-cinematic-reveal",
   "to": "sound-atmospheric-riser",
   "level": "technique",
@@ -9773,7 +10661,7 @@
   ]
  },
  {
-  "id": "rel-0382",
+  "id": "rel-0419",
   "from": "hook-slow-cinematic-reveal",
   "to": "typography-elegant-serif-minimal",
   "level": "technique",
@@ -9801,7 +10689,79 @@
   ]
  },
  {
-  "id": "rel-0383",
+  "id": "rel-0420",
+  "from": "hook-split-comparison",
+  "to": "graphics-before-after",
+  "level": "technique",
+  "type": "complements",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": -0.33
+  },
+  "score": 0.6,
+  "confidence": 0.6,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "pairs_with"
+   }
+  ]
+ },
+ {
+  "id": "rel-0421",
+  "from": "hook-split-comparison",
+  "to": "graphics-comparison-strike",
+  "level": "technique",
+  "type": "complements",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": 0.6,
+   "emotion": 0.33
+  },
+  "score": 0.6,
+  "confidence": 0.6,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "pairs_with"
+   }
+  ]
+ },
+ {
+  "id": "rel-0422",
+  "from": "hook-uncut-opening-with-word-cards",
+  "to": "hook-editorial-headline",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 1.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0423",
   "from": "hook-uncut-opening-with-word-cards",
   "to": "hook-flash-word-card",
   "level": "technique",
@@ -9825,7 +10785,7 @@
   ]
  },
  {
-  "id": "rel-0384",
+  "id": "rel-0424",
   "from": "hook-uncut-opening-with-word-cards",
   "to": "hook-floating-cards-around-head",
   "level": "technique",
@@ -9849,7 +10809,7 @@
   ]
  },
  {
-  "id": "rel-0385",
+  "id": "rel-0425",
   "from": "hook-uncut-opening-with-word-cards",
   "to": "hook-lead-in-hero-word",
   "level": "technique",
@@ -9873,7 +10833,31 @@
   ]
  },
  {
-  "id": "rel-0386",
+  "id": "rel-0426",
+  "from": "hook-uncut-opening-with-word-cards",
+  "to": "hook-proof-first",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 0.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0427",
   "from": "hook-uncut-opening-with-word-cards",
   "to": "hook-silhouette-intro",
   "level": "technique",
@@ -9897,7 +10881,31 @@
   ]
  },
  {
-  "id": "rel-0387",
+  "id": "rel-0428",
+  "from": "hook-uncut-opening-with-word-cards",
+  "to": "hook-split-comparison",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 1.0,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0429",
   "from": "hook-uncut-opening-with-word-cards",
   "to": "hook-zoom-pullback-number",
   "level": "technique",
@@ -9921,7 +10929,7 @@
   ]
  },
  {
-  "id": "rel-0388",
+  "id": "rel-0430",
   "from": "hook-uncut-opening-with-word-cards",
   "to": "pacing-change-every-hold-limit",
   "level": "technique",
@@ -9947,7 +10955,7 @@
   ]
  },
  {
-  "id": "rel-0389",
+  "id": "rel-0431",
   "from": "hook-uncut-opening-with-word-cards",
   "to": "structure-claim-cutaway",
   "level": "technique",
@@ -9973,7 +10981,7 @@
   ]
  },
  {
-  "id": "rel-0390",
+  "id": "rel-0432",
   "from": "hook-word-swap-names",
   "to": "hook-behind-head-headline",
   "level": "technique",
@@ -9997,7 +11005,31 @@
   ]
  },
  {
-  "id": "rel-0391",
+  "id": "rel-0433",
+  "from": "hook-word-swap-names",
+  "to": "hook-editorial-headline",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0434",
   "from": "hook-word-swap-names",
   "to": "hook-flash-word-card",
   "level": "technique",
@@ -10021,7 +11053,7 @@
   ]
  },
  {
-  "id": "rel-0392",
+  "id": "rel-0435",
   "from": "hook-word-swap-names",
   "to": "hook-floating-cards-around-head",
   "level": "technique",
@@ -10045,7 +11077,7 @@
   ]
  },
  {
-  "id": "rel-0393",
+  "id": "rel-0436",
   "from": "hook-word-swap-names",
   "to": "hook-lead-in-hero-word",
   "level": "technique",
@@ -10069,7 +11101,31 @@
   ]
  },
  {
-  "id": "rel-0394",
+  "id": "rel-0437",
+  "from": "hook-word-swap-names",
+  "to": "hook-proof-first",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.6
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0438",
   "from": "hook-word-swap-names",
   "to": "hook-silhouette-intro",
   "level": "technique",
@@ -10093,7 +11149,31 @@
   ]
  },
  {
-  "id": "rel-0395",
+  "id": "rel-0439",
+  "from": "hook-word-swap-names",
+  "to": "hook-split-comparison",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 0.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0440",
   "from": "hook-word-swap-names",
   "to": "hook-uncut-opening-with-word-cards",
   "level": "technique",
@@ -10117,7 +11197,7 @@
   ]
  },
  {
-  "id": "rel-0396",
+  "id": "rel-0441",
   "from": "hook-word-swap-names",
   "to": "hook-zoom-pullback-number",
   "level": "technique",
@@ -10141,7 +11221,7 @@
   ]
  },
  {
-  "id": "rel-0397",
+  "id": "rel-0442",
   "from": "hook-word-swap-names",
   "to": "structure-bookend",
   "level": "technique",
@@ -10167,7 +11247,7 @@
   ]
  },
  {
-  "id": "rel-0398",
+  "id": "rel-0443",
   "from": "hook-word-swap-names",
   "to": "structure-breadcrumb",
   "level": "technique",
@@ -10193,7 +11273,7 @@
   ]
  },
  {
-  "id": "rel-0399",
+  "id": "rel-0444",
   "from": "hook-word-swap-names",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -10219,7 +11299,7 @@
   ]
  },
  {
-  "id": "rel-0400",
+  "id": "rel-0445",
   "from": "hook-word-swap-names",
   "to": "structure-recap-checklist",
   "level": "technique",
@@ -10245,7 +11325,7 @@
   ]
  },
  {
-  "id": "rel-0401",
+  "id": "rel-0446",
   "from": "hook-word-swap-names",
   "to": "transition-blur-into-card",
   "level": "technique",
@@ -10271,7 +11351,7 @@
   ]
  },
  {
-  "id": "rel-0402",
+  "id": "rel-0447",
   "from": "hook-word-swap-names",
   "to": "transition-flash-into-chapter",
   "level": "technique",
@@ -10297,7 +11377,7 @@
   ]
  },
  {
-  "id": "rel-0403",
+  "id": "rel-0448",
   "from": "hook-word-swap-names",
   "to": "transition-whip-slide",
   "level": "technique",
@@ -10323,7 +11403,7 @@
   ]
  },
  {
-  "id": "rel-0404",
+  "id": "rel-0449",
   "from": "hook-word-swap-names",
   "to": "typography-condensed-display",
   "level": "technique",
@@ -10349,7 +11429,7 @@
   ]
  },
  {
-  "id": "rel-0405",
+  "id": "rel-0450",
   "from": "hook-word-swap-names",
   "to": "typography-type-roles",
   "level": "technique",
@@ -10375,7 +11455,31 @@
   ]
  },
  {
-  "id": "rel-0406",
+  "id": "rel-0451",
+  "from": "hook-zoom-pullback-number",
+  "to": "hook-editorial-headline",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0452",
   "from": "hook-zoom-pullback-number",
   "to": "hook-lead-in-hero-word",
   "level": "technique",
@@ -10399,7 +11503,31 @@
   ]
  },
  {
-  "id": "rel-0407",
+  "id": "rel-0453",
+  "from": "hook-zoom-pullback-number",
+  "to": "hook-proof-first",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": -0.6
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0454",
   "from": "hook-zoom-pullback-number",
   "to": "hook-silhouette-intro",
   "level": "technique",
@@ -10423,7 +11551,31 @@
   ]
  },
  {
-  "id": "rel-0408",
+  "id": "rel-0455",
+  "from": "hook-zoom-pullback-number",
+  "to": "hook-split-comparison",
+  "level": "technique",
+  "type": "alternative",
+  "dimensions": {
+   "pacing": 0.2,
+   "typography": null,
+   "transition": null,
+   "sound": null,
+   "visual": -0.3,
+   "emotion": 0.0
+  },
+  "score": 0.0,
+  "confidence": 0.7,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "same slot hook.graphic: choose one"
+   }
+  ]
+ },
+ {
+  "id": "rel-0456",
   "from": "hook-zoom-pullback-number",
   "to": "motion-punch-in-idea-change",
   "level": "technique",
@@ -10447,7 +11599,7 @@
   ]
  },
  {
-  "id": "rel-0409",
+  "id": "rel-0457",
   "from": "motion-camera-shake-impact",
   "to": "motion-snap-reveal",
   "level": "technique",
@@ -10471,7 +11623,7 @@
   ]
  },
  {
-  "id": "rel-0410",
+  "id": "rel-0458",
   "from": "motion-parallax-push",
   "to": "hook-slow-cinematic-reveal",
   "level": "technique",
@@ -10495,7 +11647,7 @@
   ]
  },
  {
-  "id": "rel-0411",
+  "id": "rel-0459",
   "from": "motion-parallax-push",
   "to": "motion-slow-push",
   "level": "technique",
@@ -10519,7 +11671,7 @@
   ]
  },
  {
-  "id": "rel-0412",
+  "id": "rel-0460",
   "from": "motion-screen-auto-zoom",
   "to": "graphics-ui-demo",
   "level": "technique",
@@ -10543,7 +11695,7 @@
   ]
  },
  {
-  "id": "rel-0413",
+  "id": "rel-0461",
   "from": "pacing-change-every-hold-limit",
   "to": "structure-claim-cutaway",
   "level": "technique",
@@ -10569,7 +11721,7 @@
   ]
  },
  {
-  "id": "rel-0414",
+  "id": "rel-0462",
   "from": "sound-music-presence-dip",
   "to": "sound-music-bed-18db",
   "level": "technique",
@@ -10593,7 +11745,7 @@
   ]
  },
  {
-  "id": "rel-0415",
+  "id": "rel-0463",
   "from": "sound-sfx-ducked-per-sound",
   "to": "sound-sound-on-every-move",
   "level": "technique",
@@ -10617,7 +11769,7 @@
   ]
  },
  {
-  "id": "rel-0416",
+  "id": "rel-0464",
   "from": "sound-tactile-editorial-foley",
   "to": "hook-paper-card-pip",
   "level": "technique",
@@ -10641,7 +11793,7 @@
   ]
  },
  {
-  "id": "rel-0417",
+  "id": "rel-0465",
   "from": "sound-tactile-editorial-foley",
   "to": "structure-section-card-pip",
   "level": "technique",
@@ -10665,7 +11817,7 @@
   ]
  },
  {
-  "id": "rel-0418",
+  "id": "rel-0466",
   "from": "sound-take-leveling",
   "to": "sound-room-tone-seams",
   "level": "technique",
@@ -10689,7 +11841,7 @@
   ]
  },
  {
-  "id": "rel-0419",
+  "id": "rel-0467",
   "from": "sound-whoosh-before-card",
   "to": "graphics-ui-demo",
   "level": "technique",
@@ -10713,7 +11865,7 @@
   ]
  },
  {
-  "id": "rel-0420",
+  "id": "rel-0468",
   "from": "sound-whoosh-before-card",
   "to": "hook-paper-card-pip",
   "level": "technique",
@@ -10737,7 +11889,7 @@
   ]
  },
  {
-  "id": "rel-0421",
+  "id": "rel-0469",
   "from": "sound-whoosh-before-card",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -10761,7 +11913,7 @@
   ]
  },
  {
-  "id": "rel-0422",
+  "id": "rel-0470",
   "from": "sound-whoosh-before-card",
   "to": "structure-section-card-pip",
   "level": "technique",
@@ -10785,7 +11937,7 @@
   ]
  },
  {
-  "id": "rel-0423",
+  "id": "rel-0471",
   "from": "structure-bookend",
   "to": "hook-number-promise-header",
   "level": "technique",
@@ -10809,7 +11961,7 @@
   ]
  },
  {
-  "id": "rel-0424",
+  "id": "rel-0472",
   "from": "structure-bookend",
   "to": "structure-breadcrumb",
   "level": "technique",
@@ -10835,7 +11987,7 @@
   ]
  },
  {
-  "id": "rel-0425",
+  "id": "rel-0473",
   "from": "structure-bookend",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -10861,7 +12013,7 @@
   ]
  },
  {
-  "id": "rel-0426",
+  "id": "rel-0474",
   "from": "structure-bookend",
   "to": "structure-recap-checklist",
   "level": "technique",
@@ -10887,7 +12039,7 @@
   ]
  },
  {
-  "id": "rel-0427",
+  "id": "rel-0475",
   "from": "structure-bookend",
   "to": "transition-blur-into-card",
   "level": "technique",
@@ -10913,7 +12065,7 @@
   ]
  },
  {
-  "id": "rel-0428",
+  "id": "rel-0476",
   "from": "structure-bookend",
   "to": "transition-flash-into-chapter",
   "level": "technique",
@@ -10939,7 +12091,7 @@
   ]
  },
  {
-  "id": "rel-0429",
+  "id": "rel-0477",
   "from": "structure-bookend",
   "to": "transition-whip-slide",
   "level": "technique",
@@ -10965,7 +12117,7 @@
   ]
  },
  {
-  "id": "rel-0430",
+  "id": "rel-0478",
   "from": "structure-bookend",
   "to": "typography-condensed-display",
   "level": "technique",
@@ -10991,7 +12143,7 @@
   ]
  },
  {
-  "id": "rel-0431",
+  "id": "rel-0479",
   "from": "structure-bookend",
   "to": "typography-type-roles",
   "level": "technique",
@@ -11017,7 +12169,7 @@
   ]
  },
  {
-  "id": "rel-0432",
+  "id": "rel-0480",
   "from": "structure-breadcrumb",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -11049,7 +12201,7 @@
   ]
  },
  {
-  "id": "rel-0433",
+  "id": "rel-0481",
   "from": "structure-breadcrumb",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -11073,7 +12225,7 @@
   ]
  },
  {
-  "id": "rel-0434",
+  "id": "rel-0482",
   "from": "structure-breadcrumb",
   "to": "structure-recap-checklist",
   "level": "technique",
@@ -11099,7 +12251,7 @@
   ]
  },
  {
-  "id": "rel-0435",
+  "id": "rel-0483",
   "from": "structure-breadcrumb",
   "to": "structure-section-card-pip",
   "level": "technique",
@@ -11123,7 +12275,7 @@
   ]
  },
  {
-  "id": "rel-0436",
+  "id": "rel-0484",
   "from": "structure-breadcrumb",
   "to": "transition-blur-into-card",
   "level": "technique",
@@ -11149,7 +12301,7 @@
   ]
  },
  {
-  "id": "rel-0437",
+  "id": "rel-0485",
   "from": "structure-breadcrumb",
   "to": "transition-flash-into-chapter",
   "level": "technique",
@@ -11175,7 +12327,7 @@
   ]
  },
  {
-  "id": "rel-0438",
+  "id": "rel-0486",
   "from": "structure-breadcrumb",
   "to": "transition-whip-slide",
   "level": "technique",
@@ -11201,7 +12353,7 @@
   ]
  },
  {
-  "id": "rel-0439",
+  "id": "rel-0487",
   "from": "structure-breadcrumb",
   "to": "typography-condensed-display",
   "level": "technique",
@@ -11227,7 +12379,7 @@
   ]
  },
  {
-  "id": "rel-0440",
+  "id": "rel-0488",
   "from": "structure-breadcrumb",
   "to": "typography-type-roles",
   "level": "technique",
@@ -11253,7 +12405,7 @@
   ]
  },
  {
-  "id": "rel-0441",
+  "id": "rel-0489",
   "from": "structure-chapter-cards",
   "to": "structure-breadcrumb",
   "level": "technique",
@@ -11277,7 +12429,7 @@
   ]
  },
  {
-  "id": "rel-0442",
+  "id": "rel-0490",
   "from": "structure-chapter-cards",
   "to": "structure-recap-checklist",
   "level": "technique",
@@ -11303,7 +12455,7 @@
   ]
  },
  {
-  "id": "rel-0443",
+  "id": "rel-0491",
   "from": "structure-chapter-cards",
   "to": "structure-section-card-pip",
   "level": "technique",
@@ -11327,7 +12479,7 @@
   ]
  },
  {
-  "id": "rel-0444",
+  "id": "rel-0492",
   "from": "structure-chapter-cards",
   "to": "structure-section-card-pip",
   "level": "technique",
@@ -11355,7 +12507,7 @@
   ]
  },
  {
-  "id": "rel-0445",
+  "id": "rel-0493",
   "from": "structure-chapter-cards",
   "to": "transition-blur-into-card",
   "level": "technique",
@@ -11387,7 +12539,7 @@
   ]
  },
  {
-  "id": "rel-0446",
+  "id": "rel-0494",
   "from": "structure-chapter-cards",
   "to": "transition-flash-into-chapter",
   "level": "technique",
@@ -11413,7 +12565,7 @@
   ]
  },
  {
-  "id": "rel-0447",
+  "id": "rel-0495",
   "from": "structure-chapter-cards",
   "to": "transition-whip-slide",
   "level": "technique",
@@ -11439,7 +12591,7 @@
   ]
  },
  {
-  "id": "rel-0448",
+  "id": "rel-0496",
   "from": "structure-chapter-cards",
   "to": "typography-condensed-display",
   "level": "technique",
@@ -11465,7 +12617,7 @@
   ]
  },
  {
-  "id": "rel-0449",
+  "id": "rel-0497",
   "from": "structure-chapter-cards",
   "to": "typography-type-roles",
   "level": "technique",
@@ -11491,7 +12643,7 @@
   ]
  },
  {
-  "id": "rel-0450",
+  "id": "rel-0498",
   "from": "structure-recap-checklist",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -11515,7 +12667,7 @@
   ]
  },
  {
-  "id": "rel-0451",
+  "id": "rel-0499",
   "from": "structure-recap-checklist",
   "to": "structure-section-card-pip",
   "level": "technique",
@@ -11539,7 +12691,7 @@
   ]
  },
  {
-  "id": "rel-0452",
+  "id": "rel-0500",
   "from": "structure-recap-checklist",
   "to": "transition-blur-into-card",
   "level": "technique",
@@ -11565,7 +12717,7 @@
   ]
  },
  {
-  "id": "rel-0453",
+  "id": "rel-0501",
   "from": "structure-recap-checklist",
   "to": "transition-flash-into-chapter",
   "level": "technique",
@@ -11591,7 +12743,7 @@
   ]
  },
  {
-  "id": "rel-0454",
+  "id": "rel-0502",
   "from": "structure-recap-checklist",
   "to": "transition-whip-slide",
   "level": "technique",
@@ -11617,7 +12769,7 @@
   ]
  },
  {
-  "id": "rel-0455",
+  "id": "rel-0503",
   "from": "structure-recap-checklist",
   "to": "typography-condensed-display",
   "level": "technique",
@@ -11643,7 +12795,7 @@
   ]
  },
  {
-  "id": "rel-0456",
+  "id": "rel-0504",
   "from": "structure-recap-checklist",
   "to": "typography-type-roles",
   "level": "technique",
@@ -11669,7 +12821,7 @@
   ]
  },
  {
-  "id": "rel-0457",
+  "id": "rel-0505",
   "from": "structure-silence-before-turn",
   "to": "moment-deliberate-pause",
   "level": "technique",
@@ -11693,7 +12845,7 @@
   ]
  },
  {
-  "id": "rel-0458",
+  "id": "rel-0506",
   "from": "structure-silence-before-turn",
   "to": "sound-music-drop-on-secret",
   "level": "technique",
@@ -11717,7 +12869,7 @@
   ]
  },
  {
-  "id": "rel-0459",
+  "id": "rel-0507",
   "from": "structure-three-spine-choice",
   "to": "hook-strongest-line-first",
   "level": "technique",
@@ -11741,7 +12893,7 @@
   ]
  },
  {
-  "id": "rel-0460",
+  "id": "rel-0508",
   "from": "text-anim-3d-extrude",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -11765,7 +12917,7 @@
   ]
  },
  {
-  "id": "rel-0461",
+  "id": "rel-0509",
   "from": "text-anim-3d-extrude",
   "to": "text-anim-circle-marker",
   "level": "technique",
@@ -11789,7 +12941,7 @@
   ]
  },
  {
-  "id": "rel-0462",
+  "id": "rel-0510",
   "from": "text-anim-3d-extrude",
   "to": "text-anim-decode-marker",
   "level": "technique",
@@ -11813,7 +12965,7 @@
   ]
  },
  {
-  "id": "rel-0463",
+  "id": "rel-0511",
   "from": "text-anim-3d-extrude",
   "to": "text-anim-drum-roll",
   "level": "technique",
@@ -11837,7 +12989,7 @@
   ]
  },
  {
-  "id": "rel-0464",
+  "id": "rel-0512",
   "from": "text-anim-3d-extrude",
   "to": "text-anim-flip-stack",
   "level": "technique",
@@ -11861,7 +13013,7 @@
   ]
  },
  {
-  "id": "rel-0465",
+  "id": "rel-0513",
   "from": "text-anim-3d-extrude",
   "to": "text-anim-liquid-fill",
   "level": "technique",
@@ -11885,7 +13037,7 @@
   ]
  },
  {
-  "id": "rel-0466",
+  "id": "rel-0514",
   "from": "text-anim-3d-extrude",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -11909,7 +13061,7 @@
   ]
  },
  {
-  "id": "rel-0467",
+  "id": "rel-0515",
   "from": "text-anim-3d-extrude",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -11933,7 +13085,7 @@
   ]
  },
  {
-  "id": "rel-0468",
+  "id": "rel-0516",
   "from": "text-anim-3d-extrude",
   "to": "text-anim-spring-letters",
   "level": "technique",
@@ -11957,7 +13109,7 @@
   ]
  },
  {
-  "id": "rel-0469",
+  "id": "rel-0517",
   "from": "text-anim-3d-extrude",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -11981,7 +13133,7 @@
   ]
  },
  {
-  "id": "rel-0470",
+  "id": "rel-0518",
   "from": "text-anim-3d-extrude",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -12005,7 +13157,7 @@
   ]
  },
  {
-  "id": "rel-0471",
+  "id": "rel-0519",
   "from": "text-anim-blur-bounce",
   "to": "text-anim-circle-marker",
   "level": "technique",
@@ -12029,7 +13181,7 @@
   ]
  },
  {
-  "id": "rel-0472",
+  "id": "rel-0520",
   "from": "text-anim-blur-bounce",
   "to": "text-anim-drum-roll",
   "level": "technique",
@@ -12053,7 +13205,7 @@
   ]
  },
  {
-  "id": "rel-0473",
+  "id": "rel-0521",
   "from": "text-anim-blur-bounce",
   "to": "text-anim-flip-stack",
   "level": "technique",
@@ -12077,7 +13229,7 @@
   ]
  },
  {
-  "id": "rel-0474",
+  "id": "rel-0522",
   "from": "text-anim-blur-bounce",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -12101,7 +13253,7 @@
   ]
  },
  {
-  "id": "rel-0475",
+  "id": "rel-0523",
   "from": "text-anim-blur-bounce",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -12125,7 +13277,7 @@
   ]
  },
  {
-  "id": "rel-0476",
+  "id": "rel-0524",
   "from": "text-anim-blur-bounce",
   "to": "text-anim-spring-letters",
   "level": "technique",
@@ -12149,7 +13301,7 @@
   ]
  },
  {
-  "id": "rel-0477",
+  "id": "rel-0525",
   "from": "text-anim-blur-bounce",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -12173,7 +13325,7 @@
   ]
  },
  {
-  "id": "rel-0478",
+  "id": "rel-0526",
   "from": "text-anim-blur-bounce",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -12197,7 +13349,7 @@
   ]
  },
  {
-  "id": "rel-0479",
+  "id": "rel-0527",
   "from": "text-anim-blur-in",
   "to": "text-anim-3d-extrude",
   "level": "technique",
@@ -12221,7 +13373,7 @@
   ]
  },
  {
-  "id": "rel-0480",
+  "id": "rel-0528",
   "from": "text-anim-blur-in",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -12245,7 +13397,7 @@
   ]
  },
  {
-  "id": "rel-0481",
+  "id": "rel-0529",
   "from": "text-anim-blur-in",
   "to": "text-anim-circle-marker",
   "level": "technique",
@@ -12269,7 +13421,7 @@
   ]
  },
  {
-  "id": "rel-0482",
+  "id": "rel-0530",
   "from": "text-anim-blur-in",
   "to": "text-anim-decode-marker",
   "level": "technique",
@@ -12293,7 +13445,7 @@
   ]
  },
  {
-  "id": "rel-0483",
+  "id": "rel-0531",
   "from": "text-anim-blur-in",
   "to": "text-anim-drum-roll",
   "level": "technique",
@@ -12317,7 +13469,7 @@
   ]
  },
  {
-  "id": "rel-0484",
+  "id": "rel-0532",
   "from": "text-anim-blur-in",
   "to": "text-anim-flip-stack",
   "level": "technique",
@@ -12341,7 +13493,7 @@
   ]
  },
  {
-  "id": "rel-0485",
+  "id": "rel-0533",
   "from": "text-anim-blur-in",
   "to": "text-anim-letter-flip",
   "level": "technique",
@@ -12365,7 +13517,7 @@
   ]
  },
  {
-  "id": "rel-0486",
+  "id": "rel-0534",
   "from": "text-anim-blur-in",
   "to": "text-anim-liquid-fill",
   "level": "technique",
@@ -12389,7 +13541,7 @@
   ]
  },
  {
-  "id": "rel-0487",
+  "id": "rel-0535",
   "from": "text-anim-blur-in",
   "to": "text-anim-marker-highlight",
   "level": "technique",
@@ -12413,7 +13565,7 @@
   ]
  },
  {
-  "id": "rel-0488",
+  "id": "rel-0536",
   "from": "text-anim-blur-in",
   "to": "text-anim-number-count-up",
   "level": "technique",
@@ -12437,7 +13589,7 @@
   ]
  },
  {
-  "id": "rel-0489",
+  "id": "rel-0537",
   "from": "text-anim-blur-in",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -12461,7 +13613,7 @@
   ]
  },
  {
-  "id": "rel-0490",
+  "id": "rel-0538",
   "from": "text-anim-blur-in",
   "to": "text-anim-rgb-glitch",
   "level": "technique",
@@ -12485,7 +13637,7 @@
   ]
  },
  {
-  "id": "rel-0491",
+  "id": "rel-0539",
   "from": "text-anim-blur-in",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -12509,7 +13661,7 @@
   ]
  },
  {
-  "id": "rel-0492",
+  "id": "rel-0540",
   "from": "text-anim-blur-in",
   "to": "text-anim-scramble-decode",
   "level": "technique",
@@ -12533,7 +13685,7 @@
   ]
  },
  {
-  "id": "rel-0493",
+  "id": "rel-0541",
   "from": "text-anim-blur-in",
   "to": "text-anim-sine-wave",
   "level": "technique",
@@ -12557,7 +13709,7 @@
   ]
  },
  {
-  "id": "rel-0494",
+  "id": "rel-0542",
   "from": "text-anim-blur-in",
   "to": "text-anim-split-reveal",
   "level": "technique",
@@ -12581,7 +13733,7 @@
   ]
  },
  {
-  "id": "rel-0495",
+  "id": "rel-0543",
   "from": "text-anim-blur-in",
   "to": "text-anim-spring-letters",
   "level": "technique",
@@ -12605,7 +13757,7 @@
   ]
  },
  {
-  "id": "rel-0496",
+  "id": "rel-0544",
   "from": "text-anim-blur-in",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -12629,7 +13781,7 @@
   ]
  },
  {
-  "id": "rel-0497",
+  "id": "rel-0545",
   "from": "text-anim-blur-in",
   "to": "text-anim-tracking-expand",
   "level": "technique",
@@ -12653,7 +13805,7 @@
   ]
  },
  {
-  "id": "rel-0498",
+  "id": "rel-0546",
   "from": "text-anim-blur-in",
   "to": "text-anim-typewriter",
   "level": "technique",
@@ -12677,7 +13829,7 @@
   ]
  },
  {
-  "id": "rel-0499",
+  "id": "rel-0547",
   "from": "text-anim-blur-in",
   "to": "text-anim-word-stagger",
   "level": "technique",
@@ -12701,7 +13853,7 @@
   ]
  },
  {
-  "id": "rel-0500",
+  "id": "rel-0548",
   "from": "text-anim-blur-in",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -12725,7 +13877,7 @@
   ]
  },
  {
-  "id": "rel-0501",
+  "id": "rel-0549",
   "from": "text-anim-decode-marker",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -12749,7 +13901,7 @@
   ]
  },
  {
-  "id": "rel-0502",
+  "id": "rel-0550",
   "from": "text-anim-decode-marker",
   "to": "text-anim-circle-marker",
   "level": "technique",
@@ -12773,7 +13925,7 @@
   ]
  },
  {
-  "id": "rel-0503",
+  "id": "rel-0551",
   "from": "text-anim-decode-marker",
   "to": "text-anim-drum-roll",
   "level": "technique",
@@ -12797,7 +13949,7 @@
   ]
  },
  {
-  "id": "rel-0504",
+  "id": "rel-0552",
   "from": "text-anim-decode-marker",
   "to": "text-anim-flip-stack",
   "level": "technique",
@@ -12821,7 +13973,7 @@
   ]
  },
  {
-  "id": "rel-0505",
+  "id": "rel-0553",
   "from": "text-anim-decode-marker",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -12845,7 +13997,7 @@
   ]
  },
  {
-  "id": "rel-0506",
+  "id": "rel-0554",
   "from": "text-anim-decode-marker",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -12869,7 +14021,7 @@
   ]
  },
  {
-  "id": "rel-0507",
+  "id": "rel-0555",
   "from": "text-anim-decode-marker",
   "to": "text-anim-spring-letters",
   "level": "technique",
@@ -12893,7 +14045,7 @@
   ]
  },
  {
-  "id": "rel-0508",
+  "id": "rel-0556",
   "from": "text-anim-decode-marker",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -12917,7 +14069,7 @@
   ]
  },
  {
-  "id": "rel-0509",
+  "id": "rel-0557",
   "from": "text-anim-decode-marker",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -12941,7 +14093,7 @@
   ]
  },
  {
-  "id": "rel-0510",
+  "id": "rel-0558",
   "from": "text-anim-drum-roll",
   "to": "text-anim-circle-marker",
   "level": "technique",
@@ -12965,7 +14117,7 @@
   ]
  },
  {
-  "id": "rel-0511",
+  "id": "rel-0559",
   "from": "text-anim-drum-roll",
   "to": "text-anim-flip-stack",
   "level": "technique",
@@ -12989,7 +14141,7 @@
   ]
  },
  {
-  "id": "rel-0512",
+  "id": "rel-0560",
   "from": "text-anim-drum-roll",
   "to": "text-anim-spring-letters",
   "level": "technique",
@@ -13013,7 +14165,7 @@
   ]
  },
  {
-  "id": "rel-0513",
+  "id": "rel-0561",
   "from": "text-anim-fade-up",
   "to": "text-anim-3d-extrude",
   "level": "technique",
@@ -13037,7 +14189,7 @@
   ]
  },
  {
-  "id": "rel-0514",
+  "id": "rel-0562",
   "from": "text-anim-fade-up",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -13061,7 +14213,7 @@
   ]
  },
  {
-  "id": "rel-0515",
+  "id": "rel-0563",
   "from": "text-anim-fade-up",
   "to": "text-anim-blur-in",
   "level": "technique",
@@ -13085,7 +14237,7 @@
   ]
  },
  {
-  "id": "rel-0516",
+  "id": "rel-0564",
   "from": "text-anim-fade-up",
   "to": "text-anim-circle-marker",
   "level": "technique",
@@ -13109,7 +14261,7 @@
   ]
  },
  {
-  "id": "rel-0517",
+  "id": "rel-0565",
   "from": "text-anim-fade-up",
   "to": "text-anim-decode-marker",
   "level": "technique",
@@ -13133,7 +14285,7 @@
   ]
  },
  {
-  "id": "rel-0518",
+  "id": "rel-0566",
   "from": "text-anim-fade-up",
   "to": "text-anim-drum-roll",
   "level": "technique",
@@ -13157,7 +14309,7 @@
   ]
  },
  {
-  "id": "rel-0519",
+  "id": "rel-0567",
   "from": "text-anim-fade-up",
   "to": "text-anim-flip-stack",
   "level": "technique",
@@ -13181,7 +14333,7 @@
   ]
  },
  {
-  "id": "rel-0520",
+  "id": "rel-0568",
   "from": "text-anim-fade-up",
   "to": "text-anim-letter-flip",
   "level": "technique",
@@ -13205,7 +14357,7 @@
   ]
  },
  {
-  "id": "rel-0521",
+  "id": "rel-0569",
   "from": "text-anim-fade-up",
   "to": "text-anim-liquid-fill",
   "level": "technique",
@@ -13229,7 +14381,7 @@
   ]
  },
  {
-  "id": "rel-0522",
+  "id": "rel-0570",
   "from": "text-anim-fade-up",
   "to": "text-anim-marker-highlight",
   "level": "technique",
@@ -13253,7 +14405,7 @@
   ]
  },
  {
-  "id": "rel-0523",
+  "id": "rel-0571",
   "from": "text-anim-fade-up",
   "to": "text-anim-number-count-up",
   "level": "technique",
@@ -13277,7 +14429,7 @@
   ]
  },
  {
-  "id": "rel-0524",
+  "id": "rel-0572",
   "from": "text-anim-fade-up",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -13301,7 +14453,7 @@
   ]
  },
  {
-  "id": "rel-0525",
+  "id": "rel-0573",
   "from": "text-anim-fade-up",
   "to": "text-anim-rgb-glitch",
   "level": "technique",
@@ -13325,7 +14477,7 @@
   ]
  },
  {
-  "id": "rel-0526",
+  "id": "rel-0574",
   "from": "text-anim-fade-up",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -13349,7 +14501,7 @@
   ]
  },
  {
-  "id": "rel-0527",
+  "id": "rel-0575",
   "from": "text-anim-fade-up",
   "to": "text-anim-scramble-decode",
   "level": "technique",
@@ -13373,7 +14525,7 @@
   ]
  },
  {
-  "id": "rel-0528",
+  "id": "rel-0576",
   "from": "text-anim-fade-up",
   "to": "text-anim-sine-wave",
   "level": "technique",
@@ -13397,7 +14549,7 @@
   ]
  },
  {
-  "id": "rel-0529",
+  "id": "rel-0577",
   "from": "text-anim-fade-up",
   "to": "text-anim-split-reveal",
   "level": "technique",
@@ -13421,7 +14573,7 @@
   ]
  },
  {
-  "id": "rel-0530",
+  "id": "rel-0578",
   "from": "text-anim-fade-up",
   "to": "text-anim-spring-letters",
   "level": "technique",
@@ -13445,7 +14597,7 @@
   ]
  },
  {
-  "id": "rel-0531",
+  "id": "rel-0579",
   "from": "text-anim-fade-up",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -13469,7 +14621,7 @@
   ]
  },
  {
-  "id": "rel-0532",
+  "id": "rel-0580",
   "from": "text-anim-fade-up",
   "to": "text-anim-tracking-expand",
   "level": "technique",
@@ -13493,7 +14645,7 @@
   ]
  },
  {
-  "id": "rel-0533",
+  "id": "rel-0581",
   "from": "text-anim-fade-up",
   "to": "text-anim-typewriter",
   "level": "technique",
@@ -13517,7 +14669,7 @@
   ]
  },
  {
-  "id": "rel-0534",
+  "id": "rel-0582",
   "from": "text-anim-fade-up",
   "to": "text-anim-word-stagger",
   "level": "technique",
@@ -13541,7 +14693,7 @@
   ]
  },
  {
-  "id": "rel-0535",
+  "id": "rel-0583",
   "from": "text-anim-fade-up",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -13565,7 +14717,7 @@
   ]
  },
  {
-  "id": "rel-0536",
+  "id": "rel-0584",
   "from": "text-anim-flip-stack",
   "to": "text-anim-circle-marker",
   "level": "technique",
@@ -13589,7 +14741,7 @@
   ]
  },
  {
-  "id": "rel-0537",
+  "id": "rel-0585",
   "from": "text-anim-flip-stack",
   "to": "text-anim-spring-letters",
   "level": "technique",
@@ -13613,7 +14765,7 @@
   ]
  },
  {
-  "id": "rel-0538",
+  "id": "rel-0586",
   "from": "text-anim-letter-flip",
   "to": "text-anim-3d-extrude",
   "level": "technique",
@@ -13637,7 +14789,7 @@
   ]
  },
  {
-  "id": "rel-0539",
+  "id": "rel-0587",
   "from": "text-anim-letter-flip",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -13661,7 +14813,7 @@
   ]
  },
  {
-  "id": "rel-0540",
+  "id": "rel-0588",
   "from": "text-anim-letter-flip",
   "to": "text-anim-circle-marker",
   "level": "technique",
@@ -13685,7 +14837,7 @@
   ]
  },
  {
-  "id": "rel-0541",
+  "id": "rel-0589",
   "from": "text-anim-letter-flip",
   "to": "text-anim-decode-marker",
   "level": "technique",
@@ -13709,7 +14861,7 @@
   ]
  },
  {
-  "id": "rel-0542",
+  "id": "rel-0590",
   "from": "text-anim-letter-flip",
   "to": "text-anim-drum-roll",
   "level": "technique",
@@ -13733,7 +14885,7 @@
   ]
  },
  {
-  "id": "rel-0543",
+  "id": "rel-0591",
   "from": "text-anim-letter-flip",
   "to": "text-anim-flip-stack",
   "level": "technique",
@@ -13757,7 +14909,7 @@
   ]
  },
  {
-  "id": "rel-0544",
+  "id": "rel-0592",
   "from": "text-anim-letter-flip",
   "to": "text-anim-liquid-fill",
   "level": "technique",
@@ -13781,7 +14933,7 @@
   ]
  },
  {
-  "id": "rel-0545",
+  "id": "rel-0593",
   "from": "text-anim-letter-flip",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -13805,7 +14957,7 @@
   ]
  },
  {
-  "id": "rel-0546",
+  "id": "rel-0594",
   "from": "text-anim-letter-flip",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -13829,7 +14981,7 @@
   ]
  },
  {
-  "id": "rel-0547",
+  "id": "rel-0595",
   "from": "text-anim-letter-flip",
   "to": "text-anim-sine-wave",
   "level": "technique",
@@ -13853,7 +15005,7 @@
   ]
  },
  {
-  "id": "rel-0548",
+  "id": "rel-0596",
   "from": "text-anim-letter-flip",
   "to": "text-anim-spring-letters",
   "level": "technique",
@@ -13877,7 +15029,7 @@
   ]
  },
  {
-  "id": "rel-0549",
+  "id": "rel-0597",
   "from": "text-anim-letter-flip",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -13901,7 +15053,7 @@
   ]
  },
  {
-  "id": "rel-0550",
+  "id": "rel-0598",
   "from": "text-anim-letter-flip",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -13925,7 +15077,7 @@
   ]
  },
  {
-  "id": "rel-0551",
+  "id": "rel-0599",
   "from": "text-anim-liquid-fill",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -13949,7 +15101,7 @@
   ]
  },
  {
-  "id": "rel-0552",
+  "id": "rel-0600",
   "from": "text-anim-liquid-fill",
   "to": "text-anim-circle-marker",
   "level": "technique",
@@ -13973,7 +15125,7 @@
   ]
  },
  {
-  "id": "rel-0553",
+  "id": "rel-0601",
   "from": "text-anim-liquid-fill",
   "to": "text-anim-decode-marker",
   "level": "technique",
@@ -13997,7 +15149,7 @@
   ]
  },
  {
-  "id": "rel-0554",
+  "id": "rel-0602",
   "from": "text-anim-liquid-fill",
   "to": "text-anim-drum-roll",
   "level": "technique",
@@ -14021,7 +15173,7 @@
   ]
  },
  {
-  "id": "rel-0555",
+  "id": "rel-0603",
   "from": "text-anim-liquid-fill",
   "to": "text-anim-flip-stack",
   "level": "technique",
@@ -14045,7 +15197,7 @@
   ]
  },
  {
-  "id": "rel-0556",
+  "id": "rel-0604",
   "from": "text-anim-liquid-fill",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -14069,7 +15221,7 @@
   ]
  },
  {
-  "id": "rel-0557",
+  "id": "rel-0605",
   "from": "text-anim-liquid-fill",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -14093,7 +15245,7 @@
   ]
  },
  {
-  "id": "rel-0558",
+  "id": "rel-0606",
   "from": "text-anim-liquid-fill",
   "to": "text-anim-spring-letters",
   "level": "technique",
@@ -14117,7 +15269,7 @@
   ]
  },
  {
-  "id": "rel-0559",
+  "id": "rel-0607",
   "from": "text-anim-liquid-fill",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -14141,7 +15293,7 @@
   ]
  },
  {
-  "id": "rel-0560",
+  "id": "rel-0608",
   "from": "text-anim-liquid-fill",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -14165,7 +15317,7 @@
   ]
  },
  {
-  "id": "rel-0561",
+  "id": "rel-0609",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-3d-extrude",
   "level": "technique",
@@ -14189,7 +15341,7 @@
   ]
  },
  {
-  "id": "rel-0562",
+  "id": "rel-0610",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -14213,7 +15365,7 @@
   ]
  },
  {
-  "id": "rel-0563",
+  "id": "rel-0611",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-circle-marker",
   "level": "technique",
@@ -14237,7 +15389,7 @@
   ]
  },
  {
-  "id": "rel-0564",
+  "id": "rel-0612",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-decode-marker",
   "level": "technique",
@@ -14261,7 +15413,7 @@
   ]
  },
  {
-  "id": "rel-0565",
+  "id": "rel-0613",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-drum-roll",
   "level": "technique",
@@ -14285,7 +15437,7 @@
   ]
  },
  {
-  "id": "rel-0566",
+  "id": "rel-0614",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-flip-stack",
   "level": "technique",
@@ -14309,7 +15461,7 @@
   ]
  },
  {
-  "id": "rel-0567",
+  "id": "rel-0615",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-letter-flip",
   "level": "technique",
@@ -14333,7 +15485,7 @@
   ]
  },
  {
-  "id": "rel-0568",
+  "id": "rel-0616",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-liquid-fill",
   "level": "technique",
@@ -14357,7 +15509,7 @@
   ]
  },
  {
-  "id": "rel-0569",
+  "id": "rel-0617",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-number-count-up",
   "level": "technique",
@@ -14381,7 +15533,7 @@
   ]
  },
  {
-  "id": "rel-0570",
+  "id": "rel-0618",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -14405,7 +15557,7 @@
   ]
  },
  {
-  "id": "rel-0571",
+  "id": "rel-0619",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-rgb-glitch",
   "level": "technique",
@@ -14429,7 +15581,7 @@
   ]
  },
  {
-  "id": "rel-0572",
+  "id": "rel-0620",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -14453,7 +15605,7 @@
   ]
  },
  {
-  "id": "rel-0573",
+  "id": "rel-0621",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-scramble-decode",
   "level": "technique",
@@ -14477,7 +15629,7 @@
   ]
  },
  {
-  "id": "rel-0574",
+  "id": "rel-0622",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-sine-wave",
   "level": "technique",
@@ -14501,7 +15653,7 @@
   ]
  },
  {
-  "id": "rel-0575",
+  "id": "rel-0623",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-spring-letters",
   "level": "technique",
@@ -14525,7 +15677,7 @@
   ]
  },
  {
-  "id": "rel-0576",
+  "id": "rel-0624",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -14549,7 +15701,7 @@
   ]
  },
  {
-  "id": "rel-0577",
+  "id": "rel-0625",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-typewriter",
   "level": "technique",
@@ -14573,7 +15725,7 @@
   ]
  },
  {
-  "id": "rel-0578",
+  "id": "rel-0626",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-word-stagger",
   "level": "technique",
@@ -14597,7 +15749,7 @@
   ]
  },
  {
-  "id": "rel-0579",
+  "id": "rel-0627",
   "from": "text-anim-marker-highlight",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -14621,7 +15773,7 @@
   ]
  },
  {
-  "id": "rel-0580",
+  "id": "rel-0628",
   "from": "text-anim-number-count-up",
   "to": "text-anim-3d-extrude",
   "level": "technique",
@@ -14645,7 +15797,7 @@
   ]
  },
  {
-  "id": "rel-0581",
+  "id": "rel-0629",
   "from": "text-anim-number-count-up",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -14669,7 +15821,7 @@
   ]
  },
  {
-  "id": "rel-0582",
+  "id": "rel-0630",
   "from": "text-anim-number-count-up",
   "to": "text-anim-circle-marker",
   "level": "technique",
@@ -14693,7 +15845,7 @@
   ]
  },
  {
-  "id": "rel-0583",
+  "id": "rel-0631",
   "from": "text-anim-number-count-up",
   "to": "text-anim-decode-marker",
   "level": "technique",
@@ -14717,7 +15869,7 @@
   ]
  },
  {
-  "id": "rel-0584",
+  "id": "rel-0632",
   "from": "text-anim-number-count-up",
   "to": "text-anim-drum-roll",
   "level": "technique",
@@ -14741,7 +15893,7 @@
   ]
  },
  {
-  "id": "rel-0585",
+  "id": "rel-0633",
   "from": "text-anim-number-count-up",
   "to": "text-anim-flip-stack",
   "level": "technique",
@@ -14765,7 +15917,7 @@
   ]
  },
  {
-  "id": "rel-0586",
+  "id": "rel-0634",
   "from": "text-anim-number-count-up",
   "to": "text-anim-letter-flip",
   "level": "technique",
@@ -14789,7 +15941,7 @@
   ]
  },
  {
-  "id": "rel-0587",
+  "id": "rel-0635",
   "from": "text-anim-number-count-up",
   "to": "text-anim-liquid-fill",
   "level": "technique",
@@ -14813,7 +15965,7 @@
   ]
  },
  {
-  "id": "rel-0588",
+  "id": "rel-0636",
   "from": "text-anim-number-count-up",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -14837,7 +15989,7 @@
   ]
  },
  {
-  "id": "rel-0589",
+  "id": "rel-0637",
   "from": "text-anim-number-count-up",
   "to": "text-anim-rgb-glitch",
   "level": "technique",
@@ -14861,7 +16013,7 @@
   ]
  },
  {
-  "id": "rel-0590",
+  "id": "rel-0638",
   "from": "text-anim-number-count-up",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -14885,7 +16037,7 @@
   ]
  },
  {
-  "id": "rel-0591",
+  "id": "rel-0639",
   "from": "text-anim-number-count-up",
   "to": "text-anim-scramble-decode",
   "level": "technique",
@@ -14909,7 +16061,7 @@
   ]
  },
  {
-  "id": "rel-0592",
+  "id": "rel-0640",
   "from": "text-anim-number-count-up",
   "to": "text-anim-sine-wave",
   "level": "technique",
@@ -14933,7 +16085,7 @@
   ]
  },
  {
-  "id": "rel-0593",
+  "id": "rel-0641",
   "from": "text-anim-number-count-up",
   "to": "text-anim-spring-letters",
   "level": "technique",
@@ -14957,7 +16109,7 @@
   ]
  },
  {
-  "id": "rel-0594",
+  "id": "rel-0642",
   "from": "text-anim-number-count-up",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -14981,7 +16133,7 @@
   ]
  },
  {
-  "id": "rel-0595",
+  "id": "rel-0643",
   "from": "text-anim-number-count-up",
   "to": "text-anim-typewriter",
   "level": "technique",
@@ -15005,7 +16157,7 @@
   ]
  },
  {
-  "id": "rel-0596",
+  "id": "rel-0644",
   "from": "text-anim-number-count-up",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -15029,7 +16181,7 @@
   ]
  },
  {
-  "id": "rel-0597",
+  "id": "rel-0645",
   "from": "text-anim-outline-extrude",
   "to": "text-anim-circle-marker",
   "level": "technique",
@@ -15053,7 +16205,7 @@
   ]
  },
  {
-  "id": "rel-0598",
+  "id": "rel-0646",
   "from": "text-anim-outline-extrude",
   "to": "text-anim-drum-roll",
   "level": "technique",
@@ -15077,7 +16229,7 @@
   ]
  },
  {
-  "id": "rel-0599",
+  "id": "rel-0647",
   "from": "text-anim-outline-extrude",
   "to": "text-anim-flip-stack",
   "level": "technique",
@@ -15101,7 +16253,7 @@
   ]
  },
  {
-  "id": "rel-0600",
+  "id": "rel-0648",
   "from": "text-anim-outline-extrude",
   "to": "text-anim-spring-letters",
   "level": "technique",
@@ -15125,7 +16277,7 @@
   ]
  },
  {
-  "id": "rel-0601",
+  "id": "rel-0649",
   "from": "text-anim-rgb-glitch",
   "to": "text-anim-3d-extrude",
   "level": "technique",
@@ -15149,7 +16301,7 @@
   ]
  },
  {
-  "id": "rel-0602",
+  "id": "rel-0650",
   "from": "text-anim-rgb-glitch",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -15173,7 +16325,7 @@
   ]
  },
  {
-  "id": "rel-0603",
+  "id": "rel-0651",
   "from": "text-anim-rgb-glitch",
   "to": "text-anim-circle-marker",
   "level": "technique",
@@ -15197,7 +16349,7 @@
   ]
  },
  {
-  "id": "rel-0604",
+  "id": "rel-0652",
   "from": "text-anim-rgb-glitch",
   "to": "text-anim-decode-marker",
   "level": "technique",
@@ -15221,7 +16373,7 @@
   ]
  },
  {
-  "id": "rel-0605",
+  "id": "rel-0653",
   "from": "text-anim-rgb-glitch",
   "to": "text-anim-drum-roll",
   "level": "technique",
@@ -15245,7 +16397,7 @@
   ]
  },
  {
-  "id": "rel-0606",
+  "id": "rel-0654",
   "from": "text-anim-rgb-glitch",
   "to": "text-anim-flip-stack",
   "level": "technique",
@@ -15269,7 +16421,7 @@
   ]
  },
  {
-  "id": "rel-0607",
+  "id": "rel-0655",
   "from": "text-anim-rgb-glitch",
   "to": "text-anim-letter-flip",
   "level": "technique",
@@ -15293,7 +16445,7 @@
   ]
  },
  {
-  "id": "rel-0608",
+  "id": "rel-0656",
   "from": "text-anim-rgb-glitch",
   "to": "text-anim-liquid-fill",
   "level": "technique",
@@ -15317,7 +16469,7 @@
   ]
  },
  {
-  "id": "rel-0609",
+  "id": "rel-0657",
   "from": "text-anim-rgb-glitch",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -15341,7 +16493,7 @@
   ]
  },
  {
-  "id": "rel-0610",
+  "id": "rel-0658",
   "from": "text-anim-rgb-glitch",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -15365,7 +16517,7 @@
   ]
  },
  {
-  "id": "rel-0611",
+  "id": "rel-0659",
   "from": "text-anim-rgb-glitch",
   "to": "text-anim-sine-wave",
   "level": "technique",
@@ -15389,7 +16541,7 @@
   ]
  },
  {
-  "id": "rel-0612",
+  "id": "rel-0660",
   "from": "text-anim-rgb-glitch",
   "to": "text-anim-spring-letters",
   "level": "technique",
@@ -15413,7 +16565,7 @@
   ]
  },
  {
-  "id": "rel-0613",
+  "id": "rel-0661",
   "from": "text-anim-rgb-glitch",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -15437,7 +16589,7 @@
   ]
  },
  {
-  "id": "rel-0614",
+  "id": "rel-0662",
   "from": "text-anim-rgb-glitch",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -15461,7 +16613,7 @@
   ]
  },
  {
-  "id": "rel-0615",
+  "id": "rel-0663",
   "from": "text-anim-rise-squiggle",
   "to": "text-anim-circle-marker",
   "level": "technique",
@@ -15485,7 +16637,7 @@
   ]
  },
  {
-  "id": "rel-0616",
+  "id": "rel-0664",
   "from": "text-anim-rise-squiggle",
   "to": "text-anim-drum-roll",
   "level": "technique",
@@ -15509,7 +16661,7 @@
   ]
  },
  {
-  "id": "rel-0617",
+  "id": "rel-0665",
   "from": "text-anim-rise-squiggle",
   "to": "text-anim-flip-stack",
   "level": "technique",
@@ -15533,7 +16685,7 @@
   ]
  },
  {
-  "id": "rel-0618",
+  "id": "rel-0666",
   "from": "text-anim-rise-squiggle",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -15557,7 +16709,7 @@
   ]
  },
  {
-  "id": "rel-0619",
+  "id": "rel-0667",
   "from": "text-anim-rise-squiggle",
   "to": "text-anim-spring-letters",
   "level": "technique",
@@ -15581,7 +16733,7 @@
   ]
  },
  {
-  "id": "rel-0620",
+  "id": "rel-0668",
   "from": "text-anim-scramble-decode",
   "to": "text-anim-3d-extrude",
   "level": "technique",
@@ -15605,7 +16757,7 @@
   ]
  },
  {
-  "id": "rel-0621",
+  "id": "rel-0669",
   "from": "text-anim-scramble-decode",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -15629,7 +16781,7 @@
   ]
  },
  {
-  "id": "rel-0622",
+  "id": "rel-0670",
   "from": "text-anim-scramble-decode",
   "to": "text-anim-circle-marker",
   "level": "technique",
@@ -15653,7 +16805,7 @@
   ]
  },
  {
-  "id": "rel-0623",
+  "id": "rel-0671",
   "from": "text-anim-scramble-decode",
   "to": "text-anim-decode-marker",
   "level": "technique",
@@ -15677,7 +16829,7 @@
   ]
  },
  {
-  "id": "rel-0624",
+  "id": "rel-0672",
   "from": "text-anim-scramble-decode",
   "to": "text-anim-drum-roll",
   "level": "technique",
@@ -15701,7 +16853,7 @@
   ]
  },
  {
-  "id": "rel-0625",
+  "id": "rel-0673",
   "from": "text-anim-scramble-decode",
   "to": "text-anim-flip-stack",
   "level": "technique",
@@ -15725,7 +16877,7 @@
   ]
  },
  {
-  "id": "rel-0626",
+  "id": "rel-0674",
   "from": "text-anim-scramble-decode",
   "to": "text-anim-letter-flip",
   "level": "technique",
@@ -15749,7 +16901,7 @@
   ]
  },
  {
-  "id": "rel-0627",
+  "id": "rel-0675",
   "from": "text-anim-scramble-decode",
   "to": "text-anim-liquid-fill",
   "level": "technique",
@@ -15773,7 +16925,7 @@
   ]
  },
  {
-  "id": "rel-0628",
+  "id": "rel-0676",
   "from": "text-anim-scramble-decode",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -15797,7 +16949,7 @@
   ]
  },
  {
-  "id": "rel-0629",
+  "id": "rel-0677",
   "from": "text-anim-scramble-decode",
   "to": "text-anim-rgb-glitch",
   "level": "technique",
@@ -15821,7 +16973,7 @@
   ]
  },
  {
-  "id": "rel-0630",
+  "id": "rel-0678",
   "from": "text-anim-scramble-decode",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -15845,7 +16997,7 @@
   ]
  },
  {
-  "id": "rel-0631",
+  "id": "rel-0679",
   "from": "text-anim-scramble-decode",
   "to": "text-anim-sine-wave",
   "level": "technique",
@@ -15869,7 +17021,7 @@
   ]
  },
  {
-  "id": "rel-0632",
+  "id": "rel-0680",
   "from": "text-anim-scramble-decode",
   "to": "text-anim-spring-letters",
   "level": "technique",
@@ -15893,7 +17045,7 @@
   ]
  },
  {
-  "id": "rel-0633",
+  "id": "rel-0681",
   "from": "text-anim-scramble-decode",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -15917,7 +17069,7 @@
   ]
  },
  {
-  "id": "rel-0634",
+  "id": "rel-0682",
   "from": "text-anim-scramble-decode",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -15941,7 +17093,7 @@
   ]
  },
  {
-  "id": "rel-0635",
+  "id": "rel-0683",
   "from": "text-anim-sine-wave",
   "to": "text-anim-3d-extrude",
   "level": "technique",
@@ -15965,7 +17117,7 @@
   ]
  },
  {
-  "id": "rel-0636",
+  "id": "rel-0684",
   "from": "text-anim-sine-wave",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -15989,7 +17141,7 @@
   ]
  },
  {
-  "id": "rel-0637",
+  "id": "rel-0685",
   "from": "text-anim-sine-wave",
   "to": "text-anim-circle-marker",
   "level": "technique",
@@ -16013,7 +17165,7 @@
   ]
  },
  {
-  "id": "rel-0638",
+  "id": "rel-0686",
   "from": "text-anim-sine-wave",
   "to": "text-anim-decode-marker",
   "level": "technique",
@@ -16037,7 +17189,7 @@
   ]
  },
  {
-  "id": "rel-0639",
+  "id": "rel-0687",
   "from": "text-anim-sine-wave",
   "to": "text-anim-drum-roll",
   "level": "technique",
@@ -16061,7 +17213,7 @@
   ]
  },
  {
-  "id": "rel-0640",
+  "id": "rel-0688",
   "from": "text-anim-sine-wave",
   "to": "text-anim-flip-stack",
   "level": "technique",
@@ -16085,7 +17237,7 @@
   ]
  },
  {
-  "id": "rel-0641",
+  "id": "rel-0689",
   "from": "text-anim-sine-wave",
   "to": "text-anim-liquid-fill",
   "level": "technique",
@@ -16109,7 +17261,7 @@
   ]
  },
  {
-  "id": "rel-0642",
+  "id": "rel-0690",
   "from": "text-anim-sine-wave",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -16133,7 +17285,7 @@
   ]
  },
  {
-  "id": "rel-0643",
+  "id": "rel-0691",
   "from": "text-anim-sine-wave",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -16157,7 +17309,7 @@
   ]
  },
  {
-  "id": "rel-0644",
+  "id": "rel-0692",
   "from": "text-anim-sine-wave",
   "to": "text-anim-spring-letters",
   "level": "technique",
@@ -16181,7 +17333,7 @@
   ]
  },
  {
-  "id": "rel-0645",
+  "id": "rel-0693",
   "from": "text-anim-sine-wave",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -16205,7 +17357,7 @@
   ]
  },
  {
-  "id": "rel-0646",
+  "id": "rel-0694",
   "from": "text-anim-sine-wave",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -16229,7 +17381,7 @@
   ]
  },
  {
-  "id": "rel-0647",
+  "id": "rel-0695",
   "from": "text-anim-split-reveal",
   "to": "text-anim-3d-extrude",
   "level": "technique",
@@ -16253,7 +17405,7 @@
   ]
  },
  {
-  "id": "rel-0648",
+  "id": "rel-0696",
   "from": "text-anim-split-reveal",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -16277,7 +17429,7 @@
   ]
  },
  {
-  "id": "rel-0649",
+  "id": "rel-0697",
   "from": "text-anim-split-reveal",
   "to": "text-anim-circle-marker",
   "level": "technique",
@@ -16301,7 +17453,7 @@
   ]
  },
  {
-  "id": "rel-0650",
+  "id": "rel-0698",
   "from": "text-anim-split-reveal",
   "to": "text-anim-decode-marker",
   "level": "technique",
@@ -16325,7 +17477,7 @@
   ]
  },
  {
-  "id": "rel-0651",
+  "id": "rel-0699",
   "from": "text-anim-split-reveal",
   "to": "text-anim-drum-roll",
   "level": "technique",
@@ -16349,7 +17501,7 @@
   ]
  },
  {
-  "id": "rel-0652",
+  "id": "rel-0700",
   "from": "text-anim-split-reveal",
   "to": "text-anim-flip-stack",
   "level": "technique",
@@ -16373,7 +17525,7 @@
   ]
  },
  {
-  "id": "rel-0653",
+  "id": "rel-0701",
   "from": "text-anim-split-reveal",
   "to": "text-anim-letter-flip",
   "level": "technique",
@@ -16397,7 +17549,7 @@
   ]
  },
  {
-  "id": "rel-0654",
+  "id": "rel-0702",
   "from": "text-anim-split-reveal",
   "to": "text-anim-liquid-fill",
   "level": "technique",
@@ -16421,7 +17573,7 @@
   ]
  },
  {
-  "id": "rel-0655",
+  "id": "rel-0703",
   "from": "text-anim-split-reveal",
   "to": "text-anim-marker-highlight",
   "level": "technique",
@@ -16445,7 +17597,7 @@
   ]
  },
  {
-  "id": "rel-0656",
+  "id": "rel-0704",
   "from": "text-anim-split-reveal",
   "to": "text-anim-number-count-up",
   "level": "technique",
@@ -16469,7 +17621,7 @@
   ]
  },
  {
-  "id": "rel-0657",
+  "id": "rel-0705",
   "from": "text-anim-split-reveal",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -16493,7 +17645,7 @@
   ]
  },
  {
-  "id": "rel-0658",
+  "id": "rel-0706",
   "from": "text-anim-split-reveal",
   "to": "text-anim-rgb-glitch",
   "level": "technique",
@@ -16517,7 +17669,7 @@
   ]
  },
  {
-  "id": "rel-0659",
+  "id": "rel-0707",
   "from": "text-anim-split-reveal",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -16541,7 +17693,7 @@
   ]
  },
  {
-  "id": "rel-0660",
+  "id": "rel-0708",
   "from": "text-anim-split-reveal",
   "to": "text-anim-scramble-decode",
   "level": "technique",
@@ -16565,7 +17717,7 @@
   ]
  },
  {
-  "id": "rel-0661",
+  "id": "rel-0709",
   "from": "text-anim-split-reveal",
   "to": "text-anim-sine-wave",
   "level": "technique",
@@ -16589,7 +17741,7 @@
   ]
  },
  {
-  "id": "rel-0662",
+  "id": "rel-0710",
   "from": "text-anim-split-reveal",
   "to": "text-anim-spring-letters",
   "level": "technique",
@@ -16613,7 +17765,7 @@
   ]
  },
  {
-  "id": "rel-0663",
+  "id": "rel-0711",
   "from": "text-anim-split-reveal",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -16637,7 +17789,7 @@
   ]
  },
  {
-  "id": "rel-0664",
+  "id": "rel-0712",
   "from": "text-anim-split-reveal",
   "to": "text-anim-typewriter",
   "level": "technique",
@@ -16661,7 +17813,7 @@
   ]
  },
  {
-  "id": "rel-0665",
+  "id": "rel-0713",
   "from": "text-anim-split-reveal",
   "to": "text-anim-word-stagger",
   "level": "technique",
@@ -16685,7 +17837,7 @@
   ]
  },
  {
-  "id": "rel-0666",
+  "id": "rel-0714",
   "from": "text-anim-split-reveal",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -16709,7 +17861,7 @@
   ]
  },
  {
-  "id": "rel-0667",
+  "id": "rel-0715",
   "from": "text-anim-spring-letters",
   "to": "text-anim-circle-marker",
   "level": "technique",
@@ -16733,7 +17885,7 @@
   ]
  },
  {
-  "id": "rel-0668",
+  "id": "rel-0716",
   "from": "text-anim-strike-rotate",
   "to": "text-anim-circle-marker",
   "level": "technique",
@@ -16757,7 +17909,7 @@
   ]
  },
  {
-  "id": "rel-0669",
+  "id": "rel-0717",
   "from": "text-anim-strike-rotate",
   "to": "text-anim-drum-roll",
   "level": "technique",
@@ -16781,7 +17933,7 @@
   ]
  },
  {
-  "id": "rel-0670",
+  "id": "rel-0718",
   "from": "text-anim-strike-rotate",
   "to": "text-anim-flip-stack",
   "level": "technique",
@@ -16805,7 +17957,7 @@
   ]
  },
  {
-  "id": "rel-0671",
+  "id": "rel-0719",
   "from": "text-anim-strike-rotate",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -16829,7 +17981,7 @@
   ]
  },
  {
-  "id": "rel-0672",
+  "id": "rel-0720",
   "from": "text-anim-strike-rotate",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -16853,7 +18005,7 @@
   ]
  },
  {
-  "id": "rel-0673",
+  "id": "rel-0721",
   "from": "text-anim-strike-rotate",
   "to": "text-anim-spring-letters",
   "level": "technique",
@@ -16877,7 +18029,7 @@
   ]
  },
  {
-  "id": "rel-0674",
+  "id": "rel-0722",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-3d-extrude",
   "level": "technique",
@@ -16901,7 +18053,7 @@
   ]
  },
  {
-  "id": "rel-0675",
+  "id": "rel-0723",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -16925,7 +18077,7 @@
   ]
  },
  {
-  "id": "rel-0676",
+  "id": "rel-0724",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-circle-marker",
   "level": "technique",
@@ -16949,7 +18101,7 @@
   ]
  },
  {
-  "id": "rel-0677",
+  "id": "rel-0725",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-decode-marker",
   "level": "technique",
@@ -16973,7 +18125,7 @@
   ]
  },
  {
-  "id": "rel-0678",
+  "id": "rel-0726",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-drum-roll",
   "level": "technique",
@@ -16997,7 +18149,7 @@
   ]
  },
  {
-  "id": "rel-0679",
+  "id": "rel-0727",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-flip-stack",
   "level": "technique",
@@ -17021,7 +18173,7 @@
   ]
  },
  {
-  "id": "rel-0680",
+  "id": "rel-0728",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-letter-flip",
   "level": "technique",
@@ -17045,7 +18197,7 @@
   ]
  },
  {
-  "id": "rel-0681",
+  "id": "rel-0729",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-liquid-fill",
   "level": "technique",
@@ -17069,7 +18221,7 @@
   ]
  },
  {
-  "id": "rel-0682",
+  "id": "rel-0730",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-marker-highlight",
   "level": "technique",
@@ -17093,7 +18245,7 @@
   ]
  },
  {
-  "id": "rel-0683",
+  "id": "rel-0731",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-number-count-up",
   "level": "technique",
@@ -17117,7 +18269,7 @@
   ]
  },
  {
-  "id": "rel-0684",
+  "id": "rel-0732",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -17141,7 +18293,7 @@
   ]
  },
  {
-  "id": "rel-0685",
+  "id": "rel-0733",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-rgb-glitch",
   "level": "technique",
@@ -17165,7 +18317,7 @@
   ]
  },
  {
-  "id": "rel-0686",
+  "id": "rel-0734",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -17189,7 +18341,7 @@
   ]
  },
  {
-  "id": "rel-0687",
+  "id": "rel-0735",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-scramble-decode",
   "level": "technique",
@@ -17213,7 +18365,7 @@
   ]
  },
  {
-  "id": "rel-0688",
+  "id": "rel-0736",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-sine-wave",
   "level": "technique",
@@ -17237,7 +18389,7 @@
   ]
  },
  {
-  "id": "rel-0689",
+  "id": "rel-0737",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-split-reveal",
   "level": "technique",
@@ -17261,7 +18413,7 @@
   ]
  },
  {
-  "id": "rel-0690",
+  "id": "rel-0738",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-spring-letters",
   "level": "technique",
@@ -17285,7 +18437,7 @@
   ]
  },
  {
-  "id": "rel-0691",
+  "id": "rel-0739",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -17309,7 +18461,7 @@
   ]
  },
  {
-  "id": "rel-0692",
+  "id": "rel-0740",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-typewriter",
   "level": "technique",
@@ -17333,7 +18485,7 @@
   ]
  },
  {
-  "id": "rel-0693",
+  "id": "rel-0741",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-word-stagger",
   "level": "technique",
@@ -17357,7 +18509,7 @@
   ]
  },
  {
-  "id": "rel-0694",
+  "id": "rel-0742",
   "from": "text-anim-tracking-expand",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -17381,7 +18533,7 @@
   ]
  },
  {
-  "id": "rel-0695",
+  "id": "rel-0743",
   "from": "text-anim-typewriter",
   "to": "text-anim-3d-extrude",
   "level": "technique",
@@ -17405,7 +18557,7 @@
   ]
  },
  {
-  "id": "rel-0696",
+  "id": "rel-0744",
   "from": "text-anim-typewriter",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -17429,7 +18581,7 @@
   ]
  },
  {
-  "id": "rel-0697",
+  "id": "rel-0745",
   "from": "text-anim-typewriter",
   "to": "text-anim-circle-marker",
   "level": "technique",
@@ -17453,7 +18605,7 @@
   ]
  },
  {
-  "id": "rel-0698",
+  "id": "rel-0746",
   "from": "text-anim-typewriter",
   "to": "text-anim-decode-marker",
   "level": "technique",
@@ -17477,7 +18629,7 @@
   ]
  },
  {
-  "id": "rel-0699",
+  "id": "rel-0747",
   "from": "text-anim-typewriter",
   "to": "text-anim-drum-roll",
   "level": "technique",
@@ -17501,7 +18653,7 @@
   ]
  },
  {
-  "id": "rel-0700",
+  "id": "rel-0748",
   "from": "text-anim-typewriter",
   "to": "text-anim-flip-stack",
   "level": "technique",
@@ -17525,7 +18677,7 @@
   ]
  },
  {
-  "id": "rel-0701",
+  "id": "rel-0749",
   "from": "text-anim-typewriter",
   "to": "text-anim-letter-flip",
   "level": "technique",
@@ -17549,7 +18701,7 @@
   ]
  },
  {
-  "id": "rel-0702",
+  "id": "rel-0750",
   "from": "text-anim-typewriter",
   "to": "text-anim-liquid-fill",
   "level": "technique",
@@ -17573,7 +18725,7 @@
   ]
  },
  {
-  "id": "rel-0703",
+  "id": "rel-0751",
   "from": "text-anim-typewriter",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -17597,7 +18749,7 @@
   ]
  },
  {
-  "id": "rel-0704",
+  "id": "rel-0752",
   "from": "text-anim-typewriter",
   "to": "text-anim-rgb-glitch",
   "level": "technique",
@@ -17621,7 +18773,7 @@
   ]
  },
  {
-  "id": "rel-0705",
+  "id": "rel-0753",
   "from": "text-anim-typewriter",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -17645,7 +18797,7 @@
   ]
  },
  {
-  "id": "rel-0706",
+  "id": "rel-0754",
   "from": "text-anim-typewriter",
   "to": "text-anim-scramble-decode",
   "level": "technique",
@@ -17669,7 +18821,7 @@
   ]
  },
  {
-  "id": "rel-0707",
+  "id": "rel-0755",
   "from": "text-anim-typewriter",
   "to": "text-anim-sine-wave",
   "level": "technique",
@@ -17693,7 +18845,7 @@
   ]
  },
  {
-  "id": "rel-0708",
+  "id": "rel-0756",
   "from": "text-anim-typewriter",
   "to": "text-anim-spring-letters",
   "level": "technique",
@@ -17717,7 +18869,7 @@
   ]
  },
  {
-  "id": "rel-0709",
+  "id": "rel-0757",
   "from": "text-anim-typewriter",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -17741,7 +18893,7 @@
   ]
  },
  {
-  "id": "rel-0710",
+  "id": "rel-0758",
   "from": "text-anim-typewriter",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -17765,7 +18917,7 @@
   ]
  },
  {
-  "id": "rel-0711",
+  "id": "rel-0759",
   "from": "text-anim-word-stagger",
   "to": "text-anim-3d-extrude",
   "level": "technique",
@@ -17789,7 +18941,7 @@
   ]
  },
  {
-  "id": "rel-0712",
+  "id": "rel-0760",
   "from": "text-anim-word-stagger",
   "to": "text-anim-blur-bounce",
   "level": "technique",
@@ -17813,7 +18965,7 @@
   ]
  },
  {
-  "id": "rel-0713",
+  "id": "rel-0761",
   "from": "text-anim-word-stagger",
   "to": "text-anim-circle-marker",
   "level": "technique",
@@ -17837,7 +18989,7 @@
   ]
  },
  {
-  "id": "rel-0714",
+  "id": "rel-0762",
   "from": "text-anim-word-stagger",
   "to": "text-anim-decode-marker",
   "level": "technique",
@@ -17861,7 +19013,7 @@
   ]
  },
  {
-  "id": "rel-0715",
+  "id": "rel-0763",
   "from": "text-anim-word-stagger",
   "to": "text-anim-drum-roll",
   "level": "technique",
@@ -17885,7 +19037,7 @@
   ]
  },
  {
-  "id": "rel-0716",
+  "id": "rel-0764",
   "from": "text-anim-word-stagger",
   "to": "text-anim-flip-stack",
   "level": "technique",
@@ -17909,7 +19061,7 @@
   ]
  },
  {
-  "id": "rel-0717",
+  "id": "rel-0765",
   "from": "text-anim-word-stagger",
   "to": "text-anim-letter-flip",
   "level": "technique",
@@ -17933,7 +19085,7 @@
   ]
  },
  {
-  "id": "rel-0718",
+  "id": "rel-0766",
   "from": "text-anim-word-stagger",
   "to": "text-anim-liquid-fill",
   "level": "technique",
@@ -17957,7 +19109,7 @@
   ]
  },
  {
-  "id": "rel-0719",
+  "id": "rel-0767",
   "from": "text-anim-word-stagger",
   "to": "text-anim-number-count-up",
   "level": "technique",
@@ -17981,7 +19133,7 @@
   ]
  },
  {
-  "id": "rel-0720",
+  "id": "rel-0768",
   "from": "text-anim-word-stagger",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -18005,7 +19157,7 @@
   ]
  },
  {
-  "id": "rel-0721",
+  "id": "rel-0769",
   "from": "text-anim-word-stagger",
   "to": "text-anim-rgb-glitch",
   "level": "technique",
@@ -18029,7 +19181,7 @@
   ]
  },
  {
-  "id": "rel-0722",
+  "id": "rel-0770",
   "from": "text-anim-word-stagger",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -18053,7 +19205,7 @@
   ]
  },
  {
-  "id": "rel-0723",
+  "id": "rel-0771",
   "from": "text-anim-word-stagger",
   "to": "text-anim-scramble-decode",
   "level": "technique",
@@ -18077,7 +19229,7 @@
   ]
  },
  {
-  "id": "rel-0724",
+  "id": "rel-0772",
   "from": "text-anim-word-stagger",
   "to": "text-anim-sine-wave",
   "level": "technique",
@@ -18101,7 +19253,7 @@
   ]
  },
  {
-  "id": "rel-0725",
+  "id": "rel-0773",
   "from": "text-anim-word-stagger",
   "to": "text-anim-spring-letters",
   "level": "technique",
@@ -18125,7 +19277,7 @@
   ]
  },
  {
-  "id": "rel-0726",
+  "id": "rel-0774",
   "from": "text-anim-word-stagger",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -18149,7 +19301,7 @@
   ]
  },
  {
-  "id": "rel-0727",
+  "id": "rel-0775",
   "from": "text-anim-word-stagger",
   "to": "text-anim-typewriter",
   "level": "technique",
@@ -18173,7 +19325,7 @@
   ]
  },
  {
-  "id": "rel-0728",
+  "id": "rel-0776",
   "from": "text-anim-word-stagger",
   "to": "text-anim-zoom-shake",
   "level": "technique",
@@ -18197,7 +19349,7 @@
   ]
  },
  {
-  "id": "rel-0729",
+  "id": "rel-0777",
   "from": "text-anim-zoom-shake",
   "to": "text-anim-circle-marker",
   "level": "technique",
@@ -18221,7 +19373,7 @@
   ]
  },
  {
-  "id": "rel-0730",
+  "id": "rel-0778",
   "from": "text-anim-zoom-shake",
   "to": "text-anim-drum-roll",
   "level": "technique",
@@ -18245,7 +19397,7 @@
   ]
  },
  {
-  "id": "rel-0731",
+  "id": "rel-0779",
   "from": "text-anim-zoom-shake",
   "to": "text-anim-flip-stack",
   "level": "technique",
@@ -18269,7 +19421,7 @@
   ]
  },
  {
-  "id": "rel-0732",
+  "id": "rel-0780",
   "from": "text-anim-zoom-shake",
   "to": "text-anim-outline-extrude",
   "level": "technique",
@@ -18293,7 +19445,7 @@
   ]
  },
  {
-  "id": "rel-0733",
+  "id": "rel-0781",
   "from": "text-anim-zoom-shake",
   "to": "text-anim-rise-squiggle",
   "level": "technique",
@@ -18317,7 +19469,7 @@
   ]
  },
  {
-  "id": "rel-0734",
+  "id": "rel-0782",
   "from": "text-anim-zoom-shake",
   "to": "text-anim-spring-letters",
   "level": "technique",
@@ -18341,7 +19493,7 @@
   ]
  },
  {
-  "id": "rel-0735",
+  "id": "rel-0783",
   "from": "text-anim-zoom-shake",
   "to": "text-anim-strike-rotate",
   "level": "technique",
@@ -18365,7 +19517,7 @@
   ]
  },
  {
-  "id": "rel-0736",
+  "id": "rel-0784",
   "from": "transition-blur-into-card",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -18389,7 +19541,7 @@
   ]
  },
  {
-  "id": "rel-0737",
+  "id": "rel-0785",
   "from": "transition-blur-into-card",
   "to": "transition-flash-into-chapter",
   "level": "technique",
@@ -18415,7 +19567,7 @@
   ]
  },
  {
-  "id": "rel-0738",
+  "id": "rel-0786",
   "from": "transition-blur-into-card",
   "to": "transition-whip-slide",
   "level": "technique",
@@ -18441,7 +19593,7 @@
   ]
  },
  {
-  "id": "rel-0739",
+  "id": "rel-0787",
   "from": "transition-blur-into-card",
   "to": "typography-condensed-display",
   "level": "technique",
@@ -18467,7 +19619,7 @@
   ]
  },
  {
-  "id": "rel-0740",
+  "id": "rel-0788",
   "from": "transition-blur-into-card",
   "to": "typography-type-roles",
   "level": "technique",
@@ -18493,7 +19645,7 @@
   ]
  },
  {
-  "id": "rel-0741",
+  "id": "rel-0789",
   "from": "transition-dip-to-black",
   "to": "pacing-slow-open-fast-highlights",
   "level": "technique",
@@ -18517,7 +19669,31 @@
   ]
  },
  {
-  "id": "rel-0742",
+  "id": "rel-0790",
+  "from": "transition-dissolve",
+  "to": "transition-zoom-blur",
+  "level": "technique",
+  "type": "conflicts",
+  "dimensions": {
+   "pacing": -0.6,
+   "typography": null,
+   "transition": -0.6,
+   "sound": null,
+   "visual": -0.4,
+   "emotion": -1.0
+  },
+  "score": -1.0,
+  "confidence": 0.8,
+  "basis": "curated",
+  "evidence": [
+   {
+    "source": "library",
+    "note": "conflicts"
+   }
+  ]
+ },
+ {
+  "id": "rel-0791",
   "from": "transition-flash-into-chapter",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -18545,7 +19721,7 @@
   ]
  },
  {
-  "id": "rel-0743",
+  "id": "rel-0792",
   "from": "transition-flash-into-chapter",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -18569,7 +19745,7 @@
   ]
  },
  {
-  "id": "rel-0744",
+  "id": "rel-0793",
   "from": "transition-flash-into-chapter",
   "to": "structure-section-card-pip",
   "level": "technique",
@@ -18593,7 +19769,7 @@
   ]
  },
  {
-  "id": "rel-0745",
+  "id": "rel-0794",
   "from": "transition-flash-into-chapter",
   "to": "transition-whip-slide",
   "level": "technique",
@@ -18619,7 +19795,7 @@
   ]
  },
  {
-  "id": "rel-0746",
+  "id": "rel-0795",
   "from": "transition-flash-into-chapter",
   "to": "typography-condensed-display",
   "level": "technique",
@@ -18645,7 +19821,7 @@
   ]
  },
  {
-  "id": "rel-0747",
+  "id": "rel-0796",
   "from": "transition-flash-into-chapter",
   "to": "typography-type-roles",
   "level": "technique",
@@ -18671,7 +19847,7 @@
   ]
  },
  {
-  "id": "rel-0748",
+  "id": "rel-0797",
   "from": "transition-glitch-static",
   "to": "caption-alert-tag",
   "level": "technique",
@@ -18695,7 +19871,7 @@
   ]
  },
  {
-  "id": "rel-0749",
+  "id": "rel-0798",
   "from": "transition-whip-slide",
   "to": "typography-condensed-display",
   "level": "technique",
@@ -18721,7 +19897,7 @@
   ]
  },
  {
-  "id": "rel-0750",
+  "id": "rel-0799",
   "from": "transition-whip-slide",
   "to": "typography-type-roles",
   "level": "technique",
@@ -18747,7 +19923,7 @@
   ]
  },
  {
-  "id": "rel-0751",
+  "id": "rel-0800",
   "from": "transition-zoom-blur",
   "to": "structure-chapter-cards",
   "level": "technique",
@@ -18771,7 +19947,7 @@
   ]
  },
  {
-  "id": "rel-0752",
+  "id": "rel-0801",
   "from": "transition-zoom-blur",
   "to": "transition-dip-to-black",
   "level": "technique",
@@ -18795,7 +19971,7 @@
   ]
  },
  {
-  "id": "rel-0753",
+  "id": "rel-0802",
   "from": "typography-condensed-display",
   "to": "typography-type-roles",
   "level": "technique",
@@ -18821,7 +19997,7 @@
   ]
  },
  {
-  "id": "rel-0754",
+  "id": "rel-0803",
   "from": "typography-elegant-serif-minimal",
   "to": "colour-warm-neutral-luxury",
   "level": "technique",

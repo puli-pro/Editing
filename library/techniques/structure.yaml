@@ -252,12 +252,13 @@
   summary: Before cutting, draft three structures (before/after, countdown, twist) and keep the one the footage supports that is least expected.
   signals: {any: [story, list_content, story_contrast, story_payoff]}
   cost: 0
-  apply: {auto: "not built: reels-plan writes one structure; it would list three in plan.md and say why one won"}
+  apply: {auto: "reels playbook <slug> ranks three spines from library/playbook/structures.yaml (least cliched of the best fits first); reels-plan step 8 records the choice and the 0-3 scores in plan.md"}
   verify: ["plan.md names three candidate spines and the reason for the choice"]
   pairs_with: [hook-strongest-line-first]
   evidence:
     - {source: "research:resources/lemo-opuscar", kind: research, confidence: 0.35, note: "DIRECTOR.md treatment rule; docs are CC BY-NC, so the idea only (Library.md 1.4)"}
-  status: candidate
+    - {source: "research:resources/kadalcc-shorts-skills", kind: research, confidence: 0.4, note: "compare Before/After, Countdown and Twist-list before choosing (Knowledge_base_for editing.md 11.1, 20.1)"}
+  status: built
 
 - id: structure-silence-before-turn
   category: structure

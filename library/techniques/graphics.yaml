@@ -425,3 +425,17 @@
   evidence:
     - {source: "research:resources/kinetic-editorial-skill", kind: research, confidence: 0.3, note: "scripts/textures.py halftone / grunge / split"}
   status: candidate
+
+- id: graphics-lower-third-identity
+  category: graphics
+  character: {energy: 1, attention: secondary, register: [editorial, informational]}
+  name: Name or place lower third
+  summary: A small name, role or location label slides in low beside the speaker the first time they or the place appear.
+  signals: {any: [story, brand_names, has_handle]}
+  on_demand: true
+  cost: 0
+  apply: {auto: "not built: a lower-third template (handle-mark is a persistent signature, not an introduction)"}
+  verify: ["inside the safe zone, above the caption band", "gone within 3 s", "spelled as confirmed"]
+  evidence:
+    - {source: "research:resources/remotion-elements", kind: research, confidence: 0.3, note: "Location/Name Lower Thirds"}
+  status: candidate

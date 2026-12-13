@@ -225,3 +225,55 @@
   evidence:
     - {source: "research:resources/facecammaxxing", kind: research, confidence: 0.35, note: "podcast-hook: lead-in above an oversized hero word (Library.md 1.2)"}
   status: candidate
+
+# --- From the knowledge base, Part II section 9 (hook archetypes), 2026-12-13 ------------------------------------
+
+- id: hook-proof-first
+  category: hook
+  character: {energy: 2, attention: primary, register: [informational, editorial]}
+  name: Show the result before explaining it
+  summary: The first beat shows the finished result or the proof (after state, number, screen) while the line names it; the how comes after.
+  signals: {any: [story_proof, spoken_metric, story_contrast]}
+  avoid: [question_hook]
+  slot: hook.graphic
+  cost: 1
+  apply: {auto: "planning: story hook_formula result_first with a proof insert (before-after, stat-split, chart-story) in the first 2 s"}
+  verify: ["the proof is on screen inside 2 s", "the line and the picture say the same result", "the rest of the reel explains it"]
+  pairs_with: [graphics-before-after, graphics-stat-split, hook-first-line-formula]
+  evidence:
+    - {source: "research:resources/kadalcc-shorts-skills", kind: research, confidence: 0.4, note: "specific change/result opener; first-frame skill"}
+    - {source: "research:resources/facecammaxxing", kind: research, confidence: 0.3, note: "glass-graph / over-the-shoulder proof openers"}
+  status: built
+
+- id: hook-editorial-headline
+  category: hook
+  character: {energy: 2, attention: primary, register: [editorial]}
+  name: The opening line set as a designed headline
+  summary: The hook phrase rises out of a mask as a headline, and a hand-drawn underline or box lands on its key word.
+  signals: {any: [story, secret_or_reveal, story_contrast]}
+  avoid: [tutorial_steps]
+  slot: hook.graphic
+  cost: 1
+  apply: {auto: "not built: a headline mode in kinetic-text (masked rise with descender padding + marker brush)"}
+  verify: ["mask never clips descenders or Telugu vowel signs", "the marker lands on the spoken key word", "held for its reading time"]
+  pairs_with: [text-anim-circle-marker, graphics-texture-backdrop]
+  evidence:
+    - {source: "research:resources/ghost-editor", kind: research, confidence: 0.4, note: "kinetic.mjs headline mode (yPercent 118, rotation 5 -> 0) + brushes"}
+    - {source: "research:resources/kinetic-editorial-skill", kind: research, confidence: 0.3}
+  status: candidate
+
+- id: hook-split-comparison
+  category: hook
+  character: {energy: 2, attention: primary, register: [informational, playful]}
+  name: Two states side by side from frame one
+  summary: The reel opens on a split frame (wrong vs right, cheap vs expensive, before vs after) while the line sets up the contrast.
+  signals: {any: [story_contrast, warning]}
+  avoid: [story, calm_footage]
+  slot: hook.graphic
+  cost: 1
+  apply: {auto: "not built as a hook: before-after and comparison-strike exist as mid-reel cards"}
+  verify: ["each half readable on its own", "labels say which side is which", "the speaker returns by 1.5 s"]
+  pairs_with: [graphics-comparison-strike, graphics-before-after]
+  evidence:
+    - {source: "research:resources/facecammaxxing", kind: research, confidence: 0.3, note: "kallaway-split"}
+  status: candidate

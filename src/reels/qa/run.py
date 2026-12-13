@@ -48,6 +48,7 @@ def story_findings(project, plan: dict, result, preset: dict, info: dict, render
     found += S.check_variety(inserts)
     found += S.check_change_density(info, int(pacing.get("min_changes_per_10s", S.MIN_CHANGES_PER_WINDOW)))
     found += S.check_hook_payoff(story)
+    found += S.check_opening_line(story)
     found += S.check_pacing_arc(story, (pros or {}).get("median_wps"))
     found += S.check_eye_jump(info)
     found += S.check_speaker_steady(info)

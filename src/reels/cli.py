@@ -137,6 +137,10 @@ def _build_parser() -> argparse.ArgumentParser:
     rs.add_argument("--use", default=None, choices=["reuse", "study", "external", "avoid"])
     rs.add_argument("--status", default=None,
                     choices=["adopted", "partial", "planned", "reference", "lead", "rejected", "enforced", "differs", "not_yet"])
+    pbk = sub.add_parser("playbook", help="Suggest a format, three story spines, hooks and pacing for a video (library/playbook)")
+    pbk.add_argument("target", help="a project slug, or 'validate', or 'show'")
+    pbk.add_argument("what", nargs="?", default="",
+                     help="show: formats, structures, hooks, pacing, cues or checklist")
     rc = sub.add_parser("recipes", help="Creative atoms from references: list, search, show, validate")
     rc.add_argument("action", choices=["list", "search", "show", "validate"])
     rc.add_argument("target", nargs="?", default="", help="search words or a recipe id (show)")
@@ -1027,6 +1031,64 @@ def _profile(args: argparse.Namespace) -> int:
     return 0
 
 
+def _playbook(args: argparse.Namespace) -> int:
+    import json as _json
+
+    from reels.refs import playbook as pb_mod
+    from reels.refs import techniques as tq
+
+    pb = pb_mod.load()
+    if args.target == "validate":
+        errors = pb_mod.validate(pb, tq.load())
+        for e in errors:
+            print(f"error: {e}", file=sys.stderr)
+        print(f"{len(pb['formats'])} formats, {len(pb['structures'])} spines, {len(pb['hooks'])} hooks, "
+              f"{len(pb['modes'])} pacing modes, {len(pb['cues'])} sound cues, {len(pb['checklist'])} QA items, "
+              f"{len(errors)} error(s)")
+        return 1 if errors else 0
+    if args.target == "show":
+        key = {"formats": "formats", "structures": "structures", "spines": "structures", "hooks": "hooks",
+               "pacing": "modes", "cuts": "cuts", "cues": "cues", "checklist": "checklist", "qa": "checklist"}
+        k = key.get(args.what)
+        if not k:
+            print(f"error: show what? one of {', '.join(sorted(key))}", file=sys.stderr)
+            return 1
+        for x in pb[k]:
+            extra = (x.get("reels") or {}) if isinstance(x.get("reels"), dict) else x.get("reels", "")
+            st = extra.get("status") if isinstance(extra, dict) else extra
+            text = x.get("name") or x.get("check") or x.get("event") or x.get("intent") or ""
+            print(f"  {x['id']:<34} {str(st or ''):<10} {text}")
+        print(f"{len(pb[k])} {args.what}. Full entries in library/playbook/.")
+        return 0
+    from reels.project import Project, ProjectError
+    from reels.refs.profile import load as load_profile
+    from reels.refs.profile import write as write_profile
+
+    try:
+        project = Project.open(args.target)
+    except ProjectError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    try:
+        write_profile(project)                     # fresh signals, as `reels techniques select` does
+    except ProjectError as exc:
+        if not load_profile(project):
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+        print(f"note: profile not refreshed ({exc}); using the saved one", file=sys.stderr)
+    prof = load_profile(project)
+    prof = dict(prof or {})
+    prof.setdefault("slug", args.target)
+    s = pb_mod.suggest(pb, prof)
+    md = project.analysis / "playbook.md"
+    md.write_text(pb_mod.markdown(s), encoding="utf-8")
+    (project.analysis / "playbook.json").write_text(_json.dumps(s, indent=2, ensure_ascii=False) + "\n",
+                                                    encoding="utf-8")
+    print(pb_mod.markdown(s))
+    print(f"Written to {md}")
+    return 0
+
+
 def _resources(args: argparse.Namespace) -> int:
     import json as _json
 
@@ -1620,6 +1682,8 @@ def main(argv: list[str] | None = None) -> int:
         return _techniques(args)
     if args.command == "resources":
         return _resources(args)
+    if args.command == "playbook":
+        return _playbook(args)
     if args.command == "recipes":
         return _recipes(args)
     if args.command == "relations":

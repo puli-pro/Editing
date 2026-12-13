@@ -88,3 +88,22 @@
     - {source: "research:resources/kadalcc-shorts-skills", kind: research, confidence: 0.45, note: "cover-crop + headline-size skills (Library.md 6.3)"}
     - {source: "research:resources/shorts-kit", kind: research, confidence: 0.25, note: "WCAG contrast for cover headlines"}
   status: candidate
+
+# --- From the knowledge base, Part II sections 10.2 and 15.2, 2026-12-13 -----------------------------------------
+
+- id: composition-split-screen-compare
+  category: composition
+  character: {energy: 2, attention: primary, register: [informational, playful]}
+  name: Speaker and evidence in a split screen
+  summary: The frame slides into two panels (speaker + evidence, or before + after) with a clear lead panel, then back to full frame.
+  signals: {any: [story_contrast, story_proof, tutorial_steps]}
+  avoid: [no_face]
+  on_demand: true
+  cost: 0
+  apply: {auto: "not built: a split layout in library/compositions.yaml (window-below is the nearest built move)"}
+  verify: ["the lead panel is obvious", "the face is not cropped at the eyes", "captions sit in one panel, not across the seam"]
+  pairs_with: [composition-speaker-below-graphic]
+  evidence:
+    - {source: "research:resources/remotion-elements", kind: research, confidence: 0.3, note: "Slide to Split Screen, Picture-in-Picture Transition"}
+    - {source: "research:resources/openshorts", kind: research, confidence: 0.3, note: "SPLIT reframe mode"}
+  status: candidate

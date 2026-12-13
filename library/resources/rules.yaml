@@ -151,3 +151,84 @@
   rule: Re-read the LICENSE at the commit you adopt. Copy only MIT, Apache-2.0, BSD, ISC, CC0 or Unlicense code, with its notice in THIRD_PARTY_LICENSES.md; GPL tools stay in a separate process; AGPL, PolyForm, CC BY-NC and unlicensed repos are ideas only.
   sources: [robust-video-matting, openmontage, video-talkcraft, claude-video-effects, tenfoldmarc-video-edit-skill]
   reels: {status: enforced, where: "THIRD_PARTY_LICENSES.md; docs/registry-audit.md"}
+
+# --- From Knowledge_base_for editing.md (Part II and III), 2026-12-13 ---------------------------------------------
+# Full reasoning in library/playbook/decision_policy.md.
+
+- id: effect-needs-a-purpose
+  area: workflow
+  rule: "Every effect has a declared purpose (focus, explain, compare, reveal, identify, mood or continuity), a target, a fallback and a way QA can tell it worked. No purpose, no effect; prefer none."
+  sources: [ghost-editor, lemo-opuscar]
+  reels: {status: partial, where: "Compatibility Engine density budget; purpose lives in the technique entry and plan.md, not yet per insert in plan.json"}
+
+- id: three-spines-before-planning
+  area: structure
+  rule: Compare three story spines (Before/After, Countdown and Twist-list whenever they fit) and choose the clearest, least clichéd one before planning the edit; write the choice and why in plan.md.
+  sources: [kadalcc-shorts-skills, ghost-editor]
+  reels: {status: enforced, where: "reels playbook <slug> lists three spines (library/playbook/structures.yaml)"}
+
+- id: one-emphasis-system-per-phrase
+  area: caption
+  rule: One emphasis system per caption phrase (colour OR scale OR pill), and one principal accent colour per beat; any other colour must mean something different.
+  sources: [ghost-editor, short-form-captions]
+  reels: {status: partial, where: "Compatibility Engine slot caption.emphasis allows one emphasis technique; not checked per phrase"}
+
+- id: one-primary-motion-per-beat
+  area: motion
+  rule: One primary motion event per beat; anything else is low amplitude. No fast camera move, animated multi-line caption, card entrance and whip at the same instant unless the beat is a deliberate montage.
+  sources: [ghost-editor, facecammaxxing]
+  reels: {status: enforced, where: "Compatibility Engine primary cap and motion energy consistency (refs/techniques.py select)"}
+
+- id: one-time-convention
+  area: render
+  rule: "Frame n is at n / fps. One conversion helper and one rounding mode for every cut and transition boundary; intervals are half-open [in, out); a field is all seconds or all frames, never mixed."
+  sources: [ghost-editor]
+  reels: {status: partial, where: "word-id anchoring in plan/schema.py; frame snapping not yet (rule frame-snapped-junctions)"}
+
+- id: deterministic-seeds
+  area: render
+  rule: No randomness at render time. Any variation (grain, jitter, room tone) uses a fixed or plan-stored seed, so the same plan renders the same frames.
+  sources: [ghost-editor, hyperframes]
+  reels: {status: enforced, where: "render/graph.py ROOM_SEED; qa/framecheck.py seek determinism"}
+
+- id: flash-safety
+  area: qa
+  rule: "No more than 3 general flashes a second over a quarter of the frame (paired opposing luminance changes of at least 10% where the darker frame is below 0.80)."
+  sources: [ghost-editor]
+  reels: {status: enforced, where: "qa/framecheck.py check_flash_safety"}
+
+- id: font-glyph-coverage
+  area: typography
+  rule: Check that the caption and title fonts cover every glyph in the copy (Telugu vowel signs, conjuncts, numerals, punctuation, emoji); on a miss use an approved script-compatible fallback and re-measure. A missing or clipped glyph fails.
+  sources: [fonttools, ghost-editor]
+  reels: {status: not_yet, where: "render/captions_ass.py; a fontTools cmap check would close it"}
+
+- id: captions-verbatim
+  area: caption
+  rule: Captions show what was said. Mark uncertain words for review instead of guessing; check names, numbers, units and Tenglish against the audio; re-check sync on the final audio after cuts.
+  sources: [faster-whisper]
+  reels: {status: enforced, where: "plan/asr_fix.py, reels learn glossary, qa caption sync and drift"}
+
+- id: matte-confidence-for-behind-text
+  area: cutout
+  rule: Text goes behind the speaker only with a matte that passes the visibility and edge check; otherwise move it to a safe foreground or background region.
+  sources: [robust-video-matting, hyperframes]
+  reels: {status: enforced, where: "qa/checks.py check_behind (70% visible bar) with a fallback reason"}
+
+- id: never-fabricate-evidence
+  area: workflow
+  rule: Never invent footage, numbers, charts, quotes or outcomes. With no proof asset, use a text explanation, a neutral graphic, or drop the claim; no numeric chart without sourced values.
+  sources: [ghost-editor]
+  reels: {status: enforced, where: "plan/needs.py records a gap instead of inventing a picture type (CLAUDE.md 'Discover, do not wait')"}
+
+- id: render-manifest
+  area: render
+  rule: Record each render's renderer version, preset, fonts, LUT (name, source, licence, mix), seeds and every fallback taken, next to the video.
+  sources: [hyperframes]
+  reels: {status: not_yet, where: "render/run.py; analysis/diagnostics.json holds part of it"}
+
+- id: hard-cut-default
+  area: transition
+  rule: A hard cut is the default. A transition must say time, space, direction, mood or a deliberate reveal; save the loudest SFX for the most important reveal.
+  sources: [gl-transitions, ghost-editor]
+  reels: {status: enforced, where: "plan transition ease|cut|flash; library/playbook/pacing.yaml cuts"}

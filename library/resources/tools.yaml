@@ -600,6 +600,28 @@
   notes: No LICENSE - all rights reserved. Read and re-implement ideas; copy nothing.
   sources: ["end_to_end_repos.md 1-5"]
 
+- id: remocn
+  name: Remocn/remocn
+  url: https://github.com/Remocn/remocn
+  licence: MIT
+  use: study
+  status: reference
+  areas: [motion, transition, graphics, typography]
+  what: shadcn-style copy-and-paste animation primitives, transitions, backgrounds and modular scenes (React/Remotion); demo gallery at remocn.dev.
+  notes: React/Remotion code; port the idea to HyperFrames CSS/GSAP rather than adding Remotion. MIT, so a straight port with the notice is allowed. Study the gallery before writing a new primitive.
+  sources: ["Library.md 2.5", "Knowledge_base_for editing.md 2.5, 18"]
+
+- id: fonttools
+  name: fonttools/fonttools
+  url: https://github.com/fonttools/fonttools
+  licence: MIT
+  use: reuse
+  status: planned
+  areas: [typography, caption, qa]
+  what: Read glyph metrics and cmap coverage from font files; browserless text width and a missing-glyph check (Telugu vowel signs, conjuncts, numerals).
+  notes: The ghost-editor font_metrics.py idea. Use it for a glyph-coverage QA check and predictable wrapping before render (rule font-glyph-coverage).
+  sources: ["Knowledge_base_for editing.md 14.2"]
+
 # === Study only: copyleft or non-commercial (clean-room ideas, never paste code into reels) =======================
 
 - id: openmontage
@@ -767,3 +789,14 @@
   areas: [workflow]
   what: Agent video-editing skills found by search on 2026-11-29; none verified (several have no licence).
   sources: ["end_to_end_repos.md 1"]
+
+- id: awesome-claude-video-skills
+  name: zhuyansen/awesome-claude-video-skills
+  url: https://github.com/zhuyansen/awesome-claude-video-skills
+  licence: unverified
+  use: study
+  status: lead
+  areas: [workflow, render, motion]
+  what: Catalogue benchmarking ~660 open video and motion repos on render time, copy legibility, sound and visual style.
+  notes: An index for finding new sources, not code. Check a listed repo's own licence before using anything from it.
+  sources: ["Library.md 2.5", "Knowledge_base_for editing.md 2.5"]

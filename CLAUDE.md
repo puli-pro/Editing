@@ -51,6 +51,10 @@ This repo turns raw 9:16 talking-head takes into finished Reels/Shorts.
 - Tools, repos, licences and production rules live in `library/resources/` (`tools.yaml`, `rules.yaml`). Before
   building a candidate technique, `reels resources show <technique-id>` lists where to build it from and under what
   licence; copy only `use: reuse` code, and keep the notice in THIRD_PARTY_LICENSES.md.
+- How to choose an edit lives in `library/playbook/`: formats, story spines, hook archetypes, pacing modes, sound
+  cues, the release checklist and `decision_policy.md` (priority order, one primary motion per beat, one emphasis
+  system per phrase, fallbacks). `reels playbook <slug>` turns the video's profile into a format, three spines to
+  compare, hooks and a pacing mode.
 
 ## Commands
 Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m unittest discover -s tests`.
@@ -75,6 +79,7 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 | `reels techniques select\|check <slug>` | Recipe of techniques this video earns (analysis/techniques.md) / does the plan's combination hold together + qa/visual_checklist.md | 10 |
 | `reels techniques search\|list\|show\|validate\|index\|promote` / `reels refs extract <ref-id>` | Search the technique library, status advice / add a reference's evidence and relations | 10-11 |
 | `reels resources search\|list\|show\|rules\|validate` | Search tools, repos, licences and production rules; `show <technique-id>` lists a technique's sources | library |
+| `reels playbook <slug>\|validate\|show <formats\|structures\|hooks\|pacing\|cuts\|cues\|checklist>` | Format, three story spines, hooks and pacing for a video (`analysis/playbook.md`); browse or validate `library/playbook/` | library |
 | `reels techniques rate <slug> --good --bad --recipe` | Explicit evaluation (creator or frame review) that the ranking learns from | 11 |
 | `reels techniques blueprint <slug>`, `reels recipes ...`, `reels relations ...`, `reels refs atomize <ref-id>` | Editing blueprint from recipe atoms; creative atoms from references; the relation graph; extract atoms | 12 |
 | `reels asr-fix <slug> [--apply]` | Misheard English loanwords: sure fixes into `word_overrides` (marked `auto`, listed for veto), ambiguous ones asked | 14 |
