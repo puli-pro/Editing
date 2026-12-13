@@ -130,6 +130,19 @@ def _build_parser() -> argparse.ArgumentParser:
     tq.add_argument("--source", choices=["human", "review"], default="human",
                     help="rate: the creator's verdict or the frame review's checklist result")
     tq.add_argument("--note", default="", help="rate: why")
+    rs = sub.add_parser("resources", help="Resources catalogue: tools, repos, licences and production rules (library/resources)")
+    rs.add_argument("action", choices=["list", "search", "show", "rules", "validate"])
+    rs.add_argument("target", nargs="?", default="", help="search words, a resource id (show) or a technique id (show)")
+    rs.add_argument("--area", default=None, help="only resources for this area (colour, caption, qa...)")
+    rs.add_argument("--use", default=None, choices=["reuse", "study", "external", "avoid"])
+    rs.add_argument("--status", default=None,
+                    choices=["adopted", "partial", "planned", "reference", "lead", "rejected", "enforced", "differs", "not_yet"])
+    pbk = sub.add_parser("playbook", help="Suggest a format, three story spines, hooks and pacing for a video (library/playbook)")
+    pbk.add_argument("target", help="a project slug, or 'validate', or 'show'")
+    pbk.add_argument("what", nargs="?", default="",
+                     help="show: formats, structures, hooks, pacing, cues or checklist")
+    pbk.add_argument("--format", dest="fmt", default=None,
+                     help="<slug>: fix this video's format (a formats.yaml id, or 'none' for no steering, or 'auto')")
     rc = sub.add_parser("recipes", help="Creative atoms from references: list, search, show, validate")
     rc.add_argument("action", choices=["list", "search", "show", "validate"])
     rc.add_argument("target", nargs="?", default="", help="search words or a recipe id (show)")
@@ -336,6 +349,15 @@ def _qa(args: argparse.Namespace) -> int:
             print(f"  {marks[f['level']]}  {f['check']:<13} {f['message']}")
     if report.get("qa_patch"):
         print(f"  patch in effect: { {k: v for k, v in report['qa_patch'].items() if k not in ('reasons', 'plan_sha256')} }")
+    rel = report.get("release") or {}
+    if rel.get("status") and rel["status"] != "unknown":
+        sev = {}
+        for x in rel.get("blockers") or []:
+            sev[x["severity"]] = sev.get(x["severity"], 0) + 1
+        print(f"  release: {rel['status'].replace('_', ' ')}"
+              + (f" ({', '.join(f'{n} {k}' for k, n in sev.items())} failing)" if sev else "")
+              + (f"; still for human eyes: {', '.join(h['id'] for h in rel.get('human') or [] if h['severity'] == 'blocker')}"
+                 if any(h["severity"] == "blocker" for h in rel.get("human") or []) else ""))
     print(f"{'PASS' if report['pass'] else 'FAIL'}  report: {Path(report['render']).parent.parent.parent / 'qa' / 'qa_report.json'}"
           f"  sheet: {report.get('sheet')}")
     return 0 if report["pass"] else 1
@@ -1020,6 +1042,128 @@ def _profile(args: argparse.Namespace) -> int:
     return 0
 
 
+def _playbook(args: argparse.Namespace) -> int:
+    import json as _json
+
+    from reels.refs import playbook as pb_mod
+    from reels.refs import techniques as tq
+
+    pb = pb_mod.load()
+    if args.target == "validate":
+        errors = pb_mod.validate(pb, tq.load())
+        for e in errors:
+            print(f"error: {e}", file=sys.stderr)
+        print(f"{len(pb['formats'])} formats, {len(pb['structures'])} spines, {len(pb['hooks'])} hooks, "
+              f"{len(pb['modes'])} pacing modes, {len(pb['cues'])} sound cues, {len(pb['checklist'])} QA items, "
+              f"{len(errors)} error(s)")
+        return 1 if errors else 0
+    if args.target == "show":
+        key = {"formats": "formats", "structures": "structures", "spines": "structures", "hooks": "hooks",
+               "pacing": "modes", "cuts": "cuts", "cues": "cues", "checklist": "checklist", "qa": "checklist"}
+        k = key.get(args.what)
+        if not k:
+            print(f"error: show what? one of {', '.join(sorted(key))}", file=sys.stderr)
+            return 1
+        for x in pb[k]:
+            extra = (x.get("reels") or {}) if isinstance(x.get("reels"), dict) else x.get("reels", "")
+            st = extra.get("status") if isinstance(extra, dict) else extra
+            text = x.get("name") or x.get("check") or x.get("event") or x.get("intent") or ""
+            print(f"  {x['id']:<34} {str(st or ''):<10} {text}")
+        print(f"{len(pb[k])} {args.what}. Full entries in library/playbook/.")
+        return 0
+    from reels.project import Project, ProjectError
+    from reels.refs.profile import load as load_profile
+    from reels.refs.profile import write as write_profile
+
+    try:
+        project = Project.open(args.target)
+    except ProjectError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    try:
+        write_profile(project)                     # fresh signals, as `reels techniques select` does
+    except ProjectError as exc:
+        if not load_profile(project):
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+        print(f"note: profile not refreshed ({exc}); using the saved one", file=sys.stderr)
+    prof = load_profile(project)
+    prof = dict(prof or {})
+    prof.setdefault("slug", args.target)
+    fpath = project.analysis / "format.json"
+    if args.fmt:
+        if args.fmt == "auto":
+            if fpath.exists():
+                fpath.unlink()
+        elif args.fmt != "none" and not pb_mod.format_by_id(pb, args.fmt):
+            print(f"error: no format {args.fmt!r}; see `reels playbook show formats`", file=sys.stderr)
+            return 1
+        else:
+            fpath.write_text(_json.dumps({"format": args.fmt}) + "\n", encoding="utf-8")
+    s = pb_mod.suggest(pb, prof)
+    steering = pb_mod.format_for(prof, project)
+    s["steering"] = steering
+    if steering and steering["id"] != s["format"].get("id"):     # the planner's choice leads the page too
+        chosen = pb_mod.format_by_id(pb, steering["id"]) or {}
+        s["format"] = {k: chosen.get(k) for k in s["format"]}
+    md = project.analysis / "playbook.md"
+    md.write_text(pb_mod.markdown(s), encoding="utf-8")
+    (project.analysis / "playbook.json").write_text(_json.dumps(s, indent=2, ensure_ascii=False) + "\n",
+                                                    encoding="utf-8")
+    print(pb_mod.markdown(s))
+    print(f"Written to {md}")
+    return 0
+
+
+def _resources(args: argparse.Namespace) -> int:
+    import json as _json
+
+    from reels.refs import resources as rs
+    from reels.refs import techniques as tq
+
+    tools, rules = rs.load(), rs.load_rules()
+    if args.action == "validate":
+        errors = rs.validate(tools, rules, tq.load())
+        for e in errors:
+            print(f"error: {e}", file=sys.stderr)
+        print(f"{len(tools)} resources, {len(rules)} rules, {len(errors)} error(s)")
+        return 1 if errors else 0
+    if args.action == "show":
+        r = next((r for r in tools if r["id"] == args.target), None)
+        if r:
+            print(_json.dumps(r, indent=2, ensure_ascii=False))
+            return 0
+        found = rs.for_technique(tools, args.target)
+        if not found:
+            print(f"error: no resource or technique source {args.target!r}", file=sys.stderr)
+            return 1
+        print(f"Sources for technique {args.target}:")
+        for r in found:
+            print(f"  {r['id']:<30} {r['use']:<8} {r['licence']:<14} {r['url']}")
+        return 0
+    if args.action == "rules":
+        q = rs._tokens(args.target)
+        for x in rules:
+            text = " ".join([x["id"], x.get("area", ""), x.get("rule", "")]).lower()
+            if args.area and x.get("area") != args.area:
+                continue
+            if args.status and (x.get("reels") or {}).get("status") != args.status:
+                continue
+            if q and not all(w in text for w in q):
+                continue
+            st = x.get("reels") or {}
+            print(f"{x['id']}  [{x['area']}, reels: {st.get('status')}]\n  {x['rule']}")
+            if st.get("where"):
+                print(f"  where: {st['where']}")
+        return 0
+    hits = rs.search(tools, args.target, area=args.area, use=args.use, status=args.status,
+                     limit=200 if args.action == "list" else 25)
+    for score, r in hits:
+        print(f"  {r['id']:<30} {r['use']:<8} {r['status']:<9} {r['licence']:<14} {r['what'][:70]}")
+    print(f"{len(hits)} resource(s). `reels resources show <id>` for parts, techniques and notes.")
+    return 0
+
+
 def _techniques(args: argparse.Namespace) -> int:
     import json as _json
 
@@ -1048,6 +1192,10 @@ def _techniques(args: argparse.Namespace) -> int:
         print(_json.dumps({k: v for k, v in t.items() if not k.startswith("_")}, indent=2, ensure_ascii=False))
         if t.get("_stats"):
             print(f"outcomes: {t['_stats']}")
+        from reels.refs import resources as rs
+
+        for r in rs.for_technique(rs.load(), t["id"]):
+            print(f"source: {r['id']} ({r['use']}, {r['licence']}) {r['url']}")
         return 0
     if args.action == "promote":
         advice = tq.promotions(items)
@@ -1123,7 +1271,9 @@ def _techniques(args: argparse.Namespace) -> int:
         from reels.refs import blueprint as bpm
         from reels.refs.recipes import load_all
 
-        recipe = tq.select(items, prof, include_candidates=args.include_candidates)
+        from reels.refs.playbook import format_for
+
+        recipe = tq.select(items, prof, include_candidates=args.include_candidates, fmt=format_for(prof, project))
         recipe_p.write_text(_json.dumps(recipe, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         bp = bpm.build(project, items, recipe, load_all())
         (project.analysis / "blueprint.json").write_text(_json.dumps(bp, indent=2, ensure_ascii=False) + "\n",
@@ -1134,7 +1284,9 @@ def _techniques(args: argparse.Namespace) -> int:
         print(f"Wrote {project.analysis / 'blueprint.md'} and blueprint.json")
         return 0
     if args.action == "select":
-        recipe = tq.select(items, prof, include_candidates=args.include_candidates)
+        from reels.refs.playbook import format_for
+
+        recipe = tq.select(items, prof, include_candidates=args.include_candidates, fmt=format_for(prof, project))
         recipe_p.write_text(_json.dumps(recipe, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         dec = tq.write_decisions(recipe)
         d, ck = recipe["direction"], recipe["checks"]
@@ -1144,6 +1296,11 @@ def _techniques(args: argparse.Namespace) -> int:
                  f"Compatibility: target energy {d['energy']} (1 calm - 3 high), registers {', '.join(d['registers'])}; "
                  f"primary attention {ck['primary_attention']}; motion energies {ck['motion_energy'] or '-'}; "
                  f"chosen energies {ck['energy']}.", ""]
+        if recipe.get("format"):
+            f = recipe["format"]
+            lines += [f"Format: **{f['name']}** ({f['why']}). Its picks are marked (format); it stays away from "
+                      f"{', '.join(f['avoid']) or 'nothing'}. Nearest preset `{f.get('preset')}`. Change it with "
+                      f"`reels playbook {args.target} --format <id>` (or `none`).", ""]
         cat = None
         for c in recipe["chosen"]:
             if c["category"] != cat:
@@ -1151,7 +1308,8 @@ def _techniques(args: argparse.Namespace) -> int:
                 lines += ["", f"## {cat}"]
             why = "; ".join(f"{k} ({v})" for k, v in c["because"].items()) or "baseline craft"
             how = ", ".join(f"{k}: {v}" for k, v in c["apply"].items())
-            lines.append(f"- **{c['id']}**{' (core)' if c['core'] else ''}: {c['name']}. Because {why}. Apply {how}.")
+            tag = (" (core)" if c["core"] else "") + (" (format)" if c.get("format_pick") else "")
+            lines.append(f"- **{c['id']}**{tag}: {c['name']}. Because {why}. Apply {how}.")
         lines += ["", "## Rejected by the compatibility engine", ""] + [
             f"- {x['id']} ({x.get('stage', '?')}): {x['why']}" for x in recipe["left_out"] if x.get("stage") != "retrieve"]
         out = project.analysis / "techniques.md"
@@ -1558,6 +1716,10 @@ def main(argv: list[str] | None = None) -> int:
         return _profile(args)
     if args.command == "techniques":
         return _techniques(args)
+    if args.command == "resources":
+        return _resources(args)
+    if args.command == "playbook":
+        return _playbook(args)
     if args.command == "recipes":
         return _recipes(args)
     if args.command == "relations":

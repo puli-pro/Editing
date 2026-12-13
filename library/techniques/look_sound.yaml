@@ -165,6 +165,7 @@
   verify: ["no graphic touches the face or hair at any frame"]
   evidence:
     - {source: "user:2026-11-30", kind: user, confidence: 1.0, note: "follow texts must never be placed on the face"}
+    - {source: "research:resources/ghost-editor", kind: research, confidence: 0.35, note: "safezone.mjs: face boxes through zoom, 70 px hysteresis so cards never twitch"}
   status: proven
 
 - id: composition-cta-in-caption-band
@@ -208,3 +209,181 @@
     - {source: "user:2026-12-01", kind: user, confidence: 0.9}
     - {source: "review:director-pass", kind: review, confidence: 0.7}
   status: proven
+
+# --- Consolidated from research_notes Library.md and end_to_end_repos.md (2026-12-13) ---------------------------
+# Grade looks share `slot: colour.grade` (one look a reel). All are intents, not filters: test each LUT's mix
+# against qa/story.py's 12-degree skin-hue limit. Creator feedback in the research: no film grain on talking heads.
+
+- id: colour-film-print-look
+  category: colour
+  slot: colour.grade
+  character: {energy: 1, attention: ambient, register: [cinematic, editorial]}
+  name: Film print look with soft halation
+  summary: A negative-to-print film LUT at partial mix with a faint red-orange glow around highlights; grain off by default.
+  signals: {any: [story, visual_led, calm_footage]}
+  avoid: [tutorial_steps, list_content, low_resolution]
+  cost: 0
+  apply: {auto: "not built: lut3d + halation (colorlevels, quarter-res gblur, screen) in render/graph.py"}
+  verify: ["skin hue within 12 degrees of the source", "halation only on true highlights", "no grain on the face"]
+  conflicts: [colour-gentle-grade]
+  evidence:
+    - {source: "research:resources/ghost-editor", kind: research, confidence: 0.45, note: "scripts/film_look.py on stock FFmpeg (Library.md 4.1)"}
+    - {source: "research:resources/spectral-film-lut", kind: research, confidence: 0.4, note: "MIT film LUT generator"}
+    - {source: "research:resources/tenfoldmarc-video-edit-skill", kind: research, confidence: 0.3, note: "creator feedback: no film grain"}
+  status: candidate
+
+- id: colour-teal-orange
+  category: colour
+  slot: colour.grade
+  character: {energy: 2, attention: ambient, register: [cinematic]}
+  name: Teal and orange
+  summary: Shadows lean teal and skin stays warm, separating the person from a cool or busy background.
+  signals: {any: [visual_led, dynamic_footage, cool_backdrop]}
+  avoid: [tutorial_steps, warm_backdrop]
+  cost: 0
+  apply: {auto: "not built: a teal-orange LUT (MIT _sl set or lutgen) behind a grade intent in reels look"}
+  verify: ["skin never goes orange or grey", "whites in UI and screens stay neutral"]
+  conflicts: [colour-gentle-grade]
+  evidence:
+    - {source: "research:resources/remotion-luts", kind: research, confidence: 0.3, note: "one of 12 LUT archetypes"}
+    - {source: "research:resources/opensourceluts", kind: research, confidence: 0.3}
+  status: candidate
+
+- id: colour-cool-clean-tech
+  category: colour
+  slot: colour.grade
+  character: {energy: 1, attention: ambient, register: [informational]}
+  name: Cool, clean tech look
+  summary: Slightly cool whites, crisp contrast and calm saturation, so screens and devices look true and the frame looks modern.
+  signals: {any: [tutorial_steps, cool_backdrop]}
+  avoid: [warm_backdrop, story]
+  cost: 0
+  apply: {auto: "not built: a cool-neutral grade intent in reels look"}
+  verify: ["skin stays natural, not blue", "device screens keep their own colours"]
+  conflicts: [colour-gentle-grade]
+  evidence:
+    - {source: "research:resources/aievv2", kind: research, confidence: 0.3, note: "video-styles.json 'minimal dark tech' style"}
+    - {source: "research:resources/remotion-luts", kind: research, confidence: 0.25, note: "Cool archetype"}
+  status: candidate
+
+- id: colour-matte-fade
+  category: colour
+  slot: colour.grade
+  character: {energy: 1, attention: ambient, register: [editorial, cinematic]}
+  name: Matte, lifted blacks
+  summary: Blacks lifted a little and highlights rolled off for a soft editorial feel on calm stories.
+  signals: {any: [story, calm_speech, calm_footage]}
+  avoid: [dark_footage, tutorial_steps]
+  cost: 0
+  apply: {auto: "not built: a matte curve intent in reels look"}
+  verify: ["text contrast still passes 4.5:1 after the lift", "the face keeps depth"]
+  conflicts: [colour-gentle-grade]
+  evidence:
+    - {source: "research:resources/remotion-luts", kind: research, confidence: 0.3, note: "Matte archetype"}
+    - {source: "research:resources/emulsionpresets", kind: research, confidence: 0.25}
+  status: candidate
+
+- id: colour-mono-dramatic
+  category: colour
+  character: {energy: 2, attention: secondary, register: [cinematic, editorial]}
+  name: Black-and-white for one beat
+  summary: A single beat (a flashback, a confession, a "before") drops to high-contrast black and white, then colour returns.
+  signals: {any: [secret_or_reveal, story_contrast]}
+  avoid: [tutorial_steps, spoken_levels]
+  on_demand: true
+  cost: 0.5
+  apply: {auto: "not built: a per-segment hue=s=0 + curve in render/graph.py"}
+  verify: ["only one beat, under 4 s", "colour returns on the turn", "real-world colours (battery red) are not the point of that beat"]
+  evidence:
+    - {source: "research:resources/remotion-luts", kind: research, confidence: 0.25, note: "B&W archetype"}
+  status: candidate
+
+- id: colour-footage-gradient-backdrop
+  category: colour
+  character: {energy: 1, attention: ambient, register: [editorial, informational]}
+  name: Slow two-tone gradient from the footage's colours
+  summary: Behind a cut-out speaker or a card, a slow mesh gradient built from the wall and clothing colours moves instead of a flat fill.
+  signals: {any: [story, tutorial_steps, list_content]}
+  requires: [composition-cutout-clean-stage]
+  cost: 0
+  apply: {auto: "not built: a procedural CSS gradient driven by reels look colours in the stage templates"}
+  verify: ["the movement is barely noticeable", "the speaker still separates cleanly from it"]
+  evidence:
+    - {source: "research:resources/hyperframes", kind: research, confidence: 0.3, note: "themes/CONTRACT.md tokens; backdrop pattern"}
+    - {source: "research:resources/video-talkcraft", kind: research, confidence: 0.2, note: "backdrop.tsx pattern; PolyForm NC, idea only"}
+  status: candidate
+
+- id: sound-take-leveling
+  category: sound
+  character: {energy: 0, attention: invisible, register: []}
+  name: Takes leveled to one loudness
+  summary: Runs of takes recorded louder or quieter than the rest move toward the reel's median voice level (at most 4 dB) so jumps never step in volume.
+  signals: {any: [jump_cuts]}
+  cost: 0
+  apply: {preset: {audio.level_takes: true}}
+  verify: ["no audible volume step at a jump between takes"]
+  pairs_with: [sound-room-tone-seams]
+  evidence:
+    - {source: "review:phase-18", kind: review, confidence: 0.5, note: "Phase 18 audio acceptance"}
+    - {source: "research:resources/ghost-editor", kind: research, confidence: 0.4, note: "voice_smooth.py per-take median leveling"}
+  status: built
+
+- id: sound-room-tone-seams
+  category: sound
+  character: {energy: 0, attention: invisible, register: []}
+  name: Room tone under every seam
+  summary: The footage's own noise floor fills the 30 ms dip at a jump and every tightened pause, so cuts never fall to digital silence.
+  signals: {any: [jump_cuts, many_pauses]}
+  avoid: [music_bed]
+  cost: 0
+  apply: {preset: {audio.room_tone: any}}
+  verify: ["no dead-silent gap at a jump", "the fill matches the room, not hiss on top"]
+  evidence:
+    - {source: "review:phase-18", kind: review, confidence: 0.5}
+    - {source: "research:resources/ghost-editor", kind: research, confidence: 0.4, note: "voice_smooth.py 1.5 s looped room-tone bed"}
+    - {source: "research:resources/video-use", kind: research, confidence: 0.35, note: "30 ms afade at every boundary"}
+  status: built
+
+- id: sound-music-presence-dip
+  category: sound
+  character: {energy: 0, attention: invisible, register: []}
+  name: Music steps aside for the voice's presence band
+  summary: The music bed takes a small dip around 2 kHz so consonants stay clear without turning the music down further.
+  signals: {any: [fast_speech, noisy_room, music_bed, story]}
+  requires: [sound-music-bed-18db]
+  cost: 0
+  apply: {preset: {audio.music_dip_db: any}}
+  verify: ["words stay intelligible on a phone speaker with music on"]
+  evidence:
+    - {source: "review:phase-18", kind: review, confidence: 0.5}
+  status: built
+
+- id: sound-sfx-ducked-per-sound
+  category: sound
+  character: {energy: 0, attention: invisible, register: []}
+  name: Each sound ducks by its own amount under speech
+  summary: A sound effect that overlaps words drops by its own measured amount (1-8 dB), and sounds marked as masking speech are not placed on words.
+  signals: {any: [fast_speech, tutorial_steps, list_content]}
+  cost: 0
+  apply: {auto: "not built as a default: plan/sfx_wyzowl.py reads under_voiceover_db, but no preset uses sfx.kit wyzowl until its level is calibrated against crisp"}
+  verify: ["no word masked by an effect", "effects still audible between words"]
+  pairs_with: [sound-sound-on-every-move]
+  evidence:
+    - {source: "research:resources/wyzowl-sfx-kit", kind: research, confidence: 0.5, note: "under_voiceover_db + avoid_for per sound (end_to_end_repos.md 6.3)"}
+    - {source: "measure:sfx_wyzowl", kind: measured, confidence: 0.4, note: "plan/sfx_wyzowl.py reads the metadata; Phase 18 found the kit ~24 dB quieter than crisp"}
+  status: candidate
+
+- id: sound-tactile-editorial-foley
+  category: sound
+  character: {energy: 1, attention: ambient, register: [editorial]}
+  name: Paper and typewriter sounds for editorial cards
+  summary: Editorial cards and stamps get tactile sounds (paper slide, stamp, typewriter key) instead of digital whooshes.
+  signals: {any: [story, story_proof]}
+  avoid: [tutorial_steps]
+  cost: 0
+  apply: {auto: "not built: sfx families map cards to whoosh/pop only"}
+  verify: ["one tactile sound per card, under the words", "the sound matches the look (paper card, stamp)"]
+  pairs_with: [hook-paper-card-pip, structure-section-card-pip]
+  evidence:
+    - {source: "research:resources/kinetic-editorial-skill", kind: research, confidence: 0.3, note: "offline tactile SFX: typewriter, stamp, paper rustle"}
+  status: candidate

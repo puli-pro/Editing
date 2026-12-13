@@ -1,0 +1,130 @@
+# Story spines: the order of ideas a reel follows. `reels playbook <slug>` ranks them for a video and lists three,
+# so the plan compares spines before committing (knowledge base 9.2 rule 6, 11.1). Beat roles use the Story Graph
+# vocabulary (plan/story.py ROLES: hook, claim, step, proof, turn, cta).
+#
+# fits:    profile signals that make the spine natural for this footage (any = each hit adds weight)
+# avoid:   signals that make it a bad fit
+# cliche:  0 fresh .. 2 overused; among spines that fit equally, the least clichéd is suggested first
+# hooks:   hook archetypes (hooks.yaml) that open it well
+# label:   source_fact (named in the sources) | synthesis (combined from them)
+
+- id: before-after
+  name: Before → After
+  beats:
+    - {role: hook, purpose: "show or name the after state"}
+    - {role: claim, purpose: "the before state, the problem"}
+    - {role: step, purpose: "what changed it"}
+    - {role: proof, purpose: "the after state, side by side"}
+    - {role: cta, purpose: "what the viewer should try"}
+  fits: [story_contrast, story_proof, spoken_levels]
+  avoid: [list_content]
+  cliche: 1
+  hooks: [specific-change, over-the-shoulder-proof, split-comparison]
+  payoff: "the after state shown in the hook is explained and shown again"
+  label: source_fact
+
+- id: countdown
+  name: Countdown
+  beats:
+    - {role: hook, purpose: "the endpoint and the count ('3 settings')"}
+    - {role: step, purpose: "item N .. item 2, each with its proof"}
+    - {role: turn, purpose: "the last item, the best one"}
+    - {role: cta, purpose: "recap or one ask"}
+  fits: [list_content, number_in_hook, story_steps]
+  avoid: [story]
+  cliche: 2
+  hooks: [measured-list, glyph-pullback]
+  payoff: "the count promised in the hook is delivered, the best item last"
+  label: source_fact
+
+- id: twist-list
+  name: Twist-list
+  beats:
+    - {role: hook, purpose: "set up the expected pattern"}
+    - {role: step, purpose: "the expected points, quickly"}
+    - {role: turn, purpose: "the surprising last point that flips the list"}
+    - {role: cta, purpose: "land the new takeaway"}
+  fits: [list_content, secret_or_reveal, story_contrast]
+  cliche: 0
+  hooks: [editorial-headline, measured-list]
+  payoff: "the twist answers what the hook made the viewer assume"
+  label: source_fact
+
+- id: problem-action-result
+  name: Problem → action → result
+  beats:
+    - {role: hook, purpose: "the concrete problem"}
+    - {role: step, purpose: "one action that fixes it"}
+    - {role: proof, purpose: "the result"}
+    - {role: cta, purpose: "one ask"}
+  fits: [tutorial_steps, warning, spoken_levels]
+  cliche: 1
+  hooks: [problem-action, specific-change]
+  payoff: "the problem from the hook is visibly gone"
+  label: synthesis
+
+- id: claim-evidence-explanation
+  name: Claim → evidence → explanation
+  beats:
+    - {role: hook, purpose: "a bold, specific claim"}
+    - {role: proof, purpose: "visual proof of it"}
+    - {role: claim, purpose: "why it is true"}
+    - {role: cta, purpose: "what to do with it"}
+  fits: [story_proof, spoken_metric, number_in_hook]
+  cliche: 1
+  hooks: [glyph-pullback, data-proof, specific-change]
+  payoff: "the claim is backed by something on screen, not only by words"
+  label: synthesis
+
+- id: question-investigation-answer
+  name: Question → investigation → answer
+  beats:
+    - {role: hook, purpose: "the question"}
+    - {role: claim, purpose: "what people assume, or the attempts"}
+    - {role: turn, purpose: "the answer"}
+    - {role: cta, purpose: "the takeaway"}
+  fits: [question_hook, story_payoff, secret_or_reveal]
+  cliche: 0
+  hooks: [podcast-lead-in, silhouette-reveal, floating-evidence]
+  payoff: "the question is answered in so many words"
+  label: synthesis
+
+- id: comparison-ab
+  name: Comparison A/B
+  beats:
+    - {role: hook, purpose: "the two options and what matters"}
+    - {role: claim, purpose: "option A on the criteria"}
+    - {role: claim, purpose: "option B on the same criteria"}
+    - {role: turn, purpose: "the verdict"}
+  fits: [brand_names, story_contrast]
+  cliche: 1
+  hooks: [split-comparison, measured-list]
+  payoff: "a clear verdict, with the reason"
+  label: synthesis
+
+- id: semantic-beat-sheet
+  name: Semantic beat sheet (interviews and long talk)
+  beats:
+    - {role: hook, purpose: "the strongest sentence, moved to the top"}
+    - {role: claim, purpose: "the idea, one meaning per beat, cut at pivot sentences"}
+    - {role: turn, purpose: "the emotional or logical turn"}
+    - {role: cta, purpose: "a closing line from the speaker"}
+  fits: [long_reel, many_pauses, story, single_take]
+  avoid: [tutorial_steps]
+  cliche: 0
+  hooks: [podcast-lead-in, freeze-identification]
+  payoff: "the closing line answers or echoes the opening sentence"
+  label: synthesis
+
+- id: hook-proof-steps-payoff
+  name: Hook → proof → steps → payoff
+  beats:
+    - {role: hook, purpose: "the promise"}
+    - {role: proof, purpose: "early proof it works"}
+    - {role: step, purpose: "the steps"}
+    - {role: cta, purpose: "return to the promise, then one ask"}
+  fits: [tutorial_steps, story_steps, list_content, story_proof]
+  cliche: 1
+  hooks: [problem-action, specific-change, measured-list]
+  payoff: "the last beat shows the promise kept"
+  label: synthesis

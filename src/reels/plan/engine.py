@@ -26,8 +26,10 @@ class Engine:
         from reels.refs.profile import load, write
 
         prof = load(project) or (write(project) and load(project))
+        from reels.refs.playbook import format_for
+
         items = tq.load()
-        return cls(tq.select(items, prof), items)
+        return cls(tq.select(items, prof, fmt=format_for(prof, project)), items)
 
     def _bound(self, kind: str, name: str) -> list[str]:
         return [t["id"] for t in self.items if (t.get("apply") or {}).get(kind) == name]

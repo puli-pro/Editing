@@ -14,6 +14,8 @@ that pick out nothing, a 10 s stretch with no change on screen); `warn` for thin
 
 from __future__ import annotations
 
+import re
+
 from reels.qa.checks import Finding, visual_changes
 
 PICTURE_NEEDS = ("structured_graphic", "real_world_broll", "custom_diagram", "layout_shift")
@@ -214,6 +216,40 @@ def check_hook_payoff(story: dict | None) -> list[Finding]:
             found.append(Finding("hook payoff", "pass", "the hook's promise is paid" if hook.get("payoff_id") else
                                  "the hook opens no loop that needs paying"))
     return found
+
+
+OPENING_WORDS = (10, 15)            # shorts-skills scoring target for the spoken opening line (a target, not a limit)
+OPENING_MAX = 22                    # past this the hook is a paragraph: warn
+WEAK_OPENERS = ("in this video", "in today's video", "today i", "today we", "hi guys", "hey guys", "hello guys",
+                "hi everyone", "hello everyone", "welcome back", "welcome to", "so guys", "ee video lo", "ee video",
+                "namaskaram")
+_DATE = re.compile(r"^\s*(\d{1,2}[/.-]\d{1,2}([/.-]\d{2,4})?|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d)",
+                   re.I)
+
+
+def check_opening_line(story: dict | None) -> list[Finding]:
+    """The hook's spoken line: concrete, about 10-15 words, no weak opener (KB 9.2). Warnings only: the speaker's
+    real line decides, and a short punchy line can be right."""
+    nodes = (story or {}).get("nodes") or []
+    hook = next((n for n in nodes if n.get("role") == "hook"), None)
+    if hook is None:
+        return []
+    text = " ".join(str(hook.get("claim") or "").lower().split())
+    a, b = _word_no(hook.get("from_word")), _word_no(hook.get("to_word"))
+    n = b - a + 1 if a is not None and b is not None and b >= a else len(text.split())
+    stripped = text.strip(" .,!?:;\"'")
+    weak = next((w for w in WEAK_OPENERS if stripped.startswith(w)), None)
+    if weak:
+        return [Finding("opening line", "warn", f"hook {hook['id']} opens with {weak!r}: lead with the subject and the "
+                        "change, result, count or problem instead", {"node": hook["id"], "words": n})]
+    if _DATE.match(stripped) or re.fullmatch(r"[\d.,%]+", stripped or "x"):
+        return [Finding("opening line", "warn", f"hook {hook['id']} opens on a bare date or number: give it a subject "
+                        "and what it means", {"node": hook["id"], "words": n})]
+    if n > OPENING_MAX:
+        return [Finding("opening line", "warn", f"hook {hook['id']} runs {n} words before the first idea lands "
+                        f"(aim for about {OPENING_WORDS[0]}-{OPENING_WORDS[1]}): start nearer the point",
+                        {"node": hook["id"], "words": n})]
+    return [Finding("opening line", "pass", f"hook {hook['id']}: {n} words, no weak opener", {"node": hook["id"], "words": n})]
 
 
 def check_pacing_arc(story: dict | None, median_wps: float | None) -> list[Finding]:

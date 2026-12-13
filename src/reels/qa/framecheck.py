@@ -10,6 +10,11 @@ Two deterministic checks on the rendered reel, no tokens (ffmpeg + numpy):
    frame count must match the duration at the delivery frame rate. A mismatch means variable frame rate,
    duplicated or dropped frames, or an encode that a platform re-encode will play differently.
 
+3. Flash safety (2026-12-13, knowledge base 28.3). No more than three general flashes in any one second (the WCAG
+   2.3.1 threshold): a flash is a pair of opposing changes of at least 10% relative luminance where the darker state
+   is under 0.80, over an area of at least a quarter of the frame. Measured on overlapping quarter-frame blocks, so a
+   flashing corner graphic counts only when it is large. Red flashes are not measured separately.
+
 Frames are compared at 1/8 size in grey, so a 50 s reel is about 1500 small frames.
 """
 
@@ -63,6 +68,73 @@ def flicker_frames(gray, ignore: list[tuple[float, float]] | None = None, fps: f
             continue
         out.append(i)
     return out
+
+
+FLASH_DELTA = 0.10            # relative-luminance change that counts as one transition
+FLASH_DARK = 0.80             # the darker state must be below this (WCAG general flash)
+FLASH_MAX_PER_S = 3           # flashes allowed in any one-second window
+FLASH_GRID = 4                # 4x4 tiles; 2x2 tile blocks = a quarter of the frame
+
+
+def _relative_luminance(gray):
+    """sRGB-encoded grey (0-255) to linear relative luminance (0-1)."""
+    import numpy as np
+
+    c = gray.astype(np.float32) / 255.0
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
+def _transitions(series) -> list[int]:
+    """Frame indices where luminance reverses by at least FLASH_DELTA with the darker side under FLASH_DARK."""
+    out: list[int] = []
+    ext, dirn = float(series[0]), 0
+    for i, x in enumerate(series[1:], start=1):
+        x = float(x)
+        if dirn and (x - ext) * dirn > 0:
+            ext = x                                   # still moving the same way: extend the extreme
+            continue
+        if abs(x - ext) >= FLASH_DELTA and min(x, ext) < FLASH_DARK:
+            dirn = 1 if x > ext else -1
+            out.append(i)
+            ext = x
+        elif not dirn:
+            ext = x if abs(x - ext) < FLASH_DELTA / 2 else ext
+    return out
+
+
+def flash_rate(gray, fps: float = FPS) -> tuple[float, float]:
+    """(most flashes in any one-second window, its start time) over quarter-frame blocks."""
+    import numpy as np
+
+    n = len(gray)
+    if n < 3:
+        return 0.0, 0.0
+    lum = _relative_luminance(gray)
+    h, w = lum.shape[1] // FLASH_GRID * FLASH_GRID, lum.shape[2] // FLASH_GRID * FLASH_GRID
+    tiles = lum[:, :h, :w].reshape(n, FLASH_GRID, h // FLASH_GRID, FLASH_GRID, w // FLASH_GRID).mean(axis=(2, 4))
+    win = max(1, int(round(fps)))
+    # A block (2x2 tiles, a quarter of the frame) flashes only when all four of its tiles do: a small bright graphic
+    # flashing in one corner moves its tile but not the whole quarter.
+    per_tile = [[_transitions(tiles[:, r, c]) for c in range(FLASH_GRID)] for r in range(FLASH_GRID)]
+    starts = sorted({t for row in per_tile for tr in row for t in tr})
+    worst, at = 0.0, 0.0
+    for r in range(FLASH_GRID - 1):
+        for c in range(FLASH_GRID - 1):
+            block = [per_tile[r][c], per_tile[r][c + 1], per_tile[r + 1][c], per_tile[r + 1][c + 1]]
+            for start in starts:
+                flashes = min(sum(1 for t in tr if start <= t < start + win) for tr in block) / 2.0
+                if flashes > worst:
+                    worst, at = flashes, start / fps
+    return worst, at
+
+
+def check_flash_safety(gray, fps: float = FPS) -> Finding:
+    rate, at = flash_rate(gray, fps)
+    if rate > FLASH_MAX_PER_S:
+        return Finding("flash safety", "fail", f"{rate:g} flashes in one second from {at:.2f}s (limit {FLASH_MAX_PER_S}): "
+                       "photosensitive risk; slow the flashes or make them smaller or dimmer",
+                       {"flashes_per_s": rate, "at_s": round(at, 2)})
+    return Finding("flash safety", "pass", f"at most {rate:g} flash(es) in any second (limit {FLASH_MAX_PER_S})")
 
 
 def flash_windows(render_info: dict) -> list[tuple[float, float]]:
@@ -130,6 +202,7 @@ def check_frames(render: Path, render_info: dict | None) -> list[Finding]:
                              "matching ones; check inserts and cuts at those times", {"frames": bad[:20]}))
     else:
         found.append(Finding("flicker", "pass", f"no one-frame flicker in {len(gray)} frames"))
+    found.append(check_flash_safety(gray))
     v = next((s for s in ffprobe_json(render)["streams"] if s.get("codec_type") == "video"), {})
     duration = float(v.get("duration") or ffprobe_json(render)["format"].get("duration") or 0)
     expected = round(duration * FPS)

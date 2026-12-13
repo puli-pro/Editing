@@ -47,7 +47,11 @@ from this footage: theme from `reels look`, techniques from `reels techniques se
    sentence breaks. Natural zoom (Revision 6): hold 1.00; a slow `push` up to 1.12 on the hook or an emotional
    beat; a punch-in of 1.18-1.22 only on a topic shift, a return from a graphic or a jump cut (less on 1080p
    sources; they upscale). Never alternate small zooms cut after cut: `plan validate` warns on it.
-8. **Retrieve techniques.** `uv run reels look <slug>`, then `uv run reels techniques select <slug>` (profile in
+8. **Retrieve techniques.** First `uv run reels playbook <slug>` (`analysis/playbook.md`): the likely format, three
+   story spines to compare, hook archetypes and a pacing mode, from `library/playbook/`. Compare the three spines,
+   score them 0-3 on the rubric in `library/playbook/decision_policy.md` section 7, and write the winner and why in
+   plan.md; the format's preset is the nearest one, not an order. The format also steers technique selection; if it
+   is the wrong shape for this video, fix it with `uv run reels playbook <slug> --format <id>` before selecting. Then `uv run reels look <slug>`, then `uv run reels techniques select <slug>` (profile in
    `analysis/profile.json`, recipe in `analysis/techniques.md`): only what this video's signals earn, judged as a
    combination against this footage. Then `uv run reels techniques blueprint <slug>` (`analysis/blueprint.md`): the
    best recipe atom per technique (parameters to adapt, from which reference), word windows, relations with their

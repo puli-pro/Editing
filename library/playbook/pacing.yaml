@@ -1,0 +1,65 @@
+# Pacing modes, cutting grammar and motion intensity (knowledge base 12, 16.4, 16.5, 27.3).
+# The sources give no shot-length bands per mode; the preset carries the measured rhythm. `preset` is the preset
+# whose rhythm is nearest (presets/README.md); the plan still follows sentences before beats.
+
+modes:
+  - id: fast-punchy
+    name: Fast and punchy
+    behaviour: Short visual beats, purposeful jump cuts, punch-ins, compact text reveals, accent sounds.
+    fits: [fast_speech, energetic_voice, list_content, goal_views]
+    preset: high-energy
+    cuts: [hard-cut, jump-cut, whip]
+  - id: conversational
+    name: Conversational
+    behaviour: Keep sentence flow; remove only distracting gaps; J and L cuts; modest reframing.
+    fits: [many_pauses, long_reel, single_take, story]
+    preset: calm-story
+    cuts: [hard-cut, j-cut, l-cut]
+  - id: suspense-reveal
+    name: Suspense and reveal
+    behaviour: Hold on a clue, a planned silence, then the reveal or a change of scale.
+    fits: [secret_or_reveal, story_payoff, story_contrast]
+    preset: editorial
+    cuts: [hard-cut, dip-black]
+  - id: explanatory
+    name: Explanatory
+    behaviour: Charts, labels and captions get their reading time; move between speaker and evidence.
+    fits: [tutorial_steps, story_steps, spoken_metric, story_proof]
+    preset: editorial
+    cuts: [hard-cut, jump-cut]
+  - id: reflective-premium
+    name: Reflective or premium
+    behaviour: Longer holds, few transitions, restrained movement, room to breathe.
+    fits: [calm_speech, calm_footage, visual_led, warm_backdrop]
+    preset: calm-story
+    cuts: [hard-cut, dissolve, dip-black]
+  - id: beat-montage
+    name: Beat-synced montage
+    behaviour: Chosen cuts, moves and sounds on musical onsets; never truncate speech for the grid.
+    fits: [visual_led, music_bed, dynamic_footage]
+    preset: high-energy
+    cuts: [hard-cut, match-cut, whip, speed-ramp]
+
+cuts:
+  - {id: hard-cut, intent: "default when the idea or shot changes cleanly", technique: null, reels: built}
+  - {id: jump-cut, intent: "remove dead space inside one speaker's thought; punch in or cover it if the jump distracts", technique: motion-punch-in-idea-change, reels: built}
+  - {id: j-cut, intent: "next sound starts before its picture: anticipate the next thought", technique: transition-split-edit, reels: candidate}
+  - {id: l-cut, intent: "the speaker's sound runs over the evidence picture", technique: transition-split-edit, reels: candidate}
+  - {id: match-cut, intent: "cut on a matching movement so two shots feel continuous", technique: transition-match-cut, reels: candidate}
+  - {id: whip, intent: "fast directional energy on a topic turn; never between every sentence", technique: transition-whip-slide, reels: candidate}
+  - {id: zoom-blur, intent: "hide a jump or add energy on a punch-in", technique: transition-zoom-blur, reels: candidate}
+  - {id: dissolve, intent: "time passing, a gentle change", technique: transition-dissolve, reels: candidate}
+  - {id: dip-black, intent: "chapter or emotional punctuation", technique: transition-dip-to-black, reels: candidate}
+  - {id: flash, intent: "one brief impact, not routine punctuation", technique: transition-flash-into-chapter, reels: built}
+  - {id: static-wipe, intent: "deliberate glitch on a hard topic shift or warning", technique: transition-glitch-static, reels: candidate}
+  - {id: speed-ramp, intent: "compress travel or accent a motion peak; never on speech", technique: motion-speed-ramp, reels: candidate}
+
+# Motion intensity (27.3) against the technique library's character.energy (0 neutral, 1 calm, 2 medium, 3 high):
+# 0 none -> energy 0 | 1 subtle -> 1 | 2 moderate -> 2 | 3 strong -> 3 | 4 extreme -> not in the library on purpose
+# (several energy-3 moves in one beat); only with an explicit brief.
+intensity:
+  - {level: 0, name: none, energy: 0, examples: "static frame, hard cut"}
+  - {level: 1, name: subtle, energy: 1, examples: "fade, slow push, slight parallax, restrained marker"}
+  - {level: 2, name: moderate, energy: 2, examples: "clear punch-in, card reveal, short spring, masked headline"}
+  - {level: 3, name: strong, energy: 3, examples: "whip, large scale move, 3D flip, major reveal"}
+  - {level: 4, name: extreme, energy: null, examples: "stacked high-amplitude events; only when the brief asks"}

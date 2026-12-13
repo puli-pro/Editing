@@ -1,0 +1,79 @@
+# Hook archetypes (knowledge base 9.1). A hook is the first line, the first frame, the proof, the text, the sound and
+# a promise the reel pays later. `formula` is the Story Graph hook_formula (plan/story.py HOOK_FORMULAS) to set on the
+# hook node; `techniques` are the library entries that draw it (some are candidates).
+
+- id: specific-change
+  name: Specific change or result
+  treatment: Subject plus what changed; show the changed state at once or in the first beat.
+  fits: [story_proof, story_contrast, spoken_levels]
+  formula: result_first
+  techniques: [hook-proof-first, hook-first-line-formula, hook-text-in-first-second]
+- id: measured-list
+  name: Measured list or quantified proof
+  treatment: '"Subject has N things"; a count, ranked list or proof cards.'
+  fits: [list_content, number_in_hook]
+  formula: callout
+  techniques: [hook-number-promise-header, graphics-tier-list]
+- id: problem-action
+  name: Problem, then one action
+  treatment: A concrete problem, then the one action that fixes it.
+  fits: [tutorial_steps, warning]
+  formula: loss_aversion
+  techniques: [hook-first-line-formula, hook-flash-word-card]
+- id: glyph-pullback
+  name: Oversized number pulls back
+  treatment: A giant number or key glyph at about 2.7x pulls back to the footage and the claim, settling on a damped spring.
+  fits: [number_in_hook, spoken_metric]
+  formula: result_first
+  techniques: [hook-zoom-pullback-number]
+- id: silhouette-reveal
+  name: Silhouette reveal
+  treatment: A cut-out silhouette first, then the speaker or subject revealed.
+  fits: [story, secret_or_reveal]
+  formula: curiosity_gap
+  techniques: [hook-silhouette-intro]
+- id: over-the-shoulder-proof
+  name: Over-the-shoulder proof
+  treatment: Push past the speaker's shoulder into before/after cards.
+  fits: [story_contrast, story_proof]
+  formula: result_first
+  techniques: [composition-over-the-shoulder-cards, graphics-before-after]
+- id: split-comparison
+  name: Split-screen comparison
+  treatment: Two states, arguments or examples in parallel panels.
+  fits: [story_contrast, brand_names]
+  formula: contrarian
+  techniques: [hook-split-comparison, composition-split-screen-compare]
+- id: editorial-headline
+  name: Editorial headline
+  treatment: The opening phrase as a designed headline with a masked rise and a hand-drawn marker.
+  fits: [story, secret_or_reveal]
+  formula: contrarian
+  techniques: [hook-editorial-headline, hook-behind-head-headline]
+- id: podcast-lead-in
+  name: Podcast or quote lead-in
+  treatment: A short lead-in above one oversized hero word or phrase.
+  fits: [story, many_pauses, long_reel]
+  formula: curiosity_gap
+  techniques: [hook-lead-in-hero-word]
+- id: freeze-identification
+  name: Freeze-frame identification
+  treatment: Freeze the subject, sticker outline and name tag, then resume.
+  fits: [story, brand_names]
+  formula: callout
+  techniques: [graphics-freeze-frame-name-tag]
+- id: floating-evidence
+  name: Floating evidence cards
+  treatment: Cards with proof, examples or labels flank the speaker in a deliberate reading order.
+  fits: [tutorial_steps, brand_names, list_content]
+  formula: curiosity_gap
+  techniques: [hook-floating-cards-around-head]
+- id: data-proof
+  name: Glass or data proof
+  treatment: A translucent graph or data panel as the first evidence.
+  fits: [spoken_metric, story_proof]
+  formula: result_first
+  techniques: [graphics-chart-story, graphics-stat-split, text-anim-number-count-up]
+
+# Assembly order for any archetype (knowledge base 9.3): frame-0 image -> claim (line + readable headline) -> one
+# motion accent -> evidence -> promise bridge -> payoff tracked (Story Graph open_loop_id / payoff_id).

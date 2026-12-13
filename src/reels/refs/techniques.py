@@ -313,7 +313,11 @@ def relation_score(t: dict, chosen_ids: list[str], edge_index: dict, by_id: dict
     return round(max(-1.0, min(1.0, score)), 3), notes, None
 
 
-def select(items: list[dict], profile: dict, include_candidates: bool = False, repo: Path | None = None) -> dict:
+FORMAT_PREFER_BONUS = 0.8   # a technique the video's format reaches for (library/playbook/formats.yaml)
+
+
+def select(items: list[dict], profile: dict, include_candidates: bool = False, repo: Path | None = None,
+           fmt: dict | None | str = "auto") -> dict:
     """The Creative Compatibility Engine: the recipe for one video.
 
     1 retrieve   techniques whose signals the video has (relevance gates: all / any / avoid)
@@ -325,7 +329,22 @@ def select(items: list[dict], profile: dict, include_candidates: bool = False, r
     5 declutter  slots, conflicts, requirements and a density budget (about one unit per 6 s)
     6 necessary  core craft always; everything else only when a signal earns it
     7 record     every choice and every rejection with its reason (written by the CLI to learnings/decisions/)
+
+    `fmt` is the content format (playbook.steer): "auto" takes the playbook's best match for the signals, None turns
+    it off. A format's `avoid` list leaves a technique out unless the footage demands it (`signals.all`); its `prefer`
+    list raises a technique, and a preferred technique wins a slot over the core default (an energetic list gets caps
+    captions, a premium story keeps the small ones). This is how the format changes the look without a fixed house
+    style.
     """
+    if fmt == "auto":
+        from reels.refs import playbook as _pb
+
+        try:
+            fmt = _pb.format_for(profile, repo=repo)
+        except (OSError, ValueError):
+            fmt = None
+    prefer = set((fmt or {}).get("prefer") or [])
+    avoid = set((fmt or {}).get("avoid") or [])
     signals = profile.get("signals") or {}
     duration = float(profile.get("duration_s") or 45)
     direction = profile.get("direction") or {}
@@ -356,6 +375,9 @@ def select(items: list[dict], profile: dict, include_candidates: bool = False, r
             continue
         ch = character(t)
         demanded = bool((t.get("signals") or {}).get("all"))
+        if t["id"] in avoid and not demanded and not t.get("core"):
+            left.append({"id": t["id"], "stage": "format", "why": f"the {fmt['name']} format stays away from it"})
+            continue
         if ch["energy"] and abs(ch["energy"] - target_energy) >= 2 and not demanded and not t.get("core"):
             left.append({"id": t["id"], "stage": "filter",
                          "why": f"energy {ch['energy']} against the video's {target_energy}: "
@@ -370,13 +392,26 @@ def select(items: list[dict], profile: dict, include_candidates: bool = False, r
         base = evidence_weight(t) + 0.6 * len(hits) + specific + pair_bonus + (0.5 if t.get("status") == "proven" else 0.0)
         base -= 0.0 if register_fit else 0.8
         energy_fit = -0.3 * abs(ch["energy"] - target_energy) if ch["energy"] else 0.0
-        score = base + energy_fit + outcome_score(t, base)
-        scored.append({"score": round(score, 3), "t": t, "hits": hits, "register_fit": register_fit})
+        preferred = t["id"] in prefer
+        score = base + energy_fit + outcome_score(t, base) + (FORMAT_PREFER_BONUS if preferred else 0.0)
+        scored.append({"score": round(score, 3), "t": t, "hits": hits, "register_fit": register_fit,
+                       "preferred": preferred})
     # Tiers before scores: core craft, then techniques this video DEMANDS (their `all` signals are present), then
     # generic ones. Evidence breadth and learning only order techniques inside a tier, so a technique seen in many
     # references never takes the place of the one this footage specifically calls for. Dependents come last.
-    scored.sort(key=lambda p: (not p["t"].get("core"), not (p["t"].get("signals") or {}).get("all"),
-                               -p["score"], p["t"]["id"]))
+    core_slots = {p["t"].get("slot") for p in scored if p["t"].get("core") and p["t"].get("slot")}
+
+    def tier(p: dict) -> int:
+        t = p["t"]
+        if p["preferred"] and t.get("slot") in core_slots:
+            return 0                     # the format's pick for a slot the core default would otherwise fill
+        if t.get("core"):
+            return 1
+        if (t.get("signals") or {}).get("all") or p["preferred"]:
+            return 2
+        return 3
+
+    scored.sort(key=lambda p: (tier(p), -p["score"], p["t"]["id"]))
     scored.sort(key=lambda p: bool(p["t"].get("requires")))
     chosen, slots, spent, primaries = [], {}, 0.0, 0
     motion_energies: list[int] = []
@@ -427,6 +462,7 @@ def select(items: list[dict], profile: dict, include_candidates: bool = False, r
                        "core": bool(t.get("core")), "cost": cost, "status": t["status"], "character": ch,
                        "because": {s: signals[s] for s in hits}, "goes_with": combo_notes,
                        "register_fit": p["register_fit"], "learning": learning_modifier(t),
+                       "format_pick": p["preferred"],
                        "apply": t.get("apply") or {}, "verify": t.get("verify") or [],
                        "conflicts": t.get("conflicts") or [],
                        "sources": sorted({e["source"] for e in t.get("evidence") or []})})
@@ -440,7 +476,10 @@ def select(items: list[dict], profile: dict, include_candidates: bool = False, r
         "colour": [c["id"] for c in chosen if c["category"] == "colour"],
         "density": f"{round(spent, 2)} of {budget} units",
     }
+    if fmt:
+        checks["format"] = f"{fmt['id']} ({fmt.get('why') or 'given'}); nearest preset {fmt.get('preset')}"
     return {"slug": profile.get("slug"), "duration_s": duration, "budget": budget, "spent": round(spent, 2),
+            "format": fmt,
             "direction": {"energy": target_energy, "registers": sorted(video_registers)}, "checks": checks,
             "signals": signals, "chosen": chosen, "left_out": sorted(left, key=lambda x: x["id"])}
 

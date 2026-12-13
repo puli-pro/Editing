@@ -316,3 +316,126 @@
     - {source: "user:2026-12-12", kind: user, confidence: 0.6, note: "Phase 16.5 primitive set 2, from the creator's references (creative benchmark)"}
   status: built
 
+
+# --- Consolidated from research_notes Library.md (2026-12-13): picture types for stories, rankings and proof ------
+# All candidates: no template yet. When one is built, add it to library/capabilities.yaml so the Visual Plan can
+# place it, and switch `apply` to its insert_template.
+
+- id: graphics-tier-list
+  category: graphics
+  character: {energy: 2, attention: primary, register: [playful, informational]}
+  name: Tier list
+  summary: Named items drop into S/A/B/C rows as the speaker ranks them.
+  signals: {any: [list_content, brand_names]}
+  avoid: [story]
+  on_demand: true
+  cost: 0
+  apply: {auto: "not built: a tier-list template"}
+  verify: ["each item lands on its spoken rank", "row labels readable at phone size", "clear of the face"]
+  evidence:
+    - {source: "research:resources/facecammaxxing", kind: research, confidence: 0.35, note: "tier-list effect (MIT, examples/*.json)"}
+  status: candidate
+
+- id: graphics-article-highlight
+  category: graphics
+  character: {energy: 1, attention: primary, register: [editorial, informational]}
+  name: A headline or article as proof
+  summary: A news headline or article snippet slides in and the claim being quoted gets a marker sweep.
+  signals: {any: [story_proof, secret_or_reveal]}
+  on_demand: true
+  cost: 0
+  apply: {auto: "not built: an article-card template (needs the source text or a screenshot)"}
+  verify: ["the quoted line is the one being spoken", "the source is named on screen"]
+  evidence:
+    - {source: "research:resources/remotion-elements", kind: research, confidence: 0.3, note: "News Article Highlight element (visual spec)"}
+  status: candidate
+
+- id: graphics-chat-bubbles
+  category: graphics
+  character: {energy: 2, attention: primary, register: [playful, editorial]}
+  name: Chat bubbles for a conversation
+  summary: When the speaker retells a conversation, the lines appear as message bubbles left and right, one per spoken line.
+  signals: {any: [story]}
+  avoid: [tutorial_steps]
+  on_demand: true
+  cost: 0
+  apply: {auto: "not built: a chat-thread template"}
+  verify: ["each bubble on its spoken line", "sides match who said it", "no more than four bubbles on screen"]
+  evidence:
+    - {source: "research:resources/remotion-elements", kind: research, confidence: 0.3, note: "On-Screen Messages element"}
+    - {source: "research:resources/facecammaxxing", kind: research, confidence: 0.25, note: "ChatRender intro"}
+  status: candidate
+
+- id: graphics-polaroid-stack
+  category: graphics
+  character: {energy: 1, attention: primary, register: [editorial, cinematic]}
+  name: Photos drop as a polaroid stack
+  summary: Photos from the story drop in as tilted polaroids, one per mention, building a small pile beside the speaker.
+  signals: {any: [story, story_proof]}
+  avoid: [tutorial_steps]
+  on_demand: true
+  cost: 0
+  apply: {auto: "not built: a polaroid template (needs photos from the sources ladder)"}
+  verify: ["each photo on its mention", "the pile stays beside the face, never over it"]
+  evidence:
+    - {source: "research:resources/remotion-elements", kind: research, confidence: 0.3, note: "Polaroid Pictures element"}
+  status: candidate
+
+- id: graphics-locked-on-brackets
+  category: graphics
+  character: {energy: 2, attention: secondary, register: [playful, cinematic]}
+  name: Tracking brackets lock on the subject
+  summary: Corner brackets close in and track the face or an object for a beat with a short label, like a camera locking focus.
+  signals: {any: [secret_or_reveal, warning]}
+  avoid: [no_face, calm_speech]
+  on_demand: true
+  cost: 0
+  apply: {auto: "not built: a bracket overlay driven by faces.json tracking"}
+  verify: ["brackets follow without jitter (hysteresis)", "label outside the face box"]
+  evidence:
+    - {source: "research:resources/facecammaxxing", kind: research, confidence: 0.35, note: "locked-on effect (tracking brackets on face)"}
+  status: candidate
+
+- id: graphics-freeze-frame-name-tag
+  category: graphics
+  character: {energy: 2, attention: primary, register: [playful, editorial]}
+  name: Freeze frame with a name tag
+  summary: The picture freezes on a grey ground, the person outlined like a sticker with a name tag, then plays on.
+  signals: {any: [story, brand_names]}
+  avoid: [no_face, tutorial_steps]
+  on_demand: true
+  cost: 0
+  apply: {auto: "not built: a freeze-frame template over the person matte (speech must not be retimed: freeze the picture only)"}
+  verify: ["audio never pauses", "the outline is clean", "under 1.5 s"]
+  evidence:
+    - {source: "research:resources/facecammaxxing", kind: research, confidence: 0.35, note: "freeze-frame: grey background, sticker outline, name tag"}
+  status: candidate
+
+- id: graphics-texture-backdrop
+  category: graphics
+  character: {energy: 1, attention: ambient, register: [editorial]}
+  name: Halftone or paper texture behind editorial cards
+  summary: Cards and cut-out stages sit on a printed texture (halftone, grunge, paper) instead of a flat colour, for an editorial look.
+  signals: {any: [story, story_proof]}
+  avoid: [tutorial_steps]
+  cost: 0
+  apply: {auto: "not built: texture plates for the card and stage templates"}
+  verify: ["texture never lowers text contrast below 4.5:1", "it reads as print, not noise"]
+  pairs_with: [hook-paper-card-pip, structure-section-card-pip]
+  evidence:
+    - {source: "research:resources/kinetic-editorial-skill", kind: research, confidence: 0.3, note: "scripts/textures.py halftone / grunge / split"}
+  status: candidate
+
+- id: graphics-lower-third-identity
+  category: graphics
+  character: {energy: 1, attention: secondary, register: [editorial, informational]}
+  name: Name or place lower third
+  summary: A small name, role or location label slides in low beside the speaker the first time they or the place appear.
+  signals: {any: [story, brand_names, has_handle]}
+  on_demand: true
+  cost: 0
+  apply: {auto: "not built: a lower-third template (handle-mark is a persistent signature, not an introduction)"}
+  verify: ["inside the safe zone, above the caption band", "gone within 3 s", "spelled as confirmed"]
+  evidence:
+    - {source: "research:resources/remotion-elements", kind: research, confidence: 0.3, note: "Location/Name Lower Thirds"}
+  status: candidate

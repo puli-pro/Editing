@@ -47,6 +47,7 @@
   pairs_with: [motion-slow-push, hook-slow-cinematic-reveal]
   evidence:
     - {source: "user:2026-12-02 reference-001", kind: user, confidence: 0.4, at: "0-20s", note: "gradual push-in with subtle parallax gives depth to architecture"}
+    - {source: "research:resources/xfade-easing", kind: research, confidence: 0.3, note: "generic-easings-script.txt curves for zoompan/overlay"}
   status: candidate
 
 - id: transition-directional-reveal
@@ -61,10 +62,12 @@
   verify: ["the reveal follows the camera's direction", "no jump in brightness or timing"]
   evidence:
     - {source: "user:2026-12-02 reference-001", kind: user, confidence: 0.4, at: "between property shots", note: "directional reveal keeps the walkthrough feeling like one movement"}
+    - {source: "research:resources/gl-transitions", kind: research, confidence: 0.3, note: "directional wipes (DirectionalScaled, WindowSlices) as shaders or via xfade-easing ports"}
   status: candidate
 
 - id: colour-warm-neutral-luxury
   category: colour
+  slot: colour.grade
   character: {energy: 1, attention: ambient, register: [cinematic, editorial]}
   name: Warm neutral luxury palette
   summary: Grade toward warm neutrals (cream, stone, soft gold), gentle contrast, no saturated accents.
@@ -76,6 +79,8 @@
   pairs_with: [typography-elegant-serif-minimal]
   evidence:
     - {source: "user:2026-12-02 reference-001", kind: user, confidence: 0.4, note: "warm neutral palette signals luxury"}
+    - {source: "research:resources/ghost-editor", kind: research, confidence: 0.4, note: "film_look.py LUT path; check 12-degree skin limit"}
+    - {source: "research:resources/spectral-film-lut", kind: research, confidence: 0.35, note: "MIT _sl .cube LUTs instead of hand-tuned eq/curves"}
   status: candidate
 
 - id: sound-atmospheric-riser
@@ -90,6 +95,7 @@
   pairs_with: [hook-slow-cinematic-reveal]
   evidence:
     - {source: "user:2026-12-02 reference-001", kind: user, confidence: 0.4, at: "0-3s", note: "soft atmospheric riser carries the reveal"}
+    - {source: "research:resources/wyzowl-sfx-kit", kind: research, confidence: 0.4, note: "riser-1s-soft / riser-2s-soft with sync.meets arrival: the asset gap is closed, placement is not"}
   status: candidate
 
 - id: pacing-slow-open-fast-highlights

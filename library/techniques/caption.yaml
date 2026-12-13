@@ -179,3 +179,165 @@
   evidence:
     - {source: "review:phase4", kind: review, confidence: 0.7, note: "Montserrat ExtraBold next to Noto Bold mismatched"}
   status: proven
+
+# --- Consolidated from research_notes Library.md and end_to_end_repos.md (2026-12-13) ---------------------------
+
+- id: caption-caps-chunks
+  category: caption
+  character: {energy: 3, attention: secondary, register: [playful]}
+  name: Two-word uppercase chunks
+  summary: Running captions in 1-2 word UPPERCASE chunks for fast, high-energy delivery; also hides uneven ASR casing.
+  signals: {any: [fast_speech, energetic_voice, goal_views]}
+  avoid: [calm_speech, flat_voice]
+  slot: caption.style
+  cost: 0
+  apply: {preset: {captions.case: upper}}
+  verify: ["1-2 words a chunk", "no chunk ends on 'the', 'a', 'and'", "accent word still stands out in caps"]
+  conflicts: [caption-small-sentence-case]
+  evidence:
+    - {source: "research:resources/video-use", kind: research, confidence: 0.4, note: "default burned subtitles: 2-word UPPERCASE chunks (end_to_end_repos.md 1)"}
+    - {source: "measure:presets", kind: measured, confidence: 0.5, note: "clean-punch and high-energy presets set captions.case upper"}
+  status: built
+
+- id: caption-phrase-hygiene
+  category: caption
+  character: {energy: 0, attention: invisible, register: []}
+  name: Caption lines never end on a dangling word
+  summary: A caption card or line never ends on an article, preposition or conjunction ("the", "of", "because"); the word moves to the next card.
+  signals: {any: []}
+  core: true
+  cost: 0
+  apply: {auto: "not built: captions_ass.py splits by words_per_card without a dangling-word guard"}
+  verify: ["no card ends on the/a/an/of/to/and/but/because", "cards keep 2 frames apart"]
+  evidence:
+    - {source: "research:resources/short-form-captions", kind: research, confidence: 0.5, note: "phrase hygiene + 2-frame gaps + bbc-vertical reading check (Library.md 3.3)"}
+  status: candidate
+
+- id: caption-karaoke-pill
+  category: caption
+  character: {energy: 2, attention: secondary, register: [playful, informational]}
+  name: A pill moves behind the spoken word
+  summary: A rounded pill in the accent colour slides from word to word behind the one being said; the words themselves stay white.
+  signals: {any: [fast_speech, tutorial_steps, goal_views]}
+  avoid: [calm_footage, visual_led]
+  slot: caption.highlight
+  cost: 0.5
+  apply: {auto: "not built: captions_ass.py has keyword tint only; a moving pill needs per-word boxes"}
+  verify: ["pill lands on the word onset, not after it", "white text on the pill passes 4.5:1", "pill never covers the face"]
+  conflicts: [caption-key-word-only]
+  evidence:
+    - {source: "research:resources/remotion-elements", kind: research, confidence: 0.3, note: "Moving Pill / Word Highlight caption styles (visual spec only)"}
+    - {source: "research:resources/remotion-captions-themes", kind: research, confidence: 0.3, note: "karaoke pills, glow, weight-shift"}
+  status: candidate
+
+- id: caption-glow-emphasis
+  category: caption
+  character: {energy: 2, attention: secondary, register: [cinematic, playful]}
+  name: Glow on the key word over dark footage
+  summary: On dark frames the key word gets a soft accent-colour glow instead of a colour swap, so it reads without a box.
+  signals: {any: [dark_footage, secret_or_reveal]}
+  avoid: [flat_light]
+  slot: caption.emphasis
+  cost: 0
+  apply: {auto: "not built: an ASS blur/glow emphasis style in captions_ass.py"}
+  verify: ["glow does not bleed into neighbouring words", "still readable on a phone at low brightness"]
+  evidence:
+    - {source: "research:resources/remotion-captions-themes", kind: research, confidence: 0.3, note: "glow emphasis caption theme"}
+  status: candidate
+
+- id: caption-behind-subject-words
+  category: caption
+  character: {energy: 2, attention: primary, register: [editorial, cinematic]}
+  name: Key words pass behind the speaker
+  summary: Selected caption words are set large behind the speaker with the person matte in front, only where at least about 70% of every letter stays visible.
+  signals: {any: [secret_or_reveal, story, close_up]}
+  avoid: [no_face, wide_shot, fast_speech]
+  on_demand: true
+  cost: 1
+  apply: {auto: "not built for running words: behind-word does it for one hook headline only"}
+  verify: ["each letter at least ~70% visible", "only on words that matter, never a whole sentence", "matte edge clean around hair"]
+  pairs_with: [hook-behind-head-headline, composition-cutout-clean-stage]
+  evidence:
+    - {source: "research:resources/tenfoldmarc-video-edit-skill", kind: research, confidence: 0.45, note: "behind-head words only when readable, about 70% of each letter (idea only, no licence)"}
+    - {source: "research:resources/kinetic-editorial-skill", kind: research, confidence: 0.3, note: "word-by-word captions over cut-out hero objects"}
+  status: candidate
+
+- id: typography-reading-hold
+  category: typography
+  character: {energy: 0, attention: invisible, register: []}
+  name: Every card is up long enough to read
+  summary: A card with words stays at least its reading time (about 0.35 s a word plus a base, never under 1.4 s; 1 s for one word).
+  signals: {any: []}
+  core: true
+  cost: 0
+  apply: {auto: "qa/readcheck.py check_reading_hold (READ_PER_WORD_S, READ_MIN_S)"}
+  verify: ["no card leaves before its reading time", "fast flashes are one word, on purpose"]
+  evidence:
+    - {source: "measure:qa/readcheck", kind: measured, confidence: 0.6, note: "our own reading-hold check"}
+    - {source: "research:resources/ghost-editor", kind: research, confidence: 0.4, note: "readingHold(words) = max(1, 0.3*words, 1 + 0.25*max(0, words-3))"}
+    - {source: "research:resources/short-form-captions", kind: research, confidence: 0.4, note: "bbc-vertical: 25 chars a line, 180 wpm, 0.3 s a word"}
+  status: built
+
+# --- From the knowledge base, Part II section 13 (caption families), 2026-12-13 ----------------------------------
+# `caption.motion` decides how cards arrive; the content picks it instead of one default for every video.
+
+- id: caption-pop-in
+  category: caption
+  character: {energy: 2, attention: invisible, register: [playful, informational]}
+  name: Cards pop in word by word
+  summary: Each caption card arrives with a short scale pop and the spoken word fills in, for brisk talking heads.
+  signals: {any: [fast_speech, energetic_voice, list_content, goal_views]}
+  avoid: [calm_speech, visual_led]
+  slot: caption.motion
+  cost: 0
+  apply: {preset: {captions.animation: pop}}
+  verify: ["the pop is short and does not blur the word", "fill follows the voice, not ahead of it"]
+  evidence:
+    - {source: "measure:presets", kind: measured, confidence: 0.5, note: "editorial, clean-punch, high-energy use animation pop"}
+    - {source: "research:resources/remotion-elements", kind: research, confidence: 0.3, note: "Popping Word caption family"}
+  status: built
+
+- id: caption-still-cards
+  category: caption
+  character: {energy: 1, attention: invisible, register: [editorial, cinematic]}
+  name: Calm captions that simply appear
+  summary: Phrase-length cards appear without a pop for calm stories, interviews and premium edits, so reading stays easy.
+  signals: {any: [calm_speech, story, visual_led, many_pauses]}
+  avoid: [fast_speech, energetic_voice]
+  slot: caption.motion
+  cost: 0
+  apply: {preset: {captions.animation: none}}
+  verify: ["cards change on phrase boundaries", "no card shorter than its reading time"]
+  evidence:
+    - {source: "measure:presets", kind: measured, confidence: 0.5, note: "calm-story sets animation none, 3-4 words a card"}
+    - {source: "research:resources/remotion-elements", kind: research, confidence: 0.3, note: "Basic caption family"}
+  status: built
+
+- id: caption-box-backing
+  category: caption
+  character: {energy: 1, attention: invisible, register: [informational, playful]}
+  name: A translucent box behind busy backgrounds
+  summary: On busy or moving backgrounds the caption line gets one translucent box behind it, so it reads without a heavy outline.
+  signals: {any: [dynamic_footage, flat_light]}
+  avoid: [visual_led]
+  cost: 0
+  apply: {preset: {captions.style: box}}
+  verify: ["one box per line, not per word", "box never covers the mouth"]
+  evidence:
+    - {source: "measure:captions_ass", kind: measured, confidence: 0.5, note: "render/captions_ass.py supports style box"}
+    - {source: "research:resources/remotion-elements", kind: research, confidence: 0.3, note: "Rounded caption family"}
+  status: built
+
+- id: caption-weight-shift
+  category: caption
+  character: {energy: 1, attention: secondary, register: [editorial]}
+  name: The key word gets heavier, not louder
+  summary: Emphasis by a heavier weight of the same face instead of a colour or size change; quiet and editorial.
+  signals: {any: [story, calm_speech]}
+  slot: caption.emphasis
+  cost: 0
+  apply: {auto: "not built: a bold-weight emphasis_style in captions_ass.py (needs the Bold font files)"}
+  verify: ["only one word a card is heavier", "Telugu keeps its own weight pairing"]
+  evidence:
+    - {source: "research:resources/remotion-captions-themes", kind: research, confidence: 0.3, note: "weight-shift caption theme"}
+  status: candidate

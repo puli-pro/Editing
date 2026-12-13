@@ -1,5 +1,15 @@
 ---
 ref_id: <ref-id>
+# Where it came from and what we may do with it (KB 18.1). Re-check rights before downloading, embedding,
+# redistributing or training on it. usage: study (look and learn) | licensed | own (the creator's own video).
+source: {url: "", creator: "", title: "", retrieved: "YYYY-MM-DD", duration_s: 0, resolution: "", usage: study}
+# The story skeleton in the reel's own words and times. Facts only: what is on screen and said.
+story:
+  first_frame: ""        # what frame 1 shows (image and any text)
+  hook_line: ""          # the first spoken or written line, verbatim
+  hook_visual: ""        # what the picture does during the hook
+  first_proof: {at: "", what: ""}   # the first moment that shows rather than tells
+  payoff: {at: "", what: ""}        # where the hook's promise is answered
 judged:
   # value: what you saw. confidence: 0-1 (0.5 = a guess you would bet on, 0.9 = obvious on the sheet).
   # evidence: frame labels from refs/<ref-id>/sheet.jpg (e.g. "0.50s", "12.34s CUT"). No evidence, no claim;
@@ -34,3 +44,10 @@ Why the creator picked it (from note.md):
 What to borrow (one line each, each tied to a field above):
 
 What not to borrow:
+
+Shot log (optional, one line per shot: time range, shot size, subject position, camera move, text, colour,
+transition, SFX or music, and the shot's job in the story):
+
+Observed vs interpretation: write what you saw as fact ("camera pushes in at 2.1s") and keep the reason
+separate and labelled ("reading: the push-in adds urgency"). Only observed facts become evidence; readings go in
+`reason`. Measure, do not guess: `reels refs analyze` gives cuts, tempo and palette.

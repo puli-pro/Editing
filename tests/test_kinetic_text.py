@@ -123,11 +123,12 @@ class DeviceAndProfileScriptTests(unittest.TestCase):
 
 
 class IntelligenceIntegrationTests(unittest.TestCase):
-    def test_all_20_text_animations_registered_with_shared_slot(self):
+    def test_all_24_text_animations_registered_with_shared_slot(self):
+        # 20 from Phase 13, 4 candidates consolidated from the research notes (2026-12-13)
         items = [t for t in tq.load(REPO) if t["id"].startswith("text-anim-")]
-        self.assertEqual(len(items), 20)
+        self.assertEqual(len(items), 24)
         self.assertEqual(sum(1 for t in items if t["status"] == "built"), 8)
-        self.assertEqual(sum(1 for t in items if t["status"] == "candidate"), 12)
+        self.assertEqual(sum(1 for t in items if t["status"] == "candidate"), 16)
         self.assertEqual({t.get("slot") for t in items}, {"text.animation"})
 
     def test_select_picks_matching_built_animation_and_respects_latin_only(self):

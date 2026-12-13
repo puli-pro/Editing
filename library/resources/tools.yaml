@@ -1,0 +1,802 @@
+# Tools, repos and asset packs the pipeline uses, plans to use, or learned from. One entry per resource.
+# Consolidated 2026-12-13 from E:\Editing\research_notes\Claude video editing repo plan\Library.md (checked
+# 2026-12-12) and end_to_end_repos.md (checked 2026-11-29 to 2026-12-10). Fields: library/resources/README.md.
+# Search: `uv run reels resources search <words> [--area colour] [--use reuse]`. Re-read a LICENSE at the commit
+# you adopt; the licences here are what the research found.
+
+# === Engines and assets reels already runs on ======================================================================
+
+- id: hyperframes
+  name: heygen-com/hyperframes
+  url: https://github.com/heygen-com/hyperframes
+  licence: Apache-2.0
+  use: reuse
+  status: adopted
+  areas: [render, typography, graphics, motion, transition, cutout]
+  what: HTML/GSAP-to-video renderer and background removal; ~450-block registry (npx hyperframes catalog/add) and an 18-token theme contract.
+  parts:
+    - {path: registry/components/CATALOG.md, what: "29 motion primitives (per-word-rise, scramble-reveal, count-up, vox-annotate, before-after-wipe, camera-shake, caption-clip-wipe...)", into: hyperframes/templates/}
+    - {path: themes/CONTRACT.md, what: "--bg --fg --accent --radius --dur-beat tokens", into: render/beats_html.py}
+  techniques: [motion-camera-shake-impact, colour-footage-gradient-backdrop]
+  notes: Pinned 0.10.34 in hyperframes/package.json. Adapt blocks to 9:16 locally; registry-audit.md guardrails apply (no blind CDN GSAP).
+  sources: ["Library.md 2.1", "end_to_end_repos.md 7.2"]
+
+- id: wyzowl-sfx-kit
+  name: wyzowl/sfx-kit
+  url: https://github.com/wyzowl/sfx-kit
+  licence: CC0-1.0
+  use: reuse
+  status: partial
+  areas: [sound, assets]
+  what: 320 auditioned 24-bit WAVs in 28 categories with placement metadata (sync.at/sync.meets, under_voiceover_db, avoid_for, fits_seconds, sha256).
+  techniques: [sound-sfx-ducked-per-sound, sound-atmospheric-riser]
+  notes: Loader in plan/sfx_wyzowl.py; presets still use crisp. Phase 18 measured the kit about 24 dB quieter than crisp; calibrate before switching a preset.
+  sources: ["Library.md 7.2", "end_to_end_repos.md 6.3"]
+
+- id: earshot
+  name: Leonxlnx/earshot
+  url: https://github.com/Leonxlnx/earshot
+  licence: MIT
+  use: reuse
+  status: adopted
+  areas: [sound, assets]
+  what: Synthesises the 18-role crisp SFX kit (sfx/crisp); keep for bespoke sounds the CC0 kit lacks.
+  sources: ["end_to_end_repos.md 6.4"]
+
+- id: robust-video-matting
+  name: PeterL1n/RobustVideoMatting
+  url: https://github.com/PeterL1n/RobustVideoMatting
+  licence: GPL-3.0
+  use: external
+  status: adopted
+  areas: [cutout]
+  what: Temporal human video matting; runs as the isolated reels/cutout CUDA worker with weights in models/.
+  notes: GPL-3.0 stays process-isolated; never import it into reels code.
+  sources: ["Library.md 7.3", "end_to_end_repos.md 8"]
+
+- id: faster-whisper
+  name: SYSTRAN/faster-whisper
+  url: https://github.com/SYSTRAN/faster-whisper
+  licence: MIT
+  use: reuse
+  status: adopted
+  areas: [asr]
+  what: Word-timestamp ASR (large-v3-turbo) beside IndicWhisper CT2; names go in initial_prompt and are still hand-checked.
+  notes: Windows NVIDIA gotcha from the research - cublas64_12.dll crash; CPU int8 is the fallback.
+  sources: ["end_to_end_repos.md 4, 7.2"]
+
+# === Reuse: permissive code to port (keep the copyright notice; add to THIRD_PARTY_LICENSES.md) ===================
+
+- id: ghost-editor
+  name: kurbaitaev/ghost-editor
+  url: https://github.com/kurbaitaev/ghost-editor
+  licence: MIT
+  use: reuse
+  status: planned
+  areas: [transition, typography, colour, sound, qa, composition, hook]
+  what: Headless 9:16 talking-head toolkit; the highest-value MIT source in the research.
+  parts:
+    - {path: scripts/transitions.py, what: "10 typed transitions on stock FFmpeg, NumPy YUV whip/zoomblur/softwipe, floor(t*fps+1e-4)/fps junctions", into: render/graph.py}
+    - {path: scripts/lib/kinetic.mjs, what: "seek-safe KT runtime; headline/scramble/drum/flipstack/spring/hook modes; Telugu-safe mask padding", into: hyperframes/templates/kinetic-text/}
+    - {path: scripts/film_look.py, what: "lut3d + halation + grain plate in stock FFmpeg", into: render/graph.py}
+    - {path: scripts/voice_smooth.py, what: "take leveling, half-sine handles, room-tone bed", into: plan/sound.py}
+    - {path: scripts/framecheck.py, what: "seek determinism + 1-frame flicker/blank-flash detection (reels has its own qa/framecheck.py)", into: qa/framecheck.py}
+    - {path: scripts/lib/safezone.mjs, what: "face boxes through zoom, 70 px hysteresis, card collisions", into: plan/placement.py}
+    - {path: scripts/taste.py, what: "queryable taste ledger (--metric, --ban-*, log-reel)", into: learnings/}
+    - {path: scripts/font_metrics.py, what: "fontTools glyph widths for browserless wrapping", into: render/captions_ass.py}
+  techniques: [hook-zoom-pullback-number, transition-zoom-blur, transition-dip-to-black, transition-glitch-static, transition-whip-slide, text-anim-drum-roll, text-anim-flip-stack, text-anim-spring-letters, text-anim-circle-marker, colour-film-print-look, colour-warm-neutral-luxury, sound-take-leveling, sound-room-tone-seams, typography-reading-hold, composition-nothing-on-the-face]
+  notes: hf.sh is POSIX-only; keep reels' Python wrappers on Windows.
+  sources: ["Library.md 1.3, 2.4, 3.1, 4.1, 5.1, 6.4, 7.2, 7.4", "end_to_end_repos.md 7.2, 7.3"]
+
+- id: xfade-easing
+  name: scriptituk/xfade-easing
+  url: https://github.com/scriptituk/xfade-easing
+  licence: MIT
+  use: reuse
+  status: planned
+  areas: [transition, motion]
+  what: Pre-generated FFmpeg expressions for Penner easings and ~70 transitions on stock FFmpeg (xfade, zoompan, overlay).
+  techniques: [transition-whip-slide, motion-parallax-push]
+  notes: Use the expr/*.txt files; compiling its custom FFmpeg build would bring GPL.
+  sources: ["Library.md 5.3"]
+
+- id: gl-transitions
+  name: gl-transitions/gl-transitions
+  url: https://github.com/gl-transitions/gl-transitions
+  licence: MIT
+  use: reuse
+  status: reference
+  areas: [transition]
+  what: ~480 GLSL transitions with metadata, gallery and editor; run in HyperFrames WebGL or via xfade-easing ports.
+  techniques: [transition-zoom-blur, transition-directional-reveal]
+  notes: Licence is per shader (mostly MIT, two BSD); root says NOASSERTION. Avoid ffmpeg-gl-transition builds on Windows.
+  sources: ["Library.md 5.2"]
+
+- id: animejs
+  name: juliangarnier/anime (Anime.js v4)
+  url: https://github.com/juliangarnier/anime
+  licence: MIT
+  use: reuse
+  status: planned
+  areas: [typography]
+  what: splitText (lines/words/chars) and staggers/springs without GSAP's paid SplitText.
+  techniques: [text-anim-spring-letters, text-anim-sine-wave, text-anim-3d-extrude, text-anim-outline-extrude, text-anim-blur-bounce, text-anim-liquid-fill, text-anim-rgb-glitch]
+  notes: Telugu - split by whole words or Intl.Segmenter graphemes only.
+  sources: ["Library.md 3.2"]
+
+- id: splitting-js
+  name: shshaw/Splitting
+  url: https://github.com/shshaw/Splitting
+  licence: MIT
+  use: reuse
+  status: reference
+  areas: [typography]
+  what: Tiny splitter that sets --char-index/--word-index so CSS alone drives per-letter effects.
+  sources: ["Library.md 3.2"]
+
+- id: short-form-captions
+  name: viewgum/short-form-captions
+  url: https://github.com/viewgum/short-form-captions
+  licence: MIT
+  licence_note: guidelines JSON is CC BY 4.0
+  use: reuse
+  status: planned
+  areas: [caption, qa]
+  what: Whisper JSON to 9:16 ASS/SRT with phrase hygiene, proportional single-word shrink, 2-frame gaps and bbc-vertical reading checks.
+  techniques: [caption-phrase-hygiene, typography-reading-hold]
+  sources: ["Library.md 3.3"]
+
+- id: short-form-safe-zones
+  name: clipx-io/short-form-safe-zones
+  url: https://github.com/clipx-io/short-form-safe-zones
+  licence: MIT
+  licence_note: data/safe-zones.json and overlays are CC BY 4.0 (attribute)
+  use: reuse
+  status: planned
+  areas: [composition, qa]
+  what: Cited per-platform safe-zone pixels on 1080x1920 and an all-platform intersection (x 120-888, y 288-1248, minus TikTok's right column).
+  sources: ["Library.md 6.1"]
+
+- id: kadalcc-shorts-skills
+  name: kadalcc/shorts-skills
+  url: https://github.com/kadalcc/shorts-skills
+  licence: MIT
+  licence_note: SKILL.md docs are CC BY 4.0
+  use: reuse
+  status: planned
+  areas: [hook, composition, qa]
+  what: Nine Shorts/Reels skills - first-line opener templates, first-frame, headline-size, cover-crop, safe-zones, pre-publish-check.
+  techniques: [hook-first-line-formula, composition-cover-grid-safe]
+  sources: ["Library.md 1.1, 6.3"]
+
+- id: lemo-opuscar
+  name: lemomo-ai/lemo-opuscar
+  url: https://github.com/lemomo-ai/lemo-opuscar
+  licence: MIT
+  licence_note: core/, tools/, styleboard/, plugin/ are MIT; DIRECTOR.md and TECHNIQUE.md are CC BY-NC 4.0 (ideas only)
+  use: reuse
+  status: planned
+  areas: [qa, render, structure]
+  what: MIT readcheck.mjs (DOM bounding-box text clipping + reading time), video.mjs (Windows EBUSY-safe cleanup, PID lockfile), asr_check.py (post-mix Whisper round trip).
+  parts:
+    - {path: core/render/readcheck.mjs, what: "text clipped inside its own CSS box; minimum hold", into: qa/readcheck.py}
+    - {path: core/tts/asr_check.py, what: "re-transcribe the final mix to catch slipped cuts", into: qa/}
+  techniques: [structure-three-spine-choice, structure-silence-before-turn, transition-split-edit]
+  sources: ["Library.md 1.4, 6.4, 7.4", "end_to_end_repos.md 7.2"]
+
+- id: ai-video-studio
+  name: mattp68/ai-video-studio
+  url: https://github.com/mattp68/ai-video-studio
+  licence: MIT
+  use: reuse
+  status: reference
+  areas: [workflow, render]
+  what: Closest architectural match to reels; pure-stdlib technique_recall.py (per-beat TF-IDF recall with recency down-ranking) and disk.py (render free-space guard).
+  notes: Mac-first (mlx_whisper); take the stdlib helpers, not the stack.
+  sources: ["end_to_end_repos.md 6.2"]
+
+- id: herk-edit-kit
+  name: nateherkai/herk-edit-kit
+  url: https://github.com/nateherkai/herk-edit-kit
+  licence: MIT
+  licence_note: AI Automation Society brand assets excluded
+  use: reuse
+  status: reference
+  areas: [workflow, qa, caption]
+  what: 15 HyperFrames skills with real agent-edited reels; validators for caption timing, source mapping, scene coverage and footage reuse; "every note becomes a rule".
+  sources: ["end_to_end_repos.md 1, 2, 3, 5"]
+
+- id: facecammaxxing
+  name: aaksa/facecammaxxing
+  url: https://github.com/aaksa/facecammaxxing
+  licence: MIT
+  licence_note: its matting dependency RobustVideoMatting is GPL-3.0
+  use: reuse
+  status: reference
+  areas: [hook, graphics, composition, motion]
+  what: 22 talking-head effects as JSON plans (silhouette-intro, over-the-shoulder, freeze-frame, tier-list, podcast-hook, locked-on, lean-in, orbit); director and motion-rule docs.
+  techniques: [hook-silhouette-intro, hook-lead-in-hero-word, hook-floating-cards-around-head, graphics-tier-list, graphics-chat-bubbles, graphics-locked-on-brackets, graphics-freeze-frame-name-tag, composition-over-the-shoulder-cards]
+  notes: Port the scene grammar to HyperFrames templates; do not switch reels to Remotion.
+  sources: ["Library.md 1.2"]
+
+- id: iart-motion-skills
+  name: iart-ai/motion-skills
+  url: https://github.com/iart-ai/motion-skills
+  licence: MIT
+  use: reuse
+  status: reference
+  areas: [typography, graphics]
+  what: 56 skills in 19 packs (kinetic type, data-viz, explainers, Reels) - MIT ideas for new primitives.
+  sources: ["Library.md 2.5"]
+
+- id: spectral-film-lut
+  name: JanLohse/spectral_film_lut
+  url: https://github.com/JanLohse/spectral_film_lut
+  licence: MIT
+  use: reuse
+  status: planned
+  areas: [colour]
+  what: Generates film negative/print .cube LUTs and spectral grain from datasheets (pip install spectral-film-lut).
+  techniques: [colour-film-print-look, colour-warm-neutral-luxury]
+  notes: Bundle 4-6 curated LUTs in presets/luts/ with THIRD_PARTY_LICENSES entries.
+  sources: ["Library.md 4.2"]
+
+- id: opensourceluts
+  name: Norton0924/OpenSourceLuts
+  url: https://huggingface.co/Norton0924/OpenSourceLuts
+  licence: MIT
+  licence_note: only the _sl files are MIT; RawTherapee/spektrafilm sets are CC BY-SA 4.0 - keep those out
+  use: reuse
+  status: reference
+  areas: [colour, assets]
+  what: 154 pre-baked .cube LUTs for FFmpeg lut3d.
+  techniques: [colour-teal-orange]
+  sources: ["Library.md 4.2"]
+
+- id: emulsionpresets
+  name: peva3/EmulsionPresets
+  url: https://github.com/peva3/EmulsionPresets
+  licence: MIT
+  use: reuse
+  status: reference
+  areas: [colour, assets]
+  what: 451 film emulation presets (Kodak, Fuji, Ilford, CineStill).
+  techniques: [colour-matte-fade]
+  sources: ["Library.md 4.3"]
+
+- id: color-space
+  name: colorjs/color-space
+  url: https://github.com/colorjs/color-space
+  licence: CC0-1.0
+  use: reuse
+  status: reference
+  areas: [colour]
+  what: Conversion maths for OKLCH, CAM16, ACES - for brand-matched LUTs without skin shifts.
+  sources: ["Library.md 4.3"]
+
+- id: pyscenedetect
+  name: Breakthrough/PySceneDetect
+  url: https://github.com/Breakthrough/PySceneDetect
+  licence: BSD-3-Clause
+  use: reuse
+  status: planned
+  areas: [ingest, pacing]
+  what: AdaptiveDetector shot boundaries (handles pans and fast motion) for reference measurement.
+  notes: Would supplement FFmpeg scdet in refs/measure.py.
+  sources: ["Library.md 7.1"]
+
+- id: librosa
+  name: librosa/librosa
+  url: https://github.com/librosa/librosa
+  licence: ISC
+  use: reuse
+  status: planned
+  areas: [sound, ingest]
+  what: Tempo, beat tracking, onsets and RMS envelopes for reference analysis.
+  notes: Prefer over madmom (CC BY-NC-SA weights).
+  sources: ["Library.md 7.2"]
+
+- id: yt-dlp
+  name: yt-dlp/yt-dlp
+  url: https://github.com/yt-dlp/yt-dlp
+  licence: Unlicense
+  use: reuse
+  status: planned
+  areas: [ingest]
+  what: Reference downloader for `reels refs fetch <url>` with a 720p cap, a 600 s limit and a 16 kHz mono WAV extract.
+  sources: ["Library.md 7.4", "end_to_end_repos.md 7.2"]
+
+- id: whisperx
+  name: m-bain/whisperX
+  url: https://github.com/m-bain/whisperX
+  licence: BSD-2-Clause
+  use: external
+  status: reference
+  areas: [asr]
+  what: Forced phoneme alignment and speaker diarization, for when multi-speaker interviews become common.
+  sources: ["Library.md 7.4", "end_to_end_repos.md 7.2"]
+
+- id: auto-editor
+  name: WyattBlue/auto-editor
+  url: https://github.com/WyattBlue/auto-editor
+  licence: Unlicense
+  use: external
+  status: reference
+  areas: [pacing]
+  what: Fast audio/motion-threshold silence cutting with margins and NLE timeline export; idea source for silent B-roll trims.
+  techniques: [pacing-cut-every-breath]
+  sources: ["Library.md 7.1"]
+
+- id: demucs
+  name: facebookresearch/demucs
+  url: https://github.com/facebookresearch/demucs
+  licence: MIT
+  licence_note: check model-weight terms before distributing
+  use: external
+  status: planned
+  areas: [sound, asr]
+  what: Speech vs music stem separation - lets prosody and ASR measure clean voice on phone clips with a baked-in music bed.
+  sources: ["Library.md 7.2"]
+
+- id: ffsubsync
+  name: smacke/ffsubsync
+  url: https://github.com/smacke/ffsubsync
+  licence: MIT
+  use: external
+  status: reference
+  areas: [caption, qa]
+  what: FFT + VAD subtitle-to-audio sync; a second opinion for qa/drift.py.
+  sources: ["Library.md 3.6"]
+
+- id: backgroundremover
+  name: nadermx/backgroundremover
+  url: https://github.com/nadermx/backgroundremover
+  licence: MIT
+  use: external
+  status: reference
+  areas: [cutout]
+  what: MIT image/video background removal - candidate fallback for object and still cutouts where the GPL worker is not wanted.
+  sources: ["Library.md 7.3"]
+
+- id: video-use
+  name: browser-use/video-use
+  url: https://github.com/browser-use/video-use
+  licence: MIT
+  use: reuse
+  status: reference
+  areas: [workflow, render, caption, qa]
+  what: Raw footage in, final.mp4 out; packed transcript as the LLM's view, 12 hard production rules, approve-then-cut, self-eval at every cut (max 3 fix loops).
+  techniques: [structure-last-clean-take, caption-caps-chunks, sound-room-tone-seams]
+  notes: Transcription needs ElevenLabs; the rules are the valuable part (library/resources/rules.yaml).
+  sources: ["end_to_end_repos.md 1, 3"]
+
+- id: openscreen
+  name: getopenscreen/openscreen
+  url: https://github.com/getopenscreen/openscreen
+  licence: MIT
+  use: reuse
+  status: reference
+  areas: [motion, composition]
+  what: Screen Studio-style auto-zoom onto cursor/UI targets, rounded window padding and backdrop gradients.
+  techniques: [motion-screen-auto-zoom]
+  sources: ["Library.md 6.2"]
+
+- id: claude-shorts
+  name: AgriciDaniel/claude-shorts
+  url: https://github.com/AgriciDaniel/claude-shorts
+  licence: MIT
+  use: study
+  status: reference
+  areas: [structure, workflow]
+  what: Long-to-short clipper - 5-dimension segment scoring, word/sentence/silence boundary snapping, approval table.
+  techniques: [structure-clip-scoring-long-source]
+  notes: WSL-only on Windows, Remotion renderer, under-maintained; ideas only.
+  sources: ["end_to_end_repos.md 1, 3, 7.2"]
+
+- id: openshorts
+  name: mutonby/openshorts
+  url: https://github.com/mutonby/openshorts
+  licence: MIT
+  licence_note: cloud/ is under a separate commercial licence
+  use: study
+  status: reference
+  areas: [composition, structure, ingest]
+  what: Long video to 3-15 clips; per-scene reframe modes TRACK, GENERAL (blurred bg), SPLIT (two speakers, captions on the seam), SCREENCAST.
+  techniques: [structure-clip-scoring-long-source]
+  notes: Heavy Docker stack and a Gemini key; borrow the reframe-mode idea only.
+  sources: ["Library.md 1.5", "end_to_end_repos.md 1, 3"]
+
+- id: leebkit
+  name: leeblaab/leebkit
+  url: https://github.com/leeblaab/leebkit
+  licence: unverified
+  use: study
+  status: reference
+  areas: [motion]
+  what: Offline Pillow builder turning 1-10 stills into moving 9:16 promos with motion presets.
+  techniques: [motion-still-ken-burns]
+  sources: ["Library.md 2.4"]
+
+- id: shorts-kit
+  name: yuvraj99776600/shorts-kit
+  url: https://github.com/yuvraj99776600/shorts-kit
+  licence: unverified
+  use: study
+  status: reference
+  areas: [qa, composition]
+  what: WCAG contrast for cover headlines plus safe-zone clipping checks.
+  techniques: [composition-cover-grid-safe]
+  sources: ["Library.md 6.3"]
+
+- id: kinetic-editorial-skill
+  name: ouerf-man/kinetic-editorial-skill
+  url: https://github.com/ouerf-man/kinetic-editorial-skill
+  licence: unverified
+  use: study
+  status: reference
+  areas: [caption, graphics, sound, cutout]
+  what: Word-by-word captions over cut-out hero objects, cream/black worlds per beat, halftone/grunge textures, tactile SFX, flood-fill cutouts.
+  techniques: [caption-behind-subject-words, graphics-texture-backdrop, sound-tactile-editorial-foley]
+  sources: ["Library.md 3.4, 7.3"]
+
+- id: remotion-captions-themes
+  name: vshukla7/remotion-captions-themes (and Fats403/remotion-captions-kit)
+  url: https://github.com/vshukla7/remotion-captions-themes
+  licence: unverified
+  use: study
+  status: reference
+  areas: [caption]
+  what: Karaoke pills, glow emphasis, weight-shift captions and sentence-boundary pagination as CSS ideas.
+  techniques: [caption-karaoke-pill, caption-glow-emphasis]
+  sources: ["Library.md 3.4"]
+
+- id: aievv2
+  name: notivn/AIEVv2
+  url: https://github.com/notivn/AIEVv2
+  licence: MIT
+  licence_note: gateways/ is AGPL-3.0; bundled SFX and logos are not reusable
+  use: study
+  status: reference
+  areas: [workflow, colour, render]
+  what: HyperFrames scenes + Remotion assembler studio; 50 edit styles in video-styles.json; doctor.mjs environment probe.
+  techniques: [colour-cool-clean-tech]
+  sources: ["Library.md 2.2", "end_to_end_repos.md 7.2"]
+
+- id: openmotion
+  name: nexu-io/openmotion
+  url: https://github.com/nexu-io/openmotion
+  licence: Apache-2.0
+  use: study
+  status: reference
+  areas: [workflow, graphics]
+  what: Motion.md shot/transition spec beside DESIGN.md brand rules; 300+ reference templates.
+  sources: ["Library.md 2.3", "end_to_end_repos.md 7.2"]
+
+- id: video-shotcraft
+  name: Vincentwei1021/video-shotcraft
+  url: https://github.com/Vincentwei1021/video-shotcraft
+  licence: Apache-2.0
+  licence_note: its Remotion engine dependency carries the Remotion licence
+  use: study
+  status: reference
+  areas: [graphics, motion, transition]
+  what: 124 shot recipe cards and 150 motion previews - adapt cards into library/recipes/.
+  sources: ["Library.md 2.7"]
+
+- id: rea-video
+  name: JuneYaooo/rea-video
+  url: https://github.com/JuneYaooo/rea-video
+  licence: Apache-2.0
+  licence_note: downloads CC BY-SA BandIt and UVR weights
+  use: external
+  status: reference
+  areas: [ingest, workflow]
+  what: Shot-by-shot reverse-engineering of a reference video into VIDEO.md and a report; analysis only.
+  sources: ["Library.md 1.5", "end_to_end_repos.md 1, 6.4"]
+
+- id: remotion-elements
+  name: remotion.dev elements and transitions
+  url: https://www.remotion.dev/elements
+  licence: Remotion
+  use: study
+  status: reference
+  areas: [caption, graphics, transition, typography]
+  what: Visual specs - captions (Moving Pill, Popping Word, Word Highlight), text effects (Circle Marker, Crossed Off, Cylinder Text), News Article Highlight, On-Screen Messages, Polaroids, Social Safe Zones, 20 named transitions.
+  techniques: [caption-karaoke-pill, text-anim-circle-marker, graphics-article-highlight, graphics-chat-bubbles, graphics-polaroid-stack]
+  notes: Look, do not copy code; rebuild in HyperFrames.
+  sources: ["Library.md 1.5, 3.6, 5.4, 6.6"]
+
+- id: remotion-luts
+  name: remotion.dev LUTs
+  url: https://www.remotion.dev/luts
+  licence: Remotion
+  use: study
+  status: reference
+  areas: [colour]
+  what: 12 LUT archetypes as a checklist (Warm, Cool, Teal and Orange, Film, Matte, High Contrast, B&W, Sepia, Bleach Bypass, Day for Night, Vintage, Moody).
+  techniques: [colour-teal-orange, colour-cool-clean-tech, colour-matte-fade, colour-mono-dramatic]
+  sources: ["Library.md 4.3"]
+
+- id: remotion
+  name: remotion-dev/remotion
+  url: https://github.com/remotion-dev/remotion
+  licence: Remotion
+  use: study
+  status: rejected
+  areas: [render]
+  what: React video renderer; paid company licence from 4 people. reels stays on FFmpeg + HyperFrames.
+  sources: ["Library.md 2.6", "end_to_end_repos.md 7.2"]
+
+- id: motion-canvas
+  name: motion-canvas/motion-canvas
+  url: https://github.com/motion-canvas/motion-canvas
+  licence: MIT
+  use: study
+  status: reference
+  areas: [graphics, motion]
+  what: Procedural 2D animation with a live editor; component ideas for new templates.
+  sources: ["Library.md 2.6"]
+
+- id: roughcut
+  name: tj-nova-labs/roughcut
+  url: https://github.com/tj-nova-labs/roughcut
+  licence: MIT
+  use: study
+  status: lead
+  areas: [sound, transition]
+  what: Small agent toolkit for Foley spotting, J/L cuts, music ducking and -14 LUFS mastering (0 stars when found).
+  techniques: [transition-split-edit]
+  sources: ["Library.md 7.2"]
+
+- id: motion-video-kit
+  name: echris6/motion-video-kit
+  url: https://github.com/echris6/motion-video-kit
+  licence: MIT
+  use: study
+  status: reference
+  areas: [sound]
+  what: Structured sound-design pairing with a critic feedback loop.
+  sources: ["Library.md 7.2"]
+
+- id: moneyprinterturbo
+  name: harry0703/MoneyPrinterTurbo
+  url: https://github.com/harry0703/MoneyPrinterTurbo
+  licence: MIT
+  use: study
+  status: reference
+  areas: [workflow]
+  what: Topic-to-video automation (script, TTS, B-roll matching, subtitles) - a benchmark for B-roll matching.
+  sources: ["Library.md 1.5"]
+
+- id: firered-openstoryline
+  name: FireRedTeam/FireRed-OpenStoryline
+  url: https://github.com/FireRedTeam/FireRed-OpenStoryline
+  licence: Apache-2.0
+  use: study
+  status: reference
+  areas: [structure]
+  what: Intention-driven directing agent with reusable style skills; comparison for story arcs.
+  sources: ["Library.md 1.5"]
+
+- id: ffmpeg-skill
+  name: kajisho5/ffmpeg-skill
+  url: https://github.com/kajisho5/ffmpeg-skill
+  licence: MIT
+  use: study
+  status: reference
+  areas: [render, caption, composition]
+  what: 41 local FFmpeg MCP tools (captions, Whisper sync, reframing, loudness).
+  sources: ["Library.md 3.6, 6.6"]
+
+- id: tenfoldmarc-video-edit-skill
+  name: tenfoldmarc/video-edit-skill
+  url: https://github.com/tenfoldmarc/video-edit-skill
+  licence: none
+  use: study
+  status: reference
+  areas: [workflow, structure, composition, caption, qa]
+  what: Closest workflow to reels - last-clean-take selection, punch-ins from 4K, behind-head words, safe-zone numbers, cut-check contact sheets, Windows gotchas.
+  techniques: [structure-last-clean-take, caption-behind-subject-words, hook-behind-head-headline, colour-film-print-look]
+  notes: No LICENSE - all rights reserved. Read and re-implement ideas; copy nothing.
+  sources: ["end_to_end_repos.md 1-5"]
+
+- id: remocn
+  name: Remocn/remocn
+  url: https://github.com/Remocn/remocn
+  licence: MIT
+  use: study
+  status: reference
+  areas: [motion, transition, graphics, typography]
+  what: shadcn-style copy-and-paste animation primitives, transitions, backgrounds and modular scenes (React/Remotion); demo gallery at remocn.dev.
+  notes: React/Remotion code; port the idea to HyperFrames CSS/GSAP rather than adding Remotion. MIT, so a straight port with the notice is allowed. Study the gallery before writing a new primitive.
+  sources: ["Library.md 2.5", "Knowledge_base_for editing.md 2.5, 18"]
+
+- id: fonttools
+  name: fonttools/fonttools
+  url: https://github.com/fonttools/fonttools
+  licence: MIT
+  use: reuse
+  status: planned
+  areas: [typography, caption, qa]
+  what: Read glyph metrics and cmap coverage from font files; browserless text width and a missing-glyph check (Telugu vowel signs, conjuncts, numerals).
+  notes: The ghost-editor font_metrics.py idea. Use it for a glyph-coverage QA check and predictable wrapping before render (rule font-glyph-coverage).
+  sources: ["Knowledge_base_for editing.md 14.2"]
+
+# === Study only: copyleft or non-commercial (clean-room ideas, never paste code into reels) =======================
+
+- id: openmontage
+  name: OpenMontageInc/OpenMontage
+  url: https://github.com/OpenMontageInc/OpenMontage
+  licence: AGPL-3.0
+  use: study
+  status: reference
+  areas: [workflow, qa, pacing, ingest]
+  what: YAML production pipelines; composition_validator (slideshow risk), visual_qa, short-form guardrails (3 s max hold, 20-40 cuts/min, -14 LUFS), yt-dlp wrapper.
+  techniques: [pacing-change-every-hold-limit]
+  sources: ["Library.md 2.7", "end_to_end_repos.md 7.2"]
+
+- id: video-talkcraft
+  name: Vincentwei1021/video-talkcraft
+  url: https://github.com/Vincentwei1021/video-talkcraft
+  licence: PolyForm-Noncommercial-1.0.0
+  use: study
+  status: reference
+  areas: [workflow, qa, composition, pacing]
+  what: Per-shot render cache, 3x4 QA contact sheets (cut VLM review tokens ~4x), anti-static rules, 12-column layout grid.
+  techniques: [colour-footage-gradient-backdrop]
+  sources: ["Library.md 1.5, 4.4, 6.5", "end_to_end_repos.md 7.2"]
+
+- id: concat
+  name: jub0t/Concat
+  url: https://github.com/jub0t/Concat
+  licence: AGPL-3.0
+  use: avoid
+  status: reference
+  areas: [render]
+  what: Offline CapCut-style editor with MCP; a standalone app, not a library.
+  sources: ["Library.md 2.7"]
+
+- id: pireel
+  name: pireel/pireel (and corvo007/MioSub)
+  url: https://github.com/pireel/pireel
+  licence: AGPL-3.0
+  use: study
+  status: reference
+  areas: [asr, caption]
+  what: Whisper + diarization + forced alignment + ASS/SRT translation workflows.
+  sources: ["Library.md 3.6"]
+
+- id: color-matcher
+  name: hahnec/color-matcher
+  url: https://github.com/hahnec/color-matcher
+  licence: GPL-3.0
+  use: avoid
+  status: reference
+  areas: [colour]
+  what: Reference-to-target colour transfer (histogram matching, MKL).
+  sources: ["Library.md 4.3"]
+
+- id: open-display-transform
+  name: jedypod/open-display-transform
+  url: https://github.com/jedypod/open-display-transform
+  licence: GPL-3.0
+  use: avoid
+  status: reference
+  areas: [colour]
+  what: Scene-linear to SDR/HDR display transforms.
+  sources: ["Library.md 4.3"]
+
+- id: claude-video-effects
+  name: Vibha-Ramprakash/claude-video-effects
+  url: https://github.com/Vibha-Ramprakash/claude-video-effects
+  licence: PolyForm-Shield-1.0.0
+  use: avoid
+  status: rejected
+  areas: [hook, composition]
+  what: 51 overlay effects on an edited talking head; the licence bans folding them into a competing tool or template pack.
+  notes: Superseded by HyperFrames + reels/cutout + ghost-editor.
+  sources: ["end_to_end_repos.md 1, 6.4, 7.2"]
+
+- id: madmom
+  name: CPJKU/madmom
+  url: https://github.com/CPJKU/madmom
+  licence: CC-BY-NC-SA-4.0
+  licence_note: the code is BSD but the neural weights are CC BY-NC-SA
+  use: avoid
+  status: rejected
+  areas: [sound]
+  what: Beat tracking; librosa covers the need without non-commercial weights.
+  sources: ["Library.md 7.2"]
+
+- id: clipsai
+  name: ClipsAI/clipsai
+  url: https://github.com/ClipsAI/clipsai
+  licence: MIT
+  use: avoid
+  status: rejected
+  areas: [structure]
+  what: Long-to-short clipping library, unmaintained since January 2024.
+  sources: ["end_to_end_repos.md 1, 5"]
+
+# === Leads: found in searches, not verified =======================================================================
+
+- id: hypit
+  name: hypit-ai/hypit
+  url: https://github.com/hypit-ai/hypit
+  licence: custom
+  use: study
+  status: lead
+  areas: [workflow]
+  what: Remixes viral structures into batch variants; architecture reference for a future `reels variants`.
+  sources: ["Library.md 1.5"]
+
+- id: autoclip
+  name: zhouxiaoka/autoclip
+  url: https://github.com/zhouxiaoka/autoclip
+  licence: MIT
+  use: external
+  status: lead
+  areas: [structure, ingest]
+  what: Local highlight extractor with MCP for slicing long podcasts before reels.
+  sources: ["Library.md 1.5"]
+
+- id: funclip
+  name: modelscope/FunClip
+  url: https://github.com/modelscope/FunClip
+  licence: MIT
+  use: external
+  status: lead
+  areas: [asr, structure]
+  what: FunASR transcription and LLM clip selection with a local UI.
+  sources: ["Library.md 3.6"]
+
+- id: open-edit
+  name: veedstudio/open-edit
+  url: https://github.com/veedstudio/open-edit
+  licence: Apache-2.0
+  use: study
+  status: lead
+  areas: [workflow, caption, graphics]
+  what: Agent-driven pipeline for subtitles, motion graphics and slides.
+  sources: ["Library.md 3.6"]
+
+- id: lutgen-rs
+  name: ozwaldorf/lutgen-rs
+  url: https://github.com/ozwaldorf/lutgen-rs
+  licence: MIT
+  use: external
+  status: lead
+  areas: [colour]
+  what: Fast 3D LUT generator from a palette, for brand-matched looks.
+  sources: ["Library.md 4.3"]
+
+- id: comfyui-darkroom
+  name: jeremieLouvaert/ComfyUI-Darkroom
+  url: https://github.com/jeremieLouvaert/ComfyUI-Darkroom
+  licence: MIT
+  use: study
+  status: lead
+  areas: [colour]
+  what: 161 film stocks with H&D curves, grain and halation.
+  sources: ["Library.md 4.3"]
+
+- id: other-agent-editors
+  name: andrebrito16/skill-reels-editor, pycodebr/heditor, Melvynx/video-agent-skills, mrpaidsocial-video-editor-agent, appariciojunior/video-editor-skills, ChatCut-Inc/agent-plugin, ronak-create/FableCut, wrg32786/aigent-talking-head
+  url: https://github.com/search?q=claude+video+edit+skill
+  licence: unverified
+  use: study
+  status: lead
+  areas: [workflow]
+  what: Agent video-editing skills found by search on 2026-11-29; none verified (several have no licence).
+  sources: ["end_to_end_repos.md 1"]
+
+- id: awesome-claude-video-skills
+  name: zhuyansen/awesome-claude-video-skills
+  url: https://github.com/zhuyansen/awesome-claude-video-skills
+  licence: unverified
+  use: study
+  status: lead
+  areas: [workflow, render, motion]
+  what: Catalogue benchmarking ~660 open video and motion repos on render time, copy legibility, sound and visual style.
+  notes: An index for finding new sources, not code. Check a listed repo's own licence before using anything from it.
+  sources: ["Library.md 2.5", "Knowledge_base_for editing.md 2.5"]

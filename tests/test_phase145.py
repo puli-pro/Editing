@@ -258,7 +258,7 @@ class FramecheckOnAFileTests(unittest.TestCase):
             self.make(clean)
             self.make(flash, flash=True)
             levels = {f.check: f.level for f in framecheck.check_frames(clean, {})}
-            self.assertEqual(levels, {"flicker": "pass", "seek determinism": "pass"})
+            self.assertEqual(levels, {"flicker": "pass", "seek determinism": "pass", "flash safety": "pass"})
             levels = {f.check: f.level for f in framecheck.check_frames(flash, {})}
             self.assertEqual(levels["flicker"], "fail")
 

@@ -1,0 +1,218 @@
+# Content formats: what kind of video this is, and the editing grammar that suits it (knowledge base 10.2, 19, 20,
+# 26.1). `reels playbook <slug>` ranks them from the video's profile signals. A format is a starting point that the
+# Compatibility Engine and the plan refine; it never forces a technique the signals do not earn.
+#
+# detect.all / any / avoid: profile signals (src/reels/refs/profile.py SIGNALS)
+# evidence:  what the viewer must see to believe it        grammar: the default look of the edit
+# preset:    nearest preset (presets/)                      pacing: pacing.yaml mode
+# spines:    story spines to compare first (structures.yaml)  hooks: hook archetypes (hooks.yaml)
+# prefer / avoid_techniques: technique ids worth reaching for / staying away from in this format
+# fallback:  what to do when the key asset or tracking is missing    qa: what to check hardest
+
+- id: talking-head-explainer
+  name: Talking-head explainer or tips
+  detect: {any: [list_content, story_steps, story_proof, number_in_hook], avoid: [visual_led, no_face]}
+  evidence: face, gesture and proof cards
+  grammar: clean facecam, restrained punch-ins at new ideas, one key word a caption card
+  preset: editorial
+  pacing: explanatory
+  spines: [hook-proof-steps-payoff, countdown, claim-evidence-explanation]
+  hooks: [problem-action, measured-list, glyph-pullback]
+  prefer: [hook-number-promise-header, structure-chapter-cards, motion-punch-in-idea-change, caption-key-word-only, hook-floating-cards-around-head, graphics-tier-list]
+  avoid_techniques: [colour-film-print-look, transition-dip-to-black, transition-dissolve]
+  captions: stable phrase captions; one emphasis system a card
+  sound: voice forward, low bed, pops and whooshes only on cards
+  fallback: a clean talking head with captions and punch-ins
+  qa: [hook payoff, reading time, face never covered]
+
+- id: screen-tutorial
+  name: Screen-recording tutorial
+  detect: {all: [tutorial_steps]}
+  evidence: the UI state, the cursor and the result
+  grammar: rounded stage, focus zoom on the action, numbered steps, callouts
+  preset: editorial
+  pacing: explanatory
+  spines: [problem-action-result, hook-proof-steps-payoff, before-after]
+  hooks: [problem-action, specific-change]
+  prefer: [graphics-ui-demo, motion-screen-auto-zoom, graphics-search-pill, structure-recap-checklist, colour-cool-clean-tech, caption-dock-on-demo]
+  avoid_techniques: [composition-over-the-shoulder-cards, hook-silhouette-intro, caption-behind-subject-words, motion-camera-shake-impact]
+  captions: kept off the active control; dock above the panel
+  sound: click and switch sounds only on real interactions
+  fallback: UI mock-up card (ui-steps) when there is no recording
+  qa: [cursor and target visible, zoom never hides navigation, captions off the control]
+
+- id: podcast-interview-clip
+  name: Podcast or interview clip
+  detect: {any: [long_reel, many_pauses, single_take], avoid: [tutorial_steps, list_content]}
+  evidence: the speaker's turn and emotional sentence
+  grammar: semantic cuts, speaker-aware captions, modest reframing
+  preset: calm-story
+  pacing: conversational
+  spines: [semantic-beat-sheet, question-investigation-answer, twist-list]
+  hooks: [podcast-lead-in, freeze-identification]
+  prefer: [hook-lead-in-hero-word, hook-strongest-line-first, transition-split-edit, sound-room-tone-seams, caption-still-cards, structure-clip-scoring-long-source]
+  avoid_techniques: [structure-chapter-cards, transition-zoom-blur, caption-karaoke-pill, motion-camera-shake-impact]
+  captions: sentence-aware; speaker labels when it is not obvious who speaks
+  sound: room tone under edits, music subtle or none
+  fallback: one strong sentence, clean captions, a slow push
+  qa: [no cut inside a thought, caption sync after cuts]
+
+- id: personal-story
+  name: Personal story
+  detect: {any: [story, story_contrast, secret_or_reveal, story_payoff], avoid: [tutorial_steps, list_content]}
+  evidence: the face and the moment of the turn
+  grammar: editorial type, silence before the turn, few graphics
+  preset: calm-story
+  pacing: suspense-reveal
+  spines: [question-investigation-answer, before-after, twist-list]
+  hooks: [editorial-headline, silhouette-reveal, podcast-lead-in]
+  prefer: [structure-silence-before-turn, moment-deliberate-pause, sound-music-drop-on-secret, hook-behind-head-headline, colour-matte-fade, graphics-chat-bubbles, graphics-polaroid-stack, colour-mono-dramatic]
+  avoid_techniques: [caption-karaoke-pill, transition-zoom-blur, caption-caps-chunks, graphics-tier-list]
+  captions: phrase captions; emphasis by weight or colour, not pop
+  sound: music drops out before the turn
+  fallback: face, captions and one held silence
+  qa: [the turn lands, the silence is meant, not a dropout]
+
+- id: before-after
+  name: Before / after transformation
+  detect: {any: [story_contrast, story_proof, spoken_levels]}
+  evidence: two verifiable states framed alike
+  grammar: matched comparison, a reveal transition, process beats
+  preset: editorial
+  pacing: suspense-reveal
+  spines: [before-after, comparison-ab, problem-action-result]
+  hooks: [specific-change, over-the-shoulder-proof, split-comparison]
+  prefer: [graphics-before-after, composition-over-the-shoulder-cards, graphics-comparison-strike, hook-split-comparison, hook-proof-first]
+  avoid_techniques: [transition-dissolve]
+  captions: short; the comparison carries the meaning
+  sound: one restrained impact or whoosh at the reveal, nowhere else
+  fallback: two cards side by side with labels
+  qa: [both states framed alike, no misleading comparison]
+
+- id: data-claim
+  name: Numerical claim or data explainer
+  detect: {any: [spoken_metric, number_in_hook, story_proof]}
+  evidence: the number, its source and a chart
+  grammar: claim, then evidence, then explanation
+  preset: editorial
+  pacing: explanatory
+  spines: [claim-evidence-explanation, countdown, hook-proof-steps-payoff]
+  hooks: [glyph-pullback, data-proof, measured-list]
+  prefer: [hook-zoom-pullback-number, text-anim-number-count-up, graphics-stat-split, graphics-chart-story, graphics-counter-stack, graphics-article-highlight]
+  avoid_techniques: [colour-mono-dramatic]
+  captions: numbers exactly as spoken; the number on screen long enough to read
+  sound: tick on count-ups, nothing on charts
+  fallback: never draw a chart without the real values; state it in text instead
+  qa: [numbers match speech, no invented values]
+
+- id: kinetic-quote
+  name: Kinetic typography or quote clip
+  detect: {all: [short_reel], any: [story, secret_or_reveal, energetic_voice, calm_speech]}
+  evidence: the words themselves
+  grammar: a hero phrase animated, a stable caption layer under it
+  preset: editorial
+  pacing: suspense-reveal
+  spines: [twist-list, question-investigation-answer]
+  hooks: [editorial-headline, podcast-lead-in]
+  prefer: [typography-spoken-word-large, text-anim-word-stagger, text-anim-drum-roll, text-anim-flip-stack, text-anim-marker-highlight, hook-editorial-headline, sound-tactile-editorial-foley]
+  avoid_techniques: [graphics-ui-demo, graphics-tier-list]
+  captions: stable full sentence; the animation is only for the hero phrase
+  sound: typewriter, stamp or paper only on visible events
+  fallback: word-swap with the spoken key words
+  qa: [glyph shaping in the target script, seek-safe animation]
+
+- id: premium-editorial
+  name: Premium editorial or luxury
+  detect: {any: [visual_led, calm_footage, warm_backdrop, calm_speech], avoid: [fast_speech, list_content]}
+  evidence: the space, the object, the light
+  grammar: clean type, controlled grade, slow camera, silence
+  preset: calm-story
+  pacing: reflective-premium
+  spines: [before-after, question-investigation-answer]
+  hooks: [editorial-headline, silhouette-reveal]
+  prefer: [colour-warm-neutral-luxury, colour-film-print-look, typography-elegant-serif-minimal, hook-slow-cinematic-reveal, motion-slow-push, structure-silence-before-turn, pacing-slow-open-fast-highlights, caption-still-cards]
+  avoid_techniques: [caption-karaoke-pill, caption-caps-chunks, caption-pop-in, motion-camera-shake-impact, transition-glitch-static, sound-sound-on-every-move]
+  captions: few words, never karaoke
+  sound: atmosphere and silence, no constant whooshes
+  fallback: neutral grade, slow push, serif title
+  qa: [skin hue within 12 degrees, headline contrast, reading time]
+
+- id: product-demo
+  name: Product demo
+  detect: {any: [goal_sales, brand_names, spoken_levels]}
+  evidence: the product in use and its result
+  grammar: product close-ups, labels, comparison
+  preset: editorial
+  pacing: explanatory
+  spines: [problem-action-result, before-after, comparison-ab]
+  hooks: [specific-change, problem-action, split-comparison]
+  prefer: [graphics-lock-screen-demo, graphics-spec-chip, graphics-before-after, motion-still-ken-burns, graphics-annotation, hook-proof-first]
+  avoid_techniques: [colour-mono-dramatic]
+  captions: specs exactly as said
+  sound: UI and interface sounds on the product's own actions
+  fallback: spec chips over the speaker
+  qa: [no unsupported benefit claims]
+
+- id: photo-led-story
+  name: Photo-led story
+  detect: {all: [visual_led], any: [story, no_face, story_proof]}
+  evidence: the supplied stills and their context
+  grammar: Ken Burns moves, collage, editorial text
+  preset: calm-story
+  pacing: reflective-premium
+  spines: [before-after, question-investigation-answer]
+  hooks: [editorial-headline, specific-change]
+  prefer: [motion-still-ken-burns, graphics-polaroid-stack, colour-footage-gradient-backdrop, typography-elegant-serif-minimal, transition-dissolve]
+  avoid_techniques: [caption-karaoke-pill]
+  captions: narration captions, calm
+  sound: a bed and room tone
+  fallback: stills with a slow push and captions
+  qa: [moves never change what a photo shows]
+
+- id: high-energy-list
+  name: High-energy list or hype
+  detect: {all: [list_content], any: [fast_speech, energetic_voice, goal_views]}
+  evidence: each item, fast
+  grammar: caps captions, punchy transitions, ranked cards
+  preset: high-energy
+  pacing: fast-punchy
+  spines: [countdown, twist-list]
+  hooks: [measured-list, glyph-pullback]
+  prefer: [caption-caps-chunks, caption-pop-in, transition-zoom-blur, motion-camera-shake-impact, text-anim-spring-letters, caption-karaoke-pill, graphics-tier-list]
+  avoid_techniques: [transition-dissolve, transition-dip-to-black, colour-matte-fade]
+  captions: two-word caps chunks, one accent
+  sound: accents on items, loudest on the last item
+  fallback: chapter cards and punch-ins
+  qa: [reading time still met, not every cut has a sound]
+
+- id: broll-montage
+  name: B-roll or music montage
+  detect: {all: [visual_led], any: [dynamic_footage, music_bed]}
+  evidence: a sequence of relevant shots
+  grammar: rhythm-led order, match cuts
+  preset: high-energy
+  pacing: beat-montage
+  spines: [before-after, countdown]
+  hooks: [specific-change]
+  prefer: [transition-match-cut, transition-zoom-blur, motion-speed-ramp, transition-split-edit]
+  avoid_techniques: [caption-karaoke-pill]
+  captions: sparse, only where there is speech
+  sound: cuts on onsets where it does not damage meaning
+  fallback: hard cuts on phrase ends
+  qa: [cuts chosen for meaning, not only the beat]
+
+- id: clean-talking-head
+  name: Clean talking head (default)
+  detect: {any: []}
+  evidence: the face and the words
+  grammar: captions, a slow push, punch-ins at idea changes; nothing else unless a signal earns it
+  preset: editorial
+  pacing: explanatory
+  spines: [claim-evidence-explanation, problem-action-result, question-investigation-answer]
+  hooks: [specific-change, problem-action]
+  prefer: [motion-slow-push, motion-punch-in-idea-change, caption-key-word-only]
+  avoid_techniques: []
+  captions: stable phrase captions
+  sound: voice-first mix
+  fallback: this is the fallback
+  qa: [reading time, face never covered]
