@@ -59,7 +59,7 @@ uv run reels render morning-routine --final
 | What each idea is for, how it was said | `reels story` + `reels prosody`: hook, claim, step, proof, turn, cta; stressed words; Claude reviews the draft |
 | Which picture each idea gets | `reels visuals`: the need found in the content, matched to what the pipeline can show (`library/capabilities.yaml`); your `visual_overrides.json` wins |
 | Pace of cuts, glides and zoom | `reels pacing`: from the clip's own energy |
-| Layout, framing and placement | `reels layouts`, the eye-line grid and `reels hands`: eyes, faces and hands in each frame decide where the speaker, captions and graphics go |
+| Layout, framing and placement | `reels layouts`: speaker compositions (`library/compositions.yaml`) chosen by the Compatibility Engine and placed by eye-line; with `reels hands`, faces and hands decide where captions and graphics go |
 | Beats (secret, reveal, warning...) | `reels moments`: one beat drives zoom, music, sound and caption style |
 | Graphics (chapter cards, props, UI demo, recap, follow) | `reels devices`: what is said, timed on its words |
 | Placement | the face rule: nothing ever sits on a face or hair; graphics and captions also avoid gesturing hands |

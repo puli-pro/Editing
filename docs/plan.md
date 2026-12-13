@@ -591,6 +591,14 @@ Story and motion QA reads the reel as a viewer lives through it, and the draft s
 693 tests pass. Real-footage evidence: three end-to-end projects (`docs/test-runs/2026-12-12-phase-16-7-e2e.md`) and a rendered draft of video-2-e2e with the grid and hand-aware placement on, inspected frame by frame (`docs/phase-17-compositor-audit.md`).
 Open: typed transitions with frame-snapped junctions; zoom that protects gesturing hands; the matte's table edge; the creator's ratings of the Phase 15-19 clips (`reels techniques rate`) and listening to the Phase 18 sound; the web-stock fetcher and generated inserts (need the creator's design approval, API keys in `.env`); music-bed crossfades and sound bridges; a measured reference for "visual changes per 10 s"; Phase 20 as planned in Revision 7. Phases 14.5-19 are built and merged into `main`.
 
+## Revision 9: words as design and speaker compositions (2026-12-13)
+
+The creator's review: spoken words were used only as captions, and the speaker stayed in one place. Built as Phase 19.5:
+word moments (`plan/wordplay.py`) and library compositions chosen by the Compatibility Engine and placed by eye-line
+(`plan/compose.py`, `library/compositions.yaml`). This is the first planner that reads the engine's recipe; the other
+planners still do not, which is the next wiring step. Creative moves are added as library data, not code. Also open:
+movement within a cut, and the findings in `pipeline-audit-2026-12-13.md`.
+
 ## Conclusion
 
 The new evidence changes where the plan's risk sits. The creative layer is not the hard part: tenfoldmarc's results come mostly from careful SKILL.md rules on top of faster-whisper, ffmpeg and HyperFrames, and those rules can be re-implemented. The hard parts are the Windows plumbing (the cublas crash, Smart App Control and `sharp`, HarfBuzz shaping) and licences that change without warning, as claude-video-effects showed one day before this research. So the CLI's `doctor`, `tools.lock.yaml` and licence logs are core features, not chores.

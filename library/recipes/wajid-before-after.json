@@ -1,0 +1,165 @@
+{
+ "source_reference_id": "wajid-before-after",
+ "recipes": [
+  {
+   "id": "rcp-wajid-before-after-composition-speaker-steps-aside",
+   "technique_id": "composition-speaker-steps-aside",
+   "category": "composition",
+   "source_reference_id": "wajid-before-after",
+   "name": "The speaker slides aside to make room",
+   "timestamps": [
+    {
+     "start": 8.0,
+     "end": 13.0
+    }
+   ],
+   "frames": [
+    "8s",
+    "12s"
+   ],
+   "parameters": {
+    "duration_s": 5.0
+   },
+   "characteristics": {
+    "energy": 2,
+    "attention": "ambient",
+    "register": [
+     "informational",
+     "editorial",
+     "playful"
+    ],
+    "emotion": [
+     "clear",
+     "confident",
+     "fun"
+    ]
+   },
+   "applies_when": [
+    "spoken_metric"
+   ],
+   "with": [],
+   "reason": "the speaker moves right and the stat chips stack in the space left",
+   "confidence": 0.9,
+   "provenance": {
+    "extracted_from": [
+     "card"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-13"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-wajid-before-after-composition-cutout-clean-stage",
+   "technique_id": "composition-cutout-clean-stage",
+   "category": "composition",
+   "source_reference_id": "wajid-before-after",
+   "name": "The speaker cut out on a clean ground under a headline",
+   "timestamps": [
+    {
+     "start": 0.0,
+     "end": 42.0
+    }
+   ],
+   "frames": [
+    "0s",
+    "16s"
+   ],
+   "parameters": {
+    "duration_s": 42.0
+   },
+   "characteristics": {
+    "energy": 2,
+    "attention": "secondary",
+    "register": [
+     "editorial",
+     "informational",
+     "playful"
+    ],
+    "emotion": [
+     "clear",
+     "confident",
+     "fun"
+    ]
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "a clean ground lets every point have its own composition",
+   "confidence": 0.85,
+   "provenance": {
+    "extracted_from": [
+     "card"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-13"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  },
+  {
+   "id": "rcp-wajid-before-after-composition-speaker-below-graphic",
+   "technique_id": "composition-speaker-below-graphic",
+   "category": "composition",
+   "source_reference_id": "wajid-before-after",
+   "name": "The speaker steps into a window below a large graphic",
+   "timestamps": [
+    {
+     "start": 4.0,
+     "end": 6.0
+    },
+    {
+     "start": 33.0,
+     "end": 37.0
+    }
+   ],
+   "frames": [
+    "4s",
+    "34s"
+   ],
+   "parameters": {
+    "duration_s": 3.0
+   },
+   "characteristics": {
+    "energy": 1,
+    "attention": "ambient",
+    "register": [
+     "informational",
+     "editorial",
+     "cinematic"
+    ],
+    "emotion": [
+     "calm",
+     "clear",
+     "confident",
+     "luxurious"
+    ]
+   },
+   "applies_when": [],
+   "with": [],
+   "reason": "work cards and results take the top; the speaker stays on below",
+   "confidence": 0.7,
+   "provenance": {
+    "extracted_from": [
+     "card"
+    ],
+    "analyst": "ref-analyst",
+    "created": "2026-12-13"
+   },
+   "status": "observed",
+   "metrics": {
+    "used": 0,
+    "rated_good": 0,
+    "rated_bad": 0
+   }
+  }
+ ]
+}

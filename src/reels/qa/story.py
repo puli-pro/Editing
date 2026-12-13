@@ -133,7 +133,8 @@ def _layout_spans(render_info: dict) -> list[tuple[float, float]]:
 
 def check_variety(inserts: list[dict]) -> list[Finding]:
     """Pictures that differ: no long run of one type, no type that owns the reel. `inserts`: [{id, start, template}]."""
-    ordered = sorted((i for i in inserts if i.get("template")), key=lambda i: i["start"])
+    ordered = sorted((i for i in inserts if i.get("template") and not str(i.get("id", "")).endswith("-word")),
+                     key=lambda i: i["start"])       # words set large are the captions' stand-in, not a picture type
     if len(ordered) < 3:
         return [Finding("variety", "pass", f"{len(ordered)} graphic(s); variety not applicable")]
     names = [i["template"] for i in ordered]

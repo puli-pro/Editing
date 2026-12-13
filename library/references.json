@@ -501,5 +501,102 @@
    540,
    960
   ]
+ },
+ "wajid-before-after": {
+  "card_path": "library/refs/wajid-before-after.md",
+  "duration_s": 42.07,
+  "id": "wajid-before-after",
+  "judged": {
+   "colour_grade": {
+    "confidence": 0.85,
+    "value": "Warm paper ground, black type, one lime accent"
+   },
+   "hook": {
+    "confidence": 0.85,
+    "value": "Name and face chip beside the cut-out speaker on a clean paper ground ('Hi, I'm Wajid')"
+   },
+   "pacing_feel": {
+    "confidence": 0.8,
+    "value": "No hard cuts; the change comes from elements and from the speaker moving and resizing for each point"
+   },
+   "structure": {
+    "confidence": 0.85,
+    "value": "One take, speaker cut out and placed on a paper ground; each spoken point builds its own small composition above or beside them (stat chips, work cards, pills, headline, meter), then clears"
+   },
+   "typography": {
+    "confidence": 0.75,
+    "value": {
+     "animation": "pop",
+     "case": "as-spoken",
+     "class": "tight grotesque headline, small italic serif lead above it",
+     "position": "above the head",
+     "words_per_card": 1
+    }
+   }
+  },
+  "measured": {
+   "captions": {
+    "band": null,
+    "confidence": 0.46,
+    "weak_guess": [
+     0.286,
+     0.328
+    ]
+   },
+   "loudness_lufs": -14.1,
+   "pacing": {
+    "cuts": 0,
+    "cuts_first_3s": 0,
+    "cuts_per_10s": 0.0,
+    "shot_max_s": 42.07,
+    "shot_mean_s": 42.07,
+    "shot_median_s": 42.07,
+    "shot_min_s": 42.07
+   },
+   "palette": [
+    {
+     "hex": "#ECEBEA",
+     "share": 0.627
+    },
+    {
+     "hex": "#F3EEEC",
+     "share": 0.173
+    },
+    {
+     "hex": "#BDB5B0",
+     "share": 0.104
+    },
+    {
+     "hex": "#957D66",
+     "share": 0.055
+    },
+    {
+     "hex": "#272421",
+     "share": 0.04
+    }
+   ],
+   "tempo": {
+    "bpm": 73.8,
+    "confidence": 2.37,
+    "cuts_on_beat": null
+   },
+   "visual": {
+    "change_times": [],
+    "changes": 0,
+    "changes_per_10s": 0.0,
+    "cutaway_share": 0.0
+   }
+  },
+  "measured_path": "refs/wajid-before-after/measured.json",
+  "note": "Creator reference (2026-12-13): the speaker is not locked to one position; composition adapts to each moment. The video is a before/after side-by-side post: the \"After\" panel is the edit to learn from, so measured numbers describe the whole post.",
+  "recipe_ids": [
+   "rcp-wajid-before-after-composition-speaker-steps-aside",
+   "rcp-wajid-before-after-composition-cutout-clean-stage",
+   "rcp-wajid-before-after-composition-speaker-below-graphic"
+  ],
+  "size": [
+   1080,
+   1920
+  ]
  }
 }

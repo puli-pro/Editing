@@ -19,7 +19,7 @@ flowchart TB
     subgraph C["Story, pictures, compositor, sound (14.5-18)"]
         direction LR
         P145["14.5 quick wins"] --> P15["15 story graph + prosody"] --> P16["16 visual plan + primitives"] --> P165["16.5 primitives 2 +<br/>caption impact"]
-        P165 --> P166["16.6 auto-discovery"] --> P167["16.7 tiers + opt-ins"] --> P17["17 compositor + hands"] --> P18["18 sound"] --> P19["19 story + motion QA"]
+        P165 --> P166["16.6 auto-discovery"] --> P167["16.7 tiers + opt-ins"] --> P17["17 compositor + hands"] --> P18["18 sound"] --> P19["19 story + motion QA"] --> P195["19.5 words + compositions"]
     end
     subgraph D["Planned (20)"]
         direction LR
@@ -28,7 +28,7 @@ flowchart TB
     A --> B --> C --> D
     classDef done fill:#E6F7EC,stroke:#2E9B57,color:#0C2E19
     classDef next fill:#FFF6D6,stroke:#C9A23C,color:#3A2E0B
-    class P0,P1,P2,P3,P4,P5,P6,P7,P8,DP,P9,P10,P11,P12,P13,P13b,P14,P145,P15,P16,P165,P166,P167,P17,P18,P19 done
+    class P0,P1,P2,P3,P4,P5,P6,P7,P8,DP,P9,P10,P11,P12,P13,P13b,P14,P145,P15,P16,P165,P166,P167,P17,P18,P19,P195 done
     class NEXT,P20 next
 ```
 
@@ -60,6 +60,7 @@ flowchart TB
 | 17 | Compositor: layouts, stage clips, pacing, matte layer and glide, caption routing, content-aware placement, eye-line grid with a following window, planner layouts, silhouette, before/after, voice-over opt-in, J/L offsets, hands | **Done** (2026-12-12; typed transitions, hand-safe zoom and the creator's review are open) |
 | 18 | Sound: beat cues by graphic family, take leveling, room tone, music dip, `reels sound` | **Done** (merged 2026-12-12); audio measured, not yet listened to by the creator (`docs/test-runs/phase-18-audio-acceptance.md`); the wyzowl kit is about 24 dB quieter than crisp |
 | 19 | Story and motion QA (`qa/story.py`), draft segment cache (`--segment-cache`) | **Done** (merged 2026-12-12), audited (`docs/test-runs/phase-19-audit.md`); not yet seen by the creator on a watched reel |
+| 19.5 | Words as design (`plan/wordplay.py`); speaker compositions from the library, chosen by the Compatibility Engine and placed by eye-line (`plan/compose.py`, `library/compositions.yaml`); wajidsarwar4 reference card | **Built** (2026-12-13); stills and unit tests only, no video rendered, not yet reviewed by the creator |
 
 ### Roadmap (Revision 7, 2026-12-10): 14.5-19 are built (rows above); 20 is planned, each starts with the creator's go-ahead
 
@@ -67,6 +68,18 @@ flowchart TB
 |---|---|---|
 | 19 | Story and motion QA (incl. eye-line jump, skin tone, mute test, hook payoff, pacing arc), per-segment draft cache | high / medium (built) |
 | 20 | Notes ledger, review rubric, `reels variants` (hook formulas, cover frame). Deferred until 15-18 produce publishable reels: `reels refs fetch`, sparse vision pass | medium-high / medium |
+
+## Phase 19.5: words as design, speaker compositions (2026-12-13)
+
+From the creator's two references (their own mock-up and `@wajidsarwar4`): spoken words should be designed, and the
+speaker should not be locked to one spot.
+- [x] Word moments: the named English term goes up large above the head where no graphic is on screen.
+- [x] Compositions as library data; the engine offers only the ones it chose for this video.
+- [x] Placement by the eye-line; a move is rejected when the graphic would be under half size or cover the face.
+- [x] Reference card and evidence (`library/refs/wajid-before-after.md`).
+- [ ] Movement inside one cut (a layout still holds a whole segment).
+- [ ] Creator review of a rendered draft; a warmer cut-out ground and larger graphics if asked.
+- [ ] Open findings of `pipeline-audit-2026-12-13.md` (none fixed yet).
 
 ## Phases 15-20: planned scope and exit tests (Revision 7)
 

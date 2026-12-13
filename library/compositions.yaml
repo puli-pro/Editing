@@ -1,0 +1,51 @@
+# Speaker compositions: where the speaker goes when a graphic needs the frame. `reels layouts` reads this file.
+#
+# A composition is offered only when the Creative Compatibility Engine chose its `technique` for this video
+# (library/techniques/composition.yaml). Among those, each moment takes the best score: the technique's score, how
+# large the graphic can be on the free stage, and a penalty for repeating the previous move.
+#
+# Positions are aims for the FACE, not for a window: the planner reads where the eyes are in this take (`reels eyes`)
+# and sizes and places the speaker so they land there. Add a row here to add a move; no code change.
+#
+# mode        lower_stage (rounded window) or cutout_foreground (matte over a clean background; needs models/rvm)
+# face_x      where the face centre aims, share of the width
+# eye_line    where the eyes aim, share of the height
+# scale       [smallest, largest] speaker size; within it the eye-line decides
+# stage       [x, y, w, h] shares of the frame the graphic may use; left out = the space above the window
+
+- id: window-below
+  name: Speaker steps into a window below the graphic
+  technique: composition-speaker-below-graphic
+  mode: lower_stage
+  face_x: 0.50
+  eye_line: 0.62
+  scale: [0.50, 0.66]
+
+- id: aside-right
+  name: Speaker slides right, the graphic stacks on the left
+  technique: composition-speaker-steps-aside
+  mode: cutout_foreground
+  face_x: 0.76
+  eye_line: 0.52
+  scale: [0.60, 0.70]
+  stage: [0.00, 0.13, 0.58, 0.42]
+  background: wall
+
+- id: aside-left
+  name: Speaker slides left, the graphic stacks on the right
+  technique: composition-speaker-steps-aside
+  mode: cutout_foreground
+  face_x: 0.24
+  eye_line: 0.52
+  scale: [0.60, 0.70]
+  stage: [0.42, 0.13, 0.58, 0.42]
+  background: wall
+
+- id: cutout-below-title
+  name: Speaker stands on a clean ground under the headline
+  technique: composition-cutout-clean-stage
+  mode: cutout_foreground
+  face_x: 0.50
+  eye_line: 0.55
+  scale: [0.66, 0.82]
+  background: wall

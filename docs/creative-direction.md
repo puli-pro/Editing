@@ -135,6 +135,14 @@ rows carry time, frames, reason and conditions; relations (used together, same m
 The creator's described "Reference Reel #001" (20 s luxury real estate) seeded seven cinematic techniques
 (`cinematic.yaml`); adding its media to `refs/` will measure them.
 
+## Words and position carry the edit (creator, 2026-12-13)
+
+- A named thing is designed, not only subtitled: it goes up large as it is said, when the face holds the screen.
+- The speaker is not locked: they slide aside, stand cut out under a headline, or step into a window below a diagram,
+  then return to full frame. Eyes land on a set line in every composition.
+- Every move is a row in `library/compositions.yaml` tied to a technique, so the Compatibility Engine decides per video.
+- Readability wins over the move: a graphic under half size or over the face rejects the composition.
+
 ## What the creator's own edit teaches (my-first-reel/raw/My_Editing_ideas_on_original_video.mp4, studied 2026-12-02)
 
 The creator edited the same footage by hand. Principles drawn from it (not a template; each became an adaptive

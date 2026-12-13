@@ -1,6 +1,6 @@
 # HANDOFF: reels (Claude-directed 9:16 reel editor)
 
-Updated 2026-12-12 after Phases 0-19 (all merged into `main`): the first whole-pipeline run (Video_2) ended in a creator-approved final, the
+Updated 2026-12-13 after Phases 0-19.5 (all on `main`): the first whole-pipeline run (Video_2) ended in a creator-approved final, the
 creator's review became Phase 14, and Phases 14.5-19 then added the story graph, the Visual Plan, picture tiers, the
 compositor with hand awareness, sound, and story and motion QA with a draft cache (see §3). Read this first, then `CLAUDE.md`. Goal: a new session continues with zero
 context loss and never re-litigates a settled decision.
@@ -26,7 +26,7 @@ context loss and never re-litigates a settled decision.
    $env:PYTHONUTF8='1'; $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
    ```
    Everything runs through uv: `uv run reels <command>`; tests: `uv run python -m unittest discover -s tests`.
-4. Sanity: `uv run reels doctor` (ready, 1 WARN expected: NVENC needs NVIDIA driver 610+). Tests: 693 pass (about 2-3 min warm; longer cold,
+4. Sanity: `uv run reels doctor` (ready, 1 WARN expected: NVENC needs NVIDIA driver 610+). Tests: 703 pass (about 2-3 min warm; longer cold,
    because the MediaPipe cutout and hand tests load models). `reels hands` needs `reels setup --hands` once.
 5. **No video renders unless the user asks for one** (core development rule). Verify code with unit tests and
    templates as still pages in the browser. The preview config is the parent folder's `E:\Editing\.claude\launch.json`
@@ -226,6 +226,12 @@ References in `refs/`:
   (`projects/video-2/analysis/beats.md`, `asr_fixes.md`). The approved plan is unchanged.
 
 ---
+
+### 8.0c Phase 19.5: words as design, speaker compositions (2026-12-13)
+
+Creator notes: spoken words were only captions, and the speaker never moved. Built: `plan/wordplay.py` (word moments, written by `reels visuals --apply`) and `plan/compose.py` with `library/compositions.yaml` and `library/techniques/composition.yaml` (`reels layouts`). Checked with stills and unit tests; **no video rendered, not yet reviewed**. Next: a draft of my-first-reel for the creator's review (run `reels eyes my-first-reel` first: it has no eye data).
+Known limits: moves happen only between cuts; wide graphics rarely fit beside the speaker; the cut-out ground is a flat wall tone; lead words of a word moment are not spell-checked; before a graphic is rendered its size is taken from `template.json`; only `reels layouts` reads the engine's recipe. The golden snapshot of video-2 reports captions and sound changed (new phone-brand loanwords and word moments): re-snapshot after the creator accepts.
+The 2026-12-13 pipeline audit (`docs/pipeline-audit-2026-12-13.md`: re-transcription moves cuts, stale inserts reused, non-idempotent planners) is reported and **not fixed**.
 
 ## 4. Key decisions (settled; do not re-open without new evidence)
 

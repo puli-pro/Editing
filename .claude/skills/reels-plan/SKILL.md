@@ -70,7 +70,7 @@ from this footage: theme from `reels look`, techniques from `reels techniques se
 9b. **Composition, only after the inserts exist.** `uv run reels eyes <slug>` (older projects: adds eye points),
     `uv run reels hands <slug>` (CPU, cached; needs `reels setup --hands` once and the creator's OK to download),
     then `uv run reels pacing <slug>` (glide length and where the framing moves, from the clip's own energy) and
-    `uv run reels layouts <slug>` (a large graphic makes the speaker step into a window; the graphic is fitted to the
+    `uv run reels layouts <slug>` (speaker compositions from `library/compositions.yaml`, only those the technique recipe chose, placed by eye-line; a move makes room for the graphic. `reels visuals` also adds word moments: check their words for misheard spellings. Fallback when none is earned: a large graphic makes the speaker step into a window; the graphic is fitted to the
     stage). Read what they propose, then `--apply` what you agree with (both change the plan: re-approval). Set
     `framing: {"grid": "eyes"}` so every crop puts the eyes on the eye-line and follows them. Give automatic graphics
     `place: auto`. Nothing is placed from a fixed position: faces, eyes and hands decide, and the render warns when

@@ -748,7 +748,23 @@ def _layouts(args: argparse.Namespace) -> int:
 
     root = Path(__file__).resolve().parents[2]
     has_matte = (root / "models" / "rvm").exists() and any((root / "models" / "rvm").iterdir())
-    prop = lo.plan(result.segments, result.inserts, st.load(project), words, has_matte=has_matte)
+    # The library's compositions, as far as the Compatibility Engine chose them for this video, placed by eye-line.
+    from reels.plan import compose as cm
+    from reels.refs import techniques as tq
+    from reels.refs.profile import load as load_profile
+    from reels.refs.profile import write as write_profile
+
+    prof = load_profile(project) or (write_profile(project) and load_profile(project))
+    recipe = tq.select(tq.load(), prof)
+    faces_p, probe_p = project.analysis / "faces.json", project.analysis / "probe.json"
+    eyes = cm.eyes_for(result.segments, project.read_json(probe_p), project.read_json(faces_p)) if faces_p.exists() else {}
+    graphics = cm.sized(result.inserts, _json.loads(project.plan_path.read_text(encoding="utf-8")).get("inserts") or [])
+    prop = cm.plan(result.segments, graphics, cm.load(), recipe, eyes, has_matte=has_matte)
+    if not prop["offered"] or not eyes:        # nothing earned, or no eye data: the plain window for a crowded face
+        prop = {**prop, **lo.plan(result.segments, graphics, st.load(project), words, has_matte=has_matte)}
+    print(f"Compositions the engine offers: {', '.join(prop['offered']) or 'none'}")
+    for why in prop["left_out"]:
+        print(f"  not offered, {why}")
     print(f"Layouts for {args.slug}: {len(prop['segments'])} segment(s) need the speaker to step aside "
           f"(matte model: {'yes' if has_matte else 'no, so no cutout'})")
     for p in prop["segments"]:
@@ -758,6 +774,8 @@ def _layouts(args: argparse.Namespace) -> int:
     if args.apply and prop["segments"]:
         plan = _json.loads(project.plan_path.read_text(encoding="utf-8"))
         new_plan, rep = lo.apply(plan, prop)
+        if eyes:                                               # the move aims the eyes, so the grid follows them
+            new_plan["framing"] = {"grid": "eyes", **(new_plan.get("framing") or {})}
         project.plan_path.write_text(_json.dumps(new_plan, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"\nApplied: layouts on {rep['set']}, graphics fitted to the stage {rep['slots']}; creator layouts kept: "
               f"{rep['kept_creator'] or 'none'}. The plan changed, so it needs your approval again (`reels approve`).")

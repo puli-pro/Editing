@@ -203,6 +203,8 @@ def word_swap(data: dict, at: Resolver, total: float, theme: dict) -> dict:
         if end is not None:
             anim += f", wd-out .22s ease-in {max(end - 0.04, t + 0.2):.2f}s forwards"
         css.append(f"  .w{k} {{ animation: {anim}; }}\n")
+    if len(words) > 1:                                            # the word the list arrives at takes the reel's colour
+        css.append(f"  .w{len(words) - 1} {{ color: {theme['THEME_ACCENT']}; }}\n")
     lead = data.get("lead", "")
     body = (f'<div class="dev swap"><span class="lead">{esc(lead)}</span>'
             f'<div class="stage" style="font-size:{size}px">{"".join(spans)}</div></div>')

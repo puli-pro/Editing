@@ -34,8 +34,8 @@ flowchart TD
         story("reels story<br/>Story Graph (Claude edits)"):::code
         beats("reels beats<br/>Visual Beat Script"):::code
         pacing("reels pacing<br/>glide length, where the framing moves,<br/>cut rhythm (from energy + story)"):::code
-        layouts("reels layouts<br/>speaker window, stage slots, silhouette"):::code
-        visuals("reels visuals<br/>Visual Plan + pre-compose check<br/>+ caption impact + persistent title"):::code
+        layouts("reels layouts<br/>speaker compositions by eye-line,<br/>chosen by the Compatibility Engine"):::code
+        visuals("reels visuals<br/>Visual Plan + pre-compose check<br/>+ caption impact + persistent title<br/>+ word moments"):::code
         needs("needs detection<br/>static stretch · topic shift · stress ·<br/>numbers · contrast · steps · state"):::code
         caps[("library/capabilities.yaml<br/>what we can show, per need")]:::file
         ladder("sources ladder, tiers 1-5<br/>drawn primitive → library →<br/>web stock (opt-in) → generated (opt-in) → face"):::code
@@ -84,7 +84,7 @@ flowchart TD
     story --> visuals
     story --> pacing
     visuals -. "a large graphic over the speaker" .-> layouts
-    layouts -- "--apply: layout · stage inserts" --> write
+    layouts -- "--apply: layout · graphic slot · eye grid" --> write
     ingest --> hands
     hands -. "analysis/hands.json: placement and caption routing at render" .-> draft
     prosody -. "word levels: take leveling" .-> sound
@@ -578,7 +578,7 @@ flowchart TD
 |---|---|---|
 | Eye-line grid | `framing.grid: "eyes"`, `framing.eye_line` (0.25-0.45, default 0.355), `framing.follow` | A configurable default, not a fact about the footage; a manual `center` wins; no eye data warns and falls back to the face box |
 | Following window | `plan/tracking.follow`, `graph.crop_at`, `graph.crop_filter` | Time-keyed crop path (at most 12 keys), so a speaker who leans is followed inside one segment |
-| Layouts | `render/layout.py`, plan `layout` per segment, `reels layouts` | Speaker window or matte over a clean background, a stage for a clip or graphic; faces map through the window; absent layout = the old graph |
+| Layouts | `render/layout.py`, plan `layout` per segment, `reels layouts` (compositions below; a cut-out may lean 18% past the frame) | Speaker window or matte over a clean background, a stage for a clip or graphic; faces map through the window; absent layout = the old graph |
 | Stage clips and slots | `plan/inserts.py` `mode: stage`, `slot: full|left|right|top|bottom` | Opaque clip in the free stage; before/after is the raw clip small beside the result |
 | Captions | `plan/caption_routing.py`, `render/captions_ass.py` | Move only where a face core (or a hand that stays twice within 0.8 s) sits in the band; the face rule wins |
 | Placement | `plan/placement.py`, inserts with `place: auto` | Off the face, hands and torso, on the lead-room side, clear of captions and other graphics |
@@ -586,6 +586,32 @@ flowchart TD
 | Pacing | `plan/pacing.py`, `reels pacing` | Glide length and framing changes from the clip's own energy; the preset hold limit measures the longest stretch with no change of picture, and a graphic's entry or exit counts as one (Phase 19 audit: framing changed at 11 of 11 cuts before, 6 of 11 after) |
 | Eye height across cuts | `render/run._match_neighbours` | A window that can slide takes the eye height of an adjacent pinned cut when they differ by more than 60 px, as far as the frame edge allows (196 px to 37 px on video-2); a creator's `eye_line`, layouts and other sources are never touched |
 | Open | typed transitions, hand-safe zoom, the matte's table edge | see `docs/phases.md` Phase 17 |
+
+## Speaker compositions (2026-12-13)
+
+```mermaid
+flowchart LR
+  ref[Reference reels + creator notes] --> tech[library/techniques/composition.yaml]
+  prof[reels profile: signals] --> engine[Compatibility Engine]
+  tech --> engine
+  engine -->|chosen + score| comp[plan/compose.py]
+  lib[library/compositions.yaml] --> comp
+  eyes[eye points: faces.json] --> comp
+  gfx[graphics: size from render or template.json] --> comp
+  comp -->|layout + graphic slot, source auto| plan[edit_plan.json]
+```
+
+`reels layouts` offers only the moves whose technique the engine chose for this video, sizes and places the speaker so
+the eyes land on the move's eye-line (cut-outs may lean past the frame edge), rejects a move whose graphic would be
+under 50% size or cover the face, and picks by technique score + graphic size - repeating the last move. It writes
+`framing.grid: "eyes"` with the layouts. With no move earned or no eye data it falls back to the crowded-face window.
+Not built: moving within one cut (a layout holds a whole segment), and drawing elements around the silhouette.
+
+## Words as the picture (2026-12-13)
+
+| Part | Where | Rule |
+|---|---|---|
+| Word moments | `plan/wordplay.py`, called by `plan/visuals.plan`, written by `reels visuals --apply` as `source: auto` `word-swap` inserts (`*-word`) | Where no graphic is on screen, the English term being said goes up large above the head, led by the words before it; a second term swaps in place (accent colour). Only words the captions would write in English; 1.3-2.8 s, never over another picture, never repeated; the subtitle steps aside (`hybrid`). Not counted by QA variety |
 
 ## Sound (Phase 18, built)
 

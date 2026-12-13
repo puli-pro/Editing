@@ -148,6 +148,13 @@
       "kind": "observed",
       "note": "two layers read at once",
       "source": "ref:santosh-claude"
+    },
+    {
+      "at": "card.typography",
+      "confidence": 0.75,
+      "kind": "observed",
+      "note": "card mentions 'as-spoken'",
+      "source": "ref:wajid-before-after"
     }
   ],
   "colour-dark-ground-white-type": [
@@ -294,6 +301,62 @@
       "kind": "observed",
       "note": "the face leads on a flat-lit wall",
       "source": "ref:creator-edit"
+    }
+  ],
+  "composition-cutout-clean-stage": [
+    {
+      "at": "0-42s",
+      "confidence": 0.85,
+      "frames": [
+        "0s",
+        "16s"
+      ],
+      "kind": "observed",
+      "note": "a clean ground lets every point have its own composition",
+      "source": "ref:wajid-before-after"
+    },
+    {
+      "at": "card.borrow",
+      "confidence": 0.5,
+      "kind": "observed",
+      "note": "composition: a calm ground behind the cut-out speaker (technique: composition-cutout-clean-stage)",
+      "source": "ref:wajid-before-after"
+    }
+  ],
+  "composition-speaker-below-graphic": [
+    {
+      "at": "4-6s, 33-37s",
+      "confidence": 0.7,
+      "frames": [
+        "4s",
+        "34s"
+      ],
+      "kind": "observed",
+      "note": "work cards and results take the top; the speaker stays on below",
+      "source": "ref:wajid-before-after"
+    }
+  ],
+  "composition-speaker-steps-aside": [
+    {
+      "applies_when": [
+        "spoken_metric"
+      ],
+      "at": "8-13s",
+      "confidence": 0.9,
+      "frames": [
+        "8s",
+        "12s"
+      ],
+      "kind": "observed",
+      "note": "the speaker moves right and the stat chips stack in the space left",
+      "source": "ref:wajid-before-after"
+    },
+    {
+      "at": "card.borrow",
+      "confidence": 0.5,
+      "kind": "observed",
+      "note": "composition: move the speaker to make room, and bring them back (technique: composition-speaker-steps-aside)",
+      "source": "ref:wajid-before-after"
     }
   ],
   "graphics-follow-profile": [

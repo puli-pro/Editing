@@ -73,7 +73,7 @@ def build(doc: dict) -> list[dict]:
             continue
         out.append(_entry(f"{it['node']}-{c['name'].replace('_', '-')}", c["template"], c["data"],
                           it.get("graphic_from_word") or it["from_word"], it["to_word"], it["reason"]))
-    for pe in doc.get("persistent") or []:
+    for pe in [*(doc.get("persistent") or []), *(doc.get("wordplay") or [])]:
         out.append(_entry(pe["id"], pe["template"], pe["data"], pe["from_word"], pe["to_word"], pe["reason"]))
     return out
 

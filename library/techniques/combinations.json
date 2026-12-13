@@ -1781,6 +1781,30 @@
   "rated_bad": 0,
   "rated_good": 0
  },
+ "composition-cutout-clean-stage|composition-speaker-below-graphic": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:wajid-before-after"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "composition-cutout-clean-stage|composition-speaker-steps-aside": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:wajid-before-after"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
  "composition-props-on-chest|graphics-level-meter": {
   "observed": [
    {
@@ -1788,6 +1812,18 @@
     "reason": "volume full and battery drain are levels; a moving number proves the claim",
     "relation": "used together",
     "source": "ref:creator-edit"
+   }
+  ],
+  "rated_bad": 0,
+  "rated_good": 0
+ },
+ "composition-speaker-below-graphic|composition-speaker-steps-aside": {
+  "observed": [
+   {
+    "at": "",
+    "reason": "chosen together for one reel",
+    "relation": "same reel",
+    "source": "ref:wajid-before-after"
    }
   ],
   "rated_bad": 0,

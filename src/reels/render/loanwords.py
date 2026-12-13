@@ -38,6 +38,7 @@ skin smart software sound speaker speed start status step steps storage story st
 subscribe support switch system tab table team tech test third time tip tips today tool tools
 touch trick tricks type update upload use useful user video videos view views voice volume
 wallpaper watch wifi window work youtube zoom
+vivo redmi oppo samsung realme oneplus iphone
 amount cashback complete convenience coupon credit debit details discount fee fees install instant interest
 loan percent process rent select store transfer tuition upi wallet zero situation situations
 """.split()

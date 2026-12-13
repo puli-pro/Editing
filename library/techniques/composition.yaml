@@ -1,0 +1,42 @@
+# How the speaker and the graphics share the frame. The moves themselves are data in library/compositions.yaml;
+# these entries say WHEN a video earns them, so the Compatibility Engine chooses like for any other technique.
+
+- id: composition-speaker-steps-aside
+  category: composition
+  character: {energy: 2, attention: ambient, register: [informational, editorial, playful]}
+  name: The speaker slides aside to make room
+  summary: The speaker moves to one side, eyes held on a line, and the point stacks in the space they left; they come back after.
+  signals: {any: [spoken_metric, list_content, story_proof, story_steps, brand_names]}
+  cost: 0
+  apply: {auto: "library/compositions.yaml aside-left / aside-right (reels layouts)"}
+  verify: ["face clear of the graphic", "eyes stay at one height through the move", "the speaker returns to full frame afterwards"]
+  evidence:
+    - {source: "user:2026-12-13", kind: user, confidence: 0.9, note: "speaker not locked to one position; reposition by eye-line for what each moment needs"}
+  status: built
+
+- id: composition-cutout-clean-stage
+  category: composition
+  character: {energy: 2, attention: secondary, register: [editorial, informational, playful]}
+  name: The speaker cut out on a clean ground under a headline
+  summary: The background is replaced by a calm surface from the footage's wall colour; the speaker stands below the headline.
+  signals: {any: [number_in_hook, question_hook, story_contrast, secret_or_reveal, story]}
+  avoid: [dark_footage]
+  cost: 0
+  apply: {auto: "library/compositions.yaml cutout-below-title (reels layouts)"}
+  verify: ["no matte fringe on hair", "background colour belongs to the footage"]
+  evidence:
+    - {source: "user:2026-12-13", kind: user, confidence: 0.8, note: "composition adapts to the storytelling of each moment"}
+  status: built
+
+- id: composition-speaker-below-graphic
+  category: composition
+  character: {energy: 1, attention: ambient, register: [informational, editorial, cinematic]}
+  name: The speaker steps into a window below a large graphic
+  summary: A large diagram or screen takes the upper frame; the speaker stays on in a window under it.
+  signals: {any: [tutorial_steps, spoken_levels, list_content, story_steps, spoken_actions]}
+  cost: 0
+  apply: {auto: "library/compositions.yaml window-below (reels layouts)"}
+  verify: ["graphic readable at phone size", "face never covered"]
+  evidence:
+    - {source: "user:2026-12-13", kind: user, confidence: 0.7, note: "layout cuts reposition the speaker for the content"}
+  status: built

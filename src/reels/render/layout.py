@@ -31,6 +31,7 @@ DEFAULT_BAND_Y = 288             # split_50_50 without face data: the band that 
 SILHOUETTE_BG = "#E9E4DA"        # a light paper tone: the dark shape reads against it
 REVEAL_S = 0.5                   # the colour comes back over this long
 MIN_SCALE, MAX_SCALE = 0.25, 1.0
+CUTOUT_HANG = 0.18               # share of a cut-out's width that may leave the frame (empty wall beside the speaker)
 
 
 @dataclass(frozen=True)
@@ -114,7 +115,9 @@ def resolve(spec: dict | None) -> Layout:
         src = (0, 0, W, H)
     else:
         raise ValueError(f"layout mode {mode!r} is not one of {', '.join(MODES)}")
-    x = min(max(x, 0), W - ww)
+    # A cut-out has no window edge to show, so it may lean past the frame to step aside; a window stays inside it.
+    hang = _even(ww * CUTOUT_HANG) if mode == "cutout_foreground" else 0
+    x = min(max(x, -hang), W - ww + hang)
     y = min(max(y, 0), H - wh)
     sil = float(spec.get("silhouette_s") or 0.0) if mode == "cutout_foreground" else 0.0
     bg = str(spec.get("background") or (SILHOUETTE_BG if sil else "wall" if mode == "cutout_foreground" else "blur"))

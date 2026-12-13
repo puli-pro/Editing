@@ -563,14 +563,31 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
     requests = _requests(items, node_by, opts or {}, total, toks_of)
     for it in items:
         it["tier"] = _tier(it)
+    wordplay = _wordplay(items, persistent, toks_of, segments, times, plan_inserts)
     warnings = []
     used = {i["choice"].get("asset") for i in items}
     for aid in (opts or {}).get("must_include") or []:
         if aid not in used:
             warnings.append(f"must_include {aid}: no idea matched its tags, so it was not placed (add tags or name the idea in visual_overrides.json)")
-    return {"requests": requests, "warnings": warnings, "needs": needs, "gaps": gaps, "persistent": persistent, "slug": story.get("slug"), "story_status": story.get("status", "draft"), "total_s": total, "target": [lo, hi],
+    return {"requests": requests, "warnings": warnings, "needs": needs, "gaps": gaps, "persistent": persistent, "wordplay": wordplay, "slug": story.get("slug"), "story_status": story.get("status", "draft"), "total_s": total, "target": [lo, hi],
             "items": items, "confirm": confirm, "count": len(graphics), "under_target": len(graphics) < lo,
             "coverage": coverage(items)}
+
+
+def _wordplay(items: list[dict], persistent: list[dict], toks_of: dict, segments: list, times: dict,
+              plan_inserts: list[dict] | None) -> list[dict]:
+    """The words set large on every stretch no other picture holds (plan/wordplay.py)."""
+    from reels.plan import wordplay as WP
+
+    def span(a: str, b: str) -> tuple[float, float] | None:
+        return (times[a][0], times[b][1]) if a in times and b in times else None
+
+    busy = [span(i.get("graphic_from_word") or i["from_word"], i["to_word"]) for i in items if i["choice"]["type"] != "face"]
+    busy += [span((p.get("data") or {}).get("at") or p["from_word"], p["to_word"]) for p in persistent]   # free until it enters
+    busy += [span(i.get("from_word"), i.get("to_word")) for i in plan_inserts or [] if i.get("source") != "auto"]
+    segment_of = {wid: s.id for s in segments for wid in s.word_ids}
+    return WP.moments([(i["node"], toks_of.get(i["node"], [])) for i in items], times, segment_of,
+                      [b for b in busy if b])
 
 
 def _clamp_ats(data, first: str):
