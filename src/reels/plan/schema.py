@@ -34,6 +34,25 @@ FPS = 30
 PUSH_MAX = 1.15                # slow push-in end zoom; more reads as a punch-in done slowly
 
 
+def frame_snap(t: float, fps: int = FPS) -> float:
+    """The one time-to-frame rule for junctions (knowledge base 27.2): the start of the frame that holds t.
+    floor(t * fps + 1e-4) / fps, so a word time a hair before a frame boundary does not land one frame early."""
+    import math
+
+    return math.floor(t * fps + 1e-4) / fps
+
+
+def frame_window(start: float, end: float, fps: int = FPS) -> tuple[float, float, str]:
+    """(snapped start, snapped end, FFmpeg enable expression) for a half-open window [start, end).
+
+    The expression tests half a frame early on both sides, so the frame at `start` is always in and the frame at
+    `end` always out, whatever the float rounding of t: no overlay frame doubled or dropped at a junction."""
+    a, b = frame_snap(start, fps), frame_snap(end, fps)
+    b = max(b, a + 1 / fps)
+    h = 0.5 / fps
+    return a, b, f"gte(t,{a - h:.4f})*lt(t,{b - h:.4f})"
+
+
 @dataclass
 class Resolved:
     id: str

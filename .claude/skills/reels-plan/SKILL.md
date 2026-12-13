@@ -50,7 +50,8 @@ from this footage: theme from `reels look`, techniques from `reels techniques se
 8. **Retrieve techniques.** First `uv run reels playbook <slug>` (`analysis/playbook.md`): the likely format, three
    story spines to compare, hook archetypes and a pacing mode, from `library/playbook/`. Compare the three spines,
    score them 0-3 on the rubric in `library/playbook/decision_policy.md` section 7, and write the winner and why in
-   plan.md; the format's preset is the nearest one, not an order. Then `uv run reels look <slug>`, then `uv run reels techniques select <slug>` (profile in
+   plan.md; the format's preset is the nearest one, not an order. The format also steers technique selection; if it
+   is the wrong shape for this video, fix it with `uv run reels playbook <slug> --format <id>` before selecting. Then `uv run reels look <slug>`, then `uv run reels techniques select <slug>` (profile in
    `analysis/profile.json`, recipe in `analysis/techniques.md`): only what this video's signals earn, judged as a
    combination against this footage. Then `uv run reels techniques blueprint <slug>` (`analysis/blueprint.md`): the
    best recipe atom per technique (parameters to adapt, from which reference), word windows, relations with their

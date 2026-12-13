@@ -57,6 +57,7 @@ WINDOW_S = 1.0
 EMPHASIS_GAP_S = 6.0       # emphasis ticks at least this far apart
 EMPHASIS_CLEAR_S = 0.45    # and this far from any graphic's entry or exit
 EXIT_MIN_S = 2.0           # only a graphic that stayed this long earns an exit sound
+REVEAL_HEADROOM_DB = 2.0   # other entry sounds stay at least this far under a reveal's
 
 LEVEL_MAX_DB = 4.0         # take leveling never moves a run more than this
 LEVEL_MIN_DIFF_DB = 1.5    # and only when it sits at least this far from the reel's median
@@ -131,6 +132,17 @@ def beat_cues(inserts: list, kit_roles, level: float, auto: dict, emphasis: list
                 continue
             cues.append(Beat(f"beat-emph-{wid}", role, t, level - 8.0, f"beat: picked word {wid}"))
             last = t
+
+    # The loudest cue belongs to the reveal (knowledge base 17.2, 26.4): when the plan marks a picture's purpose as
+    # "reveal", every other entry sound sits at least REVEAL_HEADROOM_DB under it, so repeated impacts do not flatten it.
+    reveal_ids = {f"beat-{i.id}-in" for i in inserts if getattr(i, "purpose", "") == "reveal"}
+    reveal_levels = [c.gain_db for c in cues if c.id in reveal_ids]
+    if reveal_levels:
+        cap = max(reveal_levels) - REVEAL_HEADROOM_DB
+        for c in cues:
+            if c.id not in reveal_ids and c.gain_db > cap:
+                notes.append(f"{c.id}: held {c.gain_db - cap:.1f} dB down to leave the reveal loudest")
+                c.gain_db = cap
 
     cues.sort(key=lambda c: c.time)
     kept: list[Beat] = []

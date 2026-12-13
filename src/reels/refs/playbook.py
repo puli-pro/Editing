@@ -237,6 +237,13 @@ def markdown(s: dict) -> str:
               f"- Stay away from: {', '.join(f'`{t}`' for t in f.get('avoid_techniques') or []) or 'nothing specific'}",
               f"- QA hardest on: {', '.join(f.get('qa') or [])}", "",
               "## Three story spines to compare", ""]
+    st = s.get("steering")
+    if st:
+        lines[lines.index("## Three story spines to compare")] = (
+            f"Technique selection is steered by **{st['name']}** ({st['why']}): `reels techniques select` raises "
+            f"{', '.join(f'`{t}`' for t in st['prefer']) or 'nothing'} and leaves out "
+            f"{', '.join(f'`{t}`' for t in st['avoid']) or 'nothing'} unless the footage demands it. Fix it with "
+            "`reels playbook <slug> --format <id>` (or `none`).\n\n## Three story spines to compare")
     for k, sp in enumerate(s["spines"]):
         tag = " (suggested: least clichéd of the best fits)" if k == 0 else ""
         lines.append(f"{k + 1}. **{sp['name']}**{tag}: fits {', '.join(sp['because']) or 'by format'}; cliché {sp['cliche']}/2")
@@ -252,3 +259,78 @@ def markdown(s: dict) -> str:
                   f"Cuts: {', '.join(p['cuts'])}."]
     lines += ["", "Rules that always apply: library/playbook/decision_policy.md.", ""]
     return "\n".join(lines)
+
+
+# --- the format as an input to selection ---------------------------------------------------------------------------
+
+def format_by_id(pb: dict, fid: str) -> dict | None:
+    return next((f for f in pb["formats"] if f["id"] == fid), None)
+
+
+def steer(fmt: dict | None, why: str = "") -> dict | None:
+    """What the Compatibility Engine needs from a format: techniques to reach for and to stay away from."""
+    if not fmt:
+        return None
+    return {"id": fmt["id"], "name": fmt.get("name", fmt["id"]), "prefer": list(fmt.get("prefer") or []),
+            "avoid": list(fmt.get("avoid_techniques") or []), "preset": fmt.get("preset"), "why": why}
+
+
+def format_for(profile: dict, project=None, repo: Path | None = None) -> dict | None:
+    """The format that steers selection for this video.
+
+    Order: the planner's own choice (`analysis/format.json` {"format": id}, written by `reels playbook <slug>
+    --format <id>`; "none" turns steering off), then the playbook's best match for the profile's signals. The default
+    talking-head format steers only lightly (it prefers three basics and avoids nothing)."""
+    import json
+
+    pb = load(repo)
+    if project is not None:
+        p = project.analysis / "format.json"
+        if p.exists():
+            try:
+                fid = json.loads(p.read_text(encoding="utf-8")).get("format")
+            except (OSError, ValueError):
+                fid = None
+            if fid == "none":
+                return None
+            f = format_by_id(pb, fid) if fid else None
+            if f:
+                return steer(f, "chosen in analysis/format.json")
+    ranked = rank_formats(pb, profile.get("signals") or {})
+    if not ranked:
+        return None
+    top = ranked[0]
+    return steer(top["format"], f"playbook match: {', '.join(top['because']) or 'default'}")
+
+
+# --- the release call (knowledge base 30.1, 30.3) -------------------------------------------------------------------
+
+def release(findings: list[dict], checklist: list[dict]) -> dict:
+    """Label each QA finding with its checklist item and severity, and make the release call.
+
+    blocked       a finding failed (any failure blocks, as `reels qa` always has), listed with its severity
+    needs_review  nothing failed, but a blocker or warning item warned, or a blocker item is checked only by eye
+    ready         nothing failed or warned on a blocker or warning item
+
+    `human` lists the checklist items no automated check covers, so the frame review and the creator know what is
+    still theirs to look at."""
+    by_finding: dict[str, dict] = {}
+    for item in checklist:
+        for name in item.get("findings") or []:
+            by_finding.setdefault(name, item)
+    labelled = []
+    for f in findings:
+        item = by_finding.get(f.get("check"))
+        labelled.append({"check": f.get("check"), "level": f.get("level"), "message": f.get("message"),
+                         "item": item["id"] if item else None,
+                         "severity": item["severity"] if item else ("blocker" if f.get("level") == "fail" else "warning")})
+    fails = [x for x in labelled if x["level"] == "fail"]
+    warns = [x for x in labelled if x["level"] == "warn" and x["severity"] in ("blocker", "warning")]
+    human = [{"id": c["id"], "check": c["check"], "severity": c["severity"], "where": (c.get("reels") or {}).get("where")}
+             for c in checklist if (c.get("reels") or {}).get("status") in ("review", "partial", "not_yet")
+             and c["severity"] != "polish"]
+    status = "blocked" if fails else ("needs_review" if warns or any(h["severity"] == "blocker" for h in human) else "ready")
+    return {"status": status,
+            "blockers": [x for x in fails],
+            "warnings": warns,
+            "human": human}

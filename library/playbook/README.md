@@ -2,6 +2,8 @@
 
 How to choose an edit for a new video, as data the pipeline reads. The technique library (`library/techniques/`) says **what** each move is and when it is earned; the playbook says **which shape of video this is** and **how to decide**.
 
+The format it picks also steers `reels techniques select` and the Compatibility Engine behind every planner (see `decision_policy.md` section 4).
+
 Run `uv run reels playbook <slug>`: it reads the video's profile (`analysis/profile.json`, computed if missing) and writes `analysis/playbook.md` and `playbook.json` with the likely format, three story spines to compare, hook archetypes and a pacing mode. It is a starting point for `reels-plan` step 8, never an order. Techniques still come from `reels techniques select`.
 
 | File | Holds | KB sections |
@@ -11,7 +13,7 @@ Run `uv run reels playbook <slug>`: it reads the video's profile (`analysis/prof
 | `hooks.yaml` | 12 hook archetypes with the Story Graph `hook_formula` and the techniques that draw them | 9.1, 9.3 |
 | `pacing.yaml` | 6 pacing modes, 12 cut types (built or candidate in reels) and the 0-4 motion intensity scale | 12, 16.4, 27.3 |
 | `sfx_cues.yaml` | 18 visual events and the sound role for each, and whether reels places it today | 17 |
-| `qa_checklist.yaml` | 32 release checks with severity and where reels checks each (automated, partial, review, not yet) | 21, 28.3, 30.1 |
+| `qa_checklist.yaml` | 32 release checks with severity, where reels checks each (automated, partial, review, not yet) and the `reels qa` findings each covers; `reels qa` uses it for the release call | 21, 28.3, 30.1, 30.3 |
 | `decision_policy.md` | Priority order, stage contract, mandatory constraints, selection sequence, scoring rubric, combination limits, timing and frame math, captions and accessibility, type and colour roles, fallbacks, retrieval map, evidence labels, evaluation loop and per-area craft rules | 9 to 17, 20, 24, 26 to 31 |
 
 Check it: `uv run reels playbook validate` (signals in `profile.py SIGNALS`, presets exist, technique ids exist, roles and hook formulas match the Story Graph). Browse it: `uv run reels playbook show formats|structures|hooks|pacing|cuts|cues|checklist`.
@@ -29,7 +31,7 @@ What the knowledge base itself says is missing (KB 22, 32), and what this repo s
 
 | Gap | Status here | Next step |
 |---|---|---|
-| Font family and size scale per script | presets name fonts; no tested Telugu/Tenglish specimen sheet | render a specimen sheet per preset; add the `font-glyph-coverage` check (fontTools) |
+| Font family and size scale per script | presets name fonts; glyph coverage is checked (`qa/glyphs.py`); no specimen sheet | render a Telugu/Tenglish specimen sheet per preset. The check already found that no bundled font has the rupee sign (₹) |
 | Measured timing per transition and caption animation | reading hold is enforced; durations elsewhere are preset values | measure from references with `reels refs analyze` and record in technique `params` |
 | Behind-person vs in-front text examples | `behind text` check exists; few frame examples | capture examples from references into `library/refs/` cards |
 | Shot-level reference manifest | `library/refs/` cards are per reel; `TEMPLATE.md` now has source, story and shot-log fields | fill them for each new reference |
@@ -37,12 +39,12 @@ What the knowledge base itself says is missing (KB 22, 32), and what this repo s
 | Pacing benchmarks by genre | presets carry `visual_change_every_s`; no per-genre distribution | measure cut rates across references per format |
 | Colour swatches (HEX/OKLCH) and contrast pairs | grades are named; `contrast` checks the render | measure swatches from references; add to presets as tokens |
 | Licence re-check before adoption | `reels resources show` lists the licence at research time | re-read the LICENSE at the commit adopted (rule `licence-before-reuse`) |
-| Render manifest (renderer, fonts, LUT, seeds, fallbacks) | `diagnostics.json` holds part | rule `render-manifest`, not built |
-| Frame-snapped junctions and one time helper | word-id anchoring; no frame snapping | rules `frame-snapped-junctions`, `one-time-convention` |
-| Per-effect purpose and fallback in `plan.json` | in technique entries and plan.md | add `purpose` and `fallback` to inserts in `plan/schema.py` |
+| Render manifest (renderer, fonts, LUT, seeds, fallbacks) | built: `manifest` in each `.render.json` | add the LUT name, source and mix once a film look ships |
+| Frame-snapped junctions and one time helper | built: `schema.frame_snap` / `frame_window` for overlay windows | use the same helper when typed transitions (whip, zoom blur) are ported |
+| Per-effect purpose and fallback in `plan.json` | built for inserts (validated; auto inserts always carry them) | segments' camera moves and moments could carry a purpose too |
 | J-cuts and L-cuts | not in the render | an audio offset per segment join in `render/graph.py` |
 | Opening-line lint (10-15 words, no weak openers) | `qa/story.py check_opening_line` warns (English and Tenglish openers) | add Telugu-script weak openers as the creator spots them |
-| Cover crop for the 3:4 grid | rule `cover-grid-crop`, not built | `render/cover.py` |
+| Cover crop for the 3:4 grid | `reels cover` warns and writes a grid preview | check headline size and contrast on the cover |
 | Benchmark set and experiment log (31.4) | `reels techniques rate` records verdicts | a fixed set of 5-10 varied videos re-run after each major change |
 
 ## Provenance

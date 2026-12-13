@@ -59,7 +59,7 @@ class InsertGraphTests(unittest.TestCase):
         g = filtergraph(SEGS, [Crop(1080, 1920, 0, 0)] * 2, "captions.ass", "fonts", "anull", out)
         self.assertIn("[2:v]format=yuva420p", g)                      # first input after the 2 segments
         self.assertIn("setpts=PTS-STARTPTS+2.6000/TB", g)
-        self.assertIn("enable='between(t,2.6000,5.1000)'", g)
+        self.assertIn("enable='gte(t,2.5833)*lt(t,5.0833)'", g)   # half-open [2.6, 5.1) on whole frames
         self.assertLess(g.index("overlay="), g.index("ass=filename"))  # captions stay on top
 
 

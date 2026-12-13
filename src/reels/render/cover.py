@@ -116,6 +116,20 @@ def text_band(face: dict | None, crop, src_w: int, src_h: int, lines: int) -> tu
     return below_top, max(size, 60)
 
 
+GRID_CROP_Y = (240, 1680)      # Instagram's profile grid shows the centre 3:4 of a 9:16 cover (1080x1440)
+
+
+def grid_problems(top: int, height: int, face_box: tuple | None = None) -> list[str]:
+    """What the 3:4 profile-grid crop would cut (knowledge base 10.3): the cover line, or the face."""
+    a, b = GRID_CROP_Y
+    out = []
+    if top < a or top + height > b:
+        out.append(f"the cover line ({top}-{top + height} px) leaves the 3:4 grid crop ({a}-{b} px)")
+    if face_box and (face_box[1] < a - 40 or face_box[3] > b):
+        out.append(f"the face ({int(face_box[1])}-{int(face_box[3])} px) is cut by the 3:4 grid crop")
+    return out
+
+
 def _ff_escape(text: str) -> str:
     return text.replace("\\", "\\\\").replace(":", "\\:").replace("'", "’").replace("%", "\\%")
 
@@ -182,6 +196,8 @@ def make_cover(slug: str, text: str, emph: str | None = None, log=print) -> Path
         lines = 1 if len(text) <= 16 else 2
         top, band_px = text_band(face, c, p["width"], p["height"], lines)
         width_px = int(920 * lines / (0.55 * max(len(text), 1)))      # fit the words across the given lines
+        for problem in grid_problems(top, max(56, min(band_px, width_px)) * lines):
+            log(f"warning: cover: {problem}")
         from reels.render.insert import theme_tokens
 
         # The cover speaks the reel's measured theme (the first version kept the old fixed purple).
@@ -210,6 +226,9 @@ def make_cover(slug: str, text: str, emph: str | None = None, log=print) -> Path
              f"drawtext=fontfile={(repo / 'fonts' / 'Inter-SemiBold.ttf').as_posix().replace(':', chr(92) + ':')}:"
              f"text='{_ff_escape(text)}':fontsize={size}:fontcolor=0xF4F4F5:x=(w-text_w)/2:y=330:"
              f"shadowcolor=black@0.5:shadowx=0:shadowy=6", "-q:v", "2", str(out)])
+    grid = out.with_name(out.stem + "-grid.jpg")
+    a, b = GRID_CROP_Y
+    run([tool("ffmpeg"), "-y", "-v", "error", "-i", str(out), "-vf", f"crop=1080:{b - a}:0:{a}", "-q:v", "3", str(grid)])
     log(f"cover: {seg.source} at {t:.2f} s ({'clearest single face, mouth closed' if moment else 'opening frame'}), "
-        f"type by {how}")
+        f"type by {how}; grid preview {grid.name} (check it: the profile grid shows only this 3:4 crop)")
     return out

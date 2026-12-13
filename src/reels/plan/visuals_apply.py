@@ -9,6 +9,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from reels.plan.inserts import purpose_for
+
 REPO = Path(__file__).resolve().parents[3]
 ZONE_Y = {"above-head": 0.2, "chest": 0.6, "band": 0.78}
 
@@ -19,6 +21,7 @@ def _meta(template: str) -> dict:
 
 
 MIN_AUTO_SCALE = 0.5
+
 
 
 def _template_data(template: str, data: dict) -> dict:
@@ -67,12 +70,16 @@ def build(doc: dict) -> list[dict]:
         if c["type"] == "asset":                 # a library clip fills the stage a layout leaves (Phase 17)
             out.append({"id": f"{it['node']}-stage", "file": f"inserts/{it['node']}-stage.mp4", "mode": "stage",
                         "from_word": it.get("graphic_from_word") or it["from_word"], "to_word": it["to_word"],
-                        "reason": it["reason"], "source": "auto", "_asset": c["asset"], "template": None})
+                        "reason": it["reason"], "source": "auto", "_asset": c["asset"], "template": None,
+                        "purpose": purpose_for(it.get("role"), it.get("intent")), "fallback": "none: the speaker fills the frame"})
             continue
         if c["type"] != "primitive":
             continue
-        out.append(_entry(f"{it['node']}-{c['name'].replace('_', '-')}", c["template"], c["data"],
-                          it.get("graphic_from_word") or it["from_word"], it["to_word"], it["reason"]))
+        e = _entry(f"{it['node']}-{c['name'].replace('_', '-')}", c["template"], c["data"],
+                   it.get("graphic_from_word") or it["from_word"], it["to_word"], it["reason"])
+        e["purpose"] = purpose_for(it.get("role"), it.get("intent"))
+        e["fallback"] = "none: the face carries the idea"
+        out.append(e)
     for pe in [*(doc.get("persistent") or []), *(doc.get("wordplay") or [])]:
         out.append(_entry(pe["id"], pe["template"], pe["data"], pe["from_word"], pe["to_word"], pe["reason"]))
     return out

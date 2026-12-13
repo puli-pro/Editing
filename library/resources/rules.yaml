@@ -33,7 +33,7 @@
   area: transition
   rule: Snap transition and overlay junctions with floor(t*fps + 1e-4)/fps so a browser-rendered overlay never skips or repeats a frame at a cut.
   sources: [ghost-editor]
-  reels: {status: not_yet}
+  reels: {status: enforced, where: "segments are whole frames (plan/schema.py); overlay and behind-text windows snapped and half-open via schema.frame_window in render/graph.py"}
 
 - id: matte-frame-parity
   area: cutout
@@ -86,7 +86,7 @@
   area: composition
   rule: Cover text inside the centred 3:4 crop (1080x1440) the profile grid shows, with a minimum headline size and 4.5:1 contrast.
   sources: [kadalcc-shorts-skills, shorts-kit]
-  reels: {status: not_yet, where: "render/cover.py"}
+  reels: {status: partial, where: "render/cover.py grid_problems warns when the line or face leaves the crop and writes <slug>-cover-grid.jpg; size and contrast not checked"}
 
 - id: first-frame-text
   area: hook
@@ -159,7 +159,7 @@
   area: workflow
   rule: "Every effect has a declared purpose (focus, explain, compare, reveal, identify, mood or continuity), a target, a fallback and a way QA can tell it worked. No purpose, no effect; prefer none."
   sources: [ghost-editor, lemo-opuscar]
-  reels: {status: partial, where: "Compatibility Engine density budget; purpose lives in the technique entry and plan.md, not yet per insert in plan.json"}
+  reels: {status: partial, where: "plan/inserts.py validates `purpose` (EFFECT_PURPOSES); auto inserts carry purpose and fallback; hand-written ones may"}
 
 - id: three-spines-before-planning
   area: structure
@@ -183,7 +183,7 @@
   area: render
   rule: "Frame n is at n / fps. One conversion helper and one rounding mode for every cut and transition boundary; intervals are half-open [in, out); a field is all seconds or all frames, never mixed."
   sources: [ghost-editor]
-  reels: {status: partial, where: "word-id anchoring in plan/schema.py; frame snapping not yet (rule frame-snapped-junctions)"}
+  reels: {status: enforced, where: "plan/schema.py frame_snap and frame_window: the one helper for overlay junctions; segments are whole frames"}
 
 - id: deterministic-seeds
   area: render
@@ -201,7 +201,7 @@
   area: typography
   rule: Check that the caption and title fonts cover every glyph in the copy (Telugu vowel signs, conjuncts, numerals, punctuation, emoji); on a miss use an approved script-compatible fallback and re-measure. A missing or clipped glyph fails.
   sources: [fonttools, ghost-editor]
-  reels: {status: not_yet, where: "render/captions_ass.py; a fontTools cmap check would close it"}
+  reels: {status: enforced, where: "qa/glyphs.py check_glyph_coverage reads every bundled font's cmap (no dependency); the render warns before encoding"}
 
 - id: captions-verbatim
   area: caption
@@ -225,10 +225,22 @@
   area: render
   rule: Record each render's renderer version, preset, fonts, LUT (name, source, licence, mix), seeds and every fallback taken, next to the video.
   sources: [hyperframes]
-  reels: {status: not_yet, where: "render/run.py; analysis/diagnostics.json holds part of it"}
+  reels: {status: enforced, where: "render/run.py render_manifest -> `manifest` in each <video>.render.json (versions, preset, platform, fonts, seeds, fallbacks)"}
 
 - id: hard-cut-default
   area: transition
   rule: A hard cut is the default. A transition must say time, space, direction, mood or a deliberate reveal; save the loudest SFX for the most important reveal.
   sources: [gl-transitions, ghost-editor]
-  reels: {status: enforced, where: "plan transition ease|cut|flash; library/playbook/pacing.yaml cuts"}
+  reels: {status: enforced, where: "plan transition ease|cut|flash; plan/sound.py keeps other entry sounds 2 dB under a `purpose: reveal` picture"}
+
+- id: format-steers-selection
+  area: workflow
+  rule: The video's content format (talking-head explainer, tutorial, personal story, energetic list...) decides which techniques are reached for and which are avoided, and so the look; it is never one house style for every video.
+  sources: [ghost-editor, facecammaxxing]
+  reels: {status: enforced, where: "refs/techniques.py select(fmt) from library/playbook/formats.yaml; reels playbook <slug> --format fixes it"}
+
+- id: release-gates
+  area: qa
+  rule: "A render is released only when no blocker fails; warnings on blocker or warning items, and blocker items checked only by eye, need a review first. Each finding is labelled with its checklist item and severity."
+  sources: [ghost-editor]
+  reels: {status: enforced, where: "qa/run.py release (playbook.release over qa_checklist.yaml) in qa_report.json and `reels qa` output"}

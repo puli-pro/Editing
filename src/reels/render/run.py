@@ -689,6 +689,13 @@ def run_render(slug: str, final: bool, log=print, segment_cache: bool | None = N
     if ass is not None:
         ass_name = "captions.ass"
         (work / ass_name).write_text(ass, encoding="utf-8")
+        from reels.qa.glyphs import ass_texts, coverage, missing
+
+        covered = coverage(repo / "fonts")
+        lost = sorted({ch for _, text in ass_texts(work / ass_name) for ch in missing(text, covered)}) if covered else []
+        if lost:
+            log("warning: no bundled font has " + ", ".join(f"{c!r} (U+{ord(c):04X})" for c in lost)
+                + ": it will fall back to a system font or a box; fix it in word_overrides or add a font to fonts/")
     # Relative, forward-slash paths keep Windows drive colons out of the filter string.
     fonts_rel = fonts_dir_for(work, repo / "fonts")
 
@@ -800,12 +807,57 @@ def run_render(slug: str, final: bool, log=print, segment_cache: bool | None = N
                       "crop": c.__dict__, "layout": getattr(s, "layout", None), "framing": how, "transition": getattr(s, "transition", "ease")}
                      for s, c, how in zip(segments, crops, framing)],
     }
+    report["manifest"] = render_manifest(repo, plan, preset, platform, report)
     (out_dir / (out_path.stem + ".render.json")).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     log(f"rendered {out_path} ({result.duration:.1f} s, {report['encoder']}, {report['seconds']} s)")
     if not final:
         print("Draft only. Approve with `uv run reels approve "
               f"{slug}` in your own terminal, then `uv run reels render {slug} --final`.", file=sys.stderr)
     return out_path
+
+
+def _ffmpeg_version() -> str:
+    import subprocess
+
+    try:
+        out = subprocess.run([tool("ffmpeg"), "-hide_banner", "-version"], capture_output=True, text=True, timeout=20)
+        return (out.stdout.splitlines() or ["?"])[0]
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+
+
+def render_manifest(repo: Path, plan: dict, preset: dict, platform: dict, report: dict) -> dict:
+    """What made this video, so it can be reproduced and audited (knowledge base 30.2): renderer versions, the
+    preset and platform profile, fonts, fixed seeds, and every fallback the render took. The render report around it
+    already lists segments, inserts, sound and captions."""
+    from reels.render.graph import FPS, OUT_W, ROOM_SEED
+
+    hf = "unknown"
+    try:
+        hf = json.loads((repo / "hyperframes" / "package.json").read_text(encoding="utf-8"))["dependencies"]["hyperframes"]
+    except (OSError, ValueError, KeyError):
+        pass
+    fallbacks = []
+    for b in report.get("behind") or []:
+        if isinstance(b, dict) and b.get("fallback_reason"):
+            fallbacks.append({"what": f"behind text {b.get('id')}", "why": b["fallback_reason"]})
+    for c in report.get("cutout") or []:
+        if isinstance(c, dict) and (c.get("fallback_reason") or c.get("fallback")):
+            fallbacks.append({"what": f"cutout {c.get('id', '?')}", "why": c.get("fallback_reason") or c.get("fallback")})
+    if not report.get("captions_ass"):
+        fallbacks.append({"what": "captions", "why": "no caption file was built for this render"})
+    return {
+        "created_at_utc": datetime.utcnow().replace(microsecond=0).isoformat() + "Z",
+        "output": {"width": OUT_W, "height": OUT_H, "fps": FPS, "duration_s": report.get("duration"),
+                   "encoder": report.get("encoder")},
+        "renderer": {"ffmpeg": _ffmpeg_version(), "hyperframes": hf},
+        "profiles": {"preset": plan.get("preset"), "platform": plan.get("platform"),
+                     "loudness": platform.get("loudness"), "safe_zone": platform.get("safe_zone")},
+        "fonts": sorted(p.name for p in (repo / "fonts").glob("*.[ot]tf")),
+        "grade": preset.get("grade"),
+        "seeds": {"room_tone": ROOM_SEED},
+        "fallbacks_used": fallbacks,
+    }
 
 
 def card_clip_spec(slug: str, insert_id: str, total_s: float) -> dict:

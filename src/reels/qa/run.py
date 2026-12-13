@@ -78,6 +78,9 @@ def run_checks(slug: str, render: Path | None = None, drift: bool = True) -> dic
         faces = project.read_json(faces_path) if faces_path.exists() else {}
         work = Path(info["work_dir"]) if info.get("work_dir") else project.renders
         findings += check_captions(info, platform, faces, probes, fonts_dir_for(work, find_repo_root() / "fonts"))
+        from reels.qa.glyphs import check_glyph_coverage
+
+        findings += check_glyph_coverage(info.get("captions_ass"), find_repo_root() / "fonts")
         from reels.plan.load import load_words
         from reels.plan.schema import overrides_map
         from reels.render.captions_ass import timeline_words
@@ -128,6 +131,12 @@ def run_checks(slug: str, render: Path | None = None, drift: bool = True) -> dic
         "sheet": str(sheet) if sheet else None,
         "findings": [asdict(f) for f in findings],
     }
+    from reels.refs import playbook as _pb
+
+    try:
+        report["release"] = _pb.release(report["findings"], _pb.load()["checklist"])
+    except (OSError, ValueError, KeyError) as exc:          # the checklist is advice; never break a QA run on it
+        report["release"] = {"status": "unknown", "why": str(exc)}
     project.write_json(project.root / "qa" / "qa_report.json", report)
     return report
 

@@ -42,7 +42,7 @@ An impressive effect never overrides accuracy, legibility or continuity. (`pipel
 
 ## 4. Selection sequence (KB 20.1, with where it happens here)
 
-1. **Classify the content**, and each important beat separately. `reels profile` gives signals; `reels playbook` ranks formats (`library/playbook/formats.yaml`). A video can mix formats.
+1. **Classify the content**, and each important beat separately. `reels profile` gives signals; `reels playbook` ranks formats (`library/playbook/formats.yaml`). A video can mix formats. The lead format then steers `reels techniques select`: it raises the techniques the format reaches for (a format's pick wins a slot over the core default, so an energetic list gets caps captions and a premium story keeps small ones) and leaves out the ones it avoids unless the footage demands them. Fix a wrong guess with `reels playbook <slug> --format <id>` (or `none`); the choice is stored in `analysis/format.json`.
 2. **Name the promise**: the question, problem, change or claim the opening sets up.
 3. **Compare three story spines** (`library/playbook/structures.yaml`). `reels playbook` lists three; consider Before/After, Countdown and Twist-list whenever they fit. Pick the clearest, least clichéd one and write the choice and the reason in `plan.md`.
 4. **Find the proof assets**: face, hands, product, screen, chart, B-roll, comparison, still.
@@ -85,7 +85,7 @@ A score never excuses a factual, rights or accessibility failure. On a tie, take
 
 ## 8. Every effect states (KB 26.3)
 
-For each effect the plan records, or can derive: `purpose` (from section 3), `target` (word ids, beat or object), `start`/`end` (word-anchored), bounded `parameters`, `dependencies` (tracking, matte, font, asset), a `fallback` (simpler effect or none) and how `qa` will tell it worked. Missing any of them, prefer none. Today the plan carries target, timing and parameters; purpose and fallback live in the technique entry (`library/techniques/`) and in `plan.md`. Recording them per insert in `plan.json` is backlog.
+For each effect the plan records, or can derive: `purpose` (from section 3), `target` (word ids, beat or object), `start`/`end` (word-anchored), bounded `parameters`, `dependencies` (tracking, matte, font, asset), a `fallback` (simpler effect or none) and how `qa` will tell it worked. Missing any of them, prefer none. Inserts carry `purpose` (one of focus, explain, compare, reveal, identify, mood, continuity; validated in `plan/inserts.py`) and `fallback`. `reels visuals --apply` fills both on every auto insert from the idea's role and the picture's intent; a hand-written insert may add them, and its `reason` is required either way. The sound plan reads `purpose`: a `reveal` gets the loudest entry sound.
 
 ## 9. Combination constraints (KB 26.4)
 
@@ -188,7 +188,10 @@ Every fallback is explicit in the plan and logged. A fallback is not a pass if i
 | Safe-zone profile missing | conservative margins, flag | warn; fail if critical text is covered |
 | Output profile missing | stop before render | block |
 
-## 16. QA report fields (KB 30.3)
+## 16. QA report fields and the release call (KB 30.1, 30.3)
+
+`reels qa` labels every finding with its checklist item and severity (`qa_checklist.yaml` `findings:`) and writes a release call into `qa/qa_report.json`: **blocked** (a check failed), **needs review** (a blocker or warning item warned, or a blocker item is checked only by eye), or **ready**. `human` lists the items no automated check covers yet, so the frame review and the creator know what is still theirs. Each render also writes a `manifest` (renderer versions, preset, platform, fonts, seeds, fallbacks taken) into its `.render.json`.
+
 
 For each failure: check id and severity (blocker, warning, polish as in `qa_checklist.yaml`), time or frame range, affected beat, insert or caption, what was seen against what was expected, the measurement, the suggested repair, and whether it was repaired automatically or needs the creator. `reels qa` findings carry the check name, status and detail; times and repairs are added where the check knows them.
 
@@ -245,7 +248,7 @@ The per-area rules the sections above point to. Each says where reels does it, o
 
 **Format and reframing (10)**
 - 9:16 is the master. Reframe 16:9 by tracking the speaker, never a blind centre crop. Keep face, eyes, mouth and meaningful hands in frame through camera moves.
-- 1:1, 4:5 and 3:4 are recomposed, not shrunk. Design the cover separately: the Instagram grid crop is 3:4 (1080×1440 from the centre) and differs from a YouTube search card (`cover-grid-crop` rule, not built).
+- 1:1, 4:5 and 3:4 are recomposed, not shrunk. Design the cover separately: the Instagram grid crop is 3:4 (1080×1440 from the centre) and differs from a YouTube search card. `reels cover` warns when the line or the face leaves the grid crop and writes `covers/<slug>-cover-grid.jpg` to look at.
 - When the source cannot fill the frame, use a designed background, a rounded inset, a gradient fill or a split, never a stretch.
 - Safe zones come from versioned platform data (`platforms/*.yaml`); the all-platform intersection is about x 120 to 888, y 288 to 1248 on 1080×1920. Re-check before release.
 - Delivery specs (fps, codec, bitrate, loudness) live in `platforms/`, not in this file.
@@ -271,7 +274,7 @@ The per-area rules the sections above point to. Each says where reels does it, o
 
 **Pacing and cutting (12)**
 - Reading: at least 1 s and about 0.25 to 0.3 s a word; the `bbc-vertical` caption profile is 25 characters a line, 180 words a minute, a 2-frame gap between cues.
-- Snap transition in and out times with `floor(t × fps + 1e-4) / fps` (`frame-snapped-junctions`, not built).
+- Snap junctions with `floor(t × fps + 1e-4) / fps`: `plan/schema.py frame_snap` and `frame_window` (half-open `[in, out)`) place every overlay and behind-text window on whole frames; segments are whole frames already.
 - Measure beats and onsets with librosa and shot changes with PySceneDetect's adaptive detector; never force a cut onto a beat if it hurts speech.
 - Every cut has a reason: remove a pause, change evidence, start a new idea, reveal a result, shift energy. The cut vocabulary and when to use each is in `pacing.yaml`.
 - Review once with the sound off and once with the picture hidden: each story should still make sense.

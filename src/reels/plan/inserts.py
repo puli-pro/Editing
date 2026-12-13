@@ -66,6 +66,7 @@ class Insert:
     place: str = ""
     voiceover: bool = False       # a card with no speaker window, only with the creator's OK (plan voiceover.allow)
     template: str = ""            # the plan entry's template (hyperframes/templates name): the sound grammar reads it
+    purpose: str = ""             # why it is on screen (EFFECT_PURPOSES); the sound gives a "reveal" the loudest cue
 
 
 DOCK_Y_DEFAULT = 430          # docked captions: top of the safe zone plus room for a breadcrumb above
@@ -99,6 +100,21 @@ def output_times(segments: list[Resolved], words: list[Word]) -> dict[str, tuple
     return out
 
 
+# Why an effect is on screen (knowledge base 24.3, 26.3). An insert may say so in `purpose`; `fallback` says what
+# replaces it when it cannot be built ("none" = the face carries the idea). Both are optional for hand-written
+# inserts (the `reason` already explains them); auto inserts always carry them.
+EFFECT_PURPOSES = ("focus", "explain", "compare", "reveal", "identify", "mood", "continuity")
+_ROLE_PURPOSE = {"hook": "reveal", "claim": "explain", "step": "explain", "proof": "explain", "turn": "reveal",
+                 "cta": "focus"}
+_INTENT_PURPOSE = {"contrast": "compare", "compare": "compare", "before_after": "compare", "identity": "identify",
+                   "name": "identify", "cta": "focus", "metric": "explain", "demo": "explain", "list": "explain"}
+
+
+def purpose_for(role: str | None, intent: str | None = None) -> str:
+    """The editorial purpose of a picture from the idea's role and the picture's intent."""
+    return _INTENT_PURPOSE.get(str(intent or "")) or _ROLE_PURPOSE.get(str(role or ""), "explain")
+
+
 def resolve(plan: dict, segments: list[Resolved], words: list[Word], total: float) -> tuple[list[Insert], list[str], list[str]]:
     """Word-anchored inserts -> output times. Returns (inserts, errors, warnings)."""
     errors: list[str] = []
@@ -111,6 +127,8 @@ def resolve(plan: dict, segments: list[Resolved], words: list[Word], total: floa
     seen: set[str] = set()
     for i, ins in enumerate(raw, 1):
         label = f"insert {i} ({ins.get('id', '?')})"
+        if ins.get("purpose") is not None and ins.get("purpose") not in EFFECT_PURPOSES:
+            errors.append(f"{label}: purpose must be one of {', '.join(EFFECT_PURPOSES)} (got {ins.get('purpose')!r})")
         iid = ins.get("id")
         if not iid or iid in seen:
             errors.append(f"{label}: needs a unique id")
@@ -239,8 +257,10 @@ def resolve(plan: dict, segments: list[Resolved], words: list[Word], total: floa
         if q.start < p.end:
             warnings.append(f"inserts {p.id} and {q.id} overlap in time; one covers the other")
     by_id = {str(e.get("id")): str(e.get("template") or "") for e in raw if isinstance(e, dict)}
+    purposes = {str(e.get("id")): str(e.get("purpose") or "") for e in raw if isinstance(e, dict)}
     for i in inserts:
         i.template = by_id.get(i.id, "")
+        i.purpose = purposes.get(i.id, "")
     return inserts, errors, warnings
 
 

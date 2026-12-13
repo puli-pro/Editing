@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from reels.plan.schema import FPS, Resolved
+from reels.plan.schema import FPS, Resolved, frame_window
 
 OUT_W, OUT_H = 1080, 1920
 FADE_S = 0.03
@@ -122,16 +122,17 @@ def behind_chains(k: int, label: str, text_idx: int, matte_idx: int, start: floa
     The matte covers only the window and is frame-aligned to it; the speaker layer is the base trimmed to the
     same window, so alphamerge pairs frame i of the picture with frame i of the matte.
     """
-    s, e = f"{start:.4f}", f"{end:.4f}"
+    a, b, on = frame_window(start, end)
+    s, e = f"{a:.4f}", f"{b:.4f}"
     out = f"vbh{k}"
     return [
         f"[{label}]split=2[bb{k}][bf{k}]",
         f"[{text_idx}:v]format=yuva420p,scale={OUT_W}:{OUT_H},setpts=PTS-STARTPTS+{s}/TB[bt{k}]",
-        f"[bb{k}][bt{k}]overlay=x=0:y=0:eof_action=pass:enable='between(t,{s},{e})'[bwt{k}]",
+        f"[bb{k}][bt{k}]overlay=x=0:y=0:eof_action=pass:enable='{on}'[bwt{k}]",
         f"[{matte_idx}:v]format=gray,setpts=PTS-STARTPTS+{s}/TB[bm{k}]",
         f"[bf{k}]trim=start={s}:end={e},format=yuv420p[bfw{k}]",
         f"[bfw{k}][bm{k}]alphamerge[bp{k}]",
-        f"[bwt{k}][bp{k}]overlay=x=0:y=0:eof_action=pass:enable='between(t,{s},{e})'[{out}]",
+        f"[bwt{k}][bp{k}]overlay=x=0:y=0:eof_action=pass:enable='{on}'[{out}]",
     ], out
 
 
@@ -152,20 +153,21 @@ def insert_chains(inserts: list, first_input: int, base: str = "vcat",
             continue
         x, y, w, h = box(ins)
         out = f"vins{k}"
+        a, _, on = frame_window(ins.start, ins.end)     # junctions on whole frames, window half-open [in, out)
         if getattr(ins, "mode", "overlay") == "stage":
             x, y, w, h = ins.stage_box                       # opaque clip, cover-cropped to the free stage
             chains.append(f"[{first_input + k}:v]scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,"
-                          f"crop={w}:{h},{stage_corners(w, h)},setpts=PTS-STARTPTS+{ins.start:.4f}/TB[ins{k}]")
+                          f"crop={w}:{h},{stage_corners(w, h)},setpts=PTS-STARTPTS+{a:.4f}/TB[ins{k}]")
             chains.append(f"[{label}][ins{k}]overlay=x={x}:y={y}:eof_action=pass:format=auto:"
-                          f"enable='between(t,{ins.start:.4f},{ins.end:.4f})'[{out}]")
+                          f"enable='{on}'[{out}]")
             label = out
             continue
         if getattr(ins, "mode", "overlay") == "card":
             x, y, w, h = 0, 0, OUT_W, OUT_H
         chains.append(f"[{first_input + k}:v]format=yuva420p,scale={w}:{h}:flags=lanczos,"
-                      f"setpts=PTS-STARTPTS+{ins.start:.4f}/TB[ins{k}]")
+                      f"setpts=PTS-STARTPTS+{a:.4f}/TB[ins{k}]")
         chains.append(f"[{label}][ins{k}]overlay=x={x}:y={y}:eof_action=pass:"
-                      f"enable='between(t,{ins.start:.4f},{ins.end:.4f})'[{out}]")
+                      f"enable='{on}'[{out}]")
         label = out
     return chains, label
 
