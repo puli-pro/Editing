@@ -617,10 +617,20 @@ def run_render(slug: str, final: bool, log=print, segment_cache: bool | None = N
     if not result.ok:
         raise ProjectError("edit_plan.json has errors; run `uv run reels plan validate "
                            f"{slug}`:\n  " + "\n  ".join(result.errors))
+    from reels.plan.asr_fix import unconfirmed_on_screen
+
+    misheard = unconfirmed_on_screen(project, plan, result.segments, load_words(project))
+    if misheard:
+        raise ProjectError("a graphic would show a word the speech engine misheard (audit 2026-12-13: these reached an "
+                           "approved final):\n  " + "\n  ".join(h["message"] for h in misheard))
     if final:
         approved = check_approved(project.plan_path, project.approved_path,
                                   repo / "presets" / f"{plan.get('preset')}.yaml",
                                   inputs=render_inputs(project, json.loads(project.plan_path.read_text(encoding="utf-8"))))
+        if approved.get("inputs") is None:
+            log("warning: this approval was made before approvals covered the transcript, brief, caption glossary, music "
+                "and graphic files, so a change to them since cannot be detected; run `uv run reels approve "
+                f"{slug}` again to cover them")
         if "qa_patch_sha256" in approved and approved["qa_patch_sha256"] != patch_sha256(project.root):
             log("warning: the QA patch changed after you approved (mechanical fixes only); "
                 "the final render uses the current qa_patch.json")

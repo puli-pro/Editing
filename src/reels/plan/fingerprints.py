@@ -13,6 +13,7 @@ from reels.project import Project
 
 # The plan fields that change a graphic's pixels. Position (x, y, scale) does not: the file is the same.
 INSERT_FIELDS = ("template", "text", "data", "number", "emph", "accent", "compact", "pip", "from_word", "to_word")
+STAMP_VERSION = 2
 
 
 def _sha(data: bytes) -> str:
@@ -29,6 +30,26 @@ def _file(path: Path) -> str | None:
     return h.hexdigest()
 
 
+def transcript_hash(project: Project) -> str | None:
+    """The hash a plan records in `transcript`: word IDs only mean something against this exact words.json."""
+    return _file(project.words_path)
+
+
+def transcript_check(project: Project, plan: dict) -> tuple[list[str], list[str]]:
+    """(errors, warnings) for the plan's `transcript` against words.json. A plan written against another transcript
+    may point its word IDs at other words (one split word renumbers everything after it), so it is refused."""
+    now = transcript_hash(project)
+    have = plan.get("transcript")
+    if not have:
+        return [], ["the plan does not record which transcript its word IDs refer to; `reels plan build` writes "
+                    "`transcript`, so a later re-transcription cannot silently move the cuts"]
+    if now and have != now:
+        return [f"words.json changed after this plan was written, so its word IDs may now point at other words. Check "
+                f"every segment, insert and moment against analysis/takes_packed.md, then set \"transcript\": \"{now}\" "
+                "in edit_plan.json"], []
+    return [], []
+
+
 def glossary_terms(project: Project) -> list[str]:
     from reels.learn.glossary import english_terms
 
@@ -36,10 +57,16 @@ def glossary_terms(project: Project) -> list[str]:
 
 
 def render_inputs(project: Project, plan: dict) -> dict[str, str | None]:
-    """{label: hash} of the transcript, the brief, the caption glossary and every graphic file the plan uses."""
+    """{label: hash} of the transcript, the brief, the caption glossary, the music bed and every graphic file the
+    plan uses."""
+    from reels.paths import find_repo_root
+
     out = {"transcript (words.json)": _file(project.words_path),
            "brief.yaml": _file(project.root / "brief.yaml"),
            "caption glossary": _sha(json.dumps(glossary_terms(project), ensure_ascii=False).encode("utf-8"))}
+    music = (plan.get("music") or {}).get("file")
+    if music:
+        out[f"music {music}"] = _file(find_repo_root() / str(music))
     for ins in plan.get("inserts") or []:
         if ins.get("file"):
             out[f"graphic {ins.get('id')}"] = _file(project.root / ins["file"])
@@ -50,23 +77,82 @@ def insert_fingerprint(entry: dict) -> str:
     return _sha(json.dumps({k: entry.get(k) for k in INSERT_FIELDS}, sort_keys=True, ensure_ascii=False).encode("utf-8"))
 
 
+def insert_context(project_root: Path, entry: dict, window_s: float | None, offsets: dict[str, float]) -> dict:
+    """What else draws a graphic besides its plan entry, the same parts the insert cache keys on: the length of its word
+    window in the reel (a cut inside it changes it), when each word it is timed on plays, the look measured from the
+    footage (`reels look`), the template and page code, and the installed HyperFrames."""
+    from reels.paths import find_repo_root
+    from reels.render import insert_cache
+    from reels.render.insert import FONTS
+
+    repo = find_repo_root()
+    template = entry.get("template") or ""
+    return {"window": None if window_s is None else round(float(window_s), 2),
+            "words": {k: round(float(v), 2) for k, v in sorted(offsets.items())},
+            "look": _file(project_root / "analysis" / "look.json"),
+            "source": insert_cache.source_fingerprint(repo, repo / "hyperframes" / "templates" / template, FONTS),
+            "hyperframes": insert_cache.hyperframes_version(repo)}
+
+
+CONTEXT_LABELS = {"window": "its word window's length in the reel", "words": "when its words play",
+                  "look": "the look (reels look)", "source": "the template or page code",
+                  "hyperframes": "the HyperFrames version"}
+
+
 def _sidecar(project_root: Path, entry: dict) -> Path:
     return (project_root / entry["file"]).with_suffix(".src.json")
 
 
-def stamp_insert(project_root: Path, entry: dict) -> None:
-    """Written by `reels insert` beside the graphic: what the plan asked for when it was drawn."""
-    _sidecar(project_root, entry).write_text(json.dumps({"fingerprint": insert_fingerprint(entry)}) + "\n",
-                                             encoding="utf-8")
+def stamp_insert(project_root: Path, entry: dict, context: dict | None = None) -> None:
+    """Written by `reels insert` beside the graphic: what the plan asked for, and what else drew it, when it was drawn."""
+    body = {"version": STAMP_VERSION, "fingerprint": insert_fingerprint(entry)}
+    if context is not None:
+        body["context"] = context
+    _sidecar(project_root, entry).write_text(json.dumps(body, sort_keys=True) + "\n", encoding="utf-8")
 
 
-def stale_inserts(project_root: Path, plan: dict) -> list[str]:
-    """Graphics whose plan entry changed since they were drawn. Files drawn before stamps existed are not judged."""
-    out = []
+def check_inserts(project_root: Path, plan: dict, contexts: dict[str, dict] | None = None
+                  ) -> tuple[list[tuple[str, str]], list[str]]:
+    """([(id, what changed)], [ids drawn before stamps existed]) for the plan's drawn graphics. `contexts` holds each
+    graphic's insert_context as the plan stands now; without it only the plan entry is compared."""
+    stale, unstamped = [], []
     for e in plan.get("inserts") or []:
         if not (e.get("template") and e.get("file") and (project_root / e["file"]).is_file()):
             continue
         side = _sidecar(project_root, e)
-        if side.is_file() and json.loads(side.read_text(encoding="utf-8")).get("fingerprint") != insert_fingerprint(e):
-            out.append(e["id"])
+        if not side.is_file():
+            unstamped.append(e["id"])
+            continue
+        then = json.loads(side.read_text(encoding="utf-8"))
+        if then.get("fingerprint") != insert_fingerprint(e):
+            stale.append((e["id"], "its plan entry"))
+            continue
+        now = (contexts or {}).get(e["id"])
+        if now is not None and then.get("context") is not None:
+            changed = [CONTEXT_LABELS.get(k, k) for k in sorted({*now, *then["context"]})
+                       if now.get(k) != then["context"].get(k)]
+            if changed:
+                stale.append((e["id"], ", ".join(changed)))
+    return stale, unstamped
+
+
+def stale_inserts(project_root: Path, plan: dict, contexts: dict[str, dict] | None = None) -> list[str]:
+    """Ids of graphics whose plan entry (or, with `contexts`, anything else that draws them) changed since they were drawn."""
+    return [i for i, _ in check_inserts(project_root, plan, contexts)[0]]
+
+
+def contexts_for(project_root: Path, plan: dict, resolved: list, segments: list, words: list) -> dict[str, dict]:
+    """insert_context for every drawn graphic of the plan, from the resolved plan (the same numbers `reels insert` used)."""
+    from reels.plan.inserts import output_times
+    from reels.render.devices_html import word_refs
+
+    times = output_times(segments, words)
+    found = {i.id: i for i in resolved}
+    out = {}
+    for e in plan.get("inserts") or []:
+        r = found.get(e.get("id"))
+        if not (e.get("template") and r is not None):
+            continue
+        offsets = {w: times[w][0] - r.start for w in word_refs(e.get("data") or {}) if w in times}
+        out[e["id"]] = insert_context(project_root, e, r.end - r.start, offsets)
     return out

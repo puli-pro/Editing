@@ -166,3 +166,62 @@
     - {source: "ref:santosh-chips", kind: observed, confidence: 0.75, at: "2.37-5.6s", note: "light board for a run of numbers"}
   measure: {field: visual.cutaway_share, op: ">=", value: 0.2}
   status: built
+
+# Moment types (library/moments.yaml) that no technique covered until 2026-12-13, so the Compatibility Engine can allow
+# or refuse them for this reel. `on_demand`: `reels moments` still finds where; the engine says whether this reel takes it.
+
+- id: moment-question-hold
+  category: structure
+  character: {energy: 1, attention: ambient, register: [informational, editorial, cinematic]}
+  name: Let a question hang
+  summary: On a real question the picture leans in slightly, the music dips and nothing else moves.
+  signals: {any: [question_hook, story_payoff]}
+  cost: 0
+  on_demand: true
+  apply: {moment: question}
+  verify: ["only on a question the viewer should think about", "no sound effect inside it"]
+  evidence:
+    - {source: "user:2026-12-02", kind: user, confidence: 0.6, note: "director moments (library/moments.yaml), from the creator's direction of 2026-12-02"}
+  status: built
+
+- id: moment-number-tick
+  category: structure
+  character: {energy: 2, attention: secondary, register: [informational, playful]}
+  name: Tick a number onto the screen
+  summary: A list item or number lands with a small snap, a pop and a punched caption.
+  signals: {any: [list_content, spoken_metric, number_in_hook]}
+  cost: 0
+  on_demand: true
+  apply: {moment: number}
+  verify: ["the snap lands on the number word", "not on every number: the ones that structure the reel"]
+  evidence:
+    - {source: "user:2026-12-02", kind: user, confidence: 0.6, note: "director moments (library/moments.yaml), from the creator's direction of 2026-12-02"}
+  status: built
+
+- id: moment-ask-warm
+  category: structure
+  character: {energy: 2, attention: ambient, register: [informational, editorial, playful]}
+  name: A warm call to action
+  summary: On the ask the picture eases in a little and the music lifts back; no effects compete with it.
+  signals: {any: [spoken_actions, follow_ask]}
+  cost: 0
+  on_demand: true
+  apply: {moment: ask}
+  verify: ["one ask per reel", "nothing else on screen at the same time"]
+  evidence:
+    - {source: "user:2026-12-02", kind: user, confidence: 0.6, note: "director moments (library/moments.yaml), from the creator's direction of 2026-12-02"}
+  status: built
+
+- id: moment-deliberate-pause
+  category: structure
+  character: {energy: 1, attention: ambient, register: [editorial, cinematic]}
+  name: Hold a deliberate pause
+  summary: A pause the speaker means is kept, the music drops out and no sound fills it.
+  signals: {any: [many_pauses, calm_speech, story]}
+  cost: 0
+  on_demand: true
+  apply: {moment: pause}
+  verify: ["the pause is meant, not a stumble", "silence, no effect"]
+  evidence:
+    - {source: "user:2026-12-02", kind: user, confidence: 0.6, note: "director moments (library/moments.yaml), from the creator's direction of 2026-12-02"}
+  status: built

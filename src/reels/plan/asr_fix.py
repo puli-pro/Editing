@@ -115,3 +115,71 @@ def propose(words: list, kept_ids: list[str], overrides: dict, glossary: tuple[s
             out.append({"id": wid, **hit, "source": w.source, "source_s": round(w.start, 2),
                         "context": " ".join(around)})
     return out
+
+
+def _strings(value) -> list[str]:
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, dict):
+        return [s for k, v in value.items() if k not in ("at", "effect") for s in _strings(v)]
+    if isinstance(value, list):
+        return [s for v in value for s in _strings(v)]
+    return []
+
+
+def _shows(text: str, word: str) -> bool:
+    """`word` appears in `text`: as a whole word for Latin spellings (so "app" is not found in "apply"), as a run of
+    characters for Telugu script (case endings attach to the word)."""
+    word = word.strip(".,!?\"' ")
+    if len(word) < 2:
+        return False
+    if word.isascii():
+        return re.search(rf"(?<![A-Za-z0-9]){re.escape(word)}(?![A-Za-z0-9])", text, re.IGNORECASE) is not None
+    return word in text
+
+
+def on_screen(inserts: list[dict], fixes: list[dict]) -> list[dict]:
+    """Graphics that would show a misheard word nobody has answered yet: [{insert, word, was, text, level}].
+    A graphic carries its words as text (titles, rows, labels), so the heard spelling is looked for in that text."""
+    hits = []
+    for ins in inserts:
+        if not ins.get("template"):
+            continue
+        shown = _strings({"text": ins.get("text"), "data": ins.get("data")})
+        for f in fixes:
+            if any(_shows(s, f["was"]) for s in shown):
+                hits.append({"insert": ins.get("id"), "word": f["id"], "was": f["was"], "text": f["text"],
+                             "level": f["level"]})
+    return hits
+
+
+def unconfirmed_on_screen(project, plan: dict, segments: list, words: list) -> list[dict]:
+    """on_screen() for a project, each hit with a message: what the graphic shows, and how to settle it."""
+    from reels.plan.schema import caption_mode
+    from reels.render.run import _glossary
+
+    kept = [wid for s in segments for wid in s.word_ids]
+    fixes = propose(words, kept, plan.get("word_overrides") or {}, _glossary(project))
+    brief = project.brief()
+    if caption_mode(plan, brief.get("speech_language"), brief.get("caption_mode")) == "te-script":
+        for f in fixes:
+            f["level"] = "ask"
+    # A word fixed after its graphic was planned: the caption is right, the graphic still shows the old spelling.
+    from reels.plan.schema import overrides_map
+
+    by_id = {w.id: w for w in words}
+    kept_set = set(kept)
+    fixed = [{"id": wid, "was": by_id[wid].text, "text": text, "level": "fixed"}
+             for wid, text in overrides_map(plan).items()
+             if wid in by_id and wid in kept_set and text and by_id[wid].text.strip().lower() != text.strip().lower()
+             and len(by_id[wid].text.strip()) >= 3]
+    out = []
+    for h in on_screen(plan.get("inserts") or [], fixed):
+        out.append({**h, "message": f"insert {h['insert']} still shows \"{h['was']}\" ({h['word']}), which the "
+                                    f"captions now spell \"{h['text']}\": change the graphic's text"})
+    for h in on_screen(plan.get("inserts") or [], fixes):
+        how = (f"run `uv run reels asr-fix {project.slug} --apply`" if h["level"] == "auto"
+               else f"answer it in word_overrides (likely \"{h['text']}\"), or change the graphic's text")
+        out.append({**h, "message": f"insert {h['insert']} shows \"{h['was']}\" ({h['word']}), a word the speech "
+                                    f"engine probably misheard and nobody has confirmed: {how}"})
+    return out

@@ -23,6 +23,7 @@ were used together: relation, source, time, reason; and how combinations were ra
 | `latin_only` | `true` for effects that split/space characters (blocked unless captions are `english` or `tenglish`) |
 | `core` | baseline craft: chosen for every video it fits, costs nothing from the budget |
 | `slot` | exclusive slot (e.g. `caption.emphasis`): one technique per slot per reel |
+| `on_demand` | `true` for a kind of picture or moment the planners place where the content needs it (`reels visuals`, `reels moments`): the engine decides whether this reel may use it at all; chosen but unused is not a warning |
 | `cost` | visual density units; a reel's budget is about one unit per 6 s, so restraint is enforced |
 | `apply` | how the pipeline realises it (see below); `reels techniques check` looks for it in the plan |
 | `verify` | what the frame review must see for it to count as done well |

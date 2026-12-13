@@ -105,9 +105,6 @@ def load_and_validate(project: Project, with_patch: bool = True) -> tuple[dict, 
     durations = {name: p["duration"] for name, p in probes.items()}
     max_zoom = float((preset.get("punch_in") or {}).get("max_zoom_from_4k", 2.0))
 
-    from reels.plan.fingerprints import stale_inserts
-
-    stale = stale_inserts(project.root, plan)
     brief = project.brief()
     speech_language = brief.get("speech_language")
     rendered_plan = apply_to_plan(plan, load_patch(project.root, plan)) if with_patch else plan
@@ -127,6 +124,11 @@ def load_and_validate(project: Project, with_patch: bool = True) -> tuple[dict, 
     if tighten_note:
         result.warnings.append(tighten_note)
     result.errors += font_errors
+    from reels.plan.fingerprints import transcript_check
+
+    t_errors, t_warnings = transcript_check(project, plan)
+    result.errors += t_errors
+    result.warnings += t_warnings
     if result.segments and rendered_plan.get("inserts"):
         from reels.plan import inserts as ins
 
@@ -139,8 +141,17 @@ def load_and_validate(project: Project, with_patch: bool = True) -> tuple[dict, 
                                                       "band_top": cz["band_top"], "band_bottom": cz["y"][1]})
         result.inserts = resolved
         result.errors += errors + file_errors
-        result.errors += [f"insert {i}: the graphic is out of date (the plan changed after it was drawn); "
-                          f"run `uv run reels insert {project.slug} {i}`" for i in stale]
+        from reels.plan.fingerprints import check_inserts, contexts_for
+
+        stale, unstamped = check_inserts(project.root, plan, contexts_for(project.root, plan, resolved, result.segments, words))
+        result.errors += [f"insert {i}: the graphic is out of date ({what} changed after it was drawn); "
+                          f"run `uv run reels insert {project.slug} {i}`" for i, what in stale]
+        result.warnings += [f"insert {i}: drawn before graphics were fingerprinted, so a change to it cannot be seen; "
+                            f"run `uv run reels insert {project.slug} {i}` once to stamp it" for i in unstamped]
+        from reels.plan.asr_fix import unconfirmed_on_screen
+
+        for hit in unconfirmed_on_screen(project, plan, result.segments, words):
+            result.warnings.append(hit["message"] + "; the draft and the final refuse to render it until it is answered")
         result.warnings = drop_holds_broken_by_inserts(result.warnings, result.segments, resolved)
         result.warnings += warnings + file_warnings
     if result.segments and rendered_plan.get("moments"):

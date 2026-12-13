@@ -523,7 +523,7 @@ def check(items: list[dict], plan: dict, preset: dict, profile: dict, recipe: di
     if recipe:
         for c in recipe.get("chosen") or []:
             r = realised(by_id[c["id"]], plan, preset) if c["id"] in by_id else None
-            if r is False:
+            if r is False and not by_id[c["id"]].get("on_demand"):     # on demand: allowed, used only where needed
                 lines.append(("WARN", f"recipe picked {c['id']} but the plan does not use it ({c['name']})"))
     for t in used:
         ok, _, why = relevant(t, signals)
