@@ -122,7 +122,12 @@ def apply(plan: dict, doc: dict) -> tuple[dict, dict]:
     cap_note = "kept (you set emphasis by hand)"
     if not caps.get("emphasis") or caps.get("source") == "auto":
         picked = (doc.get("captions") or {}).get("captions") or {}
-        caps.update(picked)
+        # Only what the CONTENT picked goes into the plan: the words (and how much larger they are set). How captions
+        # are shown (display, highlight, emphasis style) is the style's decision (`reels style`), so an automatic
+        # caption block never pins the house defaults over it; older automatic blocks lose those keys here.
+        for k in ("display", "highlight", "emphasis_style"):
+            caps.pop(k, None)
+        caps.update({k: v for k, v in picked.items() if k in ("emphasis", "emphasis_scale")})
         caps["source"] = "auto"
         out["captions"] = caps
         cap_note = f"{len(picked.get('emphasis', []))} key words picked out"

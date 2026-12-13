@@ -67,19 +67,26 @@ def _longest_still(held_since: float, t: float, dur: float, edges: list[float]) 
 
 
 def plan(segments: list, words: list, story: dict | None, prosody: dict | None = None, max_hold: float = 8.0,
-         graphic_edges: list[float] | None = None, punches: bool = True) -> dict:
+         graphic_edges: list[float] | None = None, punches: bool = True,
+         punch_max: float | None = None) -> dict:
     """{"segments": [{id, zoom, transition, ramp_ms, kind, reason}], "energy": e, ...}
 
     `graphic_edges`: output times where a graphic comes or goes. The picture changes there, so the hold limit counts
     from the latest of a framing change and a graphic edge: a reel full of graphics is not static between them.
     `punches`: whether this reel's recipe took punch-ins on new ideas and jump cuts (the Compatibility Engine's call,
-    `motion-punch-in-idea-change`). Without them a new idea holds the framing; the hold limit still moves it."""
+    `motion-punch-in-idea-change`). Without them a new idea holds the framing; the hold limit still moves it.
+    `punch_max`: the strongest punch this reel may use (the effective preset's `punch_in.zoom`, which `reels style`
+    caps by the source resolution and the pacing mode); the energy still chooses within it."""
     by_id = {w.id: w for w in words}
     order = {w.id: i for i, w in enumerate(words)}
     pro = {w["id"]: w for w in (prosody or {}).get("words", [])} if prosody else None
     all_words = [by_id[i] for s in segments for i in s.word_ids if i in by_id]
     e_all = energy(all_words, pro)
-    punch = round(_lerp(PUNCH[0], PUNCH[1], e_all), 2)
+    hi = min(PUNCH[1], punch_max) if punch_max else PUNCH[1]
+    lo = min(PUNCH[0], hi)
+    if punch_max and punch_max > PUNCH[1]:                 # a mode that wants bigger punches (fast lists, montage)
+        hi = punch_max
+    punch = round(_lerp(lo, hi, e_all), 2)
     dwell = _lerp(DWELL_S[0], DWELL_S[1], e_all)
     edges = sorted(graphic_edges or [])
     out, zoom, last_change_t, held_since, t = [], 1.0, -99.0, 0.0, 0.0

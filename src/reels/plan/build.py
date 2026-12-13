@@ -11,7 +11,8 @@ from typing import Callable
 from reels.project import Project
 
 ONCE = (("asr-fix", "--apply"),)                                        # caption spelling first: graphics are built on it
-ROUND = (("profile",), ("visuals", "--apply"), ("pacing", "--apply"), ("layouts", "--apply"))
+# style before the pictures: words per card, caption motion and the punch strength are read by visuals and pacing.
+ROUND = (("profile",), ("style", "--apply"), ("visuals", "--apply"), ("pacing", "--apply"), ("layouts", "--apply"))
 MAX_ROUNDS = 6
 
 

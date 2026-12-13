@@ -90,7 +90,9 @@ for any video, with the creator approving every final. Telugu, English and Tengl
 
 ### Branches and remote
 - Remote `origin` = https://github.com/puli-pro/Editing.
-- `main` holds Phases 0-19 (Phases 18 and 19 merged with merge commits on 2026-12-12; pushed at the creator's request). Start new work on a new branch from `main`; push and merge only when the user says so.
+- `main` holds Phases 0-19.5, the steps 1-4 fixes (`fix/steps-1-4-gaps`), the library consolidation and playbook
+  (`library-consolidation`) and the content-aware pass (`content-aware-pipeline`), merged and pushed 2026-12-14 at the
+  creator's request. Start new work on a new branch from `main`; push and merge only when the user says so.
 - Merged phase branches (`phase-12-recipes`, `phase-13-kinetic-text`, `phase-14.5`, `phase-15`, `phase-16`, `phase-16.5`,
   `phase-17`, `phase-18`, `phase-19`, `hyperframes-bump`, `gate-15-16`, `registry-audit`) can be deleted.
 - Older branches (`phase-1`..`phase-8`, `director-pass`, `phase-9-devices`, `hardening`, `creative-pass`,
@@ -232,6 +234,18 @@ References in `refs/`:
 Creator notes: spoken words were only captions, and the speaker never moved. Built: `plan/wordplay.py` (word moments, written by `reels visuals --apply`) and `plan/compose.py` with `library/compositions.yaml` and `library/techniques/composition.yaml` (`reels layouts`). Checked with stills and unit tests; **no video rendered, not yet reviewed**. Next: a draft of my-first-reel for the creator's review (run `reels eyes my-first-reel` first: it has no eye data).
 Known limits: moves happen only between cuts; wide graphics rarely fit beside the speaker; the cut-out ground is a flat wall tone; lead words of a word moment are not spell-checked; before a graphic is rendered its size is taken from `template.json`; the engine judges only what a library technique names. The golden snapshot of video-2 reports captions and sound changed (new phone-brand loanwords and word moments): re-snapshot after the creator accepts.
 The 2026-12-13 pipeline audit's silent failures and non-idempotent planners are addressed below; its other findings stay open.
+
+### 8.0e Content-aware pass (2026-12-14)
+
+Asked: remove hardcoded creative choices, wire what was disconnected, check assets, merge everything to `main`.
+Built (unit-tested, nothing rendered): `reels style` (preset and style block from the format, pacing mode, speaker's
+pace, caption script, source resolution, face size, music bed and the brief; `style.effective()` everywhere a preset is
+read; in `reels plan build`), brief `preset: auto` in the template, brief tone/audience/CTA/must_keep as signals and a
+must_keep validation error, story roles setup/payoff/aside with `core_role()`, caption motions pop/punch/fade/focus/none,
+punch cap passed to pacing, complete `high-energy` and `calm-story` presets with measured accents, `reels assets <slug>
+--fetch` (Pexels/Pixabay, gated by the brief and keys; not run live), rupee-sign fallback in captions. Review and the
+list of what stays fixed: `docs/content-aware-pass-2026-12-14.md`. Next: run `reels plan build` on a project whose
+brief says `preset: auto`, then a draft for the creator to watch.
 
 ### 8.0d Phase 19.5, continued: architecture review, steps 1-4 (2026-12-13)
 

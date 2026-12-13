@@ -4,7 +4,8 @@ name: calm-story
 status: draft
 intent: Let lines breathe. Long shots, phrase-length captions in calmer type, few visual changes.
 pacing:
-  cut_pauses_longer_than_ms: [400, 700]   # keep natural pauses
+  cut_pauses_longer_than_ms: [400, 700]   # keep natural pauses: only long gaps are tightened
+  auto_tighten: true
   first_word_by_s: 0.4
   visual_change_every_s: [4.0, 8.0]
   allow_hold_up_to_s: 10
@@ -20,13 +21,26 @@ captions:
   size_scale: 0.9                         # smaller than Clean Punch for phrases; 0.82 made thin Telugu matras too small (review)
   colour: "#F4F4F5"
   stroke: "#0B0B0C"
-  accent: "#B4A0FF"                       # soft lilac from the creative reference's purple; amber read as dated (user, 2026-11-30)
+  accent: auto                            # measured per video (reels look); the old fixed lilac ignored the footage
+  halo: auto
+  highlight: keywords                     # the picked words (plan captions.emphasis) carry the accent
   case: as-spoken
   punctuation: question-exclaim
-  font_latin: Montserrat
-  font_telugu: Noto Sans Telugu
+  font_latin: {file: Inter-SemiBold.ttf, family: "Inter SemiBold"}
+  font_telugu: {file: NotoSansTelugu-SemiBold.ttf, family: "Noto Sans Telugu SemiBold"}
+  bold: false                             # the SemiBold files carry their weight
+  emphasis_style: auto
+  font_serif: {file: InstrumentSerif-Italic.ttf, family: "Instrument Serif"}
   position: lower-third
+grade: auto                               # measured correction from the footage (reels look)
+sfx:                                      # atmosphere and silence: a soft whoosh only where a card arrives
+  kit: crisp
+  level_db: -9
+  auto: {insert_in: none, card_in: whoosh.short, punch_in: none, beats: false}
 audio:
+  voice_polish: true
+  level_takes: true
+  room_tone: auto
+  music_dip_db: -3.5
   music: "low bed added in-app"
-  sfx: none
 ending: rest                              # a held last frame, not a loop

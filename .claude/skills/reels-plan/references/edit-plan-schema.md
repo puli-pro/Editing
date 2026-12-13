@@ -70,3 +70,14 @@ cut changes the picture only, and no audio between them is lost.
 
 qa_patch.json is bound to the exact edit_plan.json it was made for. Any plan change (including caption fixes)
 sets the old patch aside as qa_patch.stale.json; run `reels qa <slug> --fix` again after changing the plan.
+
+## `style`, `style_source` and `preset: auto` (2026-12-14)
+
+- `style`: written by `reels style --apply` (and `reels plan build`); deep-merged over the preset by everything that
+  reads one. Allowed keys: `captions.{words_per_card, animation, emphasis_style, highlight, display, case, size_scale,
+  font_latin, font_telugu, bold, accent, halo}`, `pacing.{cut_pauses_longer_than_ms, visual_change_every_s,
+  allow_hold_up_to_s}`, `punch_in.{zoom, push_in}`, `sfx.{kit, level_db, auto}`, `grade`, `ending`. Any other key
+  is a validation error. `captions.animation`: pop | punch | fade | focus | none. Plan `captions.*` still wins.
+- `"style_source": "manual"`: `reels style` never changes the plan's preset or style.
+- `"preset": "auto"`: allowed while planning (a warning; editorial is used); approval refuses it.
+- Brief `must_keep` lines are found in the transcript; validation fails when under 80% of one is in the cut.

@@ -14,3 +14,6 @@ is the name stored in the file (libass matches on it).
 
 The SemiBold files store their weight as style "Regular": presets using them set `captions.bold: false`, or libass
 adds fake bolding.
+
+No bundled face has the rupee sign (U+20B9): the fontsource Latin subsets leave it out. Captions write `Rs 500`
+instead (`qa/glyphs.safe_text`); a face with ₹ needs an OFL download (ask first).

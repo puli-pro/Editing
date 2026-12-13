@@ -105,7 +105,7 @@ def output_times(segments: list[Resolved], words: list[Word]) -> dict[str, tuple
 # inserts (the `reason` already explains them); auto inserts always carry them.
 EFFECT_PURPOSES = ("focus", "explain", "compare", "reveal", "identify", "mood", "continuity")
 _ROLE_PURPOSE = {"hook": "reveal", "claim": "explain", "step": "explain", "proof": "explain", "turn": "reveal",
-                 "cta": "focus"}
+                 "cta": "focus", "setup": "continuity", "payoff": "reveal", "aside": "mood"}
 _INTENT_PURPOSE = {"contrast": "compare", "compare": "compare", "before_after": "compare", "identity": "identify",
                    "name": "identify", "cta": "focus", "metric": "explain", "demo": "explain", "list": "explain"}
 

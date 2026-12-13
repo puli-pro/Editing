@@ -58,7 +58,8 @@ uv run reels render morning-routine --final
 | Which techniques to use | `reels techniques select`: the video's measured profile matched against `library/techniques/`, judged as a combination against this footage (energy, attention, register, motion) |
 | What each idea is for, how it was said | `reels story` + `reels prosody`: hook, claim, step, proof, turn, cta; stressed words; Claude reviews the draft |
 | Which picture each idea gets | `reels visuals`: the need found in the content, matched to what the pipeline can show (`library/capabilities.yaml`); your `visual_overrides.json` wins |
-| Pace of cuts, glides and zoom | `reels pacing`: from the clip's own energy |
+| Look: preset, caption words, motion, type and size, cut rhythm, zoom cap, sound level | `reels style`: from the format and pacing the content earns, the speaker's pace, the source resolution, a music bed and the brief's tone and audience |
+| Pace of cuts, glides and zoom | `reels pacing`: from the clip's own energy, within the style's punch cap |
 | Layout, framing and placement | `reels layouts`: speaker compositions (`library/compositions.yaml`) chosen by the Compatibility Engine and placed by eye-line; with `reels hands`, faces and hands decide where captions and graphics go |
 | Beats (secret, reveal, warning...) | `reels moments`: one beat drives zoom, music, sound and caption style |
 | Graphics (chapter cards, props, UI demo, recap, follow) | `reels devices`: what is said, timed on its words |

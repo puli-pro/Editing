@@ -33,6 +33,7 @@ flowchart TD
         prosody("reels prosody<br/>loudness · pace · pauses"):::code
         story("reels story<br/>Story Graph (Claude edits)"):::code
         beats("reels beats<br/>Visual Beat Script"):::code
+        style("reels style<br/>preset, captions, rhythm, zoom cap,<br/>sound level (from content + brief)"):::code
         pacing("reels pacing<br/>glide length, where the framing moves,<br/>cut rhythm (from energy + story)"):::code
         layouts("reels layouts<br/>speaker compositions by eye-line,<br/>chosen by the Compatibility Engine"):::code
         visuals("reels visuals<br/>Visual Plan + pre-compose check<br/>+ caption impact + persistent title<br/>+ word moments"):::code
@@ -592,7 +593,7 @@ flowchart TD
 ```mermaid
 flowchart LR
   ingest[reels ingest] -->|near misses| fix[asr-fix --apply]
-  fix --> prof[profile] --> vis[visuals] --> pace[pacing] --> lay[layouts]
+  fix --> prof[profile] --> sty[style] --> vis[visuals] --> pace[pacing] --> lay[layouts]
   lay -->|plan changed| prof
   lay -->|unchanged| done[plan settled]
   engine[Compatibility Engine] -.-> vis & pace & lay
@@ -604,6 +605,18 @@ flowchart LR
 | One selector | `plan/engine.py` | A choice whose template, effect, moment or transition the library covers is used only if the recipe took it; uncovered things are not judged. `visuals`, `pacing`, `layouts`, `moments`, `devices` and word moments ask it; `beats` is a view of the Visual Plan |
 | Approval covers the inputs | `plan/fingerprints.py`, `plan/approval.py` | `approved.json` also holds hashes of words.json, the brief, the caption glossary and every graphic; `--final` names what changed. Older approvals are not blocked |
 | Stale graphics | `reels insert` writes `inserts/<id>.src.json` | `plan validate` fails when the plan entry changed since the graphic was drawn (graphics drawn earlier are not judged) |
+
+## The style from the content (2026-12-14)
+
+`reels style` (`plan/style.py`) turns the playbook's format and pacing mode into decisions: it picks the base preset
+and writes a `style` block into the plan (words per card, caption motion, type voice, emphasis, case, display, size,
+cut rhythm, punch cap, sound level, ending), each with its reason in `analysis/style.md`. Every reader of a preset
+reads `style.effective(preset, plan)`, so validation, render, QA and pacing see one look, and the approval hash covers
+it. TASTE decisions yield to a preset named in the brief or `style_source: manual`; FIT decisions (punch cap from the
+source's pixels, sound under a music bed) always apply. The brief's tone, audience, call to action and must_keep lines
+are profile signals (`refs/profile.brief_signals`), story input (`story.apply_brief`) and a validation check
+(`plan/brief_check.py`). Stock B-roll requests are served by `reels assets <slug> --fetch` (`plan/fetch.py`).
+Details and what is still fixed: `docs/content-aware-pass-2026-12-14.md`.
 
 ## Speaker compositions (2026-12-13)
 

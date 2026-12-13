@@ -1,44 +1,83 @@
 # Pacing modes, cutting grammar and motion intensity (knowledge base 12, 16.4, 16.5, 27.3).
 # The sources give no shot-length bands per mode; the preset carries the measured rhythm. `preset` is the preset
 # whose rhythm is nearest (presets/README.md); the plan still follows sentences before beats.
+# style: the starting style a reel in this mode gets (`reels style`, plan/style.py). Numbers are the editing
+# knowledge base's rhythm per mode; the speaker's own pace, the source resolution, the music bed, the format's
+# avoid list and the brief then adjust them per video. Every value lands in the plan's `style` block with its reason.
 
 modes:
   - id: fast-punchy
     name: Fast and punchy
     behaviour: Short visual beats, purposeful jump cuts, punch-ins, compact text reveals, accent sounds.
-    fits: [fast_speech, energetic_voice, list_content, goal_views]
+    fits: [fast_speech, energetic_voice, list_content, goal_views, tone_energetic, tone_playful]
     preset: high-energy
     cuts: [hard-cut, jump-cut, whip]
+    style:
+      captions: {words_per_card: [1, 2], animation: punch, emphasis_style: colour, highlight: keywords}
+      pacing: {cut_pauses_longer_than_ms: [150, 250], visual_change_every_s: [1.5, 2.5], allow_hold_up_to_s: 5}
+      punch_in: {zoom: [1.0, 1.24], push_in: 1.0}
+      sfx: {level_db: -3, beats: true}
+      ending: loop
   - id: conversational
     name: Conversational
     behaviour: Keep sentence flow; remove only distracting gaps; J and L cuts; modest reframing.
-    fits: [many_pauses, long_reel, single_take, story]
+    fits: [many_pauses, long_reel, single_take, story, tone_calm]
     preset: calm-story
     cuts: [hard-cut, j-cut, l-cut]
+    style:
+      captions: {words_per_card: [2, 4], animation: fade, emphasis_style: auto, highlight: keywords, display: full}
+      pacing: {cut_pauses_longer_than_ms: [350, 600], visual_change_every_s: [3.0, 5.0], allow_hold_up_to_s: 8}
+      punch_in: {zoom: [1.0, 1.12], push_in: 1.04}
+      sfx: {level_db: -8, beats: false}
+      ending: rest
   - id: suspense-reveal
     name: Suspense and reveal
     behaviour: Hold on a clue, a planned silence, then the reveal or a change of scale.
     fits: [secret_or_reveal, story_payoff, story_contrast]
     preset: editorial
     cuts: [hard-cut, dip-black]
+    style:
+      captions: {words_per_card: [1, 3], animation: fade, emphasis_style: auto, highlight: keywords}
+      pacing: {cut_pauses_longer_than_ms: [260, 420], visual_change_every_s: [2.5, 4.5], allow_hold_up_to_s: 7}
+      punch_in: {zoom: [1.0, 1.2], push_in: 1.0}
+      sfx: {level_db: -5, beats: true}
+      ending: loop
   - id: explanatory
     name: Explanatory
     behaviour: Charts, labels and captions get their reading time; move between speaker and evidence.
-    fits: [tutorial_steps, story_steps, spoken_metric, story_proof]
+    fits: [tutorial_steps, story_steps, spoken_metric, story_proof, audience_beginner, tone_direct]
     preset: editorial
     cuts: [hard-cut, jump-cut]
+    style:
+      captions: {words_per_card: [1, 2], animation: pop, emphasis_style: auto, highlight: keywords}
+      pacing: {cut_pauses_longer_than_ms: [220, 320], visual_change_every_s: [2.0, 3.5], allow_hold_up_to_s: 6}
+      punch_in: {zoom: [1.0, 1.2], push_in: 1.0}
+      sfx: {level_db: -4, beats: true}
+      ending: loop
   - id: reflective-premium
     name: Reflective or premium
     behaviour: Longer holds, few transitions, restrained movement, room to breathe.
-    fits: [calm_speech, calm_footage, visual_led, warm_backdrop]
+    fits: [calm_speech, calm_footage, visual_led, warm_backdrop, tone_premium, tone_calm]
     preset: calm-story
     cuts: [hard-cut, dissolve, dip-black]
+    style:
+      captions: {words_per_card: [2, 3], animation: focus, emphasis_style: serif, highlight: keywords}
+      pacing: {cut_pauses_longer_than_ms: [400, 700], visual_change_every_s: [3.5, 6.0], allow_hold_up_to_s: 9}
+      punch_in: {zoom: [1.0, 1.08], push_in: 1.06}
+      sfx: {level_db: -9, beats: false}
+      ending: rest
   - id: beat-montage
     name: Beat-synced montage
     behaviour: Chosen cuts, moves and sounds on musical onsets; never truncate speech for the grid.
     fits: [visual_led, music_bed, dynamic_footage]
     preset: high-energy
     cuts: [hard-cut, match-cut, whip, speed-ramp]
+    style:
+      captions: {words_per_card: [1, 2], animation: punch, emphasis_style: colour, highlight: keywords}
+      pacing: {cut_pauses_longer_than_ms: [150, 250], visual_change_every_s: [1.0, 2.0], allow_hold_up_to_s: 4}
+      punch_in: {zoom: [1.0, 1.25], push_in: 1.0}
+      sfx: {level_db: -3, beats: true}
+      ending: loop
 
 cuts:
   - {id: hard-cut, intent: "default when the idea or shot changes cleanly", technique: null, reels: built}

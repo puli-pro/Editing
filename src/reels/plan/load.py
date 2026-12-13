@@ -98,7 +98,12 @@ def load_and_validate(project: Project, with_patch: bool = True) -> tuple[dict, 
 
     repo = find_repo_root()
     presets = {p.stem: p for p in (repo / "presets").glob("*.yaml")}
-    preset = load_yaml(presets[plan["preset"]]) if plan.get("preset") in presets else {}
+    from reels.plan import style as sty
+
+    # The plan's `style` block (reels style: decided from this video's content) is merged over the preset here, so
+    # validation, the render, QA and every planner read one effective look.
+    name = "editorial" if plan.get("preset") in (None, "", "auto") else plan["preset"]
+    preset = sty.effective(load_yaml(presets[name]) if name in presets else {}, plan)
     platform_file = repo / "platforms" / f"{plan.get('platform')}.yaml"
     platform = load_yaml(platform_file) if platform_file.exists() else {}
     probes = project.read_json(project.analysis / "probe.json")
@@ -124,6 +129,13 @@ def load_and_validate(project: Project, with_patch: bool = True) -> tuple[dict, 
     if tighten_note:
         result.warnings.append(tighten_note)
     result.errors += font_errors
+    result.errors += sty.validate(plan.get("style"), repo)
+    from reels.plan.brief_check import must_keep_check
+
+    if result.segments:                                  # a line the creator marked must_keep is in the cut
+        mk_errors, mk_warnings = must_keep_check(brief, words, result.segments)
+        result.errors += mk_errors
+        result.warnings += mk_warnings
     from reels.plan.fingerprints import transcript_check
 
     t_errors, t_warnings = transcript_check(project, plan)

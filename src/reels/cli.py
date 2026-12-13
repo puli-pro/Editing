@@ -14,7 +14,7 @@ from reels import __version__
 
 EXIT_NOT_BUILT = 2
 BUILT = {"ingest", "plan validate", "approve", "render", "qa", "sheet", "insert", "cutout",
-         "prosody", "story", "eyes", "hands", "visuals", "pacing", "layouts", "sound", "assets", "refs analyze", "refs sheet", "refs aggregate", "refs promote", "refs extract", "refs atomize"}
+         "prosody", "story", "eyes", "hands", "visuals", "pacing", "layouts", "style", "sound", "assets", "refs analyze", "refs sheet", "refs aggregate", "refs promote", "refs extract", "refs atomize"}
 
 # command name -> (phase that builds it, one-line help)
 PLANNED: dict[str, tuple[int, str]] = {
@@ -168,6 +168,9 @@ def _build_parser() -> argparse.ArgumentParser:
     pc = sub.add_parser("pacing", help="Transition and zoom pacing from the clip's own energy: glide length, where the framing changes, cut rhythm")
     pc.add_argument("slug")
     pc.add_argument("--apply", action="store_true", help="Write zoom, transition and ramp_ms into edit_plan.json (segments marked pacing: manual are kept; the plan needs re-approval)")
+    sy = sub.add_parser("style", help="The look of this reel from its content: preset, caption type, words and motion, rhythm, zoom cap and sound level, each with its reason (analysis/style.md)")
+    sy.add_argument("slug")
+    sy.add_argument("--apply", action="store_true", help="Write the style block (and the preset) into edit_plan.json; a plan marked style_source: manual is kept; the plan needs re-approval")
     sn = sub.add_parser("sound", help="What the render will do with the sound: take leveling, room tone, music dip, and every sound cue with its reason")
     sn.add_argument("slug")
     lp = sub.add_parser("layouts", help="Planner-chosen layouts: where a large graphic makes the speaker step into a window, and the graphic fitted to the stage")
@@ -176,6 +179,11 @@ def _build_parser() -> argparse.ArgumentParser:
     asx = sub.add_parser("assets", help="List the B-roll, screen recordings and product shots a video can use")
     asx.add_argument("slug")
     asx.add_argument("--check", action="store_true", help="Exit 1 when an asset has problems")
+    asx.add_argument("--fetch", action="store_true",
+                     help="Download licence-safe stock (Pexels, Pixabay) for the Visual Plan's open B-roll requests; needs "
+                          "visuals.allow_web_media: true in brief.yaml and PEXELS_API_KEY or PIXABAY_API_KEY in .env")
+    asx.add_argument("--dry-run", action="store_true", help="With --fetch: show what would be searched, no network")
+    asx.add_argument("--limit", type=int, default=None, help="With --fetch: at most this many requests")
     hd = sub.add_parser("hands", help="Find the speaker's hands (and which are gesturing) over the moments the reel keeps, so captions and graphics avoid them; CPU, cached in analysis/hands.json")
     hd.add_argument("slug")
     hd.add_argument("--force", action="store_true", help="Measure again even if the cache covers the plan")
@@ -492,9 +500,13 @@ def _approve(slug: str) -> int:
     if not result.ok:
         print("error: the plan has errors; run `uv run reels plan validate` first", file=sys.stderr)
         return 1
+    if plan.get("preset") in (None, "", "auto"):
+        print("error: the plan's look is not decided (preset auto); run `uv run reels style <slug> --apply` first",
+              file=sys.stderr)
+        return 1
     from reels.paths import find_repo_root
 
-    preset_path = find_repo_root() / "presets" / f"{plan.get('preset')}.yaml"
+    preset_path =find_repo_root() / "presets" / f"{plan.get('preset')}.yaml"
     from reels.plan.fingerprints import render_inputs
 
     on_disk = json.loads(project.plan_path.read_text(encoding="utf-8"))
@@ -614,6 +626,24 @@ def _assets(args: argparse.Namespace) -> int:
     from reels.plan.assets import load
     from reels.project import Project, ProjectError
 
+    if getattr(args, "fetch", False):
+        from reels.plan import fetch as fx
+
+        try:
+            project = Project.open(args.slug)
+        except ProjectError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+        res = fx.fetch(project, dry_run=args.dry_run, limit=args.limit)
+        if res["refused"]:
+            print(f"error: {res['refused']}", file=sys.stderr)
+            return 1
+        for sk in res["skipped"]:
+            print(f"skipped {sk['node']} ({sk['query']!r}): {sk['why']}")
+        if not args.dry_run:
+            print(f"fetched {len(res['fetched'])} clip(s) into projects/{args.slug}/assets/stock/; "
+                  "run `reels plan build` (or `reels visuals --apply`) to place them")
+        return 0
     try:
         found = load(Project.open(args.slug))
     except ProjectError as exc:
@@ -735,7 +765,8 @@ def _pacing(args: argparse.Namespace) -> int:
 
     engine = Engine.for_project(project)
     prop = pc.plan(result.segments, words, story, pros, max_hold=float((preset.get("pacing") or {}).get("allow_hold_up_to_s", 8)),
-                   graphic_edges=edges, punches=engine.chose(pc.PUNCH_TECHNIQUE))
+                   graphic_edges=edges, punches=engine.chose(pc.PUNCH_TECHNIQUE),
+                   punch_max=float(((preset.get("punch_in") or {}).get("zoom") or [1.0, 0])[-1]) or None)
     prop = pc.judged(prop, engine)
     print(f"Pacing for {args.slug}: energy {prop['energy']} (0 calm .. 1 energetic), glide {prop['glide_ms']} ms, "
           f"hold 1.00, punch {prop['punch']}, dwell {prop['dwell_s']} s; {prop['changes']} framing change(s) in {prop['cuts']} cut(s)")
@@ -761,6 +792,45 @@ def _pacing(args: argparse.Namespace) -> int:
         project.plan_path.write_text(_json.dumps(new_plan, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"\nApplied to edit_plan.json: {len(rep['set'])} segment(s) set (pacing: auto); manual kept: {rep['kept_manual'] or 'none'}. "
               "The plan changed, so it needs your approval again (`reels approve`).")
+    return 0
+
+
+def _style(args: argparse.Namespace) -> int:
+    import json as _json
+
+    from reels.plan import style as sy
+    from reels.project import Project, ProjectError
+
+    try:
+        project = Project.open(args.slug)
+    except ProjectError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    if not (project.analysis / "profile.json").exists():
+        print("note: no analysis/profile.json yet: run `reels profile` first for a decision from the content", file=sys.stderr)
+    d = sy.for_project(project)
+    md = sy.markdown(args.slug, d)
+    project.analysis.mkdir(parents=True, exist_ok=True)
+    (project.analysis / "style.md").write_text(md, encoding="utf-8")
+    (project.analysis / "style.json").write_text(_json.dumps(d, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(md)
+    errors = sy.validate(d["style"])
+    for e in errors:
+        print(f"error: {e}", file=sys.stderr)
+    if errors:
+        return 1
+    if args.apply:
+        if not project.plan_path.exists():
+            print("error: no edit_plan.json to apply the style to", file=sys.stderr)
+            return 1
+        plan = _json.loads(project.plan_path.read_text(encoding="utf-8"))
+        new_plan, notes = sy.apply(plan, d)
+        if new_plan != plan:
+            project.plan_path.write_text(_json.dumps(new_plan, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            print("Applied to edit_plan.json: " + "; ".join(notes) + ". The plan changed, so it needs the creator's "
+                  "approval again.")
+        else:
+            print("edit_plan.json already carries this style: " + ("; ".join(notes) or "nothing changed"))
     return 0
 
 
@@ -970,7 +1040,8 @@ def _story(args: argparse.Namespace) -> int:
     pros = load_prosody(project)
     if pros is None:
         print("note: no analysis/prosody.json; stressed words are not marked (run `reels prosody` first)")
-    draft = st.draft(words, result.segments, overrides_map(plan), _glossary(project), pros)
+    draft = st.apply_brief(st.draft(words, result.segments, overrides_map(plan), _glossary(project), pros),
+                           project.brief())
     out = st.write(project, draft)
     print(st.markdown(args.slug, draft))
     print(f"Written to {out} (draft: review it, fix roles and claims, set status reviewed)")
@@ -1240,8 +1311,9 @@ def _techniques(args: argparse.Namespace) -> int:
         from reels.project import load_yaml
 
         plan = _json.loads(project.plan_path.read_text(encoding="utf-8"))
-        pp = find_repo_root() / "presets" / f"{plan.get('preset', 'clean-punch')}.yaml"
-        preset = load_yaml(pp) if pp.exists() else {}
+        from reels.plan.style import load_effective
+
+        preset = load_effective(plan, find_repo_root(), "clean-punch")
         used = [t["id"] for t in items if tq.realised(t, plan, preset)]
         good = [x for x in args.good.split(",") if x]
         bad = [x for x in args.bad.split(",") if x]
@@ -1323,8 +1395,9 @@ def _techniques(args: argparse.Namespace) -> int:
     from reels.project import load_yaml
 
     plan = _json.loads(project.plan_path.read_text(encoding="utf-8"))
-    preset_p = find_repo_root() / "presets" / f"{plan.get('preset', 'clean-punch')}.yaml"
-    preset = load_yaml(preset_p) if preset_p.exists() else {}
+    from reels.plan.style import load_effective
+
+    preset = load_effective(plan, find_repo_root(), "clean-punch")
     recipe = _json.loads(recipe_p.read_text(encoding="utf-8")) if recipe_p.exists() else None
     rep = tq.check(items, plan, preset, prof, recipe, load_look(project.root), prof.get("duration_s"))
     for lvl, msg in rep["lines"]:
@@ -1469,8 +1542,9 @@ def _learn(args: argparse.Namespace) -> int:
             def with_preset(path):
                 plan = load_snap(path)
                 plan = plan.get("plan", plan) if isinstance(plan, dict) else {}
-                pp = find_repo_root() / "presets" / f"{plan.get('preset', 'clean-punch')}.yaml"
-                return plan, (load_yaml(pp) if pp.exists() else {})
+                from reels.plan.style import load_effective
+
+                return plan, load_effective(plan, find_repo_root(), "clean-punch")
 
             change = tq.record_outcomes(tq.load(), with_preset(snaps[0]), with_preset(snaps[-1]), slug=args.slug)
             print(f"techniques: kept {len(change['kept'])}, removed {change['removed'] or 'none'}, "
@@ -1555,8 +1629,9 @@ def _insert(args: argparse.Namespace) -> int:
 
             project = Project.open(args.slug)
             plan = json.loads(project.plan_path.read_text(encoding="utf-8")) if project.plan_path.exists() else {}
-            preset = find_repo_root() / "presets" / f"{plan.get('preset', 'clean-punch')}.yaml"
-            preset_data = load_yaml(preset) if preset.exists() else {}
+            from reels.plan.style import load_effective
+
+            preset_data = load_effective(plan, find_repo_root(), "clean-punch")
             accent = (preset_data.get("captions") or {}).get("accent") or "#FFD400"
             if accent == "auto":                         # the measured look (reels look), like the render
                 from reels.render.run import resolve_look
@@ -1704,6 +1779,8 @@ def main(argv: list[str] | None = None) -> int:
         return _hands(args)
     if args.command == "layouts":
         return _layouts(args)
+    if args.command == "style":
+        return _style(args)
     if args.command == "assets":
         return _assets(args)
     if args.command == "prosody":
