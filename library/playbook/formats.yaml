@@ -123,7 +123,7 @@
 
 - id: premium-editorial
   name: Premium editorial or luxury
-  detect: {any: [visual_led, calm_footage, warm_backdrop, calm_speech], avoid: [fast_speech, list_content]}
+  detect: {any: [visual_led, calm_footage, warm_backdrop, calm_speech, tone_premium], avoid: [fast_speech, list_content]}
   evidence: the space, the object, the light
   grammar: clean type, controlled grade, slow camera, silence
   preset: calm-story
@@ -171,7 +171,7 @@
 
 - id: high-energy-list
   name: High-energy list or hype
-  detect: {all: [list_content], any: [fast_speech, energetic_voice, goal_views]}
+  detect: {all: [list_content], any: [fast_speech, energetic_voice, goal_views, tone_energetic]}
   evidence: each item, fast
   grammar: caps captions, punchy transitions, ranked cards
   preset: high-energy

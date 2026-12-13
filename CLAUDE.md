@@ -35,7 +35,8 @@ This repo turns raw 9:16 talking-head takes into finished Reels/Shorts.
 - Everything that touches the speaker's video (shapes, layout, proportion, motion, transitions, colour, type,
   timing) must read as one composition and be **decided from the content**: subject, motion, words, footage colour.
 - Nothing creative is hard-coded when it can be measured or chosen: the theme comes from the footage (`reels look`),
-  devices come from what is said (`reels devices`), placement comes from the face and the free space.
+  devices come from what is said (`reels devices`), placement comes from the face and the free space, and the style
+  (preset, captions, rhythm, zoom, sound level) from the content and the brief (`reels style`, `docs/content-aware-pass-2026-12-14.md`).
 - **Words are design, not only subtitles** (creator, 2026-12-13): on stretches the face carries, the named thing goes up large on its word (`plan/wordplay.py`), never a word whose spelling is unsure. References: the creator's mock-up and wajidsarwar4 (`docs/creative-benchmark.md`).
 - **Visual storytelling, not assembly** (Revision 6): plan what the viewer SEES for every idea (`reels beats`),
   6-10 beats per 45-60 s tutorial, one focal graphic at a time; captions selective (`captions.display: hybrid`) in
@@ -68,7 +69,8 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 | `reels new <slug>` | Project folder from the template | 1 |
 | `reels ingest <slug>` | Probe, speech audio, words.json, silences, faces, takes_packed.md | 1 |
 | `reels plan validate <slug>` | Checks edit_plan.json against the schema; a graphic drawn before its plan entry changed is an error | 1 |
-| `reels plan build <slug>` | asr-fix, then profile, visuals, pacing and layouts in order until the plan stops changing (same plan on a second run); renders nothing | 19.5 |
+| `reels plan build <slug>` | asr-fix, then profile, style, visuals, pacing and layouts in order until the plan stops changing (same plan on a second run); renders nothing | 19.5 |
+| `reels style <slug> [--apply]` | The look of this reel from its content: preset, caption words/motion/type/size, cut rhythm, punch cap from source resolution, sound level; each with a reason (`analysis/style.md`); `--apply` writes the plan's `style` block. A brief `preset` other than `auto` or `style_source: manual` keeps the creator's taste | content pass |
 | `reels approve <slug>` | User only. Hashes the plan into approved.json | 1 |
 | `reels render <slug> --draft / --final [--autoplace]` | One-pass FFmpeg render; `--autoplace` moves `source:auto` inserts off faces | 1 |
 | `reels captions <slug>` | Every caption word with ID, confidence and flags, for proposing fixes | 3+ |
@@ -85,7 +87,7 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 | `reels techniques rate <slug> --good --bad --recipe` | Explicit evaluation (creator or frame review) that the ranking learns from | 11 |
 | `reels techniques blueprint <slug>`, `reels recipes ...`, `reels relations ...`, `reels refs atomize <ref-id>` | Editing blueprint from recipe atoms; creative atoms from references; the relation graph; extract atoms | 12 |
 | `reels asr-fix <slug> [--apply]` | Misheard English loanwords: sure fixes into `word_overrides` (marked `auto`, listed for veto), ambiguous ones asked | 14 |
-| `reels visuals <slug> [--check]` / `reels assets <slug> [--check]` | Visual Plan (a library clip plays in a `lower_stage` window layout, Phase 17): per idea, the picture (primitive or asset) with reasons, fallbacks and a pre-compose check (slideshow risk, focal pile-up, bad assets); also the caption words to pick out (colour, size, serif), a persistent series title, needs found from the content, capability gaps; `--apply` writes `source:auto` inserts (manual entries and `visual_overrides.json` win) / list and validate the B-roll and screen-recording library | 16-16.5 |
+| `reels visuals <slug> [--check]` / `reels assets <slug> [--check]` | Visual Plan (a library clip plays in a `lower_stage` window layout, Phase 17): per idea, the picture (primitive or asset) with reasons, fallbacks and a pre-compose check (slideshow risk, focal pile-up, bad assets); also the caption words to pick out (colour, size, serif), a persistent series title, needs found from the content, capability gaps; `--apply` writes `source:auto` inserts (manual entries and `visual_overrides.json` win) / list and validate the B-roll and screen-recording library; `--fetch [--dry-run]` downloads Pexels/Pixabay stock for open B-roll requests (needs `visuals.allow_web_media: true` and a key in `.env`) | 16-16.5 |
 | `reels pacing <slug> [--apply]` | Transition and zoom pacing from the clip's own energy: glide length (`ramp_ms`), where the framing moves, cut rhythm; `--apply` writes zoom/transition/ramp_ms (`pacing: manual` segments kept; re-approval needed) | 17 |
 | `reels layouts <slug> [--apply]` | Speaker compositions from `library/compositions.yaml`: only moves the Compatibility Engine chose, placed by eye-line (aside, cut-out, window), graphic fitted to the free space; creator layouts kept | 17 |
 | `reels hands <slug> [--force]` / `reels setup --hands` | The speaker's hands (and which are gesturing) over the moments the reel keeps, CPU, cached in analysis/hands.json (re-run costs nothing); captions and automatic graphics keep off them, gesturing ones first / fetch the pinned, sha-checked hand model | 17 |

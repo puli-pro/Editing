@@ -146,6 +146,17 @@ def cards(timed: list[TimedWord], per_card: int) -> list[list[TimedWord]]:
 
 
 POP = r"{\fscx92\fscy92\t(0,90,\fscx100\fscy100)}"   # whole card pops in from 92%; no word jitter
+# How a card arrives, chosen per video (plan style, `reels style`): the delivery decides, not one house habit.
+#   pop    a small scale-in, for explanations          punch  a bigger, faster scale-in, for fast lists and hype
+#   fade   a short fade, for conversation and stories  focus  a fade out of a soft blur, for calm and premium pieces
+#   none   cut in
+CARD_IN = {
+    "pop": POP,
+    "punch": r"{\fscx80\fscy80\t(0,70,\fscx104\fscy104)\t(70,130,\fscx100\fscy100)}",
+    "fade": r"{\fad(140,0)}",
+    "focus": r"{\fad(160,0)\blur6\t(0,200,\blur0)}",
+    "none": "",
+}
 CAPTION_LEAD_S = 0.05     # a card lands 1.5 frames before its first word: editors lead text so it reads as in sync
 
 
@@ -155,10 +166,17 @@ def caption_text(raw: str, mode: str, glossary: tuple[str, ...] = ()) -> str:
     if mode == "tenglish":
         # How people type Tenglish: English words spelled as English ("mobile", not "mobail"),
         # Telugu in Latin letters ("ledante").
-        return to_english(raw, glossary) or to_tenglish(raw)
-    if mode == "te-mixed":
-        return to_english(raw, glossary) or raw
-    return raw
+        text = to_english(raw, glossary) or to_tenglish(raw)
+    elif mode == "te-mixed":
+        text = to_english(raw, glossary) or raw
+    else:
+        text = raw
+    try:                                             # a symbol no bundled font draws (₹) becomes readable text
+        from reels.qa.glyphs import bundled_coverage, safe_text
+
+        return safe_text(text, bundled_coverage())
+    except Exception:                                # no repo (a bare unit test): the text as it is
+        return text
 
 
 NUMBER_WORDS = {"one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "first", "second",
@@ -280,7 +298,10 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
     for t in timed:
         t.text = caption_text(t.text, mode, glossary)
     groups = cards(timed, per_card)
-    pop = POP if cap.get("animation", "pop") == "pop" else ""
+    anim = str(cap.get("animation", "pop"))
+    if anim == "focus" and blur:
+        anim = "fade"                                    # the halo's blur must stay: un-blurring would remove it
+    pop = CARD_IN.get(anim, POP)
     keywords = cap.get("highlight", "active") == "keywords"
 
     def dock(t0: float) -> str:
@@ -369,7 +390,7 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
                     text = f"{{\\fn{latin_font}}}{text}{{\\fn{telugu_font}}}"
                 parts.append(f"{{\\c{accent_tag}}}{text}{{\\c{white_tag}}}" if moment_style == "punch" else text)
             size = r"{\fscx84\fscy84\alpha&H30&}" if moment_style == "whisper" else f"{{\\fscx{punch}\\fscy{punch}}}"
-            if moment_style == "punch" and pop:
+            if moment_style == "punch" and anim in ("pop", "punch"):
                 # The pop must land on the punch size: POP's own transform to 100% reset it, so the 1.45x never
                 # showed (found in frame review).
                 start = round(punch * 0.88)
@@ -401,7 +422,8 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
                 if style == "Telugu" and not is_telugu(w.text):
                     text = f"{{\\fn{latin_font}}}{text}{{\\fn{telugu_font}}}"
                 parts.append(text)
-            size = r"{\fscx106\fscy106\t(0,120,\fscx120\fscy120)}" if pop and not fade else r"{\fscx120\fscy120}"
+            size = (r"{\fscx106\fscy106\t(0,120,\fscx120\fscy120)}" if anim in ("pop", "punch") and not fade
+                    else (pop if anim in ("fade", "focus") and not fade else "") + r"{\fscx120\fscy120}")
             events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{place(t0)}{blur}{fade}{size}{' '.join(parts)}")
             continue
         if keywords:

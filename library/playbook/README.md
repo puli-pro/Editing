@@ -53,3 +53,12 @@ What the knowledge base itself says is missing (KB 22, 32), and what this repo s
 - The knowledge base's own note applies: external repos were not cloned for it, so shot-level claims about a repo's previews are leads until a reference card records them.
 - Rules adopted as project policy are in `library/resources/rules.yaml` (with `reels.status`); technique evidence cites `research:resources/<id>`.
 - Keep source facts apart from interpretation: `label` in `structures.yaml`, evidence `kind` in techniques.
+
+## The playbook as decisions (2026-12-14)
+
+Each pacing mode in `pacing.yaml` carries a `style` block: words per card, caption motion and emphasis, cut rhythm,
+punch strength, sound level and ending. `reels style <slug>` takes the mode the profile earns, adjusts it from
+measurements (speaking pace, caption script, source resolution, face size, music bed, the format's avoid list) and
+the brief (tone, audience), and writes the result into the plan. The format's and mode's `preset` are applied there,
+not only shown. Brief tone signals (`tone_energetic`, `tone_calm`, `tone_playful`, `tone_premium`, `tone_direct`)
+and `audience_beginner` appear in the modes' `fits` and two formats' `detect` lists.

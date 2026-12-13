@@ -450,17 +450,20 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
                           "reason": "call to action: a follow pill taps on the word that asks, the speaker keeps eye contact",
                           "_conf": {"follow_pill": pconf}, "_data": {"follow_pill": pdata}})
             continue
-        if n["role"] in ("hook", "cta"):
+        if n["role"] in ("hook", "cta", "aside"):
             items.append({**base, "intent": "none", "choice": {"type": "face"}, "chain": [], "layout_mode": "full_bleed",
-                          "reason": "hook: the face sells the promise" if n["role"] == "hook" else "call to action: eye contact", "score": 0.0})
+                          "reason": {"hook": "hook: the face sells the promise", "cta": "call to action: eye contact",
+                                     "aside": "an aside: the face carries a personal remark"}[n["role"]], "score": 0.0})
             continue
         intent = (PRIM_INTENT.get(cands[0]["primitive"]) if cands else None) or NEED_INTENT.get(n.get("need", ""), None)
         if intent in (None, "process") and set(cues) & NOTICE_WORDS and not (set(cues) & {"tap", "click", "open", "enter"}):
             intent = "notice"
         if intent is None and set(cues) & DEFINE_WORDS:
             intent = "definition"
-        extra = _extra_picture(n["role"], span, toks, cues, pros, has_ui=any(c["primitive"] == "ui_mockup" for c in cands))
-        kin = _key_phrase(toks, n) if intent is None and n["role"] == "claim" and not extra else None
+        from reels.plan.story import core_role
+
+        extra = _extra_picture(core_role(n["role"]), span, toks, cues, pros, has_ui=any(c["primitive"] == "ui_mockup" for c in cands))
+        kin = _key_phrase(toks, n) if intent is None and core_role(n["role"]) == "claim" and not extra else None
         intent = extra[0] if extra else (intent or ("emphasis" if kin else "none"))
         chain, data_by, conf_by = [], {}, {}
         if extra and intent == "notice":

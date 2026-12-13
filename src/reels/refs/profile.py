@@ -69,7 +69,53 @@ SIGNALS: dict[str, str] = {
     "goal_views": "the brief's goal is views",
     "goal_sales": "the brief's goal is sales",
     "has_handle": "the brief gives the creator's handle",
+    # the brief's tone, audience and ask (free text in brief.yaml, read by words; see BRIEF_TONES below)
+    "tone_energetic": "the brief asks for an energetic, punchy or hype tone",
+    "tone_calm": "the brief asks for a calm, warm, gentle or reflective tone",
+    "tone_playful": "the brief asks for a playful, fun or witty tone",
+    "tone_premium": "the brief asks for a premium, elegant, luxury or cinematic tone",
+    "tone_direct": "the brief asks for a direct, confident or no-nonsense tone",
+    "audience_beginner": "the brief's audience is new to the topic (beginners, students, first-timers)",
+    "audience_expert": "the brief's audience already knows the topic (professionals, developers, experts)",
+    "has_cta": "the brief names a call to action",
+    "has_must_keep": "the brief lists lines that must stay in the cut",
 }
+
+# Free-text brief fields read as signals. Words, not a closed list for the creator: any tone containing one of these
+# stems lights the signal; an unknown tone lights nothing and the footage decides alone.
+BRIEF_TONES = {
+    "tone_energetic": ("energ", "punch", "hype", "fast", "excit", "bold", "loud", "intense", "upbeat"),
+    "tone_calm": ("calm", "warm", "gentle", "soft", "reflect", "relax", "slow", "soothing", "intimate", "honest"),
+    "tone_playful": ("play", "fun", "witty", "humor", "humour", "cheeky", "light-hearted", "lighthearted", "quirky"),
+    "tone_premium": ("premium", "elegan", "luxur", "cinematic", "classy", "refined", "minimal", "sophisticat"),
+    "tone_direct": ("direct", "confident", "authorit", "no-nonsense", "straight", "clear", "practical"),
+}
+BRIEF_AUDIENCES = {
+    "audience_beginner": ("beginner", "new to", "student", "first-time", "first time", "newbie", "novice", "everyone",
+                          "general", "non-tech", "parents", "elders"),
+    "audience_expert": ("expert", "professional", "developer", "engineer", "advanced", "pro ", "pros", "power user",
+                        "founder", "marketer"),
+}
+
+
+def brief_signals(brief: dict) -> dict[str, str]:
+    """Signals from the brief's free-text fields (tone, audience, call_to_action, must_keep): intent, not measurement,
+    so a technique or a style choice can weigh what the creator asked for beside what the footage shows."""
+    out: dict[str, str] = {}
+    tone = str(brief.get("tone") or "").lower()
+    for sig, stems in BRIEF_TONES.items():
+        if tone and any(st in tone for st in stems):
+            out[sig] = f"tone: {brief.get('tone')}"
+    aud = f" {str(brief.get('audience') or '').lower()} "
+    for sig, stems in BRIEF_AUDIENCES.items():
+        if aud.strip() and any(st in aud for st in stems):
+            out[sig] = f"audience: {brief.get('audience')}"
+    if str(brief.get("call_to_action") or "").strip():
+        out["has_cta"] = str(brief["call_to_action"]).strip()[:60]
+    keep = [str(x) for x in brief.get("must_keep") or [] if str(x).strip()]
+    if keep:
+        out["has_must_keep"] = f"{len(keep)} line(s)"
+    return out
 
 
 def _faces_width(faces: dict) -> float | None:
@@ -105,7 +151,7 @@ def motion_energy(video: Path, seconds: float = 90.0) -> float | None:
 
 def direction(signals: dict) -> dict:
     """The video's target character for the compatibility engine: energy 1-3 and the registers it speaks in.
-    Measured signals only; a technique far from this is filtered or ranked down."""
+    Measured signals, nudged one step by the brief's tone; a technique far from this is filtered or ranked down."""
     energy = 2
     if "fast_speech" in signals or "dynamic_footage" in signals or "jump_cuts" in signals:
         energy = 3
@@ -115,14 +161,22 @@ def direction(signals: dict) -> dict:
         energy = min(3, energy + 1)
     elif "flat_voice" in signals and "fast_speech" not in signals:
         energy = max(1, energy - 1)
+    # The brief's tone nudges by one step, never past what the footage measured by more than that: an "energetic" brief
+    # on a slow, calm take gets a livelier edit, not a hype edit the voice cannot carry.
+    if "tone_energetic" in signals and "tone_calm" not in signals:
+        energy = min(3, energy + 1)
+    elif ("tone_calm" in signals or "tone_premium" in signals) and "tone_energetic" not in signals:
+        energy = max(1, energy - 1)
     registers = []
+    if "tone_premium" in signals:
+        registers.append("cinematic")
     if signals.keys() & {"list_content", "tutorial_steps", "spoken_levels"}:
         registers.append("informational")
-    if signals.keys() & {"visual_led", "no_face"}:            # calm footage alone is still a talking head
+    if signals.keys() & {"visual_led", "no_face"} and "cinematic" not in registers:   # calm footage alone is still a talking head
         registers.append("cinematic")
     if "story" in signals or "secret_or_reveal" in signals or not registers:
         registers.append("editorial")
-    if signals.keys() & {"spoken_actions", "brand_names"} or ("goal_views" in signals and energy == 3):
+    if signals.keys() & {"spoken_actions", "brand_names", "tone_playful"} or ("goal_views" in signals and energy == 3):
         registers.append("playful")
     return {"energy": energy, "registers": registers}
 
@@ -298,6 +352,8 @@ def compute(project) -> dict:
         on(f"goal_{goal}", goal)
     if brief.get("handle"):
         on("has_handle", str(brief["handle"]))
+    for name, why in brief_signals(brief).items():
+        on(name, why)
     return {"slug": project.slug, "duration_s": round(total, 1), "signals": sig, "direction": direction(sig)}
 
 

@@ -5,7 +5,11 @@ is making. The Story Graph names the ideas first, so pictures, zooms and sound c
 
   node = {id, role, from_word, to_word, claim, emphasis: [word ids], need}
   role: hook (the promise that stops the scroll) | claim (a point) | step (one move in a how-to) |
-        proof (a number, a result, an example) | turn (a reveal or contrast: "but", "actually") | cta (the ask)
+        proof (a number, a result, an example) | turn (a reveal or contrast: "but", "actually") | cta (the ask) |
+        setup (context before the point: who, where, the situation) | payoff (the answer to the hook's open loop) |
+        aside (a personal remark the face carries; never a graphic)
+        Story spines that are not tutorials (stories, reveals, interviews) need setup, payoff and aside; every
+        planner reads a role through core_role(), so a new role is never an unknown one downstream.
   hook_formula (hook only): curiosity_gap | contrarian | result_first | callout | loss_aversion | mid_action
   open_loop_id / payoff_id: a node that raises a question and the LATER node that answers it (by node id)
   energy_target: fast_hook | build | valley | peak | tight_ending | loop_ending (the delivery this idea should get)
@@ -23,7 +27,13 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-ROLES = ("hook", "claim", "step", "proof", "turn", "cta")
+ROLES = ("hook", "claim", "step", "proof", "turn", "cta", "setup", "payoff", "aside")
+# How a planner that only knows the tutorial grammar should read the wider roles.
+CORE_ROLE = {"setup": "claim", "payoff": "proof", "aside": "claim"}
+
+
+def core_role(role: str | None) -> str:
+    return CORE_ROLE.get(str(role or ""), str(role or ""))
 NEEDS = ("face", "demo", "metric", "list", "contrast", "none")
 # What KIND of picture the idea wants, apart from any template name (Phase 16.7). Claude refines the draft's guess:
 #   face_only: emotion, a personal hook, a punchline (graphics would hurt intimacy)   structured_graphic: steps, numbers, a comparison, a UI
@@ -103,7 +113,43 @@ def draft(words: list, segments: list, overrides: dict | None = None, glossary: 
                       "claim": " ".join(shown(w) for w in g), "emphasis": [w.id for w in stressed], "need": need,
                       "visual_need": "structured_graphic" if need in ("demo", "metric", "list", "contrast") else "face_only",
                       "start": round(start, 2), "end": round(times[g[-1].id][1], 2)})
+    # The hook's open loop: a later node that returns to the hook's own key words answers it (payoff).
+    if len(nodes) > 2 and nodes[0]["role"] == "hook":
+        hook_words = {t for t in nodes[0]["claim"].lower().split() if len(t) > 3}
+        for n in nodes[2:]:
+            if n["role"] in ("claim", "proof") and len(hook_words & set(n["claim"].lower().split())) >= 2:
+                n["role"] = "payoff"
+                nodes[0]["payoff_id"] = n["id"]
+                break
     return {"status": "draft", "total_s": round(sum(s.duration for s in segments), 1), "nodes": nodes}
+
+
+def _toks(text: str) -> set[str]:
+    import re
+
+    return {t for t in (re.sub(r"[^\w]+", "", x.lower()) for x in str(text).split()) if len(t) > 2}
+
+
+def apply_brief(graph: dict, brief: dict) -> dict:
+    """What the brief says about the story, written into the draft: the idea that carries the call to action becomes
+    the `cta` (when the cue words missed it), and ideas that hold a must_keep line are marked so no planner drops them.
+    The brief's tone and audience travel with the graph for Claude's review."""
+    nodes = graph.get("nodes") or []
+    cta = _toks(brief.get("call_to_action") or "")
+    if cta and nodes and not any(n.get("role") == "cta" for n in nodes):
+        best = max(nodes[1:] or nodes, key=lambda n: (len(cta & _toks(n.get("claim", ""))), n.get("start", 0)))
+        if len(cta & _toks(best.get("claim", ""))) >= min(2, len(cta)):
+            best["role"], best["need"] = "cta", "face"
+            best["why"] = "the brief's call to action is said here"
+    for line in brief.get("must_keep") or []:
+        want = _toks(line)
+        for n in nodes:
+            if want and len(want & _toks(n.get("claim", ""))) >= max(1, int(0.6 * len(want))):
+                n["must_keep"] = True
+    ctx = {k: brief.get(k) for k in ("tone", "audience", "goal", "call_to_action") if brief.get(k)}
+    if ctx:
+        graph["brief"] = ctx
+    return graph
 
 
 def validate(story: dict, words: list, segments: list | None = None) -> list[str]:

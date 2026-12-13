@@ -233,6 +233,18 @@ Creator notes: spoken words were only captions, and the speaker never moved. Bui
 Known limits: moves happen only between cuts; wide graphics rarely fit beside the speaker; the cut-out ground is a flat wall tone; lead words of a word moment are not spell-checked; before a graphic is rendered its size is taken from `template.json`; the engine judges only what a library technique names. The golden snapshot of video-2 reports captions and sound changed (new phone-brand loanwords and word moments): re-snapshot after the creator accepts.
 The 2026-12-13 pipeline audit's silent failures and non-idempotent planners are addressed below; its other findings stay open.
 
+### 8.0e Content-aware pass (2026-12-14)
+
+Asked: remove hardcoded creative choices, wire what was disconnected, check assets, merge everything to `main`.
+Built (unit-tested, nothing rendered): `reels style` (preset and style block from the format, pacing mode, speaker's
+pace, caption script, source resolution, face size, music bed and the brief; `style.effective()` everywhere a preset is
+read; in `reels plan build`), brief `preset: auto` in the template, brief tone/audience/CTA/must_keep as signals and a
+must_keep validation error, story roles setup/payoff/aside with `core_role()`, caption motions pop/punch/fade/focus/none,
+punch cap passed to pacing, complete `high-energy` and `calm-story` presets with measured accents, `reels assets <slug>
+--fetch` (Pexels/Pixabay, gated by the brief and keys; not run live), rupee-sign fallback in captions. Review and the
+list of what stays fixed: `docs/content-aware-pass-2026-12-14.md`. Next: run `reels plan build` on a project whose
+brief says `preset: auto`, then a draft for the creator to watch.
+
 ### 8.0d Phase 19.5, continued: architecture review, steps 1-4 (2026-12-13)
 
 The review (`E:\Editing\Reels editor architecture review against Main_Idea.md`) lists nine next steps; only 1-4 were asked for.

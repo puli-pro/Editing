@@ -89,6 +89,39 @@ def _needs_glyph(ch: str) -> bool:
     return cat not in ("Cc", "Cf")                      # zero-width joiners and controls draw nothing
 
 
+# What a symbol becomes when no bundled font can draw it (the fontsource Latin subsets carry no rupee sign).
+# Readable text beats a tofu box; a font with the glyph (an OFL download, ask first) removes the need.
+FALLBACK = {"₹": "Rs ", "→": "->", "←": "<-", "✓": "", "✔": "", "✗": "x", "•": "·", "…": "..."}
+
+
+def safe_text(text: str, covered: set[int]) -> str:
+    """`text` with every symbol no bundled font has replaced by its FALLBACK (unknown symbols stay: QA reports them)."""
+    if not text or not covered:
+        return text
+    out = []
+    for ch in text:
+        if ch in FALLBACK and ord(ch) not in covered:
+            out.append(FALLBACK[ch])
+        else:
+            out.append(ch)
+    return "".join(out).replace("Rs  ", "Rs ")
+
+
+_COVERED: dict[str, set[int]] = {}
+
+
+def bundled_coverage(fonts_dir: Path | None = None) -> set[int]:
+    """coverage() of the repo's fonts/, read once per process."""
+    if fonts_dir is None:
+        from reels.paths import find_repo_root
+
+        fonts_dir = find_repo_root() / "fonts"
+    key = str(fonts_dir)
+    if key not in _COVERED:
+        _COVERED[key] = coverage(Path(fonts_dir))
+    return _COVERED[key]
+
+
 def missing(text: str, covered: set[int]) -> list[str]:
     """Characters in `text` that no bundled font has, in order of first appearance."""
     seen: list[str] = []

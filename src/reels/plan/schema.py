@@ -269,7 +269,10 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
         v.errors.append(f"schema_version must be {SCHEMA_VERSION}")
     if plan.get("platform") not in PLATFORMS:
         v.errors.append(f"platform must be one of {PLATFORMS}")
-    if plan.get("preset") not in presets:
+    if plan.get("preset") == "auto":
+        v.warnings.append("preset auto: the look is not decided yet; `reels style <slug> --apply` (or `reels plan build`) "
+                          "chooses it from the content (editorial is used until then)")
+    elif plan.get("preset") not in presets:
         v.errors.append(f"preset {plan.get('preset')!r} not found in presets/ (have: {', '.join(sorted(presets))})")
 
     segments = plan.get("segments")

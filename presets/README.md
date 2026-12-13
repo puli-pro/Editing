@@ -17,6 +17,13 @@ What the renderer reads: `captions.*` (words_per_card, size_scale, colour, strok
 `pacing.allow_hold_up_to_s` and `punch_in.max_zoom_from_4k`. QA reads `pacing.min_changes_per_10s` (default 2, visual changes in every 10 s) and `render.segment_cache` (draft segment cache, default off). Other fields guide Claude's plan. Card and device
 colours always come from the measured theme (`analysis/look.json`); `brand` tokens are fallbacks.
 
+**A preset is a base, not the look.** `reels style` (plan/style.py) chooses the preset from the content and writes a
+`style` block into the plan that is merged over it (`style.effective()`): words per card, caption motion
+(`pop`, `punch`, `fade`, `focus`, `none`), type voice, size, cut rhythm, punch cap and sound level. A brief that names
+a preset keeps its taste (only the zoom cap and the music-bed sound level apply); `preset: auto` (the template's
+default) lets the content decide. `high-energy` and `calm-story` were completed on 2026-12-14 (voice polish, take
+leveling, room tone, grade, sound kit, font files, pause tightening) and their accents are now `auto`.
+
 Switching preset changes the look only. The cut rhythm comes from the plan, so a new preset usually needs a
 re-plan (validation shows pacing warnings against the new hold limit).
 

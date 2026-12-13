@@ -25,4 +25,5 @@ Creator-supplied proposal, evaluated line by line against the code and earlier d
 5. Not covered yet, needed before any fetcher: landscape stock cropped to 9:16 without cutting the face; clip shorter than the idea; stock audio muted; stock graded with `look.json`; licence text and URL logged per file; provider terms re-checked (they change; the rate limits quoted in the proposal are unverified here); no Pixabay music; framecheck, readcheck and face safety on every fetched or generated asset before it reaches approval; a generated insert stays in `projects/<slug>/generated_inserts/` until promoted.
 
 ## Not built, awaiting the creator's go-ahead
-Pexels/Pixabay fetcher (needs API keys in `.env`), `insert-builder` generation under `generated_inserts/`, `reels insert promote` after a positive `reels techniques rate`.
+(2026-12-14: the Pexels/Pixabay fetcher is built as `reels assets <slug> --fetch`, gated by the brief's
+`allow_web_media` and a key in `.env`; not yet run against the live APIs.) `insert-builder` generation under `generated_inserts/`, `reels insert promote` after a positive `reels techniques rate`.
