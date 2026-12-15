@@ -14,7 +14,7 @@ brand_colors: []           # optional hex preference for the theme, e.g. ["#E860
 must_keep: []              # lines or moments that must stay
 call_to_action: ""
 visuals:                   # optional steering of the Visual Plan; everything is discovered from the content without it
-  allow_web_media: false   # true = standing OK to fetch licence-safe stock (Pexels, Pixabay: video, photo, never music) for beats that need real-world footage
+  allow_web_media: true    # creator's standing OK (2026-12-15); fetched inside `reels plan build` when a key is in .env. true = OK to fetch licence-safe stock (Pexels, Pixabay: video, photo, never music) for beats that need real-world footage
   allow_generated_inserts: false   # true = standing OK to author one-off project inserts when no template fits
   max_external_per_60s: 3  # web media + generated inserts together, so the reel never turns into a slideshow of other universes
   must_include: []         # asset ids (assets/ or projects/<slug>/assets/) that must be used somewhere

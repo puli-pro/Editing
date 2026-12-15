@@ -139,7 +139,7 @@ def fetch(project, *, dry_run: bool = False, providers: tuple[str, ...] = PROVID
     folder = project.root / "assets" / "stock"
     fetched, skipped = [], []
     for r in reqs:
-        q = " ".join(r["queries"][:2])
+        q = r["queries"][0] if " " in r["queries"][0] else " ".join(r["queries"][:2])   # a phrase is searched as is
         if dry_run:
             log(f"would search {', '.join(usable) or 'pexels/pixabay (no key yet)'} for {q!r} ({r['node']}, "
                 f"at least {r['need_s']} s)")

@@ -14,7 +14,7 @@ from reels import __version__
 
 EXIT_NOT_BUILT = 2
 BUILT = {"ingest", "plan validate", "approve", "render", "qa", "sheet", "insert", "cutout",
-         "prosody", "story", "eyes", "hands", "visuals", "pacing", "layouts", "style", "sound", "assets", "refs analyze", "refs sheet", "refs aggregate", "refs promote", "refs extract", "refs atomize"}
+         "prosody", "story", "semantics", "eyes", "hands", "visuals", "pacing", "layouts", "style", "sound", "assets", "refs analyze", "refs sheet", "refs aggregate", "refs promote", "refs extract", "refs atomize"}
 
 # command name -> (phase that builds it, one-line help)
 PLANNED: dict[str, tuple[int, str]] = {
@@ -195,6 +195,12 @@ def _build_parser() -> argparse.ArgumentParser:
     st.add_argument("slug")
     st.add_argument("--check", action="store_true", help="Validate the story.json Claude edited; write nothing")
     st.add_argument("--redraft", action="store_true", help="Overwrite story.json with a fresh draft (loses edits)")
+    se = sub.add_parser("semantics", help="What each idea means (UI steps, codes, things, stock query): analysis/semantics.json, read before keywords")
+    se.add_argument("slug")
+    se.add_argument("--check", action="store_true", help="Validate the semantics.json Claude reviewed; write nothing")
+    se.add_argument("--redraft", action="store_true", help="Overwrite semantics.json with a fresh draft (loses edits)")
+    se.add_argument("--model", action="store_true",
+                    help="Draft with a Claude model from the transcript (needs the anthropic package and ANTHROPIC_API_KEY in .env)")
     learn = sub.add_parser("learn", help="Record what you corrected: plan changes, caption fixes, QA patches")
     learn.add_argument("slug")
     learn.add_argument("--dry-run", action="store_true", help="Show the corrections without updating the glossary")
@@ -914,6 +920,12 @@ def _visuals(args: argparse.Namespace) -> int:
         print("note: no analysis/story.json; using a fresh draft (run `reels story` and review it first)")
         story = st.draft(words, result.segments, overrides_map(plan), _glossary(project), load_prosody(project))
     story = {**story, "slug": args.slug}
+    from reels.plan import semantics as sem
+
+    meaning = sem.load(project)
+    if meaning is None and (sem.path(project)).exists():
+        print("warning: analysis/semantics.json does not validate (run `reels semantics --check`); planning from keywords")
+    story = sem.merge(story, meaning)
     assets = load_assets(project)
     times = output_times(result.segments, words)
     emphasis = (plan.get("captions") or {}).get("emphasis") or []
@@ -1052,6 +1064,60 @@ def _story(args: argparse.Namespace) -> int:
     out = st.write(project, draft)
     print(st.markdown(args.slug, draft))
     print(f"Written to {out} (draft: review it, fix roles and claims, set status reviewed)")
+    return 0
+
+
+def _semantics(args: argparse.Namespace) -> int:
+    import json as _json
+
+    from reels.plan import semantics as sem
+    from reels.plan import story as st
+    from reels.project import Project, ProjectError
+    from reels.render.run import _glossary
+
+    try:
+        project = Project.open(args.slug)
+    except ProjectError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    p = sem.path(project)
+    if args.check:
+        if not p.exists():
+            print(f"error: no analysis/semantics.json; run `reels semantics {args.slug}` first", file=sys.stderr)
+            return 1
+        errs = sem.validate(_json.loads(p.read_text(encoding="utf-8")))
+        print("\n".join(errs) if errs else "semantics ok")
+        return 1 if errs else 0
+    if p.exists() and not args.redraft:
+        doc = _json.loads(p.read_text(encoding="utf-8"))
+        print(f"semantics.json exists (status {doc.get('status')}); kept. --redraft overwrites, --check validates.")
+        print(sem.markdown(args.slug, doc))
+        return 0
+    story = st.load(project)
+    if story is None:
+        print(f"error: no analysis/story.json; run `reels story {args.slug}` and review it first", file=sys.stderr)
+        return 1
+    if args.model:
+        from reels.plan.load import load_and_validate, load_words
+        from reels.plan.schema import overrides_map
+
+        try:
+            _, result, _, _ = load_and_validate(project)
+            words = load_words(project)
+            plan = _json.loads(project.plan_path.read_text(encoding="utf-8"))
+            ov = overrides_map(plan)
+            spoken = {n["id"]: " ".join(ov.get(w.id) or w.text for w in words if n["from_word"] <= w.id <= n["to_word"])
+                      for n in story.get("nodes") or []}
+            doc = sem.model_draft(story, spoken, _glossary(project))
+        except (ProjectError, RuntimeError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+    else:
+        doc = sem.draft(story, _glossary(project))
+    p.write_text(_json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (project.analysis / "semantics.md").write_text(sem.markdown(args.slug, doc), encoding="utf-8")
+    print(sem.markdown(args.slug, doc))
+    print(f"Written to {p} (draft: review the labels and queries, then set status reviewed)")
     return 0
 
 
@@ -1794,6 +1860,8 @@ def main(argv: list[str] | None = None) -> int:
         return _prosody(args)
     if args.command == "story":
         return _story(args)
+    if args.command == "semantics":
+        return _semantics(args)
     if args.command == "devices":
         return _devices(args)
     if args.command == "profile":

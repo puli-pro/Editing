@@ -451,6 +451,9 @@ def _requests(items: list[dict], nodes: dict, opts: dict, total: float, toks_of:
         words = [t for _, t, _ in toks_of.get(it["node"], [])]
         if want == "real_world_broll":
             q = SRC.queries(re.findall(r"[a-z]{3,}", str(n.get("broll_query", "")).lower()) or words)
+            phrase = str((n.get("meaning") or {}).get("stock_query") or "").strip().lower()
+            if phrase:                           # the meaning's phrase is searched as said, before the single words
+                q = [phrase] + [x for x in q if x != phrase]
             if "stock" in avoid or "web_media" in avoid:
                 continue
             req = {"node": it["node"], "tier": 3, "kind": "stock_media", "queries": q, "licences": list(SRC.OPEN_LICENCES),
@@ -506,7 +509,13 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
         toks = _tokens(span, overrides, glossary)
         cues = [B.cue_of(t) for _, t, _ in toks]
         start, end = times[span[0].id][0], times[span[-1].id][1]
-        cands = [c for c in B.read_window(toks) if not (c["primitive"] == "ui_mockup" and len(c["data"]["taps"]) < MIN_TAPS)
+        # Meaning first (analysis/semantics.json, Claude's reading of the idea), keywords as the fallback.
+        from reels.plan import semantics as SEM
+
+        raw_cands, meaning_notes = SEM.apply(B.read_window(toks), n.get("meaning"), toks)
+        # One typed field is a demo too ("enter the amount"): the field fills in on screen.
+        cands = [c for c in raw_cands if not (c["primitive"] == "ui_mockup" and len(c["data"]["taps"]) < MIN_TAPS
+                                              and not any(t.get("do") == "type" for t in c["data"]["taps"]))
                  and not (c["primitive"] == "step_checklist" and len(set(c["cues"])) < 2)]   # one "then" is narration, not steps
         base = {"node": n["id"], "role": n["role"], "from_word": span[0].id, "to_word": span[-1].id,
                 "start": round(start, 2), "end": round(end, 2), "text": n.get("claim", "")[:80]}
@@ -539,8 +548,12 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
             intent = "definition"
         from reels.plan.story import core_role
 
-        extra = _extra_picture(core_role(n["role"]), span, toks, cues, pros, has_ui=any(c["primitive"] == "ui_mockup" for c in cands))
-        kin = _key_phrase(toks, n) if intent is None and core_role(n["role"]) == "claim" and not extra else None
+        # The meaning says the face or real-world footage carries this idea: no keyword picture competes with it.
+        quiet = (n.get("meaning") or {}).get("show") in ("face", "stock")
+        if quiet:
+            cands, intent = [], None
+        extra = None if quiet else _extra_picture(core_role(n["role"]), span, toks, cues, pros, has_ui=any(c["primitive"] == "ui_mockup" for c in cands))
+        kin = _key_phrase(toks, n) if intent is None and core_role(n["role"]) == "claim" and not extra and not quiet else None
         intent = extra[0] if extra else (intent or ("emphasis" if kin else "none"))
         chain, data_by, conf_by = [], {}, {}
         if extra and intent == "notice":
@@ -550,7 +563,7 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
         elif kin:
             chain, data_by, conf_by = ["kinetic_text"], {"kinetic_text": kin}, {"kinetic_text": []}
             intent = "emphasis"
-        for prim in ([] if (kin or extra) else INTENT_CHAIN.get(intent, [])):
+        for prim in ([] if (kin or extra or quiet) else INTENT_CHAIN.get(intent, [])):
             d, c = data_for(prim, cands, toks, cues)
             if d is not None:
                 chain.append(prim)
@@ -604,6 +617,8 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
                 item["auto_filled"] = auto_notes[chain[0]]
         else:
             item.update(choice={"type": "face"}, reason="nothing in these words is showable: the face carries it")
+        if meaning_notes:
+            item["meaning"] = meaning_notes
         item["_conf"] = conf_by
         item["_data"] = data_by
         items.append(item)

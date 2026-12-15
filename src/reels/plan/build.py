@@ -43,6 +43,37 @@ def build(project: Project, run: Callable[[list[str]], int], log=print) -> dict:
         step(("prosody",))
     if not (project.analysis / "story.json").exists():
         step(("story",))
+    # Meaning before pictures (audit 2026-12-15): the planners read analysis/semantics.json before keywords. A draft is
+    # made from the story's claims only when missing; a reviewed one is never overwritten.
+    if not (project.analysis / "semantics.json").exists():
+        step(("semantics",))
+    # Measurements the render and QA read but no planner made (audit 2026-12-15): the footage's look (theme, halo, grade)
+    # and the speaker's hands (captions and graphics keep off them) are made once when missing. Hands only when the
+    # pinned model is already on disk: the build never downloads anything without the creator's OK.
+    if not (project.analysis / "look.json").exists():
+        step(("look",))
+    if not (project.analysis / "hands.json").exists() and _hand_model_ready():
+        step(("hands",))
+    res = _rounds(step, project)
+    # Web stock (creator's OK 2026-12-15): when the brief allows it and a key is in .env, the open stock requests are
+    # fetched inside the build, then the rounds run again so the new clips are matched as library assets.
+    got = fetch_stock(project, log)
+    if got:
+        res = _rounds(step, project)
+        res["fetched"] = got
+    return res
+
+
+def _hand_model_ready() -> bool:
+    try:
+        from reels.ingest import hands as hd
+
+        return hd.model_path().exists()
+    except Exception:                       # mediapipe missing: hands are optional, the build goes on without them
+        return False
+
+
+def _rounds(step, project: Project) -> dict:
     seen = [project.plan_path.read_bytes()]
     for n in range(1, MAX_ROUNDS + 1):
         for cmd in ROUND:
@@ -54,3 +85,21 @@ def build(project: Project, run: Callable[[list[str]], int], log=print) -> dict:
             return {"rounds": n, "converged": False}
         seen.append(now)
     return {"rounds": MAX_ROUNDS, "converged": False}
+
+
+def fetch_stock(project: Project, log=print, fetch=None) -> int:
+    """Fetch the Visual Plan's open stock requests when the brief allows it; a missing key is a note, not a failure.
+    Returns how many clips were fetched."""
+    from reels.plan import fetch as fx
+
+    if not (project.brief().get("visuals") or {}).get("allow_web_media"):
+        return 0
+    if not fx.pending(project):
+        return 0
+    res = (fetch or fx.fetch)(project, log=lambda m: log(f"build: stock: {m}"))
+    if res.get("refused"):
+        log(f"build: stock not fetched: {res['refused']}")
+        return 0
+    for sk in res.get("skipped") or []:
+        log(f"build: stock: {sk['node']} ({sk['query']!r}) skipped: {sk['why']}")
+    return len(res.get("fetched") or [])
