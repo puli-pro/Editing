@@ -67,6 +67,9 @@ class Insert:
     voiceover: bool = False       # a card with no speaker window, only with the creator's OK (plan voiceover.allow)
     template: str = ""            # the plan entry's template (hyperframes/templates name): the sound grammar reads it
     purpose: str = ""             # why it is on screen (EFFECT_PURPOSES); the sound gives a "reveal" the loudest cue
+    # What happens inside the graphic, on the output timeline: ((seconds, "tap" | "type" | "press" | "toggle"), ...).
+    # The sound grammar gives each its own sound (a phone tap, a key, a confirm), so a demo is heard, not only seen.
+    actions: tuple = ()
 
 
 DOCK_Y_DEFAULT = 430          # docked captions: top of the safe zone plus room for a breadcrumb above
@@ -258,10 +261,43 @@ def resolve(plan: dict, segments: list[Resolved], words: list[Word], total: floa
             warnings.append(f"inserts {p.id} and {q.id} overlap in time; one covers the other")
     by_id = {str(e.get("id")): str(e.get("template") or "") for e in raw if isinstance(e, dict)}
     purposes = {str(e.get("id")): str(e.get("purpose") or "") for e in raw if isinstance(e, dict)}
+    entries = {str(e.get("id")): e for e in raw if isinstance(e, dict)}
     for i in inserts:
         i.template = by_id.get(i.id, "")
         i.purpose = purposes.get(i.id, "")
+        i.actions = actions_of(entries.get(i.id) or {}, times, i.start, i.end)
     return inserts, errors, warnings
+
+
+TOGGLE = ("scanning", "wi-fi", "wifi", "bluetooth", "location", "mode", "toggle", "switch")
+
+
+def actions_of(entry: dict, times: dict, start: float, end: float) -> tuple:
+    """The moments a graphic shows an action, from its own data: taps and typing in a UI demo, a code being typed,
+    a follow button pressed. Times are on the output timeline and inside the graphic's window."""
+    data = entry.get("data") or {}
+    tpl = str(entry.get("template") or "")
+    out: list[tuple[float, str]] = []
+
+    def at(wid):
+        return times[wid][0] if isinstance(wid, str) and wid in times else None
+
+    if tpl == "ui-steps":
+        for st in data.get("steps") or []:
+            t = at(st.get("at"))
+            if t is None:
+                continue
+            row = str(st.get("row", "")).lower()
+            kind = {"type": "type", "button": "press"}.get(st.get("do"), "toggle" if any(w in row for w in TOGGLE) else "tap")
+            out.append((t, kind))
+    elif tpl == "search-pill" and data.get("kind") == "code":
+        t = at(data.get("at"))
+        out.append((t if t is not None else start + 0.2, "type"))
+    elif tpl == "follow-cta":
+        t = at(data.get("at"))                    # pressed on the ask word (render/insert.py TAP_AT), else 45% in
+        dur = end - start
+        out.append((min(max(t, start + 0.35), end - 0.4) if t is not None else start + min(0.9, dur * 0.45), "press"))
+    return tuple((round(t, 3), k) for t, k in out if start - 0.05 <= t <= end)
 
 
 def has_alpha(pix_fmt: str | None) -> bool:

@@ -33,6 +33,8 @@ BEAT_GRAMMAR: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "number": (("land.light", "tick.crisp"), ()),
     # a notification rings
     "notice": (("bell", "pop"), ()),
+    # words set large as they are said: a light touch, so runs of them never become a string of pops
+    "words": (("land.light", "tick"), ()),
     # a strike or an annotation is a quick mark
     "mark": (("snap", "tick.crisp"), ()),
     # lines, bars and meters build rather than land
@@ -43,11 +45,16 @@ BEAT_GRAMMAR: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "stage": (("whoosh.short",), ("suck",)),
 }
 
+# What an action inside a graphic sounds like (kit roles, first the kit has wins) and how far above the level it sits.
+ACTION_SOUND = {"tap": ("text", "click"), "type": ("key", "tick"), "press": ("click.confirm", "click"),
+                "toggle": ("snap", "click")}
+ACTION_DB = {"tap": -2.0, "type": -3.0, "press": 0.0, "toggle": -2.0}
+
 TEMPLATE_FAMILY = {
     "stat-split": "number", "counter-stack": "number", "chart-story": "build", "prop-meter": "build",
     "waveform": "build", "timeline": "build", "comparison-strike": "mark", "annotation": "mark",
     "notification": "notice", "chapter-card": "card", "section-card": "card", "hook-card": "card",
-    "ui-steps": "card", "device-screen": "card", "definition-card": "card", "before-after": "stage",
+    "ui-steps": "card", "word-swap": "words", "kinetic-text": "words", "device-screen": "card", "definition-card": "card", "before-after": "stage",
 }
 CARD_FAMILIES = {"card", "stage"}
 
@@ -103,6 +110,12 @@ def beat_cues(inserts: list, kit_roles, level: float, auto: dict, emphasis: list
         return not any(q0 <= t <= q1 for q0, q1 in quiet)
 
     for ins in inserts:
+        # Actions inside the graphic sound as what they are (a tap on glass, a key, a confirm, a switch), even on a
+        # graphic too short for an entry sound: the follow press is the point of the CTA (audit 2026-12-15).
+        for k, (t, kind) in enumerate(getattr(ins, "actions", ()) or ()):
+            role = pick(ACTION_SOUND.get(kind, ()), kit_roles)
+            if role and t >= min_start and free(t):
+                cues.append(Beat(f"act-{ins.id}-{k}", role, t, level + ACTION_DB.get(kind, 0.0), f"action: {kind} in {ins.id}"))
         mode = getattr(ins, "mode", "overlay")
         fam = family(getattr(ins, "template", ""), mode)
         length = ins.end - ins.start

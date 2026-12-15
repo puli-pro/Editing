@@ -491,6 +491,8 @@ def visual_changes(render_info: dict) -> list[float]:
         prev = seg
     for ins in render_info.get("inserts") or []:
         times += [ins["start"], ins["end"]]
+        # an action inside a graphic (a tap, a code typed in, a press) is a change the eye follows
+        times += [float(a[0]) for a in ins.get("actions") or [] if ins["start"] < float(a[0]) < ins["end"]]
     times.append(round(t, 3))
     return sorted(set(round(x, 3) for x in times))
 

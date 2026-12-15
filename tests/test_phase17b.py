@@ -45,11 +45,25 @@ class CaptionRoutingTests(unittest.TestCase):
         (a2, b2, _), = CR.routes(faces, ZONE)
         self.assertGreater(b2, 45.09, "without cuts the window keeps its half-step reach")
 
-    def test_a_window_keeps_running_across_a_cut_its_faces_span(self):
-        faces = [(t, (400, 1050, 680, 1400)) for t in (1.0, 1.5, 2.0, 2.5)]
-        (a, b, _), = CR.routes(faces, ZONE, cuts=[1.7])
-        self.assertLess(a, 1.0)
-        self.assertGreater(b, 2.5)
+    def test_each_shot_gets_its_own_window_at_a_cut(self):
+        # Draft 7 (2026-12-15): one strip for faces from two shots (a window layout, then full frame) was chosen for the
+        # first and sat on the mouth in the second. Each shot now decides its own strip; together they still cover all.
+        faces = [(t, (400, 1050, 680, 1400)) for t in (1.0, 1.5)] + [(t, (300, 900, 780, 1400)) for t in (2.0, 2.5)]
+        r = CR.routes(faces, ZONE, cuts=[1.7])
+        self.assertEqual(len(r), 2)
+        self.assertLessEqual(r[0][1], 1.7)
+        self.assertGreaterEqual(r[1][0], 1.7)
+        self.assertLess(r[0][0], 1.0)
+        self.assertGreater(r[1][1], 2.5)
+
+    def test_a_sample_on_the_cut_stays_with_the_shot_that_ends(self):
+        # Draft 8 (2026-12-15): the old shot's last sample sat exactly on the cut at 15.0 s and got a strip of its own
+        # that ran into the next, full-frame shot over the mouth.
+        faces = [(t, (720, 1147, 914, 1340)) for t in (14.0, 14.333, 14.667, 15.0)] + \
+                [(t, (413, 814, 691, 1092)) for t in (15.18, 15.51)]
+        r = CR.routes(faces, ZONE, cuts=[11.93, 15.0, 19.77])
+        self.assertEqual(len(r), 1)
+        self.assertLessEqual(r[0][1], 15.0)
 
     def test_cut_times_add_up_segment_lengths(self):
         from types import SimpleNamespace as N

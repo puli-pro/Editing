@@ -231,6 +231,8 @@ def _cta_pill(span: list, toks: list, handle: str | None) -> tuple[str, dict, li
 
 
 DOMAIN_TITLE = {"payment": "Payment", "settings": "Settings"}
+CTA_LEAD_S = 1.6                 # a call-to-action button is on screen this long before it is pressed
+SETTINGS_WORDS = r"wi-?fi|bluetooth|scanning|display|battery|location|notification|brightness|airplane|hotspot"
 
 
 def app_named(toks_of: dict, glossary: tuple) -> str | None:
@@ -280,12 +282,25 @@ def _prioritise_codes(items: list[dict], glossary: tuple, confirm: list[str]) ->
 def _name_screens(items: list[dict], toks_of: dict, glossary: tuple) -> None:
     """A UI demo is titled with the app the speaker names and drawn for what the app does (payment, settings), never
     an untitled settings list: two-tutorials showed a bank flow as phone settings."""
-    app = app_named(toks_of, glossary)
+    # The app is named per topic: after a turn ("second tip: open settings") the first tutorial's app is not on screen.
+    sections, cur = [], []
     for it in items:
-        for data in [it.get("choice", {}).get("data") if it.get("choice", {}).get("name") == "ui_mockup" else None,
-                     (it.get("_data") or {}).get("ui_mockup")]:
-            if isinstance(data, dict) and not data.get("title"):
-                data["title"] = app or DOMAIN_TITLE.get(data.get("domain", ""), "")
+        if it.get("role") == "turn" and cur:
+            sections.append(cur)
+            cur = []
+        cur.append(it)
+    sections.append(cur)
+    for sec in sections:
+        app = app_named({it["node"]: toks_of.get(it["node"], []) for it in sec}, glossary)
+        for it in sec:
+            for data in [it.get("choice", {}).get("data") if it.get("choice", {}).get("name") == "ui_mockup" else None,
+                         (it.get("_data") or {}).get("ui_mockup")]:
+                if not isinstance(data, dict) or data.get("title"):
+                    continue
+                labels = " ".join(str(r) for r in data.get("rows") or []).lower()
+                if data.get("domain") in (None, "app") and re.search(SETTINGS_WORDS, labels):
+                    data["domain"] = "settings"
+                data["title"] = (app if data.get("domain") != "settings" else None) or DOMAIN_TITLE.get(data.get("domain", ""), "") or app or ""
 
 
 def _series_title(items: list[dict], toks_of: dict) -> list[dict]:
@@ -313,11 +328,16 @@ def _series_title(items: list[dict], toks_of: dict) -> list[dict]:
 def _recap(items: list[dict], story: dict, by_word: dict, shown_of) -> dict | None:
     """Closing recap built from the video's own parts: the emphasised word of each step, ticked across the recap idea."""
     nodes = story.get("nodes") or []
-    steps = [n for n in nodes if n["role"] == "step" and n.get("emphasis")]
+    # Only the steps of the topic the recap closes: after a turn ("second tip") the first tutorial's steps are another
+    # story, and ticking them over a Wi-Fi claim shows the wrong thing (two-tutorials draft 7 audit).
+    last_turn = max((k for k, n in enumerate(nodes[:-2]) if n["role"] == "turn"), default=-1)
+    steps = [n for n in nodes[last_turn + 1:-2] if n["role"] == "step" and (n.get("emphasis") or n.get("meaning"))]
     labels, seen = [], set()
     for n in steps:
-        w = by_word.get(n["emphasis"][0])
-        lab = shown_of(w) if w else ""
+        m = n.get("meaning") or {}
+        meant = [s["label"] for s in m.get("ui_steps") or [] if s.get("do") != "open"] + list(m.get("key_items") or [])
+        w = by_word.get(n["emphasis"][0]) if n.get("emphasis") else None
+        lab = meant[0] if meant else (shown_of(w) if w else "")      # the meaning names the step; a stressed word is a guess
         if lab and lab.lower() not in seen and lab.lower() not in STOP and len(lab) > 2:
             seen.add(lab.lower())
             labels.append(lab)
@@ -526,9 +546,13 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
             chain = [prim] + (["follow_button"] if prim == "follow_pill" else [])
             # The button enters on the word that asks, not at the idea's start, so a punch-in on the cut does not
             # send the ask back to the face (two-tutorials n12): it is light and priority.
+            # The button arrives up to CTA_LEAD_S before the ask so it can be read, then is pressed on the ask word
+            # (draft 7: entering on the last word left 0.7 s, too short to read "Follow").
+            ask_t = times[pdata["at"]][0] if pdata["at"] in times else end
+            enter = next((w.id for w in span if w.id in times and ask_t - times[w.id][0] <= CTA_LEAD_S), pdata["at"])
             items.append({**base, "intent": "cta", "chain": chain, "score": 0.6, "layout_mode": "full_bleed",
-                          "priority": True, "graphic_from_word": pdata["at"],
-                          "graphic_start_s": round(times[pdata["at"]][0] - start, 2) if pdata["at"] in times else 0.0,
+                          "priority": True, "graphic_from_word": enter,
+                          "graphic_start_s": round(times[enter][0] - start, 2) if enter in times else 0.0,
                           "choice": {"type": "primitive", "name": prim, "template": B.PRIMITIVES[prim], "data": pdata},
                           "reason": f"call to action: a {'follow pill' if prim == 'follow_pill' else pdata['text'] + ' button'}"
                                     " is pressed on the word that asks, the speaker keeps eye contact",
@@ -666,7 +690,10 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
         it["tier"] = _tier(it)
     if engine:
         persistent = [p for p in persistent if engine.allows("insert_template", p["template"])]
-    wordplay = _wordplay(items, persistent, toks_of, segments, times, plan_inserts)
+    from reels.plan.wordplay import meant_words
+
+    wordplay = _wordplay(items, persistent, toks_of, segments, times, plan_inserts,
+                         meant={n["id"]: meant_words(n.get("meaning")) for n in nodes})
     if engine and not engine.allows("insert_template", "word-swap"):
         wordplay = []
     warnings = []
@@ -680,7 +707,7 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
 
 
 def _wordplay(items: list[dict], persistent: list[dict], toks_of: dict, segments: list, times: dict,
-              plan_inserts: list[dict] | None) -> list[dict]:
+              plan_inserts: list[dict] | None, meant: dict | None = None) -> list[dict]:
     """The words set large on every stretch no other picture holds (plan/wordplay.py)."""
     from reels.plan import wordplay as WP
 
@@ -692,7 +719,7 @@ def _wordplay(items: list[dict], persistent: list[dict], toks_of: dict, segments
     busy += [span(i.get("from_word"), i.get("to_word")) for i in plan_inserts or [] if i.get("source") != "auto"]
     segment_of = {wid: s.id for s in segments for wid in s.word_ids}
     return WP.moments([(i["node"], toks_of.get(i["node"], [])) for i in items], times, segment_of,
-                      [b for b in busy if b])
+                      [b for b in busy if b], meant=meant)
 
 
 def _clamp_ats(data, first: str):

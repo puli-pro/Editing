@@ -258,7 +258,10 @@ ROW_ICONS = [("credit", "card"), ("card", "card"), ("debit", "card"), ("bank", "
              ("focus", "moon"), ("airplane", "airplane"), ("flight", "airplane")]
 # System-settings tile colours: a UI mock-up reads as a phone because its tiles look like a phone's.
 TILE_COLOURS = ["#2F7CF6", "#2563EB", "#F59E0B", "#EC4899", "#22C55E", "#6366F1", "#EF4444", "#14B8A6", "#8B5CF6"]
-PANEL_TOP, HEAD_H, ROW_H, PANEL_X, PANEL_W = 540, 210, 104, 150, 780
+# Sized for a phone held at arm's length (audit 2026-12-15: a 780 px panel with 38 px rows read as a thumbnail in
+# draft 7): the panel takes 83% of the width, rows 46 px type on 120 px pitch.
+PANEL_TOP, HEAD_H, ROW_H, PANEL_X, PANEL_W = 470, 236, 124, 90, 900
+ROW_MID = 56                     # a row's visual centre (112 px tall)
 
 
 ROW_ICONS += [("detail", "bill"), ("account", "bank"), ("ifsc", "bank"), ("upi", "phone"), ("app", "phone"),
@@ -406,7 +409,7 @@ def ui_steps(data: dict, at: Resolver, total: float, theme: dict) -> dict:
     domain = str(data.get("domain") or "settings")
     default_icon = DOMAIN_DEFAULT_ICON.get(domain, "arrow")
     html_screens, css, panel_h = [], [], 0
-    css.append("  .fv { font-style: normal; font-size: 34px; letter-spacing: .04em; opacity: .9; }\n"
+    css.append("  .fv { font-style: normal; font-size: 40px; letter-spacing: .04em; opacity: .9; }\n"
                "  .btn { position: absolute; left: 36px; right: 36px; height: 84px; border-radius: 24px; display: grid;"
                f" place-items: center; font: 600 38px/1 \"Inter\"; background: {theme.get('DEEP', '#2B2B30')};"
                f" color: {theme.get('ON_DEEP', '#FFFFFF')}; }}\n"
@@ -461,7 +464,7 @@ def ui_steps(data: dict, at: Resolver, total: float, theme: dict) -> dict:
             if ri is None:
                 raise ValueError(f"ui-steps: type row {label!r} is not on screen {si} ({[r['label'] for r in rows]})")
             n = max(len(str(rows[ri].get("field") or field_mask(label))), 1)
-            y = PANEL_TOP + top_rows + ri * ROW_H + 46
+            y = PANEL_TOP + top_rows + ri * ROW_H + ROW_MID
             css.append(f"  .s{si}r{ri} .fv .typed {{ max-width: 0; animation: tf{si}_{ri} {0.06 * n:.2f}s steps({n}) {t:.2f}s forwards; }}\n"
                        f"  @keyframes tf{si}_{ri} {{ to {{ max-width: {n * 0.62 + 0.2:.2f}em; }} }}\n"
                        f"  .s{si}r{ri} {{ animation: hl .25s ease-out {t - 0.05:.2f}s forwards; }}\n")
@@ -469,7 +472,7 @@ def ui_steps(data: dict, at: Resolver, total: float, theme: dict) -> dict:
             continue
         if do == "tap" and sc.get("button") and str(st.get("row", "")).lower() == str(sc["button"]).lower():
             n_rows = max(len(rows), 3)
-            y = PANEL_TOP + top_rows + n_rows * ROW_H + 10 + 42
+            y = PANEL_TOP + top_rows + n_rows * ROW_H + 10 + 48
             css.append(f"  .s{si}b {{ animation: press .3s ease-in-out {t:.2f}s 1; }}\n")
             stops.append((t, PANEL_X + PANEL_W // 2, y))
             continue
@@ -486,7 +489,7 @@ def ui_steps(data: dict, at: Resolver, total: float, theme: dict) -> dict:
         ri = next((i for i, r in enumerate(rows) if r["label"].lower() == label.lower()), None)
         if ri is None:
             raise ValueError(f"ui-steps: step row {label!r} is not on screen {si} ({[r['label'] for r in rows]})")
-        y = PANEL_TOP + top_rows + ri * ROW_H + 46          # the row's visual centre (92 px tall)
+        y = PANEL_TOP + top_rows + ri * ROW_H + ROW_MID          # the row's visual centre
         if do == "toggle":
             css.append(f"  .s{si}r{ri} .sw {{ animation: sw-on .26s {EASE} {t:.2f}s forwards; }}\n"
                        f"  .s{si}r{ri} .sw b {{ animation: knob .26s {EASE} {t:.2f}s forwards; }}\n"
@@ -521,8 +524,8 @@ def ui_steps(data: dict, at: Resolver, total: float, theme: dict) -> dict:
             f'{spk_html}<div class="cur">{svg("cursor")}</div>')
     css.append(spk_css)
     back = max(total - 0.3, 0.5)
-    # The panel arrives 180 ms after the blur starts (eased slide-up), so the move reads as one bridge.
-    css.append(f"  .panel {{ animation: panel-in .4s {EASE} .18s forwards, panel-out .28s ease-in {back:.2f}s forwards; }}\n")
+    # The panel arrives 80 ms after the blur starts (180 ms left a dark, empty frame in draft 7) (eased slide-up), so the move reads as one bridge.
+    css.append(f"  .panel {{ animation: panel-in .34s {EASE} .08s forwards, panel-out .28s ease-in {back:.2f}s forwards; }}\n")
     css.append(paint)
     out = {"BODY_HTML": body, "DEVICE_CSS": "".join(css), "FACE_X": "540", "FACE_Y": "760"}
     if needs_clip:

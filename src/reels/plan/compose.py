@@ -23,6 +23,9 @@ MIN_SHARE = 0.5             # a layout holds a whole segment: the graphic must b
 FIT_WEIGHT = 4.0           # a graphic the viewer can read outweighs how often a move was seen
 READABLE_SCALE = 0.62      # above this a graphic reads well anywhere: more size stops buying score, so the largest stage
                            # (window-below) no longer wins every moment (two-tutorials: 5 of 5 layouts were window-below)
+MIN_DESIGN_SIZE = 0.72     # a graphic shown at less than this share of the size it was designed at (its canvas in
+                           # px) reads as a thumbnail on a phone (draft 7: a 1000 px flow at 0.54 of the frame put its
+                           # labels at 23 px); such a composition is refused, and the graphic keeps its own size
 REPEAT_PENALTY = 0.75      # per earlier use of the same move in this reel, so moves rotate
 STANDS_OUT = ("hook", "turn", "payoff", "claim")
 CUTOUT_BONUS = 0.6         # on an idea that stands out, the speaker in front of the stage (one person, no window)
@@ -160,8 +163,9 @@ def plan(segments, inserts, comps: list[dict], recipe: dict, eyes: dict, has_mat
         for comp in offered:
             lay = place(comp, eye)
             slot = fit_to_stage(ins, stage_of(comp, lay))
-            if slot is None:
-                why_not.append(f"{comp['id']} stage too small")
+            shown_at = slot[2] * OUT_W / max(getattr(ins, "width", 0) or OUT_W, 1) if slot else 0.0
+            if slot is None or shown_at < MIN_DESIGN_SIZE:
+                why_not.append(f"{comp['id']} stage too small" + (f" (the graphic would show at {shown_at:.0%} of its design size)" if slot else ""))
                 continue
             boxes = [_face_box(eyes[segments[k].id], lay) for k in span]
             if any(b and _covers(ins, slot, b) for b in boxes):

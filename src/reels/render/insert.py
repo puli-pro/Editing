@@ -260,6 +260,16 @@ def build_insert(slug: str, insert_id: str, template: str | None = None, text: s
 
             clip_spec = card_clip_spec(slug, insert_id, total)   # the speaker: blurred behind, sharp in a window
             device["FACE_X"], device["FACE_Y"] = f"{clip_spec['face'][0]:.0f}", f"{clip_spec['face'][1]:.0f}"
+    # The press lands on the word that asks ("follow"), when the plan names it; else 45% in, as before.
+    tap_at = min(0.9, total * 0.45)
+    if not meta.get("builder") and isinstance(data.get("at"), str):
+        from reels.render.devices_html import make_resolver
+
+        try:
+            offs = word_offsets(project, insert_id, [data["at"]])
+            tap_at = max(0.35, min(total - 0.4, make_resolver(offs, total)(data["at"], tap_at)))
+        except Exception:                       # no word timing: keep the default press time
+            pass
     values = {**BRAND, **theme_tokens(project, accent), **device, "TEXT": html.escape(text), "ACCENT": accent, "WIDTH": str(size[0]), "HEIGHT": str(size[1]),
               "WORDS_HTML": word_spans(text, emph), "NUMBER": html.escape(number or "01"),
               "STEPS_HTML": step_spans(text),
@@ -267,7 +277,7 @@ def build_insert(slug: str, insert_id: str, template: str | None = None, text: s
               # behind-word: one line fitted to ~1000 px (Inter SemiBold caps average ~0.66 em per letter, tight)
               # caps in Inter SemiBold run ~0.75 em a letter; 960 px leaves margin for the drift (330 px clipped "MONO")
               "FIT_PX": str(min(300, int(960 / (0.75 * max(len(text), 1))))),
-              "DURATION": f"{total:g}", "TAP_AT": f"{min(0.9, total * 0.45):.2f}",
+              "DURATION": f"{total:g}", "TAP_AT": f"{tap_at:.2f}",
               "LEAVE_AT": f"{max(total - TAIL_S, 0.5):.2f}",
               "DOT": "none" if compact else "grid",
               "PADDING": "26px 46px" if compact else "34px 70px 34px 40px"}

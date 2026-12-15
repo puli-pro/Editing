@@ -288,6 +288,8 @@ def check_eye_jump(render_info: dict, px: int = EYE_JUMP_PX) -> list[Finding]:
         ea, eb = (a.get("crop") or {}).get("eye_y"), (b.get("crop") or {}).get("eye_y")
         if ea is None or eb is None or a.get("layout") or b.get("layout"):
             continue
+        if a.get("source") and b.get("source") and a["source"] != b["source"]:
+            continue        # a different recording is a new scene, not a jump cut (render/run.py matches one source only)
         d = abs(ea - eb) * OUT_H
         if d > px:
             bad.append((round(t, 2), round(d)))

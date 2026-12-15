@@ -59,6 +59,9 @@ def source_window(segment, crop, motion: str | None, win_start: float, win_end: 
             "crop": crop.__dict__, "motion": motion, "seg_frames": segment.frames}
 
 
+END_PAD = 6        # frames of the last picture a window clip may borrow at the end of a take
+
+
 def build_clip(source: Path, win: dict, out: Path) -> Path:
     """The pre-roll + window, framed exactly like the render (fps, crop, scale, and the same push-in ramp)."""
     from reels.render.graph import OUT_H, OUT_W
@@ -75,6 +78,9 @@ def build_clip(source: Path, win: dict, out: Path) -> Path:
 
         k0 = win["seg_offset_frames"]
         vf += motion_chain(re.sub(r"\bon\b", f"(on+{k0})", win["motion"]))
+    # A segment that ends on the take's last word can run a frame or two past the file's last frame (draft 8, "ask":
+    # 104 of 106): hold the last frame for up to END_PAD frames, as the render's own trim does. A bigger gap still fails.
+    vf += f",tpad=stop_mode=clone:stop={END_PAD}"
     run([tool("ffmpeg"), "-y", "-v", "error", "-ss", f"{win['src_start']:.4f}", "-i", str(source), "-an", "-vf", vf,
          "-frames:v", str(total), "-c:v", "libx264", "-crf", "12", "-preset", "veryfast", "-pix_fmt", "yuv420p",
          str(out)])

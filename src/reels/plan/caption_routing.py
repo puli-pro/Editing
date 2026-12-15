@@ -15,6 +15,9 @@ CLEAR = 12              # air between a caption strip and a graphic
 STEP_S = 0.5            # face samples are about this far apart; a window reaches half a step either side
 
 
+CUT_EPS = 0.02       # s: a face sample this close to a cut belongs to the shot that ends there
+
+
 def _band(zone: dict, y_offset: int = 0) -> tuple[int, int, int, int]:
     y1 = zone["y"][1] - y_offset
     return zone["x"][0], y1 - CARD_H, zone["x"][1], y1
@@ -83,7 +86,7 @@ def routes(faces_out: list[tuple[float, tuple]], zone: dict, y_offset: int = 0, 
         below, above = chin + GAP, head - GAP - CARD_H
         a, b = round(group[0][0] - step_s / 2, 2), round(group[-1][0] + step_s / 2, 2)
         before = [c for c in cuts or [] if c <= group[0][0]]
-        after = [c for c in cuts or [] if c > group[-1][0]]
+        after = [c for c in cuts or [] if c > group[-1][0] - CUT_EPS]
         if before:
             a = max(a, before[-1])
         if after:
@@ -102,7 +105,11 @@ def routes(faces_out: list[tuple[float, tuple]], zone: dict, y_offset: int = 0, 
             out.append((a, b, int(y)))
 
     for t, bs in hot:
-        if group and t - group[-1][0] > step_s * 1.6:
+        # A cut between two hot samples ends the window too: one strip for faces from two shots sat on the mouth in
+        # the second (draft 7, 15.0 s: a window layout cut to a full-frame shot).
+        # A sample on the cut itself is the last frame of the shot that ends there (draft 8, 15.0 s): it stays with the
+        # earlier shot, whose window then stops at the cut.
+        if group and (t - group[-1][0] > step_s * 1.6 or any(group[-1][0] < c < t - CUT_EPS for c in cuts or [])):
             flush()
         group.append((t, bs))
     flush()

@@ -808,7 +808,8 @@ def run_render(slug: str, final: bool, log=print, segment_cache: bool | None = N
         "moments": [{"id": m.id, "type": m.type, "start": m.start, "end": m.end} for m in result.moments],
         "music": result.music,
         "inserts": [{"id": i.id, "file": i.file, "start": i.start, "end": i.end, "box": list(box(i)), "mode": getattr(i, "mode", "overlay"),
-                     "painted": list(painted_rect(i))}
+                     "painted": list(painted_rect(i)),
+                     "actions": [list(a) for a in getattr(i, "actions", ()) or ()]}
                     for i in result.inserts],
         "segments": [{"id": s.id, "source": s.source, "start": s.start, "end": s.end, "zoom": s.zoom,
                       "crop": c.__dict__, "layout": getattr(s, "layout", None), "framing": how, "transition": getattr(s, "transition", "ease")}

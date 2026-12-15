@@ -128,7 +128,8 @@ def apply(plan: dict, doc: dict) -> tuple[dict, dict]:
             new.append((e, None))
             continue
         open_f = _open_fields(e["data"])
-        if e["template"] == "ui-steps" and len(e["data"].get("steps") or []) < 2:
+        steps_ = e["data"].get("steps") or []
+        if e["template"] == "ui-steps" and len(steps_) < 2 and not any(st.get("do") == "type" for st in steps_):
             open_f.append("steps (fewer than two rows are things the speaker names)")
         if open_f:
             held.append((e["id"], open_f))

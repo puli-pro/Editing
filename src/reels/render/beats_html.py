@@ -77,7 +77,10 @@ def flow_diagram(data: dict, at: Resolver, total: float, theme: dict) -> dict:
     s = surface_tokens(data, theme)
     n = len(nodes)
     node_w = {2: 340, 3: 270, 4: 206}[n]
-    gap = (1000 - n * node_w) / (n - 1) if n > 1 else 0
+    # 28 px of air at each side: the cards' shadows and the landing pop stay inside the canvas (QA clipping warning on
+    # every draft before 2026-12-15).
+    edge = 28
+    gap = (1000 - 2 * edge - n * node_w) / (n - 1) if n > 1 else 0
     css = [_base_css(s), _frame_css(total),
            f"  .flow {{ position: relative; width: 1000px; height: 300px; }}\n"
            f"  .node {{ position: absolute; top: 40px; width: {node_w}px; height: 220px; box-sizing: border-box;"
@@ -96,7 +99,7 @@ def flow_diagram(data: dict, at: Resolver, total: float, theme: dict) -> dict:
         node = node if isinstance(node, dict) else {"label": str(node)}
         t = max(at(node.get("at"), 0.15 + 0.45 * k), t_prev)
         t_prev = t + 0.12
-        x = round(k * (node_w + gap))
+        x = round(edge + k * (node_w + gap))
         icon = svg(node["icon"]) if node.get("icon") else ""
         label = str(node.get("label", ""))
         parts.append(f'<div class="node card n{k}" style="left:{x}px"><i>{icon}</i>'

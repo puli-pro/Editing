@@ -43,8 +43,18 @@ def _stem(t: str) -> str:
     return t[:-1] if t.endswith("s") and len(t) > 3 else t
 
 
+def meant_words(meaning: dict | None) -> set[str] | None:
+    """The words an idea's meaning names (analysis/semantics.json), stemmed; None when the idea has no meaning entry."""
+    if not meaning:
+        return None
+    text = " ".join([str(meaning.get("why") or ""), *map(str, meaning.get("entities") or []),
+                     *map(str, meaning.get("key_items") or []),
+                     *(str(s.get("label", "")) for s in meaning.get("ui_steps") or [])])
+    return {_stem(w) for w in re.findall(r"[a-z][a-z-]{2,}", text.lower())}
+
+
 def moments(toks_by_node: list[tuple[str, list]], times: dict, segment_of: dict,
-            busy: list[tuple[float, float]]) -> list[dict]:
+            busy: list[tuple[float, float]], meant: dict[str, set[str] | None] | None = None) -> list[dict]:
     """Word moments as persistent-style entries [{id, template, data, from_word, to_word, reason}].
 
     `toks_by_node`: [(node id, [(word id, shown token, raw)])] in reel order; `times`: word id -> (start, end) on the
@@ -56,7 +66,11 @@ def moments(toks_by_node: list[tuple[str, list]], times: dict, segment_of: dict,
         first.setdefault(wid, k)
     words = [toks[k] for k in sorted(first.values())]
     # In the order spoken: a list ("vivo ... any brand") starts at its first name, and the hook gets the first say.
-    cands = [(i, t) for i, (_, wid, shown) in enumerate(words) if (t := _term(shown))]
+    # Meaning first: where an idea has a meaning entry, only the words it names go up large ("credit card details",
+    # never "process"); ideas without one keep the keyword reading.
+    meant = meant or {}
+    ok = lambda nid, t: meant.get(nid) is None or _stem(t) in meant[nid]
+    cands = [(i, t) for i, (nid, wid, shown) in enumerate(words) if (t := _term(shown)) and ok(nid, t)]
 
     def free(a: float, b: float, taken) -> bool:
         return (all(b + HANDOFF_S <= x or a >= y + HANDOFF_S for x, y in busy)
@@ -83,7 +97,7 @@ def moments(toks_by_node: list[tuple[str, list]], times: dict, segment_of: dict,
             w, t = words[j][1], _term(words[j][2])
             if segment_of.get(w) != seg or times[w][0] - times[wid][0] > SWAP_WITHIN_S or times[w][1] - start > MAX_S:
                 break
-            if t and _stem(t) not in used and _stem(t) != _stem(term):
+            if t and _stem(t) not in used and _stem(t) != _stem(term) and ok(words[j][0], t):
                 swaps.append((w, t))
                 break
         last = i
