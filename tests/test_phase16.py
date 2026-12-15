@@ -151,7 +151,7 @@ class VisualPlanTests(unittest.TestCase):
     def test_hook_and_cta_stay_on_the_face(self):
         doc = self.plan()
         self.assertEqual(doc["items"][0]["choice"]["type"], "face")
-        self.assertIn(doc["items"][-1]["choice"].get("name", "face"), ("face", "follow_pill"))   # a follow pill taps on the ask
+        self.assertIn(doc["items"][-1]["choice"].get("name", "face"), ("face", "follow_pill", "follow_button"))   # a follow ask is pressed on its word
 
     def test_every_idea_is_covered_in_order(self):
         doc = self.plan()
@@ -408,20 +408,30 @@ class PlannerAvoidsFocalConflictsTests(unittest.TestCase):
         res = V.check(doc, None, None, self.times, segs, [])
         self.assertFalse([w for w in res["warnings"] if "pile-up" in w])
 
-    def test_caption_pop_and_kinetic_title_are_avoided_too(self):
+    def test_kinetic_title_is_avoided_but_a_caption_pop_gives_way(self):
         _, base = self.graphic()
         t0 = base["start"] + base.get("graphic_start_s", 0.0)
         wid = next(w.id for w in self.w if abs(self.times[w.id][0] - t0) < 0.1)
         doc, g = self.graphic(emphasis=[wid])
-        self.assertIn("caption pop", g["reason"])
+        self.assertNotIn("caption pop", g["reason"])         # the picture keeps its entry
+        kept, dropped = V.yield_emphasis(doc, [wid], self.times)
+        self.assertEqual((kept, dropped), ([], [wid]))      # the caption colour stands down instead
         doc, g = self.graphic(plan_inserts=[{"id": "k", "template": "kinetic-text", "from_word": wid}])
         self.assertIn("kinetic", g["reason"])
 
-    def test_no_room_sends_the_idea_back_to_the_face(self):
+    def test_caption_pops_never_send_an_idea_back_to_the_face(self):
         _, base = self.graphic()
-        # a pop on every word of the idea: nowhere clear to enter
+        # a pop on every word of the idea: before, the picture was dropped (two-tutorials lost its Play Store pill)
         ids = [w.id for w in self.w if base["from_word"] <= w.id <= base["to_word"]]
         doc = V.plan(self.w, self.segs, {}, (), self.story, emphasis=ids)
+        node = next(i for i in doc["items"] if i["node"] == base["node"])
+        self.assertNotEqual(node["choice"]["type"], "face")
+
+    def test_no_room_after_a_kinetic_title_sends_the_idea_back_to_the_face(self):
+        _, base = self.graphic()
+        ids = [w.id for w in self.w if base["from_word"] <= w.id <= base["to_word"]]
+        kin = [{"id": f"k{n}", "template": "kinetic-text", "from_word": wid} for n, wid in enumerate(ids)]
+        doc = V.plan(self.w, self.segs, {}, (), self.story, plan_inserts=kin)
         node = next(i for i in doc["items"] if i["node"] == base["node"])
         self.assertEqual(node["choice"]["type"], "face")
         self.assertIn("already holds the eye", node["reason"])

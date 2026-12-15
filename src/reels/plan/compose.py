@@ -21,7 +21,11 @@ from reels.render import layout as L
 MIN_SHOW_S = 1.6            # shorter than this, a move and its return read as a twitch
 MIN_SHARE = 0.5             # a layout holds a whole segment: the graphic must be on screen for most of it
 FIT_WEIGHT = 4.0           # a graphic the viewer can read outweighs how often a move was seen
-REPEAT_PENALTY = 0.75
+READABLE_SCALE = 0.62      # above this a graphic reads well anywhere: more size stops buying score, so the largest stage
+                           # (window-below) no longer wins every moment (two-tutorials: 5 of 5 layouts were window-below)
+REPEAT_PENALTY = 0.75      # per earlier use of the same move in this reel, so moves rotate
+STANDS_OUT = ("hook", "turn", "payoff", "claim")
+CUTOUT_BONUS = 0.6         # on an idea that stands out, the speaker in front of the stage (one person, no window)
 
 
 def load(repo: Path | None = None) -> list[dict]:
@@ -111,7 +115,17 @@ def _covers(ins, slot: tuple, box) -> bool:
                 or top + c[3] * h <= box[1] or top + c[1] * h >= box[3])
 
 
-def plan(segments, inserts, comps: list[dict], recipe: dict, eyes: dict, has_matte: bool = False) -> dict:
+def score_move(tech_score: float, slot_scale: float, uses: int, last: bool, cutout: bool, role: str | None) -> float:
+    """How good one composition is for one graphic: the technique's score, readability (saturating at READABLE_SCALE),
+    minus how often the move was already used (more for back to back), plus a cut-out bonus on an idea that stands out."""
+    s = tech_score + FIT_WEIGHT * min(slot_scale, READABLE_SCALE) - REPEAT_PENALTY * uses - (REPEAT_PENALTY if last else 0.0)
+    if cutout and role in STANDS_OUT:
+        s += CUTOUT_BONUS
+    return s
+
+
+def plan(segments, inserts, comps: list[dict], recipe: dict, eyes: dict, has_matte: bool = False,
+         roles: dict | None = None) -> dict:
     """The same shape as `layouts.plan` (so `layouts.apply` writes it), plus `offered` and `left_out`."""
     score = {c["id"]: c["score"] for c in recipe.get("chosen") or []}
     offered = [c for c in comps if c["technique"] in score and (has_matte or c["mode"] != "cutout_foreground")]
@@ -120,6 +134,8 @@ def plan(segments, inserts, comps: list[dict], recipe: dict, eyes: dict, has_mat
                 for c in comps if c not in offered]
     times = _out_times(segments)
     out, held, taken, last = [], [], set(), None
+    uses: dict[str, int] = {}
+    roles = roles or {}
     for ins in sorted(inserts, key=lambda i: i.start):
         if getattr(ins, "mode", "overlay") != "overlay" or getattr(ins, "band", False) or ins.id.endswith("-word"):
             continue                       # a word moment is type over the head: the picture stays still under it
@@ -151,7 +167,8 @@ def plan(segments, inserts, comps: list[dict], recipe: dict, eyes: dict, has_mat
             if any(b and _covers(ins, slot, b) for b in boxes):
                 why_not.append(f"{comp['id']} would cover the face")
                 continue
-            s = score[comp["technique"]] + FIT_WEIGHT * slot[2] - (REPEAT_PENALTY if comp["id"] == last else 0.0)
+            s = score_move(score[comp["technique"]], slot[2], uses.get(comp["id"], 0), comp["id"] == last,
+                           comp["mode"] == "cutout_foreground", roles.get(segments[span[0]].id))
             if best is None or s > best[0]:
                 best = (s, comp, lay, slot)
         if best is None:
@@ -159,6 +176,7 @@ def plan(segments, inserts, comps: list[dict], recipe: dict, eyes: dict, has_mat
             continue
         s, comp, lay, slot = best
         last = comp["id"]
+        uses[comp["id"]] = uses.get(comp["id"], 0) + 1
         taken |= set(span)
         for n, k in enumerate(span):
             out.append({"id": segments[k].id, "layout": dict(lay),

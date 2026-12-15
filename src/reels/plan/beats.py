@@ -36,7 +36,12 @@ MIN_BEAT_S = 2.5              # a graphic shorter than this after its check-in i
 # Cue families. Each entry is matched against the reader-facing tokens (lower case, English recovered).
 UI_VERBS = {"click", "tap", "select", "enter", "open", "type", "choose", "press", "install", "download", "login",
             "sign", "scroll", "option", "button", "settings", "menu", "search", "pay", "submit", "fill", "add",
-            "details"}
+            "details", "proceed", "confirm"}
+FIELD_NOUNS = {"amount", "details", "account", "name", "number", "code", "pin", "otp", "upi", "ifsc", "phone", "email",
+               "password", "address", "coupon"}
+FILLER = {"the", "a", "an", "your", "here", "this", "and", "or", "to", "it", "in", "of"}
+TYPE_VERBS = {"enter", "type", "fill"}          # a field filled in: shown being typed, never as a tap
+ACTION_BUTTONS = {"pay": "Pay", "submit": "Submit", "proceed": "Proceed", "confirm": "Confirm", "send": "Send"}
 ENTITIES = {"card": "card", "credit": "card", "debit": "card", "bank": "bank", "account": "bank", "wallet": "wallet",
             "app": "phone", "upi": "phone", "phone": "phone", "rent": "home", "tuition": "school", "school": "school",
             "bill": "bill", "money": "rupee", "cash": "rupee", "amount": "rupee", "store": "store"}
@@ -173,8 +178,13 @@ def read_window(toks: list[tuple[str, str, str]]) -> list[dict]:
     if len(ents) >= 2 and any(t in MOVE_WORDS for t in words):
         nodes = [{"label": (t if " " in t or not latin(i) else shown[i]).capitalize(), "icon": icon, "at": ids[i]}
                  for i, icon, t in ents[:3]]
+        fd = {"nodes": nodes}
+        # Money moving: a rupee token travels each arrow when money is said or a payment entity starts the flow, so a
+        # transfer is shown happening, not only drawn as boxes (creator, 2026-12-14).
+        if any(ENTITIES.get(t) == "rupee" for t in words) or {e[1] for e in ents} & {"card", "bank", "wallet"}:
+            fd["payload"] = "rupee"
         cands.append({"primitive": "flow_diagram", "score": 2.2 + 0.2 * len(nodes),
-                      "data": {"nodes": nodes}, "cues": [t for _, _, t in ents] + [t for t in words if t in MOVE_WORDS][:1],
+                      "data": fd, "cues": [t for _, _, t in ents] + [t for t in words if t in MOVE_WORDS][:1],
                       "confirm": []})
 
     # ui mockup: taps on a screen
@@ -182,10 +192,29 @@ def read_window(toks: list[tuple[str, str, str]]) -> list[dict]:
     if len(ui) >= 1:
         def target(i: int) -> str:          # the thing tapped: the nearest English noun before the verb
             return next((shown[j].title() for j in (i - 1, i - 2, i - 3) if latin(j) and words[j] not in UI_VERBS), "?")
-        taps = [{"row": target(i), "at": ids[i]} for i in ui][:4]
+        def field(i: int) -> str:
+            """What is typed: a field noun next to "enter" (after it in English, before it in Telugu word order),
+            else the nearest other English word that is not a step, verb or filler word."""
+            order = (i + 1, i - 1, i + 2, i - 2, i - 3)
+            noun = next((j for j in order if latin(j) and (words[j] in FIELD_NOUNS or words[j] in ENTITIES)), None)
+            if noun is None:
+                noun = next((j for j in order if latin(j) and words[j] not in UI_VERBS - {"details"}
+                             and words[j] not in STEP_WORDS | FILLER), None)
+            return shown[noun].title() if noun is not None else "?"
+        taps = []
+        for i in ui:
+            if words[i] in TYPE_VERBS:
+                taps.append({"row": field(i), "at": ids[i], "do": "type"})
+            elif words[i] in ACTION_BUTTONS:
+                taps.append({"row": ACTION_BUTTONS[words[i]], "at": ids[i], "do": "button"})
+            else:
+                taps.append({"row": target(i), "at": ids[i]})
+        taps = taps[:5]
+        domain = ("payment" if {ENTITIES.get(t) for t in words} & {"card", "bank", "rupee", "wallet"} or set(words) & {"pay", "transfer"}
+                  else "settings" if set(words) & {"settings", "wifi", "bluetooth", "display", "accessibility"} else "app")
         cands.append({"primitive": "ui_mockup", "score": 1.6 + 0.4 * len(ui),
-                      "data": {"rows": list(dict.fromkeys(t["row"] for t in taps if t["row"] != "?")) or ["?"],
-                               "taps": taps},
+                      "data": {"rows": list(dict.fromkeys(t["row"] for t in taps if t["row"] != "?" and t.get("do") != "button")) or ["?"],
+                               "taps": taps, "domain": domain},
                       "cues": [words[i] for i in ui], "confirm": []})
 
     # step checklist: a numbered step said aloud

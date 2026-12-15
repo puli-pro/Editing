@@ -261,9 +261,27 @@ TILE_COLOURS = ["#2F7CF6", "#2563EB", "#F59E0B", "#EC4899", "#22C55E", "#6366F1"
 PANEL_TOP, HEAD_H, ROW_H, PANEL_X, PANEL_W = 540, 210, 104, 150, 780
 
 
-def row_icon(label: str) -> str:
+ROW_ICONS += [("detail", "bill"), ("account", "bank"), ("ifsc", "bank"), ("upi", "phone"), ("app", "phone"),
+              ("code", "tag"), ("promo", "tag"), ("search", "search"), ("download", "download"), ("store", "store")]
+
+
+def row_icon(label: str, default: str = "settings") -> str:
+    """The row's tile icon. The gear is only the default on a settings screen: on any other screen an unnamed row
+    took the gear and a payment app read as phone settings (two-tutorials)."""
     low = label.lower()
-    return next((ic for key, ic in ROW_ICONS if key in low), "settings")
+    return next((ic for key, ic in ROW_ICONS if key in low), default)
+
+
+DOMAIN_DEFAULT_ICON = {"settings": "settings", "payment": "rupee", "app": "arrow"}
+FIELD_MASK = {"amount": "₹ ••,•••", "money": "₹ ••,•••", "account": "•••• •••• ••••", "card": "•••• •••• •••• ••••",
+              "detail": "•••• •••• ••••", "code": "••••••", "phone": "+91 ••••• •••••", "upi": "•••••@upi"}
+
+
+def field_mask(label: str) -> str:
+    """What a typed field shows when the speaker never says the value: a masked shape of the right kind, never an
+    invented number."""
+    low = label.lower()
+    return next((m for k, m in FIELD_MASK.items() if k in low), "••••••")
 
 
 # --- surfaces: the paint under a UI demo, separate from its layout ------------------------------------------------
@@ -295,18 +313,20 @@ def surface_css(surface: str, total: float) -> tuple[str, bool]:
     if surface == "glass_dark":
         # Contrast must hold in motion: a bright hand passing behind the blur can lift the backdrop, so the scrim
         # and the panel are each dense enough alone (tests/test_storytelling.py checks the worst case, pure white).
-        scrim = "linear-gradient(180deg, rgba(8, 9, 12, .66), rgba(8, 9, 12, .8))"
+        # Opaque once in: the blur is the bridge in and out, never a second speaker behind the sharp window (creator,
+        # 2026-12-14: "the same person appears twice").
+        scrim = "linear-gradient(180deg, rgb(14, 15, 19), rgb(8, 9, 12))"
         panel = ("  .scr { background: rgba(22, 24, 30, .82); color: #F4F4F5;\n"
                  "         box-shadow: 0 30px 70px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .14); }\n"
                  "  .scr h3, .r, .typed { color: #F4F4F5; } .chev { color: rgba(255, 255, 255, .35); }\n"
                  "  .search { background: rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .56); }\n"
                  "  .crumb { color: #F4F4F5; }\n")
     elif surface == "clean_light":
-        scrim = "linear-gradient(180deg, rgba(246, 246, 244, .55), rgba(246, 246, 244, .82))"
+        scrim = "linear-gradient(180deg, rgb(246, 246, 244), rgb(236, 235, 231))"
         panel = ("  .scr { background: #FFFFFF; box-shadow: 0 24px 60px rgba(20, 20, 24, .18); }\n"
                  "  .crumb { color: #18181B; }\n")
-    else:                                            # minimal_card: no scrim colour, just the card on soft blur
-        scrim = "rgba(0, 0, 0, .28)"
+    else:                                            # minimal_card: a quiet dark ground, just the card on it
+        scrim = "rgb(28, 28, 30)"
         panel = ("  .scr { background: {PANEL}; border-radius: 34px; box-shadow: 0 18px 44px rgba(0, 0, 0, .28); }\n"
                  "  .dots { display: none; } .crumb { color: #F4F4F5; }\n").replace("{PANEL}", "#FBFBFA")
     return flat + _BG_CSS.replace("SCRIM", scrim) + timing + panel, True
@@ -378,9 +398,19 @@ def ui_steps(data: dict, at: Resolver, total: float, theme: dict) -> dict:
     def screen_at(t: float, st: dict) -> int:
         return int(st.get("screen", max((s for s, ts in order if ts <= t + 1e-6), default=0)))
 
-    # What gets typed into each screen's search field (the step's text, else the screen's own query).
-    type_text = {screen_at(t, st): str(st.get("text", "")) for t, st in resolved if st.get("do") == "type"}
+    # What gets typed into each screen's search field (the step's text, else the screen's own query). A type step that
+    # names a row types into that row's field instead (a form: amount, account details), so "enter the amount" is shown
+    # being typed, not tapped (creator, 2026-12-14).
+    type_text = {screen_at(t, st): str(st.get("text", "")) for t, st in resolved
+                 if st.get("do") == "type" and not st.get("row")}
+    domain = str(data.get("domain") or "settings")
+    default_icon = DOMAIN_DEFAULT_ICON.get(domain, "arrow")
     html_screens, css, panel_h = [], [], 0
+    css.append("  .fv { font-style: normal; font-size: 34px; letter-spacing: .04em; opacity: .9; }\n"
+               "  .btn { position: absolute; left: 36px; right: 36px; height: 84px; border-radius: 24px; display: grid;"
+               f" place-items: center; font: 600 38px/1 \"Inter\"; background: {theme.get('DEEP', '#2B2B30')};"
+               f" color: {theme.get('ON_DEEP', '#FFFFFF')}; }}\n"
+               "  @keyframes press { 50% { transform: scale(.95); filter: brightness(1.15); } }\n")
     for si, sc in enumerate(screens):
         rows = [r if isinstance(r, dict) else {"label": r} for r in sc.get("rows") or []]
         search = sc.get("search")
@@ -388,17 +418,25 @@ def ui_steps(data: dict, at: Resolver, total: float, theme: dict) -> dict:
         row_html = []
         for ri, r in enumerate(rows):
             colour = TILE_COLOURS[(sum(map(ord, r["label"])) + ri) % len(TILE_COLOURS)]
-            sw = '<i class="sw"><b></b></i>' if "toggle" in r else '<i class="chev">›</i>'
+            if "field" in r:                           # a form field: the value is typed in on its word
+                sw = f'<i class="fv"><span class="typed">{esc(str(r["field"]) or field_mask(r["label"]))}</span></i>'
+            else:
+                sw = '<i class="sw"><b></b></i>' if "toggle" in r else '<i class="chev">›</i>'
             row_html.append(f'<div class="r s{si}r{ri}{" on" if r.get("toggle") is True else ""}" style="top:{top_rows + ri * ROW_H}px">'
-                            f'<b class="tile" style="background:{colour}">{svg(r.get("icon") or row_icon(r["label"]))}</b>'
+                            f'<b class="tile" style="background:{colour}">{svg(r.get("icon") or row_icon(r["label"], default_icon))}</b>'
                             f'<span>{esc(r["label"])}</span>{sw}</div>')
+        n_rows = max(len(rows), 3)
+        if sc.get("button"):                           # the screen's primary action (Pay, Proceed): a step can press it
+            row_html.append(f'<div class="btn s{si}b" style="top:{top_rows + n_rows * ROW_H + 10}px">{esc(str(sc["button"]))}</div>')
+            n_rows += 1
         field = ""
         if search is not None:
-            field = (f'<div class="search">{svg("search")}<span class="ph">{esc(sc.get("placeholder", "Search settings"))}</span>'
+            ph = sc.get("placeholder") or ("Search settings" if domain == "settings" else "Search")
+            field = (f'<div class="search">{svg("search")}<span class="ph">{esc(ph)}</span>'
                      f'<span class="typed" data-s="{si}">{esc(type_text.get(si, search))}</span></div>')
         dots = '<div class="dots"><i></i><i></i><i></i></div>'
-        panel_h = max(panel_h, top_rows + max(len(rows), 3) * ROW_H + 40)
-        html_screens.append(f'<div class="scr scr{si}" style="height:{top_rows + max(len(rows), 3) * ROW_H + 40}px">{dots}'
+        panel_h = max(panel_h, top_rows + n_rows * ROW_H + 40)
+        html_screens.append(f'<div class="scr scr{si}" style="height:{top_rows + n_rows * ROW_H + 40}px">{dots}'
                             f'<h3>{esc(sc.get("title", ""))}</h3>{field}{"".join(row_html)}</div>')
         t_on = starts.get(si)
         if t_on is None:
@@ -417,6 +455,24 @@ def ui_steps(data: dict, at: Resolver, total: float, theme: dict) -> dict:
         sc = screens[si] if si < len(screens) else screens[0]
         rows = [r if isinstance(r, dict) else {"label": r} for r in sc.get("rows") or []]
         top_rows = HEAD_H + (78 if sc.get("search") is not None else 0)
+        if do == "type" and st.get("row"):
+            label = str(st["row"])
+            ri = next((i for i, r in enumerate(rows) if r["label"].lower() == label.lower()), None)
+            if ri is None:
+                raise ValueError(f"ui-steps: type row {label!r} is not on screen {si} ({[r['label'] for r in rows]})")
+            n = max(len(str(rows[ri].get("field") or field_mask(label))), 1)
+            y = PANEL_TOP + top_rows + ri * ROW_H + 46
+            css.append(f"  .s{si}r{ri} .fv .typed {{ max-width: 0; animation: tf{si}_{ri} {0.06 * n:.2f}s steps({n}) {t:.2f}s forwards; }}\n"
+                       f"  @keyframes tf{si}_{ri} {{ to {{ max-width: {n * 0.62 + 0.2:.2f}em; }} }}\n"
+                       f"  .s{si}r{ri} {{ animation: hl .25s ease-out {t - 0.05:.2f}s forwards; }}\n")
+            stops.append((t - 0.1, PANEL_X + PANEL_W - 150, y))
+            continue
+        if do == "tap" and sc.get("button") and str(st.get("row", "")).lower() == str(sc["button"]).lower():
+            n_rows = max(len(rows), 3)
+            y = PANEL_TOP + top_rows + n_rows * ROW_H + 10 + 42
+            css.append(f"  .s{si}b {{ animation: press .3s ease-in-out {t:.2f}s 1; }}\n")
+            stops.append((t, PANEL_X + PANEL_W // 2, y))
+            continue
         if do == "type":
             text = str(st.get("text", sc.get("search") or ""))
             n = max(len(text), 1)

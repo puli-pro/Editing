@@ -168,9 +168,9 @@ class MotionContrastTests(unittest.TestCase):
 
     def test_glass_ui_panel_holds_over_a_bright_blurred_hand(self):
         css, _ = surface_css("glass_dark", 4.0)
-        scrim = re.findall(r"rgba\(8, 9, 12, ([\d.]+)\)", css)
+        self.assertNotIn("rgba(8, 9, 12", css, "the held ground is opaque: no ghost of the speaker shows through")
         panel = re.search(r"\.scr \{ background: (rgba\([^)]*\))", css).group(1)
-        worst = _over(f"rgba(8, 9, 12, {min(map(float, scrim))})", (255, 255, 255))
+        worst = _over("rgba(14, 15, 19, 1)", (255, 255, 255))
         card = _over(panel, worst)
         self.assertGreaterEqual(_contrast((244, 244, 245), card), 7.0)
 
@@ -199,6 +199,8 @@ class BeatPrimitiveTests(unittest.TestCase):
         from reels.render.beats_html import PRIMITIVES
         for prim, tpl in PRIMITIVES.items():
             meta = json.loads((REPO / "hyperframes" / "templates" / tpl / "template.json").read_text(encoding="utf-8"))
+            if tpl == "follow-cta":                  # a plain template: its word is the insert's own text, no builder
+                continue
             self.assertIn(meta["builder"], BUILDERS, prim)
 
 

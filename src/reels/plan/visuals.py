@@ -61,7 +61,7 @@ NUM_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "se
 MIN_GRAPHIC_S = B.MIN_BEAT_S
 MIN_TAPS = 2                    # one tap word is not a screen demo: "you" and "now" are not UI
 FOCAL_WINDOW_S = 0.5            # two different attention grabs inside this window fight each other
-LIGHT = {"follow_pill"}
+LIGHT = {"follow_pill", "follow_button"}
 STATIC_HOLD_S = 7.0             # a graphic with one move held this long is a slide
 
 
@@ -212,11 +212,80 @@ def _extra_picture(role: str, span: list, toks: list, cues: list[str], pros: dic
     return None
 
 
-def _cta_pill(span: list, toks: list, handle: str | None) -> tuple[dict, list[str]] | None:
+CTA_LABEL = {"follow": "Follow", "subscribe": "Subscribe", "like": "Like", "share": "Share", "comment": "Comment",
+             "save": "Save"}
+
+
+def _cta_pill(span: list, toks: list, handle: str | None) -> tuple[str, dict, list[str]] | None:
+    """(primitive, data, confirm) for the spoken ask. With a handle: the profile pill a cursor taps. Without one: the
+    button that says the spoken verb and presses itself (follow-cta). Before, a missing handle dropped the ask to the
+    face, though the handle-free button was built and in the recipe (two-tutorials)."""
     at = _first(toks, CTA_ACTIONS)
     if not at:
         return None
-    return {"handle": handle or "?", "at": at}, ([] if handle else [f"{at}: the handle for the follow pill (brief `handle`)"])
+    verb = next((B.cue_of(t) for wid, t, _ in toks if wid == at and B.cue_of(t) in CTA_LABEL), None) \
+        or next((t for wid, t, _ in toks if wid == at), "follow")
+    if handle and verb == "follow":
+        return "follow_pill", {"handle": handle, "at": at}, []
+    return "follow_button", {"text": CTA_LABEL.get(verb, "Follow"), "at": at}, []
+
+
+DOMAIN_TITLE = {"payment": "Payment", "settings": "Settings"}
+
+
+def app_named(toks_of: dict, glossary: tuple) -> str | None:
+    """The app the speaker is demonstrating, from the whole reel: an app named beside download/install/store, else a
+    glossary name the speaker says (brands live there). None when no app is named."""
+    for toks in toks_of.values():
+        for c in B.read_window(toks):
+            if c["primitive"] == "code_or_search_pill" and c["data"].get("kind") == "app" and c["data"]["text"] != "?":
+                return c["data"]["text"]
+    said = {t for toks in toks_of.values() for _, t, _ in toks}
+    generic = {"wifi", "wi-fi", "bluetooth", "credit card", "convenience fee", "always on display"}
+    for g in glossary or ():
+        g = str(g)
+        if g.lower() not in generic and " " not in g and g.lower() in said and g[:1].isupper():
+            return g
+    return None
+
+
+def resolve_code(text: str, glossary: tuple) -> str | None:
+    """A code the ASR caught only in part ("HS" of "HSF100": letters survive, digits after them often do not) completed
+    from the brief: a code-shaped glossary entry (letters and digits) that starts with what was heard. Exactly one match,
+    or None (never a guess between two codes)."""
+    heard = re.sub(r"[^A-Z0-9]", "", str(text).upper())
+    if len(heard) < 2:
+        return None
+    hits = {str(g).upper() for g in glossary or () if B.CODE_RE.match(str(g).lower()) and str(g).upper().startswith(heard)}
+    return hits.pop() if len(hits) == 1 else None
+
+
+def _prioritise_codes(items: list[dict], glossary: tuple, confirm: list[str]) -> None:
+    """A code the viewer must type is the most actionable thing in a tutorial: complete it from the brief, mark it
+    priority (restraint and the focal rule never drop it) and say so."""
+    for it in items:
+        c = it.get("choice") or {}
+        if c.get("name") != "code_or_search_pill" or (c.get("data") or {}).get("kind") != "code":
+            continue
+        full = resolve_code(c["data"].get("text", ""), glossary)
+        if full and full != c["data"].get("text"):
+            heard = c["data"]["text"]
+            c["data"] = {**c["data"], "text": full}
+            confirm[:] = [q for q in confirm if not (q.startswith(f"{it['node']}:") and "code" in q)]
+            it["reason"] += f"; the code heard as {heard!r} is {full} (brief glossary)"
+        it["priority"] = True
+        it["score"] = max(it.get("score", 0.0), 3.5)
+
+
+def _name_screens(items: list[dict], toks_of: dict, glossary: tuple) -> None:
+    """A UI demo is titled with the app the speaker names and drawn for what the app does (payment, settings), never
+    an untitled settings list: two-tutorials showed a bank flow as phone settings."""
+    app = app_named(toks_of, glossary)
+    for it in items:
+        for data in [it.get("choice", {}).get("data") if it.get("choice", {}).get("name") == "ui_mockup" else None,
+                     (it.get("_data") or {}).get("ui_mockup")]:
+            if isinstance(data, dict) and not data.get("title"):
+                data["title"] = app or DOMAIN_TITLE.get(data.get("domain", ""), "")
 
 
 def _series_title(items: list[dict], toks_of: dict) -> list[dict]:
@@ -443,12 +512,20 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
                 "start": round(start, 2), "end": round(end, 2), "text": n.get("claim", "")[:80]}
         toks_of[n["id"]] = toks
         if n["role"] == "cta" and (pill := _cta_pill(span, toks, handle)):
-            pdata, pconf = pill
+            prim, pdata, pconf = pill
             confirm += [f"{n['id']}: {c}" for c in pconf]
-            items.append({**base, "intent": "cta", "chain": ["follow_pill"], "score": 0.6, "layout_mode": "full_bleed",
-                          "choice": {"type": "primitive", "name": "follow_pill", "template": B.PRIMITIVES["follow_pill"], "data": pdata},
-                          "reason": "call to action: a follow pill taps on the word that asks, the speaker keeps eye contact",
-                          "_conf": {"follow_pill": pconf}, "_data": {"follow_pill": pdata}})
+            chain = [prim] + (["follow_button"] if prim == "follow_pill" else [])
+            # The button enters on the word that asks, not at the idea's start, so a punch-in on the cut does not
+            # send the ask back to the face (two-tutorials n12): it is light and priority.
+            items.append({**base, "intent": "cta", "chain": chain, "score": 0.6, "layout_mode": "full_bleed",
+                          "priority": True, "graphic_from_word": pdata["at"],
+                          "graphic_start_s": round(times[pdata["at"]][0] - start, 2) if pdata["at"] in times else 0.0,
+                          "choice": {"type": "primitive", "name": prim, "template": B.PRIMITIVES[prim], "data": pdata},
+                          "reason": f"call to action: a {'follow pill' if prim == 'follow_pill' else pdata['text'] + ' button'}"
+                                    " is pressed on the word that asks, the speaker keeps eye contact",
+                          "_conf": {p: pconf for p in chain},
+                          "_data": {prim: pdata, **({"follow_button": {"text": "Follow", "at": pdata["at"]}}
+                                                    if prim == "follow_pill" else {})}})
             continue
         if n["role"] in ("hook", "cta", "aside"):
             items.append({**base, "intent": "none", "choice": {"type": "face"}, "chain": [], "layout_mode": "full_bleed",
@@ -531,6 +608,8 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
         item["_data"] = data_by
         items.append(item)
 
+    _name_screens(items, toks_of, glossary)
+    _prioritise_codes(items, glossary, confirm)
     node_by = {n["id"]: n for n in nodes}
     from reels.plan import needs as N
 
@@ -550,7 +629,10 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
         confirm.append(f"{rc['node']}: recap labels come from the emphasised word of each step: confirm or rename them")
     left = _by_engine(items, engine) if engine else []
     _restrain(items, total)
-    fixed = focal_events([], plan_inserts, times, segments, emphasis)
+    # A caption colour pop never evicts a picture: the emphasis words are this planner's own earlier pick, so counting
+    # them made `plan build` drop a graphic on its second round (two-tutorials n03, the Play Store pill). The picture
+    # wins; the caption under it stands down.
+    fixed = [e for e in focal_events([], plan_inserts, times, segments, emphasis) if e["kind"] != "caption_pop"]
     for it in items:
         _clear_of(it, fixed, [(w.id, times[w.id][0]) for w in kept if it["from_word"] <= w.id <= it["to_word"]])
     _assign_zoom(items)
@@ -614,6 +696,8 @@ def _clear_of(it: dict, fixed: list[dict], word_starts: list[tuple[str, float]])
     if it["choice"]["type"] == "face":
         return
     t0 = it["start"] + it.get("graphic_start_s", 0.0)
+    if it.get("priority"):                      # a code the viewer must type keeps its word: the others make room
+        return
     if it.get("graphic_start_s") and not it.get("graphic_from_word"):      # a face check-in: start on the next word
         first = next(((wid, t) for wid, t in word_starts if t >= t0), None)
         if first:
@@ -639,6 +723,17 @@ def _clear_of(it: dict, fixed: list[dict], word_starts: list[tuple[str, float]])
     if it["choice"]["type"] == "primitive":
         it["choice"]["data"] = _clamp_ats(it["choice"]["data"], wid)
     it["reason"] += f"; entry moved {t - t0:.1f} s to {t:.1f} s, clear of the {what} at {hit[0]['t']:.1f} s"
+
+
+def yield_emphasis(doc: dict, emphasis: list[str], times: dict) -> tuple[list[str], list[str]]:
+    """(kept, dropped): caption emphasis words that pop within FOCAL_WINDOW_S of a picture's entry give way to it, so the
+    picture and the caption never ask for the eye in the same half second (the picture is the stronger statement)."""
+    entries = [it["start"] + it.get("graphic_start_s", 0.0) for it in doc.get("items") or [] if it["choice"]["type"] != "face"]
+    kept, dropped = [], []
+    for wid in emphasis:
+        t = (times.get(wid) or (None,))[0]
+        (dropped if t is not None and any(abs(t - e) < FOCAL_WINDOW_S for e in entries) else kept).append(wid)
+    return kept, dropped
 
 
 def _name(it: dict) -> str | None:
@@ -704,7 +799,7 @@ def _restrain(items: list[dict], total: float) -> None:
         prev = name
     lo, hi = B.target_beats(total)
     graphics = [i for i in items if i["choice"]["type"] != "face" and i["choice"].get("name") not in LIGHT]
-    for it in sorted(graphics, key=lambda x: x["score"])[:max(0, len(graphics) - hi)]:
+    for it in [g for g in sorted(graphics, key=lambda x: x["score"]) if not g.get("priority")][:max(0, len(graphics) - hi)]:
         it["choice"] = {"type": "face"}
         it["reason"] = "dropped: more graphics than the length carries (the weakest idea goes back to the face)"
     streak: list[dict] = []
@@ -722,7 +817,7 @@ def _restrain(items: list[dict], total: float) -> None:
             it["reason"] += f"; face check-in first ({CHECK_IN_S} s on the face, captions on)"
             streak = [it]
         else:                                           # too short for a check-in: the weakest of the three goes back to the face
-            victim = min(streak, key=lambda x: (x["score"], -x["start"]))
+            victim = min(streak, key=lambda x: (bool(x.get("priority")), x["score"], -x["start"]))
             victim["choice"] = {"type": "face"}
             victim["reason"] = "third graphic in a row and too short for a check-in: the face holds this idea (the weakest of the three)"
             streak = streak[streak.index(victim) + 1:]

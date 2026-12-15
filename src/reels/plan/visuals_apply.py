@@ -28,10 +28,26 @@ def _template_data(template: str, data: dict) -> dict:
     """The planner's picture data in the shape the template's builder reads. `ui-steps` takes screens and steps; the
     planner works in rows and taps (one panel, each tap a spoken word)."""
     if template == "ui-steps" and "screens" not in data:
-        rows = [r if isinstance(r, str) else r.get("label", "") for r in data.get("rows") or []]
-        taps = [t for t in data.get("taps") or [] if t.get("row") in rows]
-        return {"screens": [{"title": data.get("title", ""), "rows": rows}],
-                "steps": [{"do": "tap", "row": t["row"], "at": t.get("at")} for t in taps]}
+        labels = [r if isinstance(r, str) else r.get("label", "") for r in data.get("rows") or []]
+        taps = data.get("taps") or []
+        typed = {t["row"] for t in taps if t.get("do") == "type"}
+        # Every spoken action keeps its kind: "enter" types into a field, "pay" presses the screen's button, the rest
+        # tap a row. Before, only taps survived this step and the typing the builder can draw was never asked for.
+        rows = [{"label": lab, "field": ""} if lab in typed else lab for lab in labels]
+        button = next((t["row"] for t in taps if t.get("do") == "button"), None)
+        steps = []
+        for t in taps:
+            if t.get("do") == "button":
+                steps.append({"do": "tap", "row": t["row"], "at": t.get("at")})
+            elif t.get("row") in labels:
+                steps.append({"do": "type" if t.get("do") == "type" else "tap", "row": t["row"], "at": t.get("at")})
+        screen = {"title": data.get("title", ""), "rows": rows}
+        if button:
+            screen["button"] = button
+        out = {"screens": [screen], "steps": steps}
+        if data.get("domain"):
+            out["domain"] = data["domain"]
+        return out
     return data
 
 
@@ -40,6 +56,8 @@ def _entry(slug_id: str, template: str, data: dict, from_word: str, to_word: str
     card = meta.get("mode") == "card"
     e = {"id": slug_id, "template": template, "file": f"inserts/{slug_id}.{'mp4' if card else 'mov'}",
          "from_word": from_word, "to_word": to_word, "data": _template_data(template, data), "reason": reason, "source": "auto"}
+    if template == "follow-cta":                  # the button's word is the insert's own text (no data builder)
+        e["text"] = str(data.get("text") or "Follow")
     if card:
         e.update(mode="card", captions="dock")
     else:

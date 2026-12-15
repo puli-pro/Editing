@@ -861,9 +861,12 @@ def _layouts(args: argparse.Namespace) -> int:
     faces_p, probe_p = project.analysis / "faces.json", project.analysis / "probe.json"
     eyes = cm.eyes_for(result.segments, project.read_json(probe_p), project.read_json(faces_p)) if faces_p.exists() else {}
     graphics = cm.sized(result.inserts, _json.loads(project.plan_path.read_text(encoding="utf-8")).get("inserts") or [])
-    prop = cm.plan(result.segments, graphics, cm.load(), recipe, eyes, has_matte=has_matte)
+    story = st.load(project)
+    order = {w.id: i for i, w in enumerate(words)}
+    roles = {s.id: lo._role_at(story, s, order) for s in result.segments}
+    prop = cm.plan(result.segments, graphics, cm.load(), recipe, eyes, has_matte=has_matte, roles=roles)
     if not prop["offered"] or not eyes:        # nothing earned, or no eye data: the plain window for a crowded face
-        prop = {**prop, **lo.plan(result.segments, graphics, st.load(project), words, has_matte=has_matte)}
+        prop = {**prop, **lo.plan(result.segments, graphics, story, words, has_matte=has_matte)}
     print(f"Compositions the engine offers: {', '.join(prop['offered']) or 'none'}")
     for why in prop["left_out"]:
         print(f"  not offered, {why}")
@@ -924,6 +927,10 @@ def _visuals(args: argparse.Namespace) -> int:
     from reels.plan import caption_impact as ci
 
     cap_plan = ci.plan(words, result.segments, overrides_map(plan), _glossary(project), story, load_prosody(project))
+    if cap_plan.get("captions", {}).get("emphasis"):
+        kept, gave_way = vz.yield_emphasis(doc, cap_plan["captions"]["emphasis"], times)
+        cap_plan["captions"]["emphasis"] = kept
+        cap_plan["picks"] = [p for p in cap_plan["picks"] if p["id"] not in gave_way]
     warn = ci.check(plan.get("captions") or {}, sum(len(s.word_ids) for s in result.segments))
     doc["captions"] = {**cap_plan, "warnings": warn}
     md = vz.markdown(args.slug, doc, res)

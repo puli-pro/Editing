@@ -124,12 +124,12 @@ class PlannerRulesTests(unittest.TestCase):
         self.assertIsNotNone(it)
         self.assertTrue(all(0 <= v <= 1 for v in it["choice"]["data"]["levels"]))
 
-    def test_cta_with_follow_gets_a_pill_and_asks_for_the_handle(self):
+    def test_cta_with_follow_gets_a_button_without_a_handle_and_a_pill_with_one(self):
         doc = self.pic(["this is the hook line for you", "some middle idea goes right here now", "follow for more of these tips"])
         last = doc["items"][-1]
-        self.assertEqual(last["choice"].get("name"), "follow_pill")
-        self.assertEqual(last["choice"]["data"]["handle"], "?")
-        self.assertTrue(any("handle" in c for c in doc["confirm"]))
+        self.assertEqual(last["choice"].get("name"), "follow_button")      # no handle: the ask is not dropped
+        self.assertEqual(last["choice"]["data"]["text"], "Follow")
+        self.assertFalse(any("handle" in c for c in doc["confirm"]))
         doc2 = self.pic(["this is the hook line for you", "some middle idea goes right here now", "follow for more of these tips"], handle="techsravan")
         self.assertEqual(doc2["items"][-1]["choice"]["data"]["handle"], "techsravan")
 

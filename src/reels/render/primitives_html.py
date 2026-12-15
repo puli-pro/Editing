@@ -371,7 +371,8 @@ PRIMITIVE_BUILDERS = {"notification": notification, "annotation": annotation, "t
 NEW_PRIMITIVES = {"notification": "notification", "kinetic_text": "kinetic-text", "count_up": "kinetic-text", "annotation": "annotation", "timeline": "timeline", "chart_story": "chart-story",
                   "before_after_wipe": "before-after", "definition_card": "definition-card",
                   "counter_stack": "counter-stack", "recap_pills": "recap-pills", "device_screen": "device-screen", "waveform": "waveform",
-                  "state_toggles": "prop-toggles", "level_meter": "prop-meter", "follow_pill": "follow-profile", "series_title": "title-header"}
+                  "state_toggles": "prop-toggles", "level_meter": "prop-meter", "follow_pill": "follow-profile", "series_title": "title-header",
+                  "follow_button": "follow-cta"}
 SIZES = {"notification": [960, 260], "annotation": [700, 360], "timeline": [900, 300], "chart-story": [900, 340], "before-after": [900, 300],
          "definition-card": [860, 320], "counter-stack": [600, 640], "recap-pills": [800, 520],
          "device-screen": [500, 800], "waveform": [900, 240]}

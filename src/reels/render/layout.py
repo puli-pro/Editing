@@ -1,7 +1,8 @@
 """Compositor layouts (Phase 17): where the speaker sits when a graphic needs room.
 
 A segment's picture is the usual 1080x1920 crop. A layout turns it into a WINDOW (a rounded rectangle of that
-picture) over a calm BACKGROUND made from the same footage (blurred and dimmed, so the colour is the video's own).
+picture) over a calm BACKGROUND in the footage's own wall colour (never a blurred copy of the frame: that showed the
+speaker twice).
 The free space above or beside the window is the STAGE: the planner and the insert placer put graphics there.
 
     full_bleed    nothing changes (the default; a plan without `layout` renders exactly as before)
@@ -40,7 +41,7 @@ class Layout:
     src: tuple[int, int, int, int] = (0, 0, W, H)        # the part of the picture shown (x, y, w, h)
     dst: tuple[int, int, int, int] = (0, 0, W, H)        # where it lands in the output (x, y, w, h)
     radius: int = 0
-    background: str = "blur"                              # blur | wall | #RRGGBB
+    background: str = "wall"                              # wall | #RRGGBB | blur (a ghost of the speaker: by name only)
     engine: str = "rvm"                                   # cutout_foreground: matte engine
     ease: bool = True
     silhouette_s: float = 0.0        # cutout_foreground: the speaker is a flat dark shape for this long, then reveals
@@ -120,7 +121,9 @@ def resolve(spec: dict | None) -> Layout:
     x = min(max(x, -hang), W - ww + hang)
     y = min(max(y, 0), H - wh)
     sil = float(spec.get("silhouette_s") or 0.0) if mode == "cutout_foreground" else 0.0
-    bg = str(spec.get("background") or (SILHOUETTE_BG if sil else "wall" if mode == "cutout_foreground" else "blur"))
+    # The default ground is the wall colour of the footage, never the footage itself: a blurred copy of the frame put a
+    # second, ghostly speaker behind the window (creator, 2026-12-14). `blur` stays available when asked for by name.
+    bg = str(spec.get("background") or (SILHOUETTE_BG if sil else "wall"))
     return Layout(mode, src, (x, y, ww, wh), radius, bg, str(spec.get("engine", "rvm")), spec.get("ease", True) is not False, sil)
 
 

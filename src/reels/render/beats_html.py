@@ -113,6 +113,20 @@ def flow_diagram(data: dict, at: Resolver, total: float, theme: dict) -> dict:
             parts.append(f'<div class="arrow a{k}" style="left:{ax0}px;width:{w}px"><svg width="{w}" height="28">'
                          f'<path d="M0 14 H{w - 4} M{w - 16} 3 L{w - 4} 14 L{w - 16} 25"/></svg></div>')
             css.append(f"  .a{k} path {{ animation: draw .34s {EASE} {max(t - 0.24, 0.1):.2f}s forwards; }}\n")
+            if data.get("payload"):
+                # the thing that moves (money): a token rides the arrow as it draws and lands in the next node
+                t0 = max(t - 0.24, 0.1)
+                parts.append(f'<div class="tok t{k}" style="left:{ax0}px">{svg(str(data["payload"]))}</div>')
+                css.append(f"  .t{k} {{ animation: ride{k} .62s {EASE} {t0:.2f}s forwards; }}\n"
+                           f"  @keyframes ride{k} {{ 0% {{ opacity: 0; transform: translateX(-60px) scale(.7); }}"
+                           f" 20% {{ opacity: 1; transform: translateX(0) scale(1); }}"
+                           f" 80% {{ opacity: 1; transform: translateX({w - 40}px) scale(1); }}"
+                           f" 100% {{ opacity: 0; transform: translateX({w + 30}px) scale(.6); }} }}\n")
+    if data.get("payload"):
+        css.append(f"  .tok {{ position: absolute; top: 122px; width: 56px; height: 56px; border-radius: 50%; opacity: 0;"
+                   f" display: grid; place-items: center; background: {s['accent']}; color: {s['on_accent']};"
+                   f" box-shadow: 0 6px 16px rgba(0, 0, 0, .3); z-index: 2; }}\n"
+                   f"  .tok .ic {{ width: 32px; height: 32px; }}\n")
     body = f'<div class="dev"><div class="flow">{"".join(parts)}</div></div>'
     return {"BODY_HTML": body, "DEVICE_CSS": "".join(css)}
 

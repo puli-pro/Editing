@@ -34,6 +34,7 @@ level_meter:     {template: prop-meter,       serves: [level],                  
 waveform:        {template: waveform,         serves: [sound],                                                    fill: auto,   min_s: 2.0}
 recap_pills:     {template: recap-pills,      serves: [recap],                                                    fill: assist, min_s: 2.5}
 follow_pill:     {template: follow-profile,   serves: [call_to_action],                                           fill: assist, min_s: 2.0}
+follow_button:   {template: follow-cta,       serves: [call_to_action],                                           fill: auto,   min_s: 1.5}
 series_title:    {template: title-header,     serves: [promise],                                                  fill: auto,   min_s: 2.0}
 # Not drawn by us: these come from the sources ladder (plan/sources.py), never from a template.
 screen_recording: {kind: asset, serves: [demonstration, pointing],      fill: input}
