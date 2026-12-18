@@ -114,6 +114,41 @@ class ModelPass(unittest.TestCase):
         self.assertEqual(doc["nodes"]["n04"]["ui_steps"][0]["label"], "Pay on Credit")
         self.assertNotIn("stock_query", doc["nodes"]["n04"])
         self.assertEqual(sent["output_config"]["format"]["type"], "json_schema")
+        self.assertEqual(doc["model"], "claude:" + S.MODELS["claude"])
+
+    def test_gemini_reading_goes_through_the_same_validation(self):
+        reply = {"nodes": [{"id": "n04", "show": "ui", "ui_steps": [{"do": "tap", "label": "Pay on Credit"}],
+                            "entities": ["Housing"], "key_items": [], "stock_query": "", "why": "the menu to pick"}]}
+        sent = {}
+
+        def generate_content(**kw):
+            sent.update(kw)
+            return SimpleNamespace(text=json.dumps(reply))
+
+        client = SimpleNamespace(models=SimpleNamespace(generate_content=generate_content))
+        doc = S.model_draft(STORY, {"n04": "పే ఆన్ క్రెడిట్"}, ("Housing",), client=client, provider="gemini")
+        self.assertEqual(doc["nodes"]["n04"]["ui_steps"][0]["label"], "Pay on Credit")
+        self.assertTrue(doc["model"].startswith("gemini:"))
+        self.assertEqual(sent["config"]["response_mime_type"], "application/json")
+        self.assertIs(sent["config"]["response_json_schema"], S.SCHEMA)
+
+    def test_gemini_with_no_text_says_why(self):
+        client = SimpleNamespace(models=SimpleNamespace(generate_content=lambda **kw: SimpleNamespace(
+            text=None, candidates=[SimpleNamespace(finish_reason="SAFETY")])))
+        with self.assertRaisesRegex(RuntimeError, "SAFETY"):
+            S.model_draft(STORY, {}, (), client=client, provider="gemini")
+
+    def test_provider_choice(self):
+        self.assertEqual(S.pick_provider("gemini", {}), "gemini")
+        self.assertEqual(S.pick_provider(None, {"GEMINI_API_KEY": "x"}), "gemini")
+        self.assertEqual(S.pick_provider("auto", {"GOOGLE_API_KEY": "x"}), "gemini")
+        self.assertEqual(S.pick_provider(None, {"GEMINI_API_KEY": "x", "ANTHROPIC_API_KEY": "y"}), "claude")
+        self.assertEqual(S.pick_provider(None, {"GEMINI_API_KEY": "x", "ANTHROPIC_API_KEY": "y",
+                                                "REELS_MEANING_PROVIDER": "gemini"}), "gemini")
+        with self.assertRaises(RuntimeError):
+            S.pick_provider(None, {})
+        with self.assertRaises(RuntimeError):
+            S.pick_provider("openai", {})
 
 
 class BuildConnections(unittest.TestCase):

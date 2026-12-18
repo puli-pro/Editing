@@ -16,13 +16,15 @@ can be built from:
                 "why": "one line: what the viewer should understand here"}}}
 
 Code measures, Claude judges: `draft` reads the reviewed story claims (Claude's words) and the brief's glossary; Claude
-reviews the file like the story and sets `status: reviewed`. An optional model pass (`--model`, needs the `anthropic`
-package and ANTHROPIC_API_KEY in .env) writes the same file from the transcript for unattended runs. Every field is
+reviews the file like the story and sets `status: reviewed`. An optional model pass (`--model [claude|gemini]`, needs
+the `anthropic` package and ANTHROPIC_API_KEY, or the `google-genai` package and GEMINI_API_KEY / GOOGLE_API_KEY, in
+.env) writes the same file from the transcript for unattended runs. Every field is
 optional: a planner that finds nothing here falls back to its keyword reading, so an old project plans as before.
 """
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 
@@ -262,7 +264,10 @@ def markdown(slug: str, doc: dict) -> str:
 
 # ---- optional model pass -------------------------------------------------------------------------------------------
 
-MODEL = "claude-opus-5-5"
+MODEL = "claude-opus-5-5"            # kept for callers that read it: the Claude default
+MODELS = {"claude": MODEL, "gemini": "gemini-3.8-flash"}
+PROVIDERS = tuple(MODELS)
+KEYS = {"claude": ("ANTHROPIC_API_KEY",), "gemini": ("GEMINI_API_KEY", "GOOGLE_API_KEY")}
 SCHEMA = {
     "type": "object", "additionalProperties": False, "required": ["nodes"],
     "properties": {"nodes": {"type": "array", "items": {
@@ -290,32 +295,84 @@ editor's English summary (claim) and the spoken words (Telugu, English or mixed)
 - why: one line on what the viewer should understand. Keep hook and call-to-action ideas on the face."""
 
 
-def model_draft(story: dict, spoken: dict[str, str], glossary: tuple, client=None) -> dict:
-    """The same file from a Claude model, for unattended runs. Needs `pip install anthropic` and ANTHROPIC_API_KEY."""
+def pick_provider(asked: str | None = None, env=None) -> str:
+    """Which model writes the meaning: the one asked for (`--model gemini`), else REELS_MEANING_PROVIDER in .env,
+    else the first provider whose API key is set (Claude before Gemini)."""
+    env = os.environ if env is None else env
+    asked = (asked or "").strip().lower()
+    if asked in ("", "auto"):
+        asked = (env.get("REELS_MEANING_PROVIDER") or "").strip().lower()
+    if asked in ("", "auto"):
+        asked = next((p for p in PROVIDERS if any(env.get(k) for k in KEYS[p])), "")
+        if not asked:
+            raise RuntimeError("the model pass needs ANTHROPIC_API_KEY (Claude) or GEMINI_API_KEY (Gemini) in .env "
+                               "(or use the claim draft)")
+    if asked not in PROVIDERS:
+        raise RuntimeError(f"unknown model provider {asked!r}: use one of {', '.join(PROVIDERS)}")
+    return asked
+
+
+def _ask_claude(user: str, model: str, client=None) -> str:
     if client is None:
         try:
             import anthropic
         except ImportError as exc:
-            raise RuntimeError("the model pass needs the anthropic package: `uv add anthropic` (or use the claim draft)") from exc
+            raise RuntimeError("the Claude model pass needs the anthropic package: `uv sync --all-extras` "
+                               "(or use the claim draft)") from exc
         client = anthropic.Anthropic()
-    ideas = [{"id": n["id"], "role": n.get("role"), "claim": n.get("claim", ""), "spoken": spoken.get(n["id"], "")}
-             for n in story.get("nodes") or []]
     msg = client.messages.create(
-        model=MODEL, max_tokens=16000, thinking={"type": "adaptive"}, output_config={
+        model=model, max_tokens=16000, thinking={"type": "adaptive"}, output_config={
             "effort": "medium", "format": {"type": "json_schema", "schema": SCHEMA}},
-        system=PROMPT,
-        messages=[{"role": "user", "content": json.dumps({"glossary": list(glossary or ()), "ideas": ideas},
-                                                         ensure_ascii=False)}])
+        system=PROMPT, messages=[{"role": "user", "content": user}])
     if msg.stop_reason == "refusal":
         raise RuntimeError("the model declined; use the claim draft")
-    text = next((b.text for b in msg.content if b.type == "text"), "{}")
+    return next((b.text for b in msg.content if b.type == "text"), "{}")
+
+
+def _ask_gemini(user: str, model: str, client=None) -> str:
+    if client is None:
+        try:
+            from google import genai
+        except ImportError as exc:
+            raise RuntimeError("the Gemini model pass needs the google-genai package: `uv sync --all-extras` "
+                               "(or use the claim draft)") from exc
+        key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+        if not key:
+            raise RuntimeError("the Gemini model pass needs GEMINI_API_KEY (or GOOGLE_API_KEY) in .env")
+        client = genai.Client(api_key=key)
+    resp = client.models.generate_content(
+        model=model, contents=user,
+        config={"system_instruction": PROMPT, "response_mime_type": "application/json",
+                "response_json_schema": SCHEMA})
+    text = getattr(resp, "text", None)
+    if not text:
+        cand = (getattr(resp, "candidates", None) or [None])[0]
+        why = getattr(cand, "finish_reason", None) or getattr(getattr(resp, "prompt_feedback", None), "block_reason", None)
+        raise RuntimeError(f"Gemini returned no text (reason: {why}); use the claim draft")
+    return text
+
+
+def model_draft(story: dict, spoken: dict[str, str], glossary: tuple, client=None, provider: str | None = None,
+                model: str | None = None) -> dict:
+    """The same file from a model, for unattended runs. Claude (anthropic package + ANTHROPIC_API_KEY) or Gemini
+    (google-genai package + GEMINI_API_KEY / GOOGLE_API_KEY); `pick_provider` chooses when `provider` is None.
+    REELS_MEANING_MODEL in .env overrides the model id."""
+    if provider is None and client is not None:
+        provider = "gemini" if hasattr(client, "models") and not hasattr(client, "messages") else "claude"
+    provider = pick_provider(provider)
+    model = model or os.environ.get("REELS_MEANING_MODEL") or MODELS[provider]
+    ideas = [{"id": n["id"], "role": n.get("role"), "claim": n.get("claim", ""), "spoken": spoken.get(n["id"], "")}
+             for n in story.get("nodes") or []]
+    user = json.dumps({"glossary": list(glossary or ()), "ideas": ideas}, ensure_ascii=False)
+    ask = _ask_gemini if provider == "gemini" else _ask_claude
+    text = ask(user, model, client)
     data = json.loads(text)
     nodes = {}
     for m in data.get("nodes") or []:
         nid = m.pop("id", None)
         if nid:
             nodes[nid] = {k: v for k, v in m.items() if v not in (None, "", [])}
-    doc = {"status": "draft", "source": "model", "nodes": nodes}
+    doc = {"status": "draft", "source": "model", "model": f"{provider}:{model}", "nodes": nodes}
     errs = validate(doc)
     if errs:
         raise RuntimeError("the model's reading did not validate: " + "; ".join(errs[:3]))

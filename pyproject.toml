@@ -27,6 +27,11 @@ asr = [
 vision = [
     "mediapipe",
 ]
+# Optional model pass that writes the meaning entries (`reels semantics --model`): Claude or Gemini.
+meaning = [
+    "anthropic",
+    "google-genai",
+]
 
 [tool.uv]
 # The target machine is Windows. Some NVIDIA wheels (newest nvidia-cublas-cu12) are

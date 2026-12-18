@@ -199,8 +199,10 @@ def _build_parser() -> argparse.ArgumentParser:
     se.add_argument("slug")
     se.add_argument("--check", action="store_true", help="Validate the semantics.json Claude reviewed; write nothing")
     se.add_argument("--redraft", action="store_true", help="Overwrite semantics.json with a fresh draft (loses edits)")
-    se.add_argument("--model", action="store_true",
-                    help="Draft with a Claude model from the transcript (needs the anthropic package and ANTHROPIC_API_KEY in .env)")
+    se.add_argument("--model", nargs="?", const="auto", default=None, choices=("auto", "claude", "gemini"),
+                    help="Draft with a model from the transcript: claude (anthropic package + ANTHROPIC_API_KEY) or "
+                         "gemini (google-genai package + GEMINI_API_KEY). Bare --model uses REELS_MEANING_PROVIDER "
+                         "from .env, else whichever key is set. `uv sync --all-extras` installs both packages")
     learn = sub.add_parser("learn", help="Record what you corrected: plan changes, caption fixes, QA patches")
     learn.add_argument("slug")
     learn.add_argument("--dry-run", action="store_true", help="Show the corrections without updating the glossary")
@@ -497,6 +499,8 @@ def _plan_build(slug: str) -> int:
 
 
 def _approve(slug: str) -> int:
+    import json
+
     from reels.plan.approval import approve
     from reels.plan.load import load_and_validate
     from reels.project import Project
@@ -1108,7 +1112,7 @@ def _semantics(args: argparse.Namespace) -> int:
             ov = overrides_map(plan)
             spoken = {n["id"]: " ".join(ov.get(w.id) or w.text for w in words if n["from_word"] <= w.id <= n["to_word"])
                       for n in story.get("nodes") or []}
-            doc = sem.model_draft(story, spoken, _glossary(project))
+            doc = sem.model_draft(story, spoken, _glossary(project), provider=args.model)
         except (ProjectError, RuntimeError) as exc:
             print(f"error: {exc}", file=sys.stderr)
             return 1
