@@ -634,6 +634,10 @@ def run_render(slug: str, final: bool, log=print, segment_cache: bool | None = N
         approved = check_approved(project.plan_path, project.approved_path,
                                   repo / "presets" / f"{plan.get('preset')}.yaml",
                                   inputs=render_inputs(project, json.loads(project.plan_path.read_text(encoding="utf-8"))))
+        if approved.get("uncovered"):
+            log("warning: this approval was made before approvals covered " + ", ".join(approved["uncovered"])
+                + f", so a change to them since cannot be detected; approve again (`uv run reels approve {slug}`) "
+                "to cover them")
         if approved.get("inputs") is None:
             log("warning: this approval was made before approvals covered the transcript, brief, caption glossary, music "
                 "and graphic files, so a change to them since cannot be detected; run `uv run reels approve "

@@ -56,21 +56,79 @@ def glossary_terms(project: Project) -> list[str]:
     return sorted({*(str(g) for g in project.brief().get("glossary") or []), *english_terms()})
 
 
+# Measurements the render reads besides the plan (audit 2026-12-18): re-running `reels look`, `reels eyes`,
+# `reels hands` or `reels prosody` after approval changes colours, crops, placement or levels of the final.
+ANALYSIS_INPUTS = ("look.json", "faces.json", "hands.json", "prosody.json", "probe.json", "diagnostics.json")
+# Labels added in inputs version 2. An approval made before them did not cover them: the final says so, never refuses.
+INPUTS_VERSION = 2
+V2_PREFIXES = ("analysis ", "file ")
+PATH_EXTS = {".mp4", ".mov", ".m4v", ".mkv", ".webm", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg",
+             ".wav", ".mp3", ".m4a", ".aac", ".flac", ".ogg", ".json", ".ass", ".ttf", ".otf"}
+
+
+def _plan_paths(node, found: set) -> None:
+    """Every string in the plan that names a media or data file (an asset, a stage clip, a background, a sound)."""
+    if isinstance(node, dict):
+        for v in node.values():
+            _plan_paths(v, found)
+    elif isinstance(node, list):
+        for v in node:
+            _plan_paths(v, found)
+    elif isinstance(node, str) and len(node) < 300 and "\n" not in node and ("/" in node or "\\" in node) \
+            and Path(node).suffix.lower() in PATH_EXTS:
+        found.add(node)
+
+
+def _resolve(project: Project, repo: Path, ref: str) -> Path | None:
+    p = Path(ref)
+    for cand in ([p] if p.is_absolute() else [project.root / p, repo / p]):
+        if cand.is_file():
+            return cand
+    return None
+
+
 def render_inputs(project: Project, plan: dict) -> dict[str, str | None]:
-    """{label: hash} of the transcript, the brief, the caption glossary, the music bed and every graphic file the
-    plan uses."""
+    """{label: hash} of everything the final reads besides the plan and the preset: the transcript, the brief, the
+    caption glossary, the measurements (look, faces, hands, prosody, probe, diagnostics), the music bed, every graphic
+    file, and every other file the plan names anywhere (stock clips, stage clips, assets, sounds)."""
     from reels.paths import find_repo_root
 
+    repo = find_repo_root()
     out = {"transcript (words.json)": _file(project.words_path),
            "brief.yaml": _file(project.root / "brief.yaml"),
            "caption glossary": _sha(json.dumps(glossary_terms(project), ensure_ascii=False).encode("utf-8"))}
+    for name in ANALYSIS_INPUTS:
+        if (project.analysis / name).is_file():
+            out[f"analysis {name}"] = _file(project.analysis / name)
     music = (plan.get("music") or {}).get("file")
     if music:
-        out[f"music {music}"] = _file(find_repo_root() / str(music))
+        out[f"music {music}"] = _file(repo / str(music))
+    named = {str(music)} if music else set()
     for ins in plan.get("inserts") or []:
         if ins.get("file"):
             out[f"graphic {ins.get('id')}"] = _file(project.root / ins["file"])
+            named.add(str(ins["file"]))
+    refs: set = set()
+    _plan_paths(plan, refs)
+    for ref in sorted(refs - named):
+        hit = _resolve(project, repo, ref)
+        if hit is not None:
+            out[f"file {ref}"] = _file(hit)
     return out
+
+
+def compare_inputs(then: dict, now: dict, version: int | None) -> tuple[list[str], list[str]]:
+    """(changed, not covered). A label only in `now` that an older approval could not have recorded is not covered
+    (a warning); any other difference is a change (a refusal)."""
+    changed, uncovered = [], []
+    for k in sorted({*then, *now}):
+        if then.get(k) == now.get(k):
+            continue
+        if k not in then and (version or 1) < INPUTS_VERSION and k.startswith(V2_PREFIXES):
+            uncovered.append(k)
+        else:
+            changed.append(k)
+    return changed, uncovered
 
 
 def insert_fingerprint(entry: dict) -> str:

@@ -46,12 +46,26 @@ def check_approved(plan_path: Path, approved_path: Path, preset_path: Path | Non
                             "and run `uv run reels approve <slug>` again.")
     # Transcript, brief, glossary and graphic files: everything else the render reads (plan/fingerprints.py).
     if inputs is not None and approved.get("inputs") is not None:
-        then = approved["inputs"]
-        changed = sorted(k for k in {*then, *inputs} if then.get(k) != inputs.get(k))
+        from reels.plan.fingerprints import compare_inputs
+
+        changed, uncovered = compare_inputs(approved["inputs"], inputs, approved.get("inputs_version"))
+        approved["uncovered"] = uncovered                      # read by the final render, never stored
         if changed:
             raise ApprovalError(f"Changed after you approved: {', '.join(changed)}. Watch a new draft and run "
                                 "`uv run reels approve <slug>` again.")
     return approved
+
+
+def check_project(project) -> dict:
+    """The final render's gate for one project, exactly as `render --final` applies it: plan, preset and every input
+    (plan/fingerprints.render_inputs). Raises ApprovalError. `reels status` calls this, so it never says "render the
+    final" when the render would refuse."""
+    from reels.paths import find_repo_root
+    from reels.plan.fingerprints import render_inputs
+
+    plan = json.loads(project.plan_path.read_text(encoding="utf-8"))
+    preset = find_repo_root() / "presets" / f"{plan.get('preset')}.yaml"
+    return check_approved(project.plan_path, project.approved_path, preset, inputs=render_inputs(project, plan))
 
 
 def is_interactive_console() -> bool:
@@ -95,6 +109,7 @@ def approve(plan_path: Path, approved_path: Path, summary: dict, interactive: bo
         "qa_patch_sha256": hashlib.sha256(patch.read_bytes()).hexdigest() if patch.exists() else None,
         "preset_sha256": file_hash(preset_path),
         "inputs": inputs,
+        "inputs_version": 2,                                   # plan/fingerprints.INPUTS_VERSION
         "approved_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "summary": summary,
     }
