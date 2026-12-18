@@ -213,6 +213,23 @@ def _build_parser() -> argparse.ArgumentParser:
                        help="Install wyzowl/sfx-kit (CC0) from a local clone into sfx/wyzowl/ (WAVs gitignored; sha256 checked)")
     setup.add_argument("--sfx-commit", default=None, help="Commit of that clone, recorded in sfx/wyzowl/kit.lock.json")
 
+    # The autonomy layer (docs/autonomy-architecture-2026-12-18.md): observe, act on safe steps, remember, learn.
+    sts = sub.add_parser("status", help="What needs attention in every project: why, who owns it (auto, Claude, you) and the exact next command")
+    sts.add_argument("slug", nargs="?")
+    sts.add_argument("--json", action="store_true", help="Every item as JSON (for a session or a script)")
+    sts.add_argument("--limit", type=int, default=None)
+    nx = sub.add_parser("next", help="Run the safe next steps for a project (ingest, plan build, qa) until a gate; never renders or approves")
+    nx.add_argument("slug")
+    nx.add_argument("--dry-run", action="store_true", help="Say what would run, run nothing")
+    nx.add_argument("--max-steps", type=int, default=5)
+    wt = sub.add_parser("watch", help="Every project: run the safe next steps, then list what waits for Claude or you; --every keeps watching")
+    wt.add_argument("--every", type=int, default=None, metavar="SECONDS", help="Repeat every SECONDS (at least 60) instead of once")
+    wt.add_argument("--max-steps", type=int, default=10)
+    jr = sub.add_parser("journal", help="What ran: one line per command with result, seconds and error (logs/journal.jsonl)")
+    jr.add_argument("slug", nargs="?")
+    jr.add_argument("--last", type=int, default=20)
+    jr.add_argument("--failed", action="store_true", help="Only runs that failed")
+    sub.add_parser("insights", help="Across every video: recurring capability gaps and QA findings, failing or slow steps, learning debt (logs/insights.md)")
     plan = sub.add_parser("plan", help="Edit plan tools")
     plan_sub = plan.add_subparsers(dest="plan_command", metavar="<plan command>", required=True)
     pv = plan_sub.add_parser("validate", help=PLANNED["plan validate"][1])
@@ -1814,6 +1831,20 @@ def main(argv: list[str] | None = None) -> int:
     if args.command is None:
         parser.print_help()
         return 0
+    # Every terminal run, and every command it starts, leaves one line in logs/journal.jsonl (reels/journal.py).
+    from reels import journal
+
+    with journal.record(find_repo_root(), list(sys.argv[1:] if argv is None else argv),
+                        getattr(args, "slug", None) if isinstance(getattr(args, "slug", None), str) else None,
+                        argv_given=argv is not None) as run:
+        code = _dispatch(args)
+        run["exit"] = code
+    return code
+
+
+def _dispatch(args: argparse.Namespace) -> int:
+    if args.command in ("status", "next", "watch", "journal", "insights"):
+        return _autonomy(args)
     if args.command == "doctor":
         from reels.doctor import run_doctor
 
@@ -1931,6 +1962,53 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "refs":
         return _refs(args)
     return _not_built(args.command)
+
+
+def _autonomy(args: argparse.Namespace) -> int:
+    """status, next, watch, journal, insights: the layer that notices, acts on safe steps, remembers and learns."""
+    import json
+
+    from reels import autopilot, insights, journal, status
+    from reels.paths import find_repo_root
+
+    repo = find_repo_root()
+    if args.command == "status":
+        if args.slug and not (repo / "projects" / args.slug).is_dir():
+            print(f"error: no project {args.slug!r} in {repo / 'projects'}", file=sys.stderr)
+            return 1
+        items = status.collect(repo, args.slug)
+        if args.json:
+            print(json.dumps(status.as_json(items), indent=2, ensure_ascii=False))
+        else:
+            print(status.format_items(items, args.limit))
+        return 0
+    if args.command == "journal":
+        rows = journal.read(repo, args.slug)
+        if args.failed:
+            rows = [r for r in rows if not r.get("ok")]
+        print(journal.format_rows(rows[-args.last:]) if rows else ("No failed runs." if args.failed else "No runs recorded yet."))
+        return 0
+    if args.command == "insights":
+        out, found = insights.write(repo)
+        items = insights.attention(repo, found)
+        print(status.format_items(items) if items else "No pattern across videos needs attention.")
+        print(f"Wrote {out}")
+        return 0
+    try:
+        if args.command == "next":
+            if not (repo / "projects" / args.slug).is_dir():
+                print(f"error: no project {args.slug!r}", file=sys.stderr)
+                return 1
+            res = autopilot.run_until_gate(repo, args.slug, main, max_steps=args.max_steps, dry_run=args.dry_run)
+            print(f"next: ran {len(res['ran'])} step(s); {res['stopped']}")
+            if res["waiting"]:
+                print(status.format_items(res["waiting"]))
+            return 0 if all((d.get("exit") or 0) == 0 for d in res["ran"]) else 1
+        every = max(60, args.every) if args.every else None
+        return autopilot.watch(repo, main, every_s=every, max_steps=args.max_steps)
+    except autopilot.Busy as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

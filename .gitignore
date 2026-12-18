@@ -63,3 +63,6 @@ desktop.ini
 .vscode/
 .idea/
 .preview-devices/
+
+# --- Run journal, autopilot lock and insights (machine-specific, written by reels) ---
+/logs/
