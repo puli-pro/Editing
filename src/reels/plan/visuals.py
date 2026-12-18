@@ -362,7 +362,7 @@ def _recap(items: list[dict], story: dict, by_word: dict, shown_of) -> dict | No
 
 
 def _apply_picks(items: list[dict], picks: dict) -> None:
-    """The creator's manual choices (analysis/visual_overrides.json) beat every automatic one."""
+    """The creator's manual choices (projects/<slug>/visual_overrides.json) beat every automatic one."""
     for it in items:
         spec = picks.get(it["node"])
         if not spec:

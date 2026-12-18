@@ -60,28 +60,38 @@ from this footage: theme from `reels look`, techniques from `reels techniques se
    best recipe atom per technique (parameters to adapt, from which reference), word windows, relations with their
    basis (validated > observed > curated > predicted). Plan from the blueprint; depart from it only with a reason in
    plan.md. More: `uv run reels techniques search <words> --for <slug>`.
-9. **Caption spelling first, then the Story Graph.** As soon as `edit_plan.json` has its segments, run `uv run reels asr-fix <slug> --apply` and ask the creator about the doubtful ones: graphics are built from these words. Once the story is reviewed, `uv run reels plan build <slug>` runs profile, style (the look from the content: `analysis/style.md`), visuals, pacing and layouts in order until the plan stops changing (use it instead of running those one by one; it renders nothing). Run `uv run reels prosody <slug>` then `uv run reels story <slug>`: a draft of what each idea is FOR (`analysis/story.json`, `story.md`). You judge it: fix the role of each idea, write the claim in the speaker's meaning, keep 0-2 emphasis words per idea (the stressed words are only a measurement; the speaker's meaning decides), set `hook_formula` on the hook, link an `open_loop_id` to its later `payoff_id`, set `need` (face, demo, metric, list, contrast), then set `"status": "reviewed"` and run `reels story <slug> --check`. `reels beats` follows the story. Then `uv run reels semantics <slug>` (`analysis/semantics.md`): what each idea MEANS, drafted from your claims. Review it: the exact UI labels in the order the speaker means them, codes as key items, `show: stock` with a short English `stock_query` where real footage helps, `show: face` where nothing should compete; set `"status": "reviewed"` and run `--check`. Pictures are built from this before keywords. Then run `uv run reels visuals <slug>` (`analysis/visuals.md`): one picture per idea, with fallbacks, plus a slideshow-risk check; fill its `?` fields, keep the high-scoring ones, and add them to `inserts`. Drop an idea's picture if the face carries it better. `uv run reels beats <slug>` shows the same plan idea by idea (`analysis/beats.md`): what the viewer
-   SEES for every idea, every 4-6 s, from the primitives `flow_diagram`, `code_or_search_pill`, `comparison_strike`,
-   `stat_split_card`, `step_checklist`, `ui_mockup`. A tutorial of 45-60 s carries 6-10 beats; the hook and the
-   call to action stay on the face; after 2 graphics in a row the face checks in (~1.5 s); one focal graphic at a time;
-   nothing ever covers the face (a full card shows the speaker in a shaped window: data `speaker`). Fill every `?`
-   from the words (exact labels, the real code) or ask; pick the surface from this video (`glass_dark` default,
-   `clean_light` in a light room, `minimal_card`), never the reference's paint. Graphics enter with a bridge
-   (blur-through for UI cards, an eased 180 ms slide with a soft pop for overlays). Then
-   `uv run reels moments <slug>` (beats: secret, reveal, question, warning, number, ask,
-   pause) and `uv run reels devices <slug>` (header, chapter cards, props, UI demo, recap, follow, kinetic text)
-   for what the beat script did not cover. One device on screen at a time, one per idea, each on its word
-   ([references/creative-pass.md](references/creative-pass.md) 4b-4d). A payoff the hook promised may earn a moment
-   with no cue word: add it with a reason (`techniques check` will name it as your judgment). UI demos show only the
-   labels the speaker names plus neutral filler ("Other"); never imitate a real app's screens.
-9b. **Composition, only after the inserts exist.** `uv run reels eyes <slug>` (older projects: adds eye points),
-    `uv run reels hands <slug>` (CPU, cached; needs `reels setup --hands` once and the creator's OK to download),
-    then `uv run reels pacing <slug>` (glide length and where the framing moves, from the clip's own energy) and
-    `uv run reels layouts <slug>` (speaker compositions from `library/compositions.yaml`, only those the technique recipe chose, placed by eye-line; a move makes room for the graphic. `reels visuals` also adds word moments: check their words for misheard spellings. Fallback when none is earned: a large graphic makes the speaker step into a window; the graphic is fitted to the
-    stage). Read what they propose, then `--apply` what you agree with (both change the plan: re-approval). Set
-    `framing: {"grid": "eyes"}` so every crop puts the eyes on the eye-line and follows them. Give automatic graphics
-    `place: auto`. Nothing is placed from a fixed position: faces, eyes and hands decide, and the render warns when
-    no free space exists (read it, do not hide it).
+9. **Understand before pictures (your judgment).** `plan build` (9a) drafts these when missing, but the pictures are
+   only as good as your review, so do it first:
+   - `uv run reels asr-fix <slug> --apply`: sure near misses go into `word_overrides` (`"auto": true`); ask the
+     creator about the doubtful ones. Graphics are built from these words.
+   - `uv run reels prosody <slug>`, then `uv run reels story <slug>` (`analysis/story.md`): what each idea is FOR.
+     Fix each role, write the claim in the speaker's meaning, keep 0-2 emphasis words per idea (stress is only a
+     measurement; meaning decides), set `hook_formula` on the hook, link `open_loop_id` to its `payoff_id`, set `need`
+     (face, demo, metric, list, contrast), then `"status": "reviewed"` and `reels story <slug> --check`.
+   - `uv run reels semantics <slug>` (`analysis/semantics.md`): what each idea MEANS. Exact UI labels in the order
+     meant, codes as key items, `show: stock` with a short English `stock_query` where real footage helps,
+     `show: face` where nothing should compete; `"status": "reviewed"` and `--check`.
+9a. **Build the plan (code).** `uv run reels plan build <slug>` (or `uv run reels next <slug>`, which runs it when
+   its inputs changed). One command, never the planners one by one: it applies asr-fix, makes look and hands when
+   missing, then runs profile, style, visuals, pacing and layouts until the plan stops changing, and fetches web stock
+   when the brief allows it and a key is set. It renders nothing. Then read what it decided, and change only what you
+   disagree with:
+   - `analysis/visuals.md`: one picture per idea with fallbacks, word moments, slideshow risk. Fill any `?` field
+     from the words (exact labels, the real code) or ask; drop a picture the face carries better; write overrides in
+     `visual_overrides.json` (they win over the automatic pick and survive the next build).
+   - `analysis/style.md` (preset, caption words and motion, rhythm, zoom cap, sound level) and the pacing and layout
+     lines in the plan. A segment you pace by hand gets `"pacing": "manual"`, so the build keeps it.
+   - The rules the build follows: 6-10 pictures per 45-60 s tutorial, hook and call to action on the face, a face
+     check-in after 2 graphics in a row, one focal graphic at a time, nothing on a face (a full card shows the speaker
+     in a shaped window), the surface from this footage (`glass_dark`, `clean_light`, `minimal_card`), never the
+     reference's paint. UI demos show only the labels the speaker names plus neutral filler; never a real app's screens.
+   - Reports, not planners: `reels beats` (the Visual Plan idea by idea), `reels moments` and `reels devices` (cue
+     words). Read them only for an idea the Visual Plan missed; add it by hand with a reason (`techniques check` names
+     it as your judgment).
+9b. **Composition.** Older projects without eye points: `uv run reels eyes <slug>`, then build again. Hands are
+    measured by the build when the model is on disk (`reels setup --hands` needs the creator's OK to download).
+    Framing is `{"grid": "eyes"}` and automatic graphics are `place: auto`: faces, eyes and hands decide placement,
+    and the render warns when no free space exists (read it, do not hide it).
 9c. **Sound.** `uv run reels sound <slug>` shows what the render will do: leveling between takes, room tone, the music dip, and every sound cue with its reason (graphics sound by what they are; nothing under 1 s). Change a cue with a plan `sfx` entry (it is never doubled), or switch automatic sounds off with `"sfx_auto": false`. A source with music under the voice cannot be tightened: say so, and recommend a voice-only recording next time.
 10. **Write two files**:
     - `edit_plan.json`, exactly as in [references/edit-plan-schema.md](references/edit-plan-schema.md) (inserts carry
@@ -91,13 +101,12 @@ from this footage: theme from `reels look`, techniques from `reels techniques se
 11. **Check and validate.** `uv run reels techniques check <slug>` (conflicts, density, one ask, bookends, contrast;
     writes `qa/visual_checklist.md`), then `uv run reels plan validate <slug>` until `plan is valid` with no pacing
     warnings. Wrong text means a wrong word ID.
-12. **Review captions.** `uv run reels asr-fix <slug> --apply` first: high-confidence English near misses
-    (సెలెట్ → select) go into `word_overrides` marked `"auto": true` (the creator's rule, 2026-12-10); list them in
-    plan.md under "Applied automatically (veto any)". Every near miss you report, applied or asked, carries its reel
-    time and source time (the creator's rule, 2026-12-10); copy the rows from `analysis/asr_fixes.md`. Then `uv run reels captions <slug>` for the rest (names,
-    brands, the ambiguous near misses from `analysis/asr_fixes.md`): a table `w_id: was -> text` in plan.md, and ask
-    before writing those. Copy `was` from words.json. Choose `captions.display`: `hybrid` (default: captions on
-    talking-head bridges only), `key_phrases`, or `full` when asked. Any plan change sets the old qa_patch aside.
+12. **Review captions.** `plan build` already applied the sure near misses (`"auto": true`). List them in plan.md
+    under "Applied automatically (veto any)", each with its reel time and source time (the creator's rule,
+    2026-12-10; copy the rows from `analysis/asr_fixes.md`). Then `uv run reels captions <slug>` for the rest (names,
+    brands, the ambiguous near misses): a table `w_id: was -> text` in plan.md, and ask before writing those. Copy
+    `was` from words.json. Choose `captions.display`: `hybrid` (default: captions on talking-head bridges only),
+    `key_phrases`, or `full` when asked. Any plan change sets the old qa_patch aside.
 13. **First draft (when asked).** `uv run reels insert <slug> <id>` for each insert, `uv run reels render <slug>
     --draft`, `uv run reels qa <slug> --fix --no-drift`, `frame-qa` on `qa/sheet.jpg` + `qa/visual_checklist.md`,
     then `uv run reels techniques rate <slug> --source review --good ... --bad ...`. Reading QA and fixing it is
