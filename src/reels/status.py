@@ -170,6 +170,25 @@ def project_items(root: Path, repo: Path | None = None) -> list[Item]:
     if newest_render and _mtime(newest_render) > _mtime(qa_p) + 1:
         add(Item(slug, "qa", "code", P_CODE, f"{newest_render.name} has not been checked",
                  "the newest render is newer than qa/qa_report.json", f"qa {slug} --no-drift", auto=True))
+    # The last draft's QA findings, as constraints the next build acts on (plan/qa_feedback.py).
+    qc_p = a / "qa_constraints.json"
+    qc = _json(qc_p) if qc_p.exists() else None
+    rows = (qc or {}).get("constraints") or [] if isinstance(qc, dict) else []
+    plannable = [r for r in rows if r.get("lever") in ("visuals", "pacing")]
+    if plannable and reviewed and _mtime(qc_p) > _mtime(visuals) + 1 and not final_done \
+            and not any(i.kind == "plan-build" for i in items):
+        why = "; ".join(r.get("message", "")[:80] for r in plannable[:2])
+        if isinstance(approved, dict):
+            add(Item(slug, "qa-replan", "claude", P_JUDGE, f"QA found {len(plannable)} thing(s) the planners can fix; "
+                     "re-planning needs approval again", why, f"plan build {slug}"))
+        else:
+            add(Item(slug, "qa-replan", "code", P_CODE, f"Re-plan from the last draft's QA ({len(plannable)} finding(s))",
+                     why, f"plan build {slug}", auto=True))
+    judged = [r for r in rows if r.get("lever") == "claude" and r.get("level") == "fail"]
+    if judged and not final_done:
+        add(Item(slug, "qa-story", "claude", P_JUDGE, f"QA story finding(s) need your judgment: "
+                 + ", ".join(sorted({r['check'] for r in judged})), judged[0].get("message", "")[:160],
+                 paths=[str(qc_p)]))
     report = _json(qa_p) if qa_p.exists() else None
     if isinstance(report, dict):
         rel = report.get("release") or {}

@@ -138,6 +138,10 @@ def run_checks(slug: str, render: Path | None = None, drift: bool = True) -> dic
     except (OSError, ValueError, KeyError) as exc:          # the checklist is advice; never break a QA run on it
         report["release"] = {"status": "unknown", "why": str(exc)}
     project.write_json(project.root / "qa" / "qa_report.json", report)
+    # Story and motion findings become constraints the next `plan build` acts on (plan/qa_feedback.py).
+    from reels.plan import qa_feedback
+
+    qa_feedback.write(project, report)
     return report
 
 

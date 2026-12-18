@@ -68,7 +68,7 @@ def _longest_still(held_since: float, t: float, dur: float, edges: list[float]) 
 
 def plan(segments: list, words: list, story: dict | None, prosody: dict | None = None, max_hold: float = 8.0,
          graphic_edges: list[float] | None = None, punches: bool = True,
-         punch_max: float | None = None) -> dict:
+         punch_max: float | None = None, dwell_scale: float = 1.0) -> dict:
     """{"segments": [{id, zoom, transition, ramp_ms, kind, reason}], "energy": e, ...}
 
     `graphic_edges`: output times where a graphic comes or goes. The picture changes there, so the hold limit counts
@@ -87,7 +87,8 @@ def plan(segments: list, words: list, story: dict | None, prosody: dict | None =
     if punch_max and punch_max > PUNCH[1]:                 # a mode that wants bigger punches (fast lists, montage)
         hi = punch_max
     punch = round(_lerp(lo, hi, e_all), 2)
-    dwell = _lerp(DWELL_S[0], DWELL_S[1], e_all)
+    # `dwell_scale` > 1 when the last draft's framing moved at too many cuts (QA cut rhythm, plan/qa_feedback.py).
+    dwell = _lerp(DWELL_S[0], DWELL_S[1], e_all) * max(1.0, dwell_scale)
     edges = sorted(graphic_edges or [])
     out, zoom, last_change_t, held_since, t = [], 1.0, -99.0, 0.0, 0.0
     prev_node = None

@@ -78,7 +78,7 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 | `reels render <slug> --draft / --final [--autoplace]` | One-pass FFmpeg render; `--autoplace` moves `source:auto` inserts off faces | 1 |
 | `reels captions <slug>` | Every caption word with ID, confidence and flags, for proposing fixes | 3+ |
 | `reels clean <slug> [--cache]` / `reels reference init\|score <slug>` | Remove old drafts (`--cache`: also the insert cache) / score the transcript against a corrected one | 3+ / 14.5 |
-| `reels qa <slug> [--fix] [--no-drift]` | Spec, loudness, safe zone, captions/inserts on faces, contrast, SFX timing, behind-text, retention, flicker, seek, reading time, opening frame, overlay clipping, caption sync; sheet.jpg; --fix patches and re-drafts | 3+ |
+| `reels qa <slug> [--fix] [--no-drift]` | Writes `analysis/qa_constraints.json` (story and motion findings the next `plan build` acts on: `plan/qa_feedback.py`). Spec, loudness, safe zone, captions/inserts on faces, contrast, SFX timing, behind-text, retention, flicker, seek, reading time, opening frame, overlay clipping, caption sync; sheet.jpg; --fix patches and re-drafts | 3+ |
 | `reels refs analyze\|sheet\|extract\|atomize\|aggregate\|promote` | Reference Intelligence: measure (hard cuts, soft changes, cutaways), one sheet, evidence + relations, recipe atoms, patterns, draft preset | 5-12 |
 | `reels look <slug>` / `reels moments <slug>` | Theme, halo, grade and vignette from the footage / beats (secret, reveal, warning...) the words earn | 9 / director |
 | `reels insert <slug> <id> [--no-cache]` | HyperFrames insert (transparent .mov), placed by word IDs, never on a face; template and data from the plan entry; an identical insert is copied from `inserts/.cache` | 5 / 14.5 |

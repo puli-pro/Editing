@@ -504,8 +504,10 @@ def _tier(it: dict) -> int:
 def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, story: dict,
          assets: list[Asset] | None = None, prosody: dict | None = None, emphasis: list[str] | None = None,
          plan_inserts: list[dict] | None = None, handle: str | None = None, picks: dict | None = None,
-         opts: dict | None = None, engine=None) -> dict:
-    """The visual plan: {total_s, target, items: [...], confirm: [...], coverage}.
+         opts: dict | None = None, engine=None, qa: list[dict] | None = None) -> dict:
+    """`qa`: the last draft's QA constraints (plan/qa_feedback.py): a still window or an uncovered idea becomes a strong
+    need on the idea under it, so discovery looks for a picture there within the usual limits.
+    The visual plan: {total_s, target, items: [...], confirm: [...], coverage}.
     `segments` are the plan's resolved segments: their punch-ins, the caption `emphasis` words and the plan's kinetic
     inserts are fixed moments the planner works AROUND (a graphic never enters within FOCAL_WINDOW_S of one)."""
     from reels.plan.inserts import output_times
@@ -653,6 +655,11 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
     from reels.plan import needs as N
 
     needs = N.detect(items, toks_of, story, pros)
+    if qa:                                    # the last draft's QA findings come first: they were measured on screen
+        from reels.plan import qa_feedback as QF
+
+        for nid, extra in QF.visual_needs(qa, items).items():
+            needs[nid] = extra + needs.get(nid, [])
     _apply_picks(items, {k: v for k, v in (picks or {}).items() if k != "avoid"})
     gaps: list[dict] = []
     _lo, _hi = B.target_beats(total)
@@ -701,7 +708,8 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
     for aid in (opts or {}).get("must_include") or []:
         if aid not in used:
             warnings.append(f"must_include {aid}: no idea matched its tags, so it was not placed (add tags or name the idea in visual_overrides.json)")
-    return {"requests": requests, "warnings": warnings, "needs": needs, "gaps": gaps, "persistent": persistent, "wordplay": wordplay, "engine": left, "slug": story.get("slug"), "story_status": story.get("status", "draft"), "total_s": total, "target": [lo, hi],
+    return {"qa": [c["message"] for c in qa or [] if c.get("lever") == "visuals"],
+            "requests": requests, "warnings": warnings, "needs": needs, "gaps": gaps, "persistent": persistent, "wordplay": wordplay, "engine": left, "slug": story.get("slug"), "story_status": story.get("status", "draft"), "total_s": total, "target": [lo, hi],
             "items": items, "confirm": confirm, "count": len(graphics), "under_target": len(graphics) < lo,
             "coverage": coverage(items)}
 
@@ -1003,6 +1011,8 @@ def markdown(slug: str, doc: dict, res: dict | None = None) -> str:
              "Review, fill the `?` fields, then add the chosen items to edit_plan.json `inserts`. Assets need the lower_stage layout (Phase 17).", ""]
     if doc.get("story_status") == "draft":
         lines += ["> The story is still a draft: review `analysis/story.json` first, the pictures follow its roles.", ""]
+    if doc.get("qa"):
+        lines += ["## Acting on the last draft's QA", ""] + [f"- {m}" for m in doc["qa"]] + [""]
     lines += ["Tiers: 1 drawn primitive or device, 2 library asset, 3 web stock (opt-in), 4 generated insert (opt-in), 5 the face or a layout shift.", "",
               "| idea | time | role | intent | picture | tier | layout |", "|---|---|---|---|---|---|---|"]
     for i in doc["items"]:

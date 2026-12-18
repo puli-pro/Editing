@@ -793,7 +793,8 @@ def _pacing(args: argparse.Namespace) -> int:
     engine = Engine.for_project(project)
     prop = pc.plan(result.segments, words, story, pros, max_hold=float((preset.get("pacing") or {}).get("allow_hold_up_to_s", 8)),
                    graphic_edges=edges, punches=engine.chose(pc.PUNCH_TECHNIQUE),
-                   punch_max=float(((preset.get("punch_in") or {}).get("zoom") or [1.0, 0])[-1]) or None)
+                   punch_max=float(((preset.get("punch_in") or {}).get("zoom") or [1.0, 0])[-1]) or None,
+                   dwell_scale=_qa_dwell(project))
     prop = pc.judged(prop, engine)
     print(f"Pacing for {args.slug}: energy {prop['energy']} (0 calm .. 1 energetic), glide {prop['glide_ms']} ms, "
           f"hold 1.00, punch {prop['punch']}, dwell {prop['dwell_s']} s; {prop['changes']} framing change(s) in {prop['cuts']} cut(s)")
@@ -914,6 +915,22 @@ def _layouts(args: argparse.Namespace) -> int:
     return 0
 
 
+def _qa_constraints(project) -> list[dict]:
+    """The last draft's QA findings the planners act on (plan/qa_feedback.py); printed so the build log says why."""
+    from reels.plan import qa_feedback as qf
+
+    rows = qf.load(project)
+    if rows:
+        print(f"qa feedback: {len(rows)} finding(s) from the last draft ({qf.summary(rows)})")
+    return rows
+
+
+def _qa_dwell(project) -> float:
+    from reels.plan import qa_feedback as qf
+
+    return qf.dwell_scale(qf.load(project))
+
+
 def _visuals(args: argparse.Namespace) -> int:
     import json as _json
 
@@ -955,7 +972,8 @@ def _visuals(args: argparse.Namespace) -> int:
     doc = vz.plan(words, result.segments, overrides_map(plan), _glossary(project), story, assets,
                   prosody=load_prosody(project), emphasis=emphasis, plan_inserts=plan.get("inserts") or [],
                   handle=(project.brief().get("handle") or None), picks=picks,
-                  opts=project.brief().get("visuals") or {}, engine=Engine.for_project(project))
+                  opts=project.brief().get("visuals") or {}, engine=Engine.for_project(project),
+                  qa=_qa_constraints(project))
     res = vz.check(doc, assets, plan.get("inserts") or [], times, result.segments, emphasis)
     from reels.plan import caption_impact as ci
 
