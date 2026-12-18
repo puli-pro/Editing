@@ -20,7 +20,10 @@ from this footage: theme from `reels look`, techniques from `reels techniques se
 8. **Pipeline first, not just the video.** Any correction or input from the creator must go into the pipeline (code, rules, presets, templates, skills) or into the learning we have built (`reels learn` → glossary and LESSONS.md, `reels techniques rate` → technique stats, the technique library and relations), not only into one video's plan. Fix the video too, but the fix that matters is the one every future video inherits.
 
 ## Steps
-0. **Guard.** Claude Code must be started in the repo folder, or the approval hook, rules and `frame-qa` do not load.
+0. **Where things stand.** `uv run reels status <slug>` lists what needs attention and who owns it. Let
+   `uv run reels next <slug>` run the safe steps (ingest, plan build, qa without --fix); it stops at the first step
+   that needs your judgment or the creator's ask. Never work from memory of an earlier session.
+0b. **Guard.** Claude Code must be started in the repo folder, or the approval hook, rules and `frame-qa` do not load.
    If unsure, run `uv run reels doctor` and check the `claude guard` line.
 1. **Lessons.** Read `learnings/LESSONS.md` (rules from the creator's past corrections) and apply every one that fits
    this footage; name the ones you applied in plan.md. `reels captions` (step 12) marks words fixed before as KNOWN.

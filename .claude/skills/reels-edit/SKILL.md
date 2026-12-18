@@ -17,7 +17,7 @@ description: Revises, checks and finishes any reel that already has an edit_plan
 9. **Pipeline first, not just the video.** Any correction or input from the creator must go into the pipeline (code, rules, presets, templates, skills) or into the learning we have built (`reels learn` → glossary and LESSONS.md, `reels techniques rate` → technique stats, the technique library and relations), not only into one video's plan. Fix the video too, but the fix that matters is the one every future video inherits. For every note, say where it went: the pipeline change (file) or the learning (`reels learn`, `reels techniques rate`).
 
 ## Steps
-1. **Read state.** `projects/<slug>/plan.md` (the user annotates it with marks and notes), `edit_plan.json`, `qa/qa_report.json`.
+1. **Read state.** `uv run reels status <slug>` first (what changed, what is stale, what waits for the creator). Then `projects/<slug>/plan.md` (the user annotates it with marks and notes), `edit_plan.json`, `qa/qa_report.json`.
 2. **Turn each note into the smallest plan diff** using [references/revision-notes.md](references/revision-notes.md). One note, one change. If a note is ambiguous (which line? which take?), ask one short question instead of guessing.
 3. **Validate.** `uv run reels plan validate <slug>`. Read the printed text of every changed segment; wrong text means a wrong word ID. Repeat until `plan is valid` with no new warnings.
 4. **Draft.** `uv run reels render <slug> --draft` (always allowed).

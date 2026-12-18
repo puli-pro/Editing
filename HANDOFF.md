@@ -28,6 +28,9 @@ context loss and never re-litigates a settled decision.
    Everything runs through uv: `uv run reels <command>`; tests: `uv run python -m unittest discover -s tests`.
 4. Sanity: `uv run reels doctor` (ready, 1 WARN expected: NVENC needs NVIDIA driver 610+). Tests: 708 pass (about 2-3 min warm; longer cold,
    because the MediaPipe cutout and hand tests load models). `reels hands` needs `reels setup --hands` once.
+4b. **What needs attention:** `uv run reels status` (also printed at session start). `uv run reels next <slug>` runs the
+   safe steps; `uv run reels journal --failed` shows what broke and whether it was the machine or the pipeline;
+   `uv run reels insights` reads every video together. Design: `docs/autonomy-architecture-2026-12-18.md`.
 5. **No video renders unless the user asks for one** (core development rule). Verify code with unit tests and
    templates as still pages in the browser. The preview config is the parent folder's `E:\Editing\.claude\launch.json`
    (`device-previews`, port 8765, serves `reels/.preview-devices/`); a `reels/.claude/launch.json` is a leftover, delete it.

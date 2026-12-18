@@ -64,6 +64,9 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 
 | Command | Does | Phase |
 |---|---|---|
+| `reels status [slug] [--json]` | What needs attention in every project: why, who owns it (auto, Claude, the creator) and the exact next command; the session-start hook prints it. Read from disk, never memory | autonomy |
+| `reels next <slug> [--dry-run]` / `reels watch [--every S]` | Autopilot: run the safe steps the observer found (ingest, plan build, qa without --fix) until a gate, one at a time, locked, step-capped; never renders, draws graphics or approves | autonomy |
+| `reels journal [slug] [--failed]` / `reels insights` | What ran (every command: exit, seconds, error, machine vs pipeline error, environment; `logs/journal.jsonl`) / recurring capability gaps and QA findings across videos, failing or slow steps, learning debt (`logs/insights.md`); proposals, never applied | autonomy |
 | `reels doctor` | Checks the machine, writes `.platform.json` | 0 |
 | `reels asr bench <audio>` / `reels asr transcribe` | Time a speech-to-text engine / write words.json | 0 |
 | `reels new <slug>` | Project folder from the template | 1 |
@@ -113,6 +116,7 @@ A command from a later phase prints which phase builds it and exits with code 2.
 - Looks: `presets/`. Platform specs and safe zones: `platforms/`. Lessons: `learnings/LESSONS.md` (read before planning) and `learnings/glossary.yaml`. Security and pins: `docs/security.md`, `tools.lock.yaml`.
 
 ## Working style
+- **Start from `reels status`** (the session-start hook prints it): do the `Claude` items, run `auto` items with `reels next <slug>`, and tell the creator the `you` items plainly. Design: `docs/autonomy-architecture-2026-12-18.md`.
 - Use `/clear` between reels. All state is on disk.
 - Read `takes_packed.md` before any frame. Look at images only through one contact sheet.
 - State a reason for every cut, take choice and effect in `plan.md`.

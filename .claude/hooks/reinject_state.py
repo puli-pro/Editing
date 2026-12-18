@@ -50,12 +50,33 @@ def main() -> None:
     print("reels projects (from disk):")
     for p in projects:
         print(f"  {p.name}: {stage(p)}")
+    _attention(root)
     print("Rules: never run `reels approve` or touch approved.json; QA fixes go in qa_patch.json.")
     lessons = root / "learnings" / "LESSONS.md"
     if lessons.exists():
         n = sum(1 for line in lessons.read_text(encoding="utf-8").splitlines() if line.startswith("- 20"))
         if n:
             print(f"{n} lesson(s) in learnings/LESSONS.md: read them before planning.")
+
+
+def _attention(root: Path) -> None:
+    """What needs attention, who owns it, and the next command (`reels status`, docs/autonomy-architecture-2026-12-18.md).
+    Read from disk like everything here; skipped quietly if the package cannot be imported by this Python."""
+    import sys
+
+    try:
+        sys.path.insert(0, str(root / "src"))
+        from reels.env import load_env          # key names only: whether a stock key exists, never its value
+        from reels.status import collect, format_items
+
+        load_env(root / ".env")
+        items = collect(root)
+    except Exception:
+        return
+    if items:
+        print("Needs attention (auto = `reels watch` may run it; Claude = judgment; you = the creator):")
+        for line in format_items(items, limit=8).splitlines():
+            print("  " + line)
 
 
 if __name__ == "__main__":

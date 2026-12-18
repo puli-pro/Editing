@@ -736,6 +736,37 @@ flowchart TD
 | QA proves compliance | plus story coverage and motion checks | every existing check and the patch whitelist |
 | notes as chat and `plan.md` prose | typed notes ledger | `reels learn`, `reels techniques rate` |
 
+## Autonomy layer: observe, act, remember, learn (2026-12-18)
+
+Around the workflow above, four pieces of code let the pipeline notice work, act on the safe part of it, remember
+what ran, and learn across videos. Reasons, research and what was deliberately not built:
+[autonomy-architecture-2026-12-18.md](autonomy-architecture-2026-12-18.md).
+
+```mermaid
+flowchart LR
+    disk[/"projects/*: raw, analysis, plan,<br/>renders, qa, approved.json"/]:::file --> status("reels status<br/>attention items: owner, why, command"):::code
+    status -- "owner auto: ingest · plan build · qa" --> next("reels next / reels watch<br/>locked, step-capped, stops at a gate"):::code
+    next --> disk
+    status -- "owner Claude: review, plan, learn" --> claude["Claude (session start prints the list)"]:::claude
+    status -- "owner you: approve, key, ask for a render" --> creator{{"creator"}}:::human
+    next & claude --> journal[/"logs/journal.jsonl<br/>every command: exit, seconds, error kind, env"/]:::file
+    journal --> insights("reels insights<br/>recurring gaps and QA findings,<br/>failing and slow steps, learning debt"):::code
+    disk --> insights
+    insights -- "proposals" --> status
+
+    classDef code fill:#E8F1FF,stroke:#3B6FD8,color:#0B1B3A
+    classDef claude fill:#F1E9FF,stroke:#7B4BD6,color:#20113D
+    classDef human fill:#E6F7EC,stroke:#2E9B57,color:#0C2E19
+    classDef file fill:#F2F2F2,stroke:#888888,color:#222222
+```
+
+| Part | Where | Rule |
+|---|---|---|
+| Run journal | `reels/journal.py`, wrapped around every CLI command in `cli.main` | Terminal runs and the commands they start; tests calling `main([...])` are not recorded; `REELS_JOURNAL=0` turns it off; an error is `infrastructure` (disk, memory, GPU, locked file, network) or `pipeline`; never fails a command |
+| Observer | `reels/status.py`, `reels status`, session-start hook | Reads disk only; items sorted creator blockers › safe code steps › judgment › render asks › learning debt; an approved plan is never marked for an automatic rebuild |
+| Autopilot | `reels/autopilot.py`, `reels next`, `reels watch` | Runs only `auto` items whose command is in `SAFE` (ingest, plan build, qa, doctor) and never `--fix`, `--draft`, `--final`, `insert` or approval; one at a time (`logs/autopilot.lock`), at most N steps, stops on a failure or a step that changed nothing |
+| Insights | `reels/insights.py`, `reels insights` → `logs/insights.md` | A finding in 2+ videos is a pattern; two identical failures in a row stop retries; a run 3x its own median is slow; proposals only, never a rule or rating by itself |
+
 ## Files that carry state (per project)
 
 | File | Written by | Rule |
