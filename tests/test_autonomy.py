@@ -118,6 +118,55 @@ class StatusTests(unittest.TestCase):
         self.assertEqual((item.owner, item.priority), ("creator", st.P_BLOCKER))
         self.assertEqual(item.command, "")                 # never a command the autopilot could run
 
+    def test_status_uses_the_final_renders_own_gate(self):
+        # Same plan hash, but an input the final reads changed: the render would refuse, so status must not say
+        # "render the final" (issue 1, 2026-12-18).
+        p = self._planned(visuals_age=10)
+        sha = hashlib.sha256((p / "edit_plan.json").read_bytes()).hexdigest()
+        _write_json(p / "approved.json", {"plan_sha256": sha, "inputs_version": 2,
+                                          "inputs": {"brief.yaml": "an older brief"}})
+        ks = kinds(st.collect(self.repo.root, "clip"))
+        self.assertIn("re-approve", ks)
+        self.assertNotIn("final", ks)
+
+    def test_visual_overrides_newer_than_the_plan_rebuild(self):
+        p = self._planned(visuals_age=100)
+        _write_json(p / "visual_overrides.json", {"n02": {"face": True}})
+        item = next(i for i in st.collect(self.repo.root, "clip") if i.kind == "plan-build")
+        self.assertIn("visual_overrides.json", item.why)
+
+    def test_glossary_newer_than_the_plan_rebuilds(self):
+        self._planned(visuals_age=100)
+        _touch(self.repo.root / "learnings" / "glossary.yaml", "terms: []\n")
+        item = next(i for i in st.collect(self.repo.root, "clip") if i.kind == "plan-build")
+        self.assertIn("glossary.yaml", item.why)
+
+    def test_a_stock_key_added_after_the_build_rebuilds(self):
+        p = self._planned(visuals_age=100)
+        _touch(p / "brief.yaml", "visuals:\n  allow_web_media: true\n", age=400)
+        _write_json(p / "analysis" / "visuals.json",
+                    {"requests": [{"kind": "stock_media", "tier": 3, "queries": ["phone battery low"]}]}, age=100)
+        _touch(self.repo.root / ".env", "")
+        saved = os.environ.get("PIXABAY_API_KEY")
+        os.environ["PIXABAY_API_KEY"] = "set-for-test"
+        try:
+            item = next(i for i in st.collect(self.repo.root, "clip") if i.kind == "plan-build")
+            self.assertIn("stock key", item.why)
+            self.assertTrue(item.auto)
+        finally:
+            if saved is None:
+                os.environ.pop("PIXABAY_API_KEY", None)
+            else:
+                os.environ["PIXABAY_API_KEY"] = saved
+
+    def test_a_delivered_reel_is_not_replanned(self):
+        p = self._planned(visuals_age=250)
+        _touch(p / "renders" / "final" / "clip.mp4", "v")
+        sha = hashlib.sha256((p / "edit_plan.json").read_bytes()).hexdigest()
+        _write_json(p / "approved.json", {"plan_sha256": sha})
+        self.assertNotIn("plan-build", kinds(st.collect(self.repo.root, "clip")))
+
+
     def test_renders_are_only_ever_asked_for(self):
         self._planned(visuals_age=10)
         items = st.collect(self.repo.root, "clip")
@@ -192,6 +241,54 @@ class StatusTests(unittest.TestCase):
         self.assertIn("[  auto] clip:", text)
         self.assertIn("reels ingest clip", text)
         self.assertEqual(st.format_items([]), "Nothing needs attention.")
+
+
+class ApprovalCoverageTests(unittest.TestCase):
+    """Issue 2 (2026-12-18): the approval covers the measurements and every file the plan names."""
+
+    def setUp(self):
+        from reels.project import Project
+
+        self.repo = Repo()
+        self.addCleanup(self.repo.close)
+        root = self.repo.project("clip")
+        _write_json(root / "analysis" / "words.json", {"words": []})
+        for name in ("look.json", "faces.json", "hands.json"):
+            _write_json(root / "analysis" / name, {"v": 1})
+        _touch(root / "assets" / "stock" / "clip-1.mp4", "v")
+        self.project = Project("clip", root)
+
+    def test_measurements_and_named_files_are_inputs(self):
+        from reels.plan.fingerprints import render_inputs
+
+        plan = {"segments": [{"layout": {"stage": {"clip": "assets/stock/clip-1.mp4"}}}], "inserts": []}
+        got = render_inputs(self.project, plan)
+        for label in ("analysis look.json", "analysis faces.json", "analysis hands.json", "file assets/stock/clip-1.mp4"):
+            self.assertIn(label, got)
+        before = got["analysis look.json"]
+        _write_json(self.project.analysis / "look.json", {"v": 2})       # `reels look` again after approval
+        self.assertNotEqual(render_inputs(self.project, plan)["analysis look.json"], before)
+
+    def test_new_labels_warn_on_an_old_approval_and_refuse_on_a_new_one(self):
+        from reels.plan.fingerprints import compare_inputs
+
+        then = {"brief.yaml": "a"}
+        now = {"brief.yaml": "a", "analysis look.json": "x", "graphic n09": "y"}
+        changed, uncovered = compare_inputs(then, now, None)
+        self.assertEqual((changed, uncovered), (["graphic n09"], ["analysis look.json"]))
+        changed, uncovered = compare_inputs({**then, "analysis look.json": "old"}, now, 2)
+        self.assertIn("analysis look.json", changed)
+
+    def test_old_approval_still_renders_with_a_warning(self):
+        from reels.plan.approval import check_approved
+
+        plan = self.project.plan_path
+        _write_json(plan, {"segments": []})
+        sha = hashlib.sha256(plan.read_bytes()).hexdigest()
+        _write_json(self.project.approved_path, {"plan_sha256": sha, "inputs": {"brief.yaml": None}})
+        got = check_approved(plan, self.project.approved_path, None,
+                             inputs={"brief.yaml": None, "analysis look.json": "x"})
+        self.assertEqual(got["uncovered"], ["analysis look.json"])
 
 
 class JournalTests(unittest.TestCase):

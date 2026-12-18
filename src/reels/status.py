@@ -110,20 +110,27 @@ def project_items(root: Path, repo: Path | None = None) -> list[Item]:
         add(Item(slug, "meaning-review", "claude", P_JUDGE, "Meaning layer is a draft: check UI labels, key items, stock queries",
                  "analysis/semantics.json status is draft", f"semantics {slug} --check", paths=[str(a / "semantics.md")]))
 
-    # The approval covers this exact plan: nothing below may change it unasked.
-    plan_sha = hashlib.sha256(plan_p.read_bytes()).hexdigest()
+    # The approval covers this exact plan and everything the final reads: nothing below may change it unasked.
     approved_p = root / "approved.json"
     approved = _json(approved_p) if approved_p.exists() else None
-    approved_ok = isinstance(approved, dict) and approved.get("plan_sha256") == plan_sha
+    approved_ok, approval_why = approval_state(root, approved)
+    final_done = (root / "renders" / "final" / f"{slug}.mp4").exists()
 
     # --- planning: rebuild when what the planners read changed after they last ran ---
     visuals = a / "visuals.json"
     reviewed = isinstance(st, dict) and st.get("status") == "reviewed"
-    inputs = [p for p in (story, sem, words, root / "brief.yaml") if p.exists()]
-    if reviewed and (not visuals.exists() or max(_mtime(p) for p in inputs) > _mtime(visuals) + 1):
-        changed = [p.name for p in inputs if _mtime(p) > _mtime(visuals) + 1] if visuals.exists() else []
+    inputs = [p for p in plan_inputs(root, repo) if p.exists()]
+    changed = [p.name for p in inputs if _mtime(p) > _mtime(visuals) + 1] if visuals.exists() else []
+    # A stock key added after the last build: the open stock requests can now be fetched (`plan build` fetches them).
+    vis_doc = _json(visuals) if visuals.exists() else None
+    if visuals.exists() and _brief_allows_web(root) and _open_stock(vis_doc) and _stock_key() \
+            and _mtime(repo / ".env") > _mtime(visuals) + 1:
+        changed.append("a stock key in .env")
+    if reviewed and (not visuals.exists() or changed):
         why = ("changed since the last build: " + ", ".join(changed)) if changed else "story reviewed, no visual plan yet"
-        if approved_ok:                                    # re-planning an approved reel would void the approval
+        if approved_ok and final_done:                     # delivered: a later input change is not this reel's work
+            pass
+        elif isinstance(approved, dict):                   # re-planning an approved reel voids the approval: Claude decides
             add(Item(slug, "plan-build", "claude", P_JUDGE, "Inputs changed after approval: re-plan only if the reel needs it "
                      "(it needs approval again)", why, f"plan build {slug}"))
         else:
@@ -132,11 +139,10 @@ def project_items(root: Path, repo: Path | None = None) -> list[Item]:
                      why, f"plan build {slug}", auto=True))
 
     # --- creator blockers found in the plan's own reports ---
-    vis = _json(visuals) if visuals.exists() else None
-    brief_allows = bool(re.search(r"^\s*allow_web_media:\s*true\b", _read(root / "brief.yaml"), re.M))
-    if isinstance(vis, dict) and brief_allows and not approved_ok:
-        stock = [r for r in vis.get("requests") or [] if r.get("tier") == 3]
-        if stock and not any(os.environ.get(k) for k in STOCK_KEYS):
+    vis = vis_doc
+    if isinstance(vis, dict) and _brief_allows_web(root) and not approved_ok:
+        stock = _open_stock(vis)
+        if stock and not _stock_key():
             add(Item(slug, "stock-key", "creator", P_BLOCKER,
                      f"{len(stock)} stock shot(s) wanted, no stock key: add PEXELS_API_KEY or PIXABAY_API_KEY to .env",
                      "; ".join(repr((r.get("queries") or [""])[0]) for r in stock[:3]),
@@ -180,8 +186,8 @@ def project_items(root: Path, repo: Path | None = None) -> list[Item]:
     # --- approval and delivery ---
     if isinstance(approved, dict) and not approved_ok:
         add(Item(slug, "re-approve", "creator", P_BLOCKER,
-                 "The plan changed after you approved it: review, then run `uv run reels approve "
-                 f"{slug}` in your own terminal", "approved.json no longer matches edit_plan.json"))
+                 "Something the final reads changed after you approved: watch a new draft, then run `uv run reels "
+                 f"approve {slug}` in your own terminal", approval_why))
     if approved_ok and (not final.exists() or _mtime(approved_p) > _mtime(final) + 1):
         add(Item(slug, "final", "claude", P_JUDGE, "Approved: render the final", "approved.json matches the plan",
                  f"render {slug} --final"))
@@ -196,6 +202,55 @@ def project_items(root: Path, repo: Path | None = None) -> list[Item]:
                      "no rating for this reel in learnings/ratings.jsonl",
                      f"techniques rate {slug} --good <ids> --bad <ids>"))
     return items
+
+
+def plan_inputs(root: Path, repo: Path) -> list[Path]:
+    """What the planners read besides the plan: when one is newer than the Visual Plan, the plan is out of date."""
+    a = root / "analysis"
+    return [a / "story.json", a / "semantics.json", a / "words.json", root / "brief.yaml",
+            root / "visual_overrides.json", repo / "learnings" / "glossary.yaml"]
+
+
+def _brief_allows_web(root: Path) -> bool:
+    return bool(re.search(r"^\s*allow_web_media:\s*true\b", _read(root / "brief.yaml"), re.M))
+
+
+def _open_stock(vis) -> list[dict]:
+    """Open stock requests (the same rule as plan/fetch.pending: stock media with queries, not dropped)."""
+    if not isinstance(vis, dict):
+        return []
+    return [r for r in vis.get("requests") or [] if (r.get("kind") == "stock_media" or r.get("tier") == 3)
+            and r.get("queries") and not str(r.get("status", "")).startswith("dropped")]
+
+
+def _stock_key() -> bool:
+    """Whether a stock key is set, by name only (the CLI and the hook load .env first). Values are never read here."""
+    return any(os.environ.get(k) for k in STOCK_KEYS)
+
+
+def approval_state(root: Path, approved) -> tuple[bool, str]:
+    """(ok, why) by the same gate `render --final` applies (plan/approval.check_project: plan, preset, transcript,
+    brief, glossary, measurements, graphics, every file the plan names). Falls back to the plan hash alone only if
+    the package cannot be imported (a bare Python running the hook)."""
+    if not isinstance(approved, dict):
+        return False, "not approved"
+    def by_plan_hash() -> tuple[bool, str]:
+        sha = hashlib.sha256((root / "edit_plan.json").read_bytes()).hexdigest()
+        ok = approved.get("plan_sha256") == sha
+        return ok, "" if ok else "approved.json no longer matches edit_plan.json"
+
+    try:
+        from reels.plan.approval import ApprovalError, check_project
+        from reels.project import Project
+
+        check_project(Project(root.name, root))
+        return True, ""
+    except ImportError:                            # a Python without the package's dependencies: the plan hash only
+        return by_plan_hash()
+    except ApprovalError as exc:
+        return False, str(exc).split(". Watch")[0].split(". Review")[0][:200]
+    except Exception:                              # the full check could not run here: never guess either way
+        return by_plan_hash()
 
 
 def _read(p: Path) -> str:
