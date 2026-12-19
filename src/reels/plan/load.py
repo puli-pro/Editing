@@ -134,6 +134,10 @@ def load_and_validate(project: Project, with_patch: bool = True) -> tuple[dict, 
                       tighten_ms, shots=_shots(project))
     if tighten_note:
         result.warnings.append(tighten_note)
+    for s in result.segments:                            # a framed card takes the source's own shape (render/layout.py)
+        if isinstance(s.layout, dict) and s.layout.get("mode") == "framed" and s.source in probes:
+            p = probes[s.source]
+            s.layout = {**s.layout, "aspect": round(p["height"] / max(p["width"], 1), 4)}
     result.errors += font_errors
     result.errors += sty.validate(plan.get("style"), repo)
     from reels.plan.brief_check import must_keep_check

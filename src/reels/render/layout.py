@@ -11,6 +11,10 @@ The free space above or beside the window is the STAGE: the planner and the inse
     blur_chapter  the speaker shrinks to a corner pip over a blurred full-frame stage (a chapter card)
     cutout_foreground  the person matte (RVM, windowed, GPU one step at a time) over a clean background taken from the
                   wall colour of the footage, scaled and placed with `speaker`; graphics sit around the silhouette
+    framed        the WHOLE source picture in its own shape (a square or landscape film clip, never cropped to 9:16) as a
+                  rounded card over a soft gradient of the clip's own colours; `speaker.scale` is the card's width share,
+                  the stage is above it and the captions sit below it (2026-12-20, first movie clip: a 9:16 crop of a
+                  720 px square cut the torch out of the frame and upscaled 2.7x)
 
 Between two contiguous segments with different layouts the window GLIDES from one geometry to the other (the speaker
 slides aside to make room, and returns on the next idea): `layout.ease` is on by default, the glide is the segment's
@@ -25,7 +29,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 W, H = 1080, 1920
-MODES = ("full_bleed", "lower_stage", "split_50_50", "blur_chapter", "cutout_foreground")
+MODES = ("full_bleed", "lower_stage", "split_50_50", "blur_chapter", "cutout_foreground", "framed")
+# A framed card ends just above the caption band (platforms/*.yaml caption_band starts at 1340), so the running captions
+# sit under it on the calm ground, the way the reference sets its words under the card; 0.8 of the width leaves a
+# title stage above a square card (first movie clip draft: captions over the bright workbench could not be read).
+FRAMED_SCALE, FRAMED_BOTTOM = 0.8, 1320
 ENGINES = ("rvm", "mediapipe")
 EASE_MS = 400
 DEFAULT_BAND_Y = 288             # split_50_50 without face data: the band that centres a face sitting 40% down the picture
@@ -69,7 +77,7 @@ class Layout:
             return (0, 0, W, y)
         if self.mode == "blur_chapter":
             return (60, 230, W - 120, 900)
-        if self.mode == "cutout_foreground":
+        if self.mode in ("cutout_foreground", "framed"):
             return (60, 230, W - 120, max(y - 230 - 20, 0))
         return (0, 0, 0, 0)
 
@@ -114,6 +122,23 @@ def resolve(spec: dict | None) -> Layout:
         y = round(float(sp["y"]) * H - wh / 2) if sp.get("y") is not None else H - wh        # standing on the bottom edge
         radius = 0
         src = (0, 0, W, H)
+    elif mode == "framed":
+        # The picture arrives letterboxed in 1080x1920 (render: the crop is the whole source, fitted, not filled), so
+        # the source region is the band the source fills. `aspect` (height / width) is set by the plan loader from
+        # the probe; 1.0 (a square clip) until then.
+        aspect = float(spec.get("aspect") or 1.0)
+        bh = _even(min(W * aspect, H))
+        bw = _even(min(W, H / aspect))
+        src = ((W - bw) // 2 // 2 * 2, (H - bh) // 2 // 2 * 2, bw, bh)
+        scale = float(sp.get("scale", FRAMED_SCALE))
+        ww = _even(W * scale)
+        wh = _even(ww * bh / bw)
+        if wh > H * 0.8:
+            wh = _even(H * 0.8)
+            ww = _even(wh * bw / bh)
+        x = round(float(sp.get("x", 0.5)) * W - ww / 2)
+        y = round(float(sp["y"]) * H - wh / 2) if sp.get("y") is not None else max(FRAMED_BOTTOM - wh, 230)
+        radius = 36
     else:
         raise ValueError(f"layout mode {mode!r} is not one of {', '.join(MODES)}")
     # A cut-out has no window edge to show, so it may lean past the frame to step aside; a window stays inside it.
@@ -149,6 +174,15 @@ def _mask(dw: int, dh: int, r: int, d: float) -> str:
 
 def _bg(k: int, layout: Layout, d: float) -> list[str]:
     """The background layer `[lbgb{k}]` from picture split `[lbg{k}]` (or a flat colour)."""
+    if layout.mode == "framed" and not layout.background.startswith("#"):
+        # The clip's own colours, averaged to a 4x7 grid and spread into a soft gradient that follows the scene (a torch
+        # flares, the ground warms): never a ghost of the picture. `blur` keeps more of the shapes, dimmer.
+        sx, sy, sw, sh = layout.src
+        if layout.background == "blur":
+            return [f"[lbg{k}]crop={sw}:{sh}:{sx}:{sy},scale=108:192:flags=bilinear,gblur=sigma=6,"
+                    f"scale={W}:{H}:flags=bicubic,eq=brightness=-0.12:saturation=0.8[lbgb{k}]"]
+        return [f"[lbg{k}]crop={sw}:{sh}:{sx}:{sy},scale=4:7:flags=area,scale={W}:{H}:flags=bicubic,gblur=sigma=60,"
+                f"eq=brightness=0.02:saturation=1.25[lbgb{k}]"]
     if layout.background.startswith("#"):
         return [f"color=c=0x{layout.background[1:]}:s={W}x{H}:r=30,trim=duration={d:.4f},setpts=PTS-STARTPTS,format=yuv420p[lbgb{k}]"]
     if layout.background == "wall":

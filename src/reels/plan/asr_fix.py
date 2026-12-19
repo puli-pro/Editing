@@ -31,6 +31,10 @@ LONG_ENDINGS = "ీూేైోౌ"         # English words that end in a vowel 
 VIRAMA = "్"
 # Native conditional / emphatic endings that also end in a long vowel: ఉంటే, ఇతే, ముందే, అప్పుడే.
 NATIVE_LONG = ("తే", "టే", "దే", "డే", "నే", "లే", "రే", "ండే")
+# Native question and address words open on a long ఏ with an anusvara (ఏంటి, ఏంట్రా, ఏండ్రా: "what, man"). English
+# loans open on a short ఎ (ఎంట్రీ, ఎంటర్), so a long-ఏం opening is never a loanword (first movie clip, 2026-12-20:
+# ఏండ్రై was turned into "entry").
+NATIVE_OPENINGS = ("ఏం",)
 CONTEXT_BONUS = 0.05             # a word this reel already uses correctly elsewhere is the likelier reading
 LOOSE = str.maketrans({"d": "t", "g": "k", "b": "p", "z": "s", "j": "C", "v": "f", "m": "n"})
 
@@ -63,7 +67,7 @@ def score(te_latin: str, en: str) -> float:
 
 def loanword_shaped(word: str) -> tuple[str, str] | None:
     """(stem, case ending) when the word looks like an English word in Telugu script, else None."""
-    if not is_telugu(word) or word in NATIVE:
+    if not is_telugu(word) or word in NATIVE or word.startswith(NATIVE_OPENINGS):
         return None
     stem, ending = word, ""
     for suf in SUFFIXES:

@@ -42,6 +42,7 @@ class Crop:
     y: int
     path: tuple = ()           # ((seconds into the segment, x, y), ...): the window follows the speaker (grid "eyes")
     eye_y: float | None = None  # where the eyes land in the output (0-1 down); punch-ins pivot here
+    fit: bool = False           # the whole source, fitted (letterboxed) into 1080x1920 instead of filling it: layout `framed`
 
 
 def crop_at(c, t: float) -> tuple[float, float]:
@@ -307,6 +308,23 @@ def flash_chain(segments: list[Resolved], k: int, colour: str | None) -> str:
     return out
 
 
+def picture_map(c, width: int = OUT_W, height: int = OUT_H) -> tuple[float, float, float, float]:
+    """(kx, ky, ox, oy): a crop-space pixel (x, y) lands at (x * kx + ox, y * ky + oy) in the 1080x1920 picture. A
+    filled crop stretches to the frame; a fitted one (`framed`) keeps its shape, centred in the letterbox."""
+    cw, ch = (c["w"], c["h"]) if isinstance(c, dict) else (c.w, c.h)
+    if (c.get("fit") if isinstance(c, dict) else getattr(c, "fit", False)):
+        k = min(width / cw, height / ch)
+        return k, k, (width - cw * k) / 2, (height - ch * k) / 2
+    return width / cw, height / ch, 0.0, 0.0
+
+
+def _scale(c) -> str:
+    if getattr(c, "fit", False):
+        return (f"scale={OUT_W}:{OUT_H}:force_original_aspect_ratio=decrease:flags=lanczos,"
+                f"pad={OUT_W}:{OUT_H}:(ow-iw)/2:(oh-ih)/2:black")
+    return f"scale={OUT_W}:{OUT_H}:flags=lanczos"
+
+
 def segment_video_chain(segments: list[Resolved], crops: list[Crop], k: int, src: str, dst: str,
                         pushes: list[float] | None = None, motions: list | None = None, grade: str = "",
                         finish: str = "", flash: str | None = None) -> str:
@@ -322,7 +340,7 @@ def segment_video_chain(segments: list[Resolved], crops: list[Crop], k: int, src
     else:
         motion = push_chain(push, s.frames or round(d * FPS), pivot) if push and push > 1.0 else ""
     return (f"[{src}]fps={FPS},tpad=stop_mode=clone:stop_duration=0.5,trim=duration={d:.4f},setpts=PTS-STARTPTS,"
-            f"{crop_filter(c)},scale={OUT_W}:{OUT_H}:flags=lanczos{grade}{motion}{finish}"
+            f"{crop_filter(c)},{_scale(c)}{grade}{motion}{finish}"
             f"{flash_chain(segments, k, flash)},setsar=1,format=yuv420p[{dst}]")
 
 

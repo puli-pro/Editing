@@ -31,6 +31,11 @@ PAD_MS_DEFAULT = (60, 120)       # before the first word, after the last word
 PAD_MS_MAX = 300
 MIN_GAP_S = 0.02                 # never let padding reach into the neighbouring word
 FPS = 30
+# `hold` (2026-12-20, first movie clip): a scene often keeps playing after the last line (a reveal, a music button)
+# or opens before the first. A segment may keep it, up to the neighbouring word or the take's edge, with no seconds
+# in the plan. Never into a neighbouring word: the hold stops this far before it.
+HOLD_SIDES = ("before", "after")
+HOLD_GAP_S = 0.15
 PUSH_MAX = 1.15                # slow push-in end zoom; more reads as a punch-in done slowly
 
 
@@ -113,7 +118,24 @@ def override_text(value) -> str:
 
 
 def overrides_map(plan: dict) -> dict[str, str]:
-    return {k: override_text(v) for k, v in (plan.get("word_overrides") or {}).items()}
+    """Caption text per word ID: the plan's word_overrides, and "" (hidden) for every word of a segment marked
+    `"captions": false` (2026-12-20, first movie clip: the soundtrack's sung chant after the last line is heard,
+    not read, and the recogniser's guesses at it must not become captions or graphics). An explicit override wins."""
+    out = {k: override_text(v) for k, v in (plan.get("word_overrides") or {}).items()}
+    for seg in plan.get("segments") or []:
+        if seg.get("captions") is not False:
+            continue
+        a, b = _word_number(seg.get("from_word")), _word_number(seg.get("to_word"))
+        if a is None or b is None:
+            continue
+        for n in range(a, b + 1):
+            out.setdefault(f"w_{n:04d}", "")
+    return out
+
+
+def _word_number(wid) -> int | None:
+    m = str(wid or "")
+    return int(m[2:]) if m.startswith("w_") and m[2:].isdigit() else None
 
 
 # What the running captions show (creator, 2026-12-10: "no need to caption every word"):
@@ -174,6 +196,10 @@ def tighten(segments: list[dict], words: list[Word], threshold_ms: int, max_zoom
                      "_tight": k > 0}
             pad = list(seg.get("pad_ms", PAD_MS_DEFAULT))
             piece["pad_ms"] = [pad[0] if k == 0 else half, pad[1] if k == len(pieces) - 1 else half]
+            hold = [h for h in (seg.get("hold") or []) if (h == "before" and k == 0) or (h == "after" and k == len(pieces) - 1)]
+            piece.pop("hold", None)
+            if hold:
+                piece["hold"] = hold
             out.append(piece)
     return out, cut, round(saved, 2)
 
@@ -338,6 +364,8 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
         if ramp is not None and not (isinstance(ramp, int) and not isinstance(ramp, bool) and 150 <= ramp <= 1500):
             v.errors.append(f"{label}: ramp_ms must be a whole number of milliseconds, 150-1500 (the zoom glide into this segment)")
             ramp = None
+        if seg.get("captions") not in (None, True, False):
+            v.errors.append(f"{label}: captions must be true or false (false: the segment is heard, not captioned)")
         if seg.get("pacing") not in (None, "auto", "manual"):
             v.errors.append(f"{label}: pacing must be auto or manual")
         from reels.render.layout import check as check_layout
@@ -356,13 +384,23 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
             v.errors.append(f"{label}: pad_ms must be [before, after], each 0-{PAD_MS_MAX}")
             pad = PAD_MS_DEFAULT
 
+        hold = seg.get("hold") or []
+        if not (isinstance(hold, list) and set(hold) <= set(HOLD_SIDES)):
+            v.errors.append(f"{label}: hold must be a list of {HOLD_SIDES} (keep the scene before the first word or "
+                            f"after the last, up to the neighbouring word or the take's edge)")
+            hold = []
+
         span = words[order[a]:order[b] + 1]
         prev_w = words[order[a] - 1] if order[a] > 0 and words[order[a] - 1].source == wa.source else None
         next_w = words[order[b] + 1] if order[b] + 1 < len(words) and words[order[b] + 1].source == wb.source else None
         start = wa.start - pad[0] / 1000
+        if "before" in hold:
+            start = prev_w.end + HOLD_GAP_S if prev_w else 0.0
         if prev_w:
             start = max(start, prev_w.end + MIN_GAP_S)
         end = wb.end + pad[1] / 1000
+        if "after" in hold:
+            end = next_w.start - HOLD_GAP_S if next_w else durations.get(wa.source, end)
         if next_w:
             end = min(end, next_w.start - MIN_GAP_S)
         end = min(end, durations.get(wa.source, end))

@@ -53,7 +53,7 @@ def cut_times(segments, shots: dict | None = None) -> list[float]:
     segs = list(segments)
     for k, s in enumerate(segs):
         start, end = float(s.start), float(s.end)
-        out += [round(t + c - start, 3) for c in inside((shots or {}).get(s.source) or [], start, end)]
+        out += [round(t + c - start, 3) for c in inside((shots or {}).get(getattr(s, "source", None)) or [], start, end)]
         t += end - start
         if k < len(segs) - 1:
             out.append(round(t, 3))
