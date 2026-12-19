@@ -614,11 +614,12 @@ item: `docs/phases.md`; diagrams: `docs/architecture.md`; state and pending work
 | Autonomy layer (2026-12-18) | `reels status`, `reels next` / `reels watch`, `reels journal`, `reels insights`; QA story and motion findings into `analysis/qa_constraints.json`, read by the next `plan build` | One orchestrating session and an event-driven workflow, not multi-agent: the stages are a dependent chain over shared context on one GPU. The autopilot runs only safe steps and never renders, draws graphics or approves. Approval inputs now cover the measurements and every file the plan names (`docs/autonomy-architecture-2026-12-18.md`) |
 | Voice/music separation (2026-12-19) | optional `reels separate` (Demucs 4.1.0 `htdemucs`), stems with measurements, speech-aware music ducking when the plan opts in | uv only: Demucs and its PyTorch run in an isolated `uv run --isolated` worker, never in the project environment; never run by `plan build` or the autopilot. Measured on two-tutorials: ingest's `music_bed` flag can be a false positive |
 | Story Understanding, Objective 1 (2026-12-19) | Story Graph links read in context, importance, viewer effect, sections, uncertainty; a corrected slip is never emphasised or drawn; `reels learn` records what the story review changed | Meaning decides, stress is only a measurement; core ideas never trim; viewer effect steers pacing; QA `slip shown` fails a hand edit that shows a slip (`docs/story-understanding-2026-12-19.md`, `docs/story-refinement-2026-12-19.md`, `docs/story-validation-2026-12-19.md`) |
+| Visual selection, Objective 2 (2026-12-19) | The concept comes from the reviewed meaning; library clips and stock are ranked with gates (licence, not rejected, once per reel, names the idea, survives the stage crop) and every pick records its runner-up and why; the Story Graph decides where footage may go; overrides `use`, `reject`, `accept`, `from_word` | Extends the Visual Plan, no new layer or engine; relevance is tag and title words, not vision, so a drafted concept is always flagged for review; ideas from ghost-editor, OpenMontage, OpenFilm and lemo-opuscar, no code copied (`docs/visual-selection-2026-12-19.md`) |
 
 Resolved from Revision 8's open list: the web-stock fetcher (built and run live), the unread brief fields, a watched
 draft (two-tutorials, approved final 2026-12-18). Still open: the creator's ratings, typed transitions, hand-safe
 zoom, the matte's table edge, generated inserts (tier 4), the sparse vision pass, stems correcting `music_bed`,
-Phase 20. Next: Objective 2, automatic visual selection. 967 tests pass (2026-12-19).
+Phase 20. Objective 2 (visual selection) is built and merged; next: the creator's ratings, then Phase 20.
 
 ## Conclusion
 

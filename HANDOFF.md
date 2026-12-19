@@ -66,7 +66,8 @@ Goal: a new session continues with zero context loss and never re-litigates a se
   They often paste suggestions from other AI tools: check each against the code before agreeing.
 - **Environments:** uv only. Optional heavy tools (Demucs, the RVM worker) run in isolated `uv run --isolated`
   environments, never in the project's `.venv` (creator, 2026-12-19).
-- **Next:** Objective 2, automatic visual selection (Objective 1 was Story Understanding, merged 2026-12-19). Fold
+- **Next:** the creator's ratings and the Phase 20 go-ahead (Objective 1, Story Understanding, and Objective 2,
+  visual selection, are merged, 2026-12-19). Fold
   every new note into the pipeline first (CLAUDE.md core rule 5), then this file and `docs/plan.md`.
 
 ---
@@ -153,6 +154,7 @@ for any video, with the creator approving every final. Telugu, English and Tengl
 | autonomy (12-18) | `reels status` (`status.py`, printed at session start), `reels next` / `reels watch` (`autopilot.py`, safe steps only), `reels journal` (`journal.py`, `logs/journal.jsonl`), `reels insights` (`insights.py`, `logs/insights.md`); approval inputs v2 (measurements and every file the plan names); status judges approval by the final render's own gate; QA story and motion findings into `analysis/qa_constraints.json`, read by the next `plan build` (`plan/qa_feedback.py`) (`docs/autonomy-architecture-2026-12-18.md`) |
 | separation (12-19) | optional `reels separate` (`audio/separate.py`, `audio/demucs_worker.py`): Demucs 4.1.0 `htdemucs` in an isolated uv worker, GPU when 2.5 GB are free, stems in `analysis/stems/<take>/` with measurements; used only when the plan sets `audio.separation.use` (approval covers the stems) or a draft asks `--audio separated` |
 | Story Understanding (12-19) | Story Graph links (contradicts, proves, answers, explains, exemplifies, results_from, delivers, restates, corrects, refines, qualifies) read in context (`plan/story_reading.py`), importance (core / supporting / trimmable), viewer effect (steers pacing), drafted sections, uncertainty, corrected slips kept off screen (`story.superseded`; QA `slip shown`), QA `story judgment`, `reels learn` records what the story review changed (`analysis/story.draft.json`) (`docs/story-understanding-2026-12-19.md`, `docs/story-refinement-2026-12-19.md`, `docs/story-validation-2026-12-19.md`) |
+| visual selection (12-19) | Objective 2 inside the Visual Plan: concept from meaning (`sources.concept`), ranked library and stock candidates with runner-ups and reasons (`assets.rank`, `fetch.rank_stock`), once per reel, crop refusal, Story Graph gate (`visuals.story_gate`), overrides `use` / `reject` / `accept` / `from_word`, visual QA in `visuals.check` (`docs/visual-selection-2026-12-19.md`) |
 
 ### Library numbers (2026-12-19)
 - **Techniques:** 173 (25 proven, 79 built, 69 candidate).
@@ -407,8 +409,8 @@ Known limits of step 4: only templates, effects, moments and transitions a techn
    decide `sfx.under_voice` by ear. Aliases for the old role names are in `plan/sfx_wyzowl.py`.
 2. (Done: full drafts with HyperFrames 0.10.34 graphics were rendered on two-tutorials, 2026-12-14 to 2026-12-18.)
 3. Phases 14.5-19.5 and the later passes are built and merged. Next: the creator rates two-tutorials
-   (`reels techniques rate`), listens to the Phase 18 sound, then Objective 2 (automatic visual selection) and the
-   Phase 20 go-ahead. Open inside Phase 17: typed transitions, hand-safe zoom, the matte's table edge.
+   (`reels techniques rate`), listens to the Phase 18 sound, then the Phase 20 go-ahead (Objective 2, visual
+   selection, is merged). Open inside Phase 17: typed transitions, hand-safe zoom, the matte's table edge.
 4. **Claude, for two-tutorials:** `reels qa two-tutorials --no-drift` on the newest render, then `reels learn
    two-tutorials` and `/reels-learn` (see `reels status`).
 5. Not built: let measured stems correct ingest's `music_bed`; the sparse vision pass; tier-4 generated inserts.

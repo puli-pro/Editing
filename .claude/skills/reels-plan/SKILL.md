@@ -87,7 +87,11 @@ from this footage: theme from `reels look`, techniques from `reels techniques se
    disagree with:
    - `analysis/visuals.md`: one picture per idea with fallbacks, word moments, slideshow risk. Fill any `?` field
      from the words (exact labels, the real code) or ask; drop a picture the face carries better; write overrides in
-     `visual_overrides.json` (they win over the automatic pick and survive the next build).
+     `visual_overrides.json` (they win over the automatic pick and survive the next build). Each item shows the
+     concept it looked for, the pick, every runner-up with its exact swap line, what was passed over and why, and an
+     unsure fit. Per idea id: `use` (`face`, a primitive or `asset:<id>`), `reject` (clip ids), `accept: true` (clears
+     an unsure fit) and `from_word` (keeps the entry on its idea when the story is re-drafted; an entry that matches
+     nothing is reported). A drafted concept is always flagged: confirm it in `semantics.json` (`stock_query`).
    - `analysis/style.md` (preset, caption words and motion, rhythm, zoom cap, sound level) and the pacing and layout
      lines in the plan. A segment you pace by hand gets `"pacing": "manual"`, so the build keeps it.
    - The rules the build follows: 6-10 pictures per 45-60 s tutorial, hook and call to action on the face, a face

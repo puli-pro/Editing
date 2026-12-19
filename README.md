@@ -13,8 +13,8 @@ contact sheet before you see the result.
 > approval gate, render and QA, presets, word-timed graphics and devices, sound design, text behind the head, adaptive
 > theme, a learning loop, a technique library with a compatibility engine, a Story Graph (what each idea is for, how
 > it links to earlier ideas, how important it is, what the viewer should feel, how it was said), a meaning layer
-> (`reels semantics`), a Visual Plan (a picture for every idea, chosen from what the content needs, web stock when the
-> brief allows), a style chosen from the content (`reels style`), one command that builds the plan
+> (`reels semantics`), a Visual Plan (a picture for every idea, chosen from what the content needs, clips and web stock
+> ranked against the idea's meaning), a style chosen from the content (`reels style`), one command that builds the plan
 > (`reels plan build`), a compositor that frames the speaker on the eye-line and keeps captions and graphics off faces
 > and gesturing hands, sound (cues, take leveling, room tone, optional voice/music separation), story and motion QA
 > whose findings feed the next build, and an autonomy layer (`reels status`, `reels next`, `reels journal`,
@@ -66,7 +66,7 @@ uv run reels render morning-routine --final
 | Concrete recipes to adapt | `reels techniques blueprint`: the best creative atom from the reference library for each chosen technique, placed on word windows |
 | Which techniques to use | `reels techniques select`: the video's measured profile matched against `library/techniques/`, judged as a combination against this footage (energy, attention, register, motion) |
 | What each idea is for, how it was said | `reels story` + `reels prosody`: hook, claim, step, proof, turn, cta; links to earlier ideas (proves, answers, corrects...), importance, viewer effect, sections; stressed words; Claude reviews the draft. A corrected slip never goes on screen |
-| Which picture each idea gets | `reels visuals`: the need found in the content, matched to what the pipeline can show (`library/capabilities.yaml`); your `visual_overrides.json` wins |
+| Which picture each idea gets | `reels visuals`: the need found in the content, matched to what the pipeline can show (`library/capabilities.yaml`); library clips and web stock are ranked against the idea's meaning (runner-up and reason recorded, each clip once per reel, crops that lose the picture refused) and the Story Graph keeps the face on slips, restatements, trimmable ideas, payoffs and surprises (`docs/visual-selection-2026-12-19.md`); your `visual_overrides.json` wins (`use`, `reject`, `accept`, `from_word`) |
 | Look: preset, caption words, motion, type and size, cut rhythm, zoom cap, sound level | `reels style`: from the format and pacing the content earns, the speaker's pace, the source resolution, a music bed and the brief's tone and audience |
 | Pace of cuts, glides and zoom | `reels pacing`: from the clip's own energy, within the style's punch cap |
 | Layout, framing and placement | `reels layouts`: speaker compositions (`library/compositions.yaml`) chosen by the Compatibility Engine and placed by eye-line; with `reels hands`, faces and hands decide where captions and graphics go |

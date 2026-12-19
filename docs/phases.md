@@ -23,16 +23,16 @@ flowchart TB
     end
     subgraph E["Content, meaning, autonomy, story (2026-12-14 to 12-19)"]
         direction LR
-        CP["content pass:<br/>reels style"] --> SEM["meaning layer +<br/>web stock"] --> AUT["autonomy layer +<br/>QA feedback"] --> SEP["voice/music<br/>separation"] --> SU["Story Understanding<br/>(Objective 1)"]
+        CP["content pass:<br/>reels style"] --> SEM["meaning layer +<br/>web stock"] --> AUT["autonomy layer +<br/>QA feedback"] --> SEP["voice/music<br/>separation"] --> SU["Story Understanding<br/>(Objective 1)"] --> VS["visual selection<br/>(Objective 2)"]
     end
     subgraph D["Planned"]
         direction LR
-        NEXT["next: Objective 2,<br/>automatic visual selection;<br/>creator rates two-tutorials"] -.-> P20["20 notes ledger, variants"]
+        NEXT["next: creator rates two-tutorials;<br/>Phase 20 go-ahead"] -.-> P20["20 notes ledger, variants"]
     end
     A --> B --> C --> E --> D
     classDef done fill:#E6F7EC,stroke:#2E9B57,color:#0C2E19
     classDef next fill:#FFF6D6,stroke:#C9A23C,color:#3A2E0B
-    class P0,P1,P2,P3,P4,P5,P6,P7,P8,DP,P9,P10,P11,P12,P13,P13b,P14,P145,P15,P16,P165,P166,P167,P17,P18,P19,P195,CP,SEM,AUT,SEP,SU done
+    class P0,P1,P2,P3,P4,P5,P6,P7,P8,DP,P9,P10,P11,P12,P13,P13b,P14,P145,P15,P16,P165,P166,P167,P17,P18,P19,P195,CP,SEM,AUT,SEP,SU,VS done
     class NEXT,P20 next
 ```
 
@@ -70,6 +70,7 @@ flowchart TB
 | Autonomy | `reels status` (observer; printed at session start), `reels next` / `reels watch` (autopilot for safe steps), `reels journal`, `reels insights`; approval inputs v2; status judges approval by the final's own gate; QA story and motion findings feed the next `plan build` (`analysis/qa_constraints.json`, `plan/qa_feedback.py`) | **Built** (2026-12-18; `docs/autonomy-architecture-2026-12-18.md`) |
 | Separation | Optional `reels separate`: Demucs 4.1.0 voice/music stems in an isolated uv worker, measured; the render uses them only when the plan's `audio.separation.use` is set, or a draft asks `--audio separated` | **Built** (2026-12-19); run on two-tutorials and telugu takes; not yet heard in a reel by the creator |
 | Story Understanding | Objective 1: Story Graph links read in context, importance (core / supporting / trimmable), viewer effect, drafted sections, uncertainty, corrected slips kept off screen, QA `story judgment` and `slip shown`, `reels learn` records the story review | **Built** (2026-12-19; `docs/story-understanding-2026-12-19.md`, `docs/story-refinement-2026-12-19.md`, `docs/story-validation-2026-12-19.md`) |
+| Visual selection | Objective 2, inside the Visual Plan: the concept from meaning (`sources.concept`), ranked library and stock candidates with runner-ups and reasons (`assets.rank`, `fetch.rank_stock`), each clip once per reel, crop refusal, landscape Pexels search, the Story Graph gate (`visuals.story_gate`), overrides `use` / `reject` / `accept` / `from_word`, visual QA in `visuals.check` | **Built** (2026-12-19; `docs/visual-selection-2026-12-19.md`); plan-level before/after only, nothing rendered |
 
 ### Roadmap (Revision 7, 2026-12-10): 14.5-19 are built (rows above); 20 is planned, each starts with the creator's go-ahead
 
