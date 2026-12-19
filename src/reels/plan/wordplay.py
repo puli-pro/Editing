@@ -17,6 +17,7 @@ GAP_S = 0.6                  # quiet time between two moments
 HANDOFF_S = 0.05             # a moment may hand straight over to a graphic: that is a cut, not a pile-up
 SWAP_WITHIN_S = 2.5          # a second term this close swaps in place instead of starting a new moment
 LEAD_WORDS, LEAD_CHARS = 2, 16
+UNSURE_CONF = 0.6            # below this the transcript is not sure of a word (the caption review's LOW flag)
 
 # English words that name nothing a viewer needs to see: actions, fillers, order words.
 STOP = frozenset("""
@@ -54,12 +55,18 @@ def meant_words(meaning: dict | None) -> set[str] | None:
 
 
 def moments(toks_by_node: list[tuple[str, list]], times: dict, segment_of: dict,
-            busy: list[tuple[float, float]], meant: dict[str, set[str] | None] | None = None) -> list[dict]:
+            busy: list[tuple[float, float]], meant: dict[str, set[str] | None] | None = None,
+            unsure: set[str] | None = None, held: set[str] | None = None) -> list[dict]:
     """Word moments as persistent-style entries [{id, template, data, from_word, to_word, reason}].
 
     `toks_by_node`: [(node id, [(word id, shown token, raw)])] in reel order; `times`: word id -> (start, end) on the
     output; `segment_of`: word id -> segment id; `busy`: output spans another picture already holds.
+    `unsure`: word ids whose spelling the transcript is not sure of (low confidence, or stretched over missed speech)
+    and no override confirmed: never set large. `held`: idea ids the creator held on the face (visual_overrides.json
+    `use: face`): nothing, not even words, competes with the face there.
     """
+    unsure, held = unsure or set(), held or set()
+    toks_by_node = [(nid, tt) for nid, tt in toks_by_node if nid not in held]
     toks = [(nid, wid, shown) for nid, tt in toks_by_node for wid, shown, _ in tt if wid in times]
     first: dict[str, int] = {}                                   # word id -> its first token
     for k, (_, wid, _) in enumerate(toks):
@@ -70,7 +77,8 @@ def moments(toks_by_node: list[tuple[str, list]], times: dict, segment_of: dict,
     # never "process"); ideas without one keep the keyword reading.
     meant = meant or {}
     ok = lambda nid, t: meant.get(nid) is None or _stem(t) in meant[nid]
-    cands = [(i, t) for i, (nid, wid, shown) in enumerate(words) if (t := _term(shown)) and ok(nid, t)]
+    cands = [(i, t) for i, (nid, wid, shown) in enumerate(words)
+             if wid not in unsure and (t := _term(shown)) and ok(nid, t)]
 
     def free(a: float, b: float, taken) -> bool:
         return (all(b + HANDOFF_S <= x or a >= y + HANDOFF_S for x, y in busy)
@@ -97,7 +105,7 @@ def moments(toks_by_node: list[tuple[str, list]], times: dict, segment_of: dict,
             w, t = words[j][1], _term(words[j][2])
             if segment_of.get(w) != seg or times[w][0] - times[wid][0] > SWAP_WITHIN_S or times[w][1] - start > MAX_S:
                 break
-            if t and _stem(t) not in used and _stem(t) != _stem(term) and ok(words[j][0], t):
+            if t and w not in unsure and _stem(t) not in used and _stem(t) != _stem(term) and ok(words[j][0], t):
                 swaps.append((w, t))
                 break
         last = i

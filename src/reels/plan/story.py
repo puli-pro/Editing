@@ -91,6 +91,10 @@ NON_CONTENT = frozenset({"um", "uh", "umm", "uhh", "hmm", "erm", "like", "basica
                          "నే", "సో", "ఇక", "ఆ", "అన్", "అంటే", "అయితే"})
 RESTATE_SHARE = 0.6                 # this share of an idea's content words already said earlier = a restatement
 MIN_NODE_S = 2.0
+MIN_TURN_S = 1.0          # a speaker turn (line change on a shot cut) ends an idea from this length
+TAIL_S = 1.2              # shorter than this before a hard boundary: part of the idea before it
+JUMP_S = 2.0              # a cut that drops this much of the recording ends the idea before it
+TURN_SLACK_S = 0.05
 MAX_NODE_S = 9.0
 HOOK_WINDOW_S = 4.0
 MAX_EMPHASIS = 2
@@ -208,8 +212,13 @@ def _cue_sets():
 
 
 def draft(words: list, segments: list, overrides: dict | None = None, glossary: tuple = (),
-          prosody: dict | None = None) -> dict:
-    """A first-guess graph from the kept words: sentence nodes, a role guess per node, stressed words as emphasis."""
+          prosody: dict | None = None, shots: dict | None = None) -> dict:
+    """A first-guess graph from the kept words: sentence nodes, a role guess per node, stressed words as emphasis.
+
+    Boundaries (measured, never typed): a pause or a segment end once the idea is long enough; always at a reorder seam
+    and at a skip (the cut drops JUMP_S or more of the recording: the thought before it ended there); and, with
+    `shots` (analysis/shots.json), at a turn: the transcript's line changes where the footage cuts to a new shot,
+    which in dialogue is usually a new speaker. A tiny leftover before a hard boundary joins the idea it ends."""
     from reels.plan.inserts import output_times
     from reels.plan.prosody import by_id
     from reels.render.loanwords import to_english
@@ -228,6 +237,22 @@ def draft(words: list, segments: list, overrides: dict | None = None, glossary: 
     tpos = {w.id: i for i, w in enumerate(words)}
     seams = {a.word_ids[-1] for a, b2 in zip(segments, segments[1:]) if a.word_ids and b2.word_ids
              and (a.source != b2.source or tpos.get(b2.word_ids[0], 0) < tpos.get(a.word_ids[-1], 0))}
+    # A skip: the next segment starts JUMP_S or more later in the same recording. Whatever was said in between is
+    # gone, so the idea before the cut ends there (a small cut inside a thought, an "um", stays inside the idea).
+    skips = {a.word_ids[-1] for a, b2 in zip(segments, segments[1:]) if a.word_ids and b2.word_ids
+             and a.word_ids[-1] in by_word and b2.word_ids[0] in by_word and a.source == b2.source
+             and by_word[b2.word_ids[0]].start - by_word[a.word_ids[-1]].end >= JUMP_S}
+    hard = seams | skips
+    from reels.ingest import shots as shots_mod
+
+    shots = shots or {}
+
+    def turn(w, nxt) -> bool:
+        """The transcript's line changes across a cut in the footage: a new shot, usually a new speaker."""
+        if nxt is None or w.segment == nxt.segment or w.source != nxt.source:
+            return False
+        cuts = shots_mod.cuts_for(shots, w.source)
+        return bool(cuts) and shots_mod.shot_index(cuts, w.end - TURN_SLACK_S) != shots_mod.shot_index(cuts, nxt.start + TURN_SLACK_S)
 
     def shown(w) -> str:
         return (overrides.get(w.id) or to_english(w.text, glossary) or w.text).strip(".,!?\"'")
@@ -239,13 +264,20 @@ def draft(words: list, segments: list, overrides: dict | None = None, glossary: 
         dur = times[cur[-1].id][1] - times[cur[0].id][0]
         gap = times[nxt.id][0] - times[w.id][1] if nxt else 0.0
         stop = w.id in seg_ends or gap >= 0.35
-        if nxt is None or w.id in seams or (stop and dur >= MIN_NODE_S) or dur >= MAX_NODE_S:
+        if nxt is None or w.id in hard or (stop and dur >= MIN_NODE_S) or dur >= MAX_NODE_S \
+                or (turn(w, nxt) and dur >= MIN_TURN_S):
             groups.append(cur)
             cur = []
-    if len(groups) > 1 and times[groups[-1][-1].id][1] - times[groups[-1][0].id][0] < 1.2 \
-            and groups[-2][-1].id not in seams:
-        tail = groups.pop()
-        groups[-1] += tail
+    # A leftover too short to be an idea ("No offense." before a skip, the last words of the reel) joins the idea it
+    # ends, unless a hard boundary separates them.
+    merged: list[list] = []
+    for g in groups:
+        short = times[g[-1].id][1] - times[g[0].id][0] < TAIL_S
+        if merged and short and (g[-1].id in hard or g is groups[-1]) and merged[-1][-1].id not in hard:
+            merged[-1] = merged[-1] + g
+        else:
+            merged.append(g)
+    groups = merged
     groups = [part for g in groups for part in _repair_parts(g, shown)]
 
     nodes = []
@@ -270,7 +302,7 @@ def draft(words: list, segments: list, overrides: dict | None = None, glossary: 
         stressed = sorted((w for w in g if pros.get(w.id, {}).get("stress")),
                           key=lambda w: -pros[w.id]["rel_db"])[:MAX_EMPHASIS]
         nodes.append({"id": f"n{k + 1:02d}", "role": role, "from_word": g[0].id, "to_word": g[-1].id,
-                      "claim": " ".join(shown(w) for w in g), "emphasis": [w.id for w in stressed], "need": need,
+                      "claim": " ".join(t for w in g if (t := shown(w)) and overrides.get(w.id) != ""), "emphasis": [w.id for w in stressed], "need": need,
                       "visual_need": "structured_graphic" if need in ("demo", "metric", "list", "contrast") else "face_only",
                       "start": round(start, 2), "end": round(times[g[-1].id][1], 2),
                       **({"uncertain": ["role"]} if guessed else {})})

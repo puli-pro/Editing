@@ -54,6 +54,8 @@ SIGNALS: dict[str, str] = {
     "cool_backdrop": "a neutral or cool wall behind the speaker",
     "warm_backdrop": "a warm wall or room",
     "single_take": "one continuous take (one source, few jumps)",
+    "edited_source": "the footage already cuts between shots (analysis/shots.json: 3+ cuts, one every 12 s or more often)",
+    "dialogue": "several people talk to each other: the transcript's line changes on a cut to a new shot 4+ times",
     "jump_cuts": "many jumps between takes or trimmed pauses",
     "low_resolution": "source under 1080 px wide or punch-ins upscale it",
     "visual_led": "the picture carries it: speech under 40% of the running time (B-roll, cinematic, walkthroughs)",
@@ -179,6 +181,37 @@ def direction(signals: dict) -> dict:
     if signals.keys() & {"spoken_actions", "brand_names", "tone_playful"} or ("goal_views" in signals and energy == 3):
         registers.append("playful")
     return {"energy": energy, "registers": registers}
+
+
+EDITED_EVERY_S = 12.0     # a source that cuts at least this often is already edited
+MIN_SOURCE_CUTS = 3
+MIN_TURNS = 4             # line changes on a shot cut: a conversation, not one speaker
+
+
+def shot_signals(project, words: list) -> dict[str, str]:
+    """`edited_source` and `dialogue` from the cuts already in the footage (analysis/shots.json) and the transcript.
+    Measured over the whole recording, not only the kept words: the footage's nature does not change with the cut."""
+    from reels.ingest import shots as shots_mod
+
+    shots = shots_mod.load(project)
+    probe_p = project.analysis / "probe.json"
+    if not shots or not probe_p.exists():
+        return {}
+    probes = project.read_json(probe_p)
+    dur = sum(float((probes.get(n) or {}).get("duration") or 0) for n in shots) or 1.0
+    n_cuts = sum(len(c) for c in shots.values())
+    out: dict[str, str] = {}
+    if n_cuts >= MIN_SOURCE_CUTS and dur / (n_cuts + 1) <= EDITED_EVERY_S:
+        out["edited_source"] = f"{n_cuts} cuts in {dur:.0f} s of footage (a shot every {dur / (n_cuts + 1):.1f} s)"
+    turns = 0
+    for a, b in zip(words, words[1:]):
+        cuts = shots_mod.cuts_for(shots, a.source)
+        if cuts and a.source == b.source and a.segment != b.segment and \
+                shots_mod.shot_index(cuts, a.end - 0.05) != shots_mod.shot_index(cuts, b.start + 0.05):
+            turns += 1
+    if turns >= MIN_TURNS:
+        out["dialogue"] = f"{turns} line changes on a cut to a new shot"
+    return out
 
 
 def compute(project) -> dict:
@@ -321,6 +354,8 @@ def compute(project) -> dict:
         if backdrop:
             r, b = int(backdrop[1:3], 16), int(backdrop[5:7], 16)
             on("warm_backdrop" if r - b > 8 else "cool_backdrop", f"wall {backdrop}")
+    for name, why in shot_signals(project, words).items():
+        on(name, why)
     sources = {s.source for s in segments}
     jumps = sum(1 for a, b in zip(segments, segments[1:]) if a.source != b.source or abs(b.start - a.end) > 0.002)
     if len(sources) == 1 and jumps <= 2:

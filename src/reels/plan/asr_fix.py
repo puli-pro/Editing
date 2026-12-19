@@ -98,6 +98,26 @@ def near_miss(word: str, glossary: tuple[str, ...] = (), context: frozenset = fr
             "runner_up": second, "level": level}
 
 
+JOIN_GAP_S = 0.15       # the two halves of one hyphenated word touch: no pause between them
+
+
+def split_compound(prev, w) -> list[dict] | None:
+    """The recogniser split one hyphenated word ("plus" + "-size"): show it once ("plus-size"), hide the second
+    half. Sure when the second piece starts with a hyphen, follows straight on in the same line and take, and the first
+    ends in a letter. Two fixes (both `auto`), or None."""
+    t = (w.text or "").strip()
+    p = (prev.text or "").strip()
+    if not (len(t) > 1 and t[0] == "-" and t[1].isalpha() and p and p[-1].isalpha()):
+        return None
+    if prev.source != w.source or getattr(prev, "segment", None) != getattr(w, "segment", None) \
+            or w.start - prev.end > JOIN_GAP_S:
+        return None
+    joined = p + t
+    common = {"score": 1.0, "runner_up": "two words", "level": "auto", "kind": "join"}
+    return [{"id": prev.id, "text": joined, "was": prev.text, **common},
+            {"id": w.id, "text": "", "was": w.text, **common}]
+
+
 def propose(words: list, kept_ids: list[str], overrides: dict, glossary: tuple[str, ...] = ()) -> list[dict]:
     """Near misses among the kept words (each with its word ID), in reel order."""
     by_id = {w.id: w for w in words}
@@ -107,6 +127,14 @@ def propose(words: list, kept_ids: list[str], overrides: dict, glossary: tuple[s
     for wid in kept_ids:
         w = by_id.get(wid)
         if w is None or wid in overrides:
+            continue
+        k0 = kept_ids.index(wid)
+        prev = by_id.get(kept_ids[k0 - 1]) if k0 else None
+        join = split_compound(prev, w) if prev is not None and prev.id not in overrides else None
+        if join:
+            out = [f for f in out if f["id"] != prev.id]
+            out += [{**f, "source": by_id[f["id"]].source, "source_s": round(by_id[f["id"]].start, 2),
+                     "context": f"{prev.text} {w.text}"} for f in join]
             continue
         hit = near_miss(w.text, glossary, context)
         if hit:

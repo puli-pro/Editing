@@ -485,8 +485,10 @@ def visual_changes(render_info: dict) -> list[float]:
         if prev is not None:
             jump = seg["source"] != prev["source"] or abs(seg["start"] - prev["end"]) > 0.02
             reframe = seg.get("zoom") != prev.get("zoom") or seg.get("crop") != prev.get("crop")
-            if jump or reframe:
+            if jump or reframe or seg.get("shot_change"):
                 times.append(round(t, 3))
+        # cuts already in the footage (qa/run.py marks them from analysis/shots.json): the picture changes there too
+        times += [round(t + float(c), 3) for c in seg.get("shot_cuts") or []]
         t += seg["end"] - seg["start"]
         prev = seg
     for ins in render_info.get("inserts") or []:

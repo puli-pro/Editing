@@ -441,8 +441,15 @@ def caption_conflicts(project, plan: dict, result, preset: dict, platform: dict,
     from reels.plan.caption_routing import cut_times
 
     routed = caption_routes(faces_out, zone, off, blocked=fixed_rects(result.inserts), hands=hands_in_frame(project, result, preset),
-                            cuts=cut_times(getattr(result, "segments", None) or []))
+                            cuts=cut_times(getattr(result, "segments", None) or [], _shots_of(project)))
     return routing_check(routed, faces_out, zone, off)
+
+
+def _shots_of(project) -> dict:
+    """Cuts already in the footage (analysis/shots.json); {} for a single-shot take or an older project."""
+    from reels.ingest import shots as shots_mod
+
+    return shots_mod.load(project)
 
 
 def faces_in_frame(project, result, preset: dict) -> list:
@@ -502,7 +509,7 @@ def caption_text_for(project, plan: dict, result, preset: dict, platform: dict, 
 
         routed = caption_routes(faces_in_frame(project, result, preset), caption_zone(platform), int(patch.get("caption_y_px", 0)),
                                 blocked=fixed_rects(result.inserts), hands=hands_in_frame(project, result, preset),
-                                cuts=cut_times(getattr(result, "segments", None) or []))
+                                cuts=cut_times(getattr(result, "segments", None) or [], _shots_of(project)))
     return build_ass(result.segments, load_words(project), overrides_map(plan), preset, platform, mode=mode,
                      y_offset=int(patch.get("caption_y_px", 0)), glossary=_glossary(project),
                      backing=bool(patch.get("caption_backing")) or look_halo,

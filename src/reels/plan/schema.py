@@ -205,7 +205,7 @@ PUNCH_RANGE = (1.15, 1.25)    # a clean punch-in on a topic shift or a jump cut
 PUSH_MAX_NATURAL = 1.15       # a slow push-in (segment `push`) for a hook or an emotional beat
 
 
-def zoom_warnings(segments: list[Resolved]) -> list[str]:
+def zoom_warnings(segments: list[Resolved], shots: dict | None = None) -> list[str]:
     """Natural zoom rules (creator, 2026-12-10: "constant micro-zooms on a locked shot feel mechanical"):
     hold 1.00 as the baseline; a slow eased push-in (push up to ~1.12 across 3-5 s) for a hook or emphasis; a clean
     punch-in (1.15-1.25) only on a topic shift or a jump cut. Alternating small zooms segment after segment is the
@@ -216,9 +216,14 @@ def zoom_warnings(segments: list[Resolved]) -> list[str]:
         out.append(f"zoom: micro-zooms on {', '.join(micro[:6])}{'...' if len(micro) > 6 else ''} "
                    f"({MICRO_ZOOM[0]:g}-{MICRO_ZOOM[1]:g}x read as wobble): hold 1.00, use a slow `push` for emphasis "
                    f"or a punch-in of {PUNCH_RANGE[0]:g}-{PUNCH_RANGE[1]:g}x on a topic shift")
-    changes = sum(1 for a, b in zip(segments, segments[1:]) if abs((a.zoom or 1.0) - (b.zoom or 1.0)) > 0.001)
-    if len(segments) >= 4 and changes > 0.5 * (len(segments) - 1):
-        out.append(f"zoom: the framing changes at {changes} of {len(segments) - 1} cuts; keep most cuts on one "
+    # A cut onto a new source shot (analysis/shots.json) changes the camera anyway: a zoom reset there is not a habit.
+    from reels.ingest import shots as shots_mod
+
+    new_shot = shots_mod.plan_cut_changes(segments, shots or {})
+    same_shot = [(a, b) for (a, b), n in zip(zip(segments, segments[1:]), new_shot) if not n]
+    changes = sum(1 for a, b in same_shot if abs((a.zoom or 1.0) - (b.zoom or 1.0)) > 0.001)
+    if len(same_shot) >= 3 and changes > 0.5 * len(same_shot):
+        out.append(f"zoom: the framing changes at {changes} of {len(same_shot)} cuts; keep most cuts on one "
                    f"framing and change it only where the topic does")
     pushes = [s.id for s in segments if (getattr(s, "push", None) or 1.0) > PUSH_MAX_NATURAL]
     if pushes:
@@ -226,31 +231,48 @@ def zoom_warnings(segments: list[Resolved]) -> list[str]:
     return out
 
 
-def pacing_warnings(segments: list[Resolved], max_hold: float, first_word_offset: float | None) -> list[str]:
+def pacing_warnings(segments: list[Resolved], max_hold: float, first_word_offset: float | None,
+                    shots: dict | None = None) -> list[str]:
     """The preset asks for a visual change every few seconds; nothing enforced it.
 
     Found on the creator's first clip: segments of 13-21 s with a single zoom each, i.e. long
     static stretches. Consecutive segments from the same take at the same zoom and centre count
     as one hold, because the cut between them is invisible.
+
+    `shots` (analysis/shots.json, {source: [cut times]}): a cut already in the footage changes the picture, so a hold
+    is measured between source cuts too, and two contiguous segments on different source shots are not one hold.
     """
+    from reels.ingest import shots as shots_mod
+
+    shots = shots or {}
     out = []
-    run_start, run_ids, run_len = None, [], 0.0
+    run_ids: list[str] = []
+    still = longest = 0.0
     prev = None
+
+    def close() -> None:
+        if run_ids and longest > max_hold:
+            out.append(f"pacing: {'+'.join(run_ids)} holds one frame for {longest:.1f} s (limit {max_hold:g} s); "
+                       f"split at a sentence break and alternate zoom")
+
     for s in segments:
         same = (prev is not None and s.source == prev.source and abs(s.start - prev.end) < 0.01
-                and s.zoom == prev.zoom and s.center == prev.center)
-        if same:
-            run_ids.append(s.id)
-            run_len += s.duration
-        else:
-            if run_ids and run_len > max_hold:
-                out.append(f"pacing: {'+'.join(run_ids)} holds one frame for {run_len:.1f} s (limit {max_hold:g} s); "
-                           f"split at a sentence break and alternate zoom")
-            run_ids, run_len = [s.id], s.duration
+                and s.zoom == prev.zoom and s.center == prev.center
+                and not shots_mod.changes_shot(shots, prev.source, prev.end, s.source, s.start))
+        if not same:
+            close()
+            run_ids, still, longest = [], 0.0, 0.0
+        run_ids.append(s.id)
+        scale = s.duration / max(s.end - s.start, 1e-6)
+        last = s.start
+        for c in shots_mod.inside(shots.get(s.source) or [], s.start, s.end):
+            still += (c - last) * scale
+            longest = max(longest, still)
+            still, last = 0.0, c
+        still += (s.end - last) * scale
+        longest = max(longest, still)
         prev = s
-    if run_ids and run_len > max_hold:
-        out.append(f"pacing: {'+'.join(run_ids)} holds one frame for {run_len:.1f} s (limit {max_hold:g} s); "
-                   f"split at a sentence break and alternate zoom")
+    close()
     if first_word_offset is not None and first_word_offset > HOOK_FIRST_WORD_S + 0.05:
         out.append(f"hook: the first word starts {first_word_offset:.2f} s in; aim for under {HOOK_FIRST_WORD_S} s "
                    f"(lower the first segment's pad_ms before)")
@@ -260,7 +282,8 @@ def pacing_warnings(segments: list[Resolved], max_hold: float, first_word_offset
 def validate(plan: dict, words: list[Word], durations: dict[str, float], platform: dict,
              max_zoom: float, presets: set[str], speech_language: str | None = None,
              max_hold: float | None = None, brief_caption_mode: str | None = None,
-             target_seconds: float | None = None, tighten_ms: int | None = None) -> Validation:
+             target_seconds: float | None = None, tighten_ms: int | None = None,
+             shots: dict | None = None) -> Validation:
     v = Validation()
     by_id = {w.id: w for w in words}
     order = {w.id: i for i, w in enumerate(words)}
@@ -367,8 +390,8 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
     join_contiguous(v.segments, order)
     if max_hold and v.segments:
         first = by_id[v.segments[0].word_ids[0]]
-        v.warnings += pacing_warnings(v.segments, max_hold, first.start - v.segments[0].start)
-        v.warnings += zoom_warnings(v.segments)
+        v.warnings += pacing_warnings(v.segments, max_hold, first.start - v.segments[0].start, shots)
+        v.warnings += zoom_warnings(v.segments, shots)
 
     for wid, value in (plan.get("word_overrides") or {}).items():
         if wid not in by_id:

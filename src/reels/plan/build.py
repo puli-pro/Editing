@@ -38,6 +38,13 @@ def build(project: Project, run: Callable[[list[str]], int], log=print) -> dict:
     # Caption spelling first: the story draft and every graphic are built on these words.
     for cmd in ONCE:
         step(cmd)
+    # Cuts already in the footage (edited sources): the story draft, pacing and QA read them. Older projects were
+    # ingested before shots.json existed; it is measured once here (FFmpeg only, no model).
+    if not (project.analysis / "shots.json").exists():
+        from reels.ingest import shots as shots_mod
+
+        log("build: measuring the cuts already in the footage (analysis/shots.json)")
+        shots_mod.load(project, make=True, log=log)
     # Measurements and the story draft are made only when missing: a reviewed story is never overwritten.
     if not (project.analysis / "prosody.json").exists():
         step(("prosody",))

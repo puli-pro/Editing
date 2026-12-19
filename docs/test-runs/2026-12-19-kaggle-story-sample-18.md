@@ -46,3 +46,29 @@ check (captions on faces). Nothing approved or rendered final.
 ## Captions on faces (still failing)
 22 caption cards cross a face. Close-ups in this source sit lower than a talking head, so the caption band at about
 73% meets the chin. The frame review asks for a lower band on close-ups; `captions.routing` did not move them.
+
+## Fixes (2026-12-20, same branch)
+
+All general, measured from the footage; a single-shot talking head is unchanged (asserted in tests and by a
+regression build). Tests: `tests/test_source_shots.py` (24); full suite 1030 pass.
+
+| Finding | Fix |
+|---|---|
+| 5. Source shot changes unknown | `ingest/shots.py`: FFmpeg scene cuts per take in `analysis/shots.json` (ingest; `plan build` measures it when missing). Pacing counts them as picture changes and treats a plan cut onto a new shot as no jump; validate's hold and framing-rhythm warnings, QA change density, retention, eye line and cut rhythm read them; caption strips never reach across one |
+| 1. Wordplay ignored the review | `visual_overrides.json` `use: face` now holds words off that idea too |
+| 2. Unsure word set large | wordplay skips words under 0.6 confidence or stretched over missed speech, unless an override confirms them |
+| 3. Graphics placed before free space | `reels visuals --apply` drops an automatic overlay with no free spot on the planned frame before anything renders |
+| 4. Story draft and speakers | boundaries at a skip in the recording (2 s or more), at a line change on a shot cut (speaker turn); a tiny tail joins its idea |
+| 6. Pacing vs validate | pacing holds 1.00 when the source's punch cap is under a clean 1.15 |
+| 7. Hyphen tokens | `asr-fix` joins "plus" + "-size" (auto, listed for veto) and hides the tail everywhere |
+| 8. No drama format | profile signals `edited_source` and `dialogue`; playbook format `scripted-dialogue`; word-swap techniques avoid `dialogue` |
+| (found on the way) | pacing crashed on a jump cut when no story.json existed |
+
+Fresh build and draft on this project (no hand overrides): format detected as `scripted-dialogue`, zero graphics
+(word-swaps avoided on dialogue, three kinetic texts dropped for lack of room before rendering), every segment holds
+1.00, "plus-size" joined. QA: 1 failing check (from 3): captions still cross faces on 24 cards, because these
+close-ups fill the 9:16 frame (face boxes about 950 px tall, chin below the caption floor) and no strip is free.
+Left open: a feature-aware fallback (keep the caption off the eyes and mouth when no strip exists).
+
+Talking-head regression: a scratch copy of two-tutorials builds the identical plan on main's code and on this branch
+(source: one continuous shot per take); the delivered plan renders and QA passes.

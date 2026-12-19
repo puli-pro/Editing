@@ -43,13 +43,21 @@ def _hand_in_band(hand: tuple, band: tuple) -> bool:
     return band[1] < y1 and band[3] > y0 and min(x1, band[2]) - max(x0, band[0]) >= 0.3 * max(1, x1 - x0)
 
 
-def cut_times(segments) -> list[float]:
-    """Output times of the cuts between segments (each segment plays end - start seconds)."""
+def cut_times(segments, shots: dict | None = None) -> list[float]:
+    """Output times of the cuts between segments (each segment plays end - start seconds), plus, with `shots`
+    (analysis/shots.json), the cuts already in the footage inside each segment: a new shot frames the faces
+    somewhere else, so a caption strip never reaches across one either (drama test 2026-12-19)."""
+    from reels.ingest.shots import inside
+
     out, t = [], 0.0
-    for s in list(segments)[:-1]:
-        t += float(s.end) - float(s.start)
-        out.append(round(t, 3))
-    return out
+    segs = list(segments)
+    for k, s in enumerate(segs):
+        start, end = float(s.start), float(s.end)
+        out += [round(t + c - start, 3) for c in inside((shots or {}).get(s.source) or [], start, end)]
+        t += end - start
+        if k < len(segs) - 1:
+            out.append(round(t, 3))
+    return sorted(out)
 
 
 def routes(faces_out: list[tuple[float, tuple]], zone: dict, y_offset: int = 0, step_s: float = STEP_S,
