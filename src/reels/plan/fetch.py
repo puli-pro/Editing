@@ -79,6 +79,9 @@ def _download(url: str, dest: Path) -> int:
     return size
 
 
+MAX_QUERIES = 3                     # searches per request: the phrase, then up to two of the request's other queries
+
+
 def _words_of(c: dict) -> list[str]:
     """What a candidate says it shows: its tags, else the words of its page address (Pexels names its pages
     "/video/woman-shopping-in-a-mall-123/")."""
@@ -191,26 +194,35 @@ def fetch(project, *, dry_run: bool = False, providers: tuple[str, ...] = PROVID
     folder = project.root / "assets" / "stock"
     fetched, skipped = [], []
     for r in reqs:
-        q = r["queries"][0] if " " in r["queries"][0] else " ".join(r["queries"][:2])   # a phrase is searched as is
+        # The phrase first, then the request's other queries, until one search returns a clip that shows the line.
+        tries = [r["queries"][0] if " " in r["queries"][0] else " ".join(r["queries"][:2])]
+        tries += [x for x in r["queries"][1:] if " " in x and x not in tries][: MAX_QUERIES - 1]
         if dry_run:
-            log(f"would search {', '.join(usable) or 'pexels/pixabay (no key yet)'} for {q!r} ({r['node']}, "
-                f"at least {r['need_s']} s)")
+            log(f"would search {', '.join(usable) or 'pexels/pixabay (no key yet)'} for {' / '.join(map(repr, tries))} "
+                f"({r['node']}, at least {r['need_s']} s)")
             continue
-        cands = []
-        for p in usable:
-            try:
-                cands += SEARCH[p](q, keys[p], r["need_s"], get_json)
-            except Exception as exc:                       # one provider failing must not stop the other
-                log(f"{p}: search for {q!r} failed ({type(exc).__name__})")
-        if not cands:
-            skipped.append({"node": r["node"], "query": q, "why": "no result"})
-            continue
-        concept = r.get("concept") or {"phrase": q, "words": [w for x in r["queries"] for w in x.split()]}
+        concept = r.get("concept") or {"phrase": tries[0], "words": [w for x in r["queries"] for w in x.split()]}
         taken, authors = _used(folder, r["node"])
-        ranked, passed = rank_stock(cands, concept, r["need_s"], taken, authors)
+        ranked, passed, seen = [], [], set()
+        for q in tries:
+            cands = []
+            for p in usable:
+                try:
+                    cands += [c for c in SEARCH[p](q, keys[p], r["need_s"], get_json)
+                              if (c["provider"], c["id"]) not in seen]
+                except Exception as exc:                   # one provider failing must not stop the other
+                    log(f"{p}: search for {q!r} failed ({type(exc).__name__})")
+            seen |= {(c["provider"], c["id"]) for c in cands}
+            ok, out = rank_stock(cands, concept, r["need_s"], taken, authors)
+            ranked, passed = ok, passed + out
+            if ranked:
+                break
+        if not seen:
+            skipped.append({"node": r["node"], "query": tries[0], "why": "no result"})
+            continue
         if not ranked:
             why = passed[0]["why"] if passed else "no result"
-            skipped.append({"node": r["node"], "query": q, "why": f"no candidate shows the line ({why}): the face keeps it"})
+            skipped.append({"node": r["node"], "query": " / ".join(tries), "why": f"no candidate shows the line ({why}): the face keeps it"})
             log(f"{r['node']}: nothing downloaded for {q!r}: no candidate shows the line")
             continue
         best = ranked[0]

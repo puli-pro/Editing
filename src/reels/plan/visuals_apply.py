@@ -117,6 +117,10 @@ def apply(plan: dict, doc: dict) -> tuple[dict, dict]:
     new, skipped, held, stage = [], [], [], []
     for e in build(doc):
         if e.get("mode") == "stage":
+            clash = next((m for m in manual if _overlap(e, m) and m.get("template") != "title-header"), None)
+            if clash:                                 # the creator's own insert owns this moment: no clip under it
+                skipped.append((e, clash))
+                continue
             seg = next((s for s in plan.get("segments") or [] if s["from_word"] <= e["from_word"] and e["to_word"] <= s["to_word"]), None)
             if seg is None:
                 held.append((e["id"], ["a segment of its own: the idea crosses a cut, so split the segment on this idea first"]))

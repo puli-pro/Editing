@@ -325,5 +325,79 @@ class TeluguEnglishTests(unittest.TestCase):
         self.assertIn("one word (battery)", json.dumps(item(doc, "n04")["passed_over"], ensure_ascii=False))
 
 
+class SecondPassTests(unittest.TestCase):
+    """Review pass, 2026-12-19: gaps found after the first build."""
+
+    def test_the_creator_can_accept_an_unsure_pick(self):
+        _, doc = run(assets=[CART, LAPTOP], picks={"n03": {"accept": True}})
+        it = item(doc, "n03")
+        self.assertEqual(it["choice"]["asset"], CART.id)
+        self.assertNotIn("fit", it)
+        self.assertIn("accepted by the creator", it["accepted"])
+        self.assertFalse(any("uncertain" in w for w in V.check(doc, [CART, LAPTOP])["warnings"]))
+
+    def test_a_swap_is_the_creators_choice_and_is_not_flagged(self):
+        _, doc = run(assets=[CART, LAPTOP], picks={"n03": {"use": "asset:" + LAPTOP.id}})
+        self.assertNotIn("fit", item(doc, "n03"))
+
+    def test_restraint_drops_a_supporting_picture_before_a_core_one(self):
+        def it(nid, start, importance, score):
+            return {"node": nid, "role": "step", "start": start, "end": start + 2.0, "score": score, "chain": ["x"],
+                    "importance": importance, "choice": {"type": "primitive", "name": nid, "template": "t", "data": {}},
+                    "reason": "r", "_data": {}}
+        items = [it("a", 0, "core", 0.5), it("b", 2, "supporting", 0.9), it("c", 4, "core", 0.6)]
+        V._restrain(items, 60.0)
+        self.assertEqual([i["choice"]["type"] for i in items], ["primitive", "face", "primitive"])
+
+    def test_a_stage_clip_never_plays_under_the_creators_own_insert(self):
+        from reels.plan import visuals_apply as VA
+
+        doc = {"items": [{"node": "n03", "role": "claim", "intent": "none", "from_word": "w_0010", "to_word": "w_0020",
+                          "reason": "r", "choice": {"type": "asset", "asset": CART.id, "kind": "broll"}}]}
+        plan = {"segments": [{"from_word": "w_0001", "to_word": "w_0040"}],
+                "inserts": [{"id": "mine", "template": "stat-split", "from_word": "w_0012", "to_word": "w_0018"}]}
+        new, _ = VA.apply(plan, doc)
+        self.assertEqual([i["id"] for i in new["inserts"]], ["mine"])
+        self.assertNotIn("layout", new["segments"][0])
+
+    def test_stock_falls_back_to_the_next_query_when_the_first_shows_nothing(self):
+        tmp = Path(tempfile.mkdtemp())
+        (tmp / "analysis").mkdir()
+        (tmp / "brief.yaml").write_text("visuals: {allow_web_media: true}\n", encoding="utf-8")
+        (tmp / "analysis" / "visuals.json").write_text(json.dumps({"items": [{"node": "n03", "start": 0, "end": 4}],
+            "requests": [{"node": "n03", "kind": "stock_media", "status": "allowed by brief",
+                          "queries": ["impulse shopping", "online sale cart"],
+                          "concept": {"phrase": "impulse shopping", "words": ["impulse", "shopping", "online", "sale", "cart"]}}]}),
+            encoding="utf-8")
+        pages = {"impulse shopping": "sunset-beach", "online sale cart": "online-shopping-cart-sale"}
+        asked = []
+
+        def api(url, headers):
+            q = next(k for k in pages if k.replace(" ", "+") in url)
+            asked.append(q)
+            return {"videos": [{"id": len(asked), "duration": 9, "url": f"https://www.pexels.com/video/{pages[q]}-{len(asked)}/",
+                                "user": {"name": "A"}, "video_files": [{"link": "https://x/a.mp4", "width": 1920, "height": 1080}]}]}
+        import os
+        from reels.project import Project
+
+        old = os.environ.get("PEXELS_API_KEY")
+        os.environ["PEXELS_API_KEY"] = "test"
+        try:
+            res = F.fetch(Project("t", tmp), providers=("pexels",), get_json=api,
+                          download=lambda u, d: d.write_bytes(b"x") or 1, log=lambda *_: None)
+        finally:
+            os.environ.pop("PEXELS_API_KEY") if old is None else os.environ.__setitem__("PEXELS_API_KEY", old)
+        self.assertEqual(asked, ["impulse shopping", "online sale cart"])
+        self.assertEqual(len(res["fetched"]), 1)
+
+    def test_the_review_page_names_the_compatibility_fit_and_how_to_accept(self):
+        _, doc = run(assets=[CART, LAPTOP])
+        doc["items"][2]["compat"] = V.FOOTAGE_WINDOW + ": in this reel's recipe"
+        md = V.markdown("spend", doc)
+        self.assertIn("- compatibility: " + V.FOOTAGE_WINDOW, md)
+        self.assertIn('"accept": true', md)
+        self.assertIn(CART.id, V.beat_view("spend", doc))
+
+
 if __name__ == "__main__":
     unittest.main()

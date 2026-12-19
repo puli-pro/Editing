@@ -117,3 +117,23 @@ stock test in `test_content_style.py` (ranked, landscape stage).
   add a new placement solver.
 - Stock fetching still needs a `PEXELS_API_KEY` or `PIXABAY_API_KEY` in `.env` (the creator's to add).
 - Nothing was rendered; the before/after is from the plan, not from frames.
+- A clip ranked for one idea is reserved before the restraint pass runs; if restraint later sends that idea back to
+  the face, a later idea that passed the clip over as "already shown" does not get a second chance at it.
+- Viewer effects other than `surprise` and `clarity` (curiosity, urgency, reassurance...) and the `answers` link are
+  shown on the review page but do not change the picture yet: no rule was clear enough to code without a reel to
+  check it against.
+
+## 7. Second review pass (2026-12-19)
+
+Re-read against the brief, the creator asked "check if anything has been missed". Found and fixed:
+
+| Gap | Fix |
+|---|---|
+| No way to accept a pick flagged as an unsure fit (only swap or reject) | `visual_overrides.json` `accept: true` clears the flag and records "accepted by the creator"; a manual swap is never flagged |
+| `importance: core` was read but never protected anything | restraint (graphic ceiling and three-in-a-row) now drops trimmable, then supporting pictures before a core one |
+| Review page did not show the Compatibility Engine's fit per idea | each item records `compat` (the engine's verdict on its template, or whether the reel's recipe took the footage window) and `visuals.md` prints it |
+| A stage clip could play under the creator's own insert on the same words | `visuals --apply` skips the clip and leaves the segment's layout alone, as it already did for graphics |
+| Stock fetch searched only the first query | it tries the phrase, then up to two more of the request's queries, until a candidate shows the line (no duplicate candidates) |
+| `reels beats` printed "asset" instead of the clip's id | fixed |
+
+two-tutorials after the pass: the same picks, requests, word moments and pacing as `main`.

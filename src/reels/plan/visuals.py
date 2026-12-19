@@ -65,6 +65,7 @@ MIN_TAPS = 2                    # one tap word is not a screen demo: "you" and "
 FOCAL_WINDOW_S = 0.5            # two different attention grabs inside this window fight each other
 LIGHT = {"follow_pill", "follow_button"}
 STATIC_HOLD_S = 7.0             # a graphic with one move held this long is a slide
+IMPORTANCE_KEEP = {"trimmable": 0, "supporting": 1, "core": 2}   # restraint drops a supporting picture before a core one
 FOOTAGE_WINDOW = "composition-speaker-below-graphic"   # the technique a library clip plays in (lower_stage)
 
 
@@ -395,10 +396,13 @@ def _apply_picks(items: list[dict], picks: dict, assets: list | None = None) -> 
 
     Per idea: `use`: face | none | <primitive> | asset:<id> (swap in a library clip, e.g. a runner-up from
     `candidates`); `data` for a primitive; `reject`: [asset ids] the ranking must skip (applied while ranking);
-    `from_word`: the idea's first word, so the entry survives a re-drafted story."""
+    `from_word`: the idea's first word, so the entry survives a re-drafted story; `accept: true`: the creator has
+    looked at an automatic pick flagged as an unsure fit and keeps it (the flag clears, the pick stays automatic)."""
     by_asset = {a.id: a for a in assets or []}
     for it in items:
         spec = picks.get(it["node"])
+        if spec and spec.get("accept") and it.get("fit"):
+            it["accepted"] = f"accepted by the creator (was {it.pop('fit')})"
         if not spec or "use" not in spec:
             continue
         use = spec.get("use")
@@ -426,6 +430,7 @@ def _apply_picks(items: list[dict], picks: dict, assets: list | None = None) -> 
         it["manual"] = True
         it["score"] = 9.0
         it.pop("discovered", None)
+        it.pop("fit", None)                      # the creator chose it: no machine doubt left to flag
 
 
 def _discover(items: list[dict], needs: dict, toks_of: dict, nodes: dict, pros: dict, avoid: set[str],
@@ -656,7 +661,8 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
                  and not (c["primitive"] == "step_checklist" and len(set(c["cues"])) < 2)]   # one "then" is narration, not steps
         base = {"node": n["id"], "role": n["role"], "from_word": span[0].id, "to_word": span[-1].id,
                 "start": round(start, 2), "end": round(end, 2), "text": n.get("claim", "")[:80],
-                "said": " ".join(t for _, t, _ in toks)[:120], **({"section": n["section"]} if n.get("section") else {})}
+                "said": " ".join(t for _, t, _ in toks)[:120], **({"section": n["section"]} if n.get("section") else {}),
+                **({"importance": n["importance"]} if n.get("importance") else {})}
         toks_of[n["id"]] = toks
         if n["role"] == "cta" and (pill := _cta_pill(span, toks, handle)):
             prim, pdata, pconf = pill
@@ -961,8 +967,14 @@ def _by_engine(items: list[dict], engine) -> list[str]:
             it["reason"] = f"the engine took no footage window for this reel ({why}): the face holds this idea"
             it["layout_mode"] = "full_bleed"
             continue
+        if c["type"] == "asset" and hasattr(engine, "chose"):
+            it["compat"] = (f"{window}: in this reel's recipe" if engine.chose(window)
+                            else f"{window}: not judged for this reel")
         if c["type"] != "primitive":
             continue
+        verdict = engine.judge("insert_template", c["template"])
+        if verdict and verdict[0] not in (None, "unjudged"):
+            it["compat"] = f"{verdict[0]}" + (f": {verdict[2]}" if len(verdict) > 2 and verdict[2] else "")
         if not engine.allows("insert_template", c["template"]):
             why = engine.judge("insert_template", c["template"])[2]
             alt = next((p for p in it["chain"] if p in it.get("_data", {}) and p != c["name"]
@@ -986,7 +998,7 @@ def beat_view(slug: str, doc: dict) -> str:
     lines = [f"# Beats: {slug}", "", "| time | idea | on screen | why |", "|---|---|---|---|"]
     for it in doc["items"]:
         c = it["choice"]
-        what = "face" if c["type"] == "face" else c.get("name") or c.get("asset_id") or c["type"]
+        what = "face" if c["type"] == "face" else c.get("name") or c.get("asset") or c["type"]
         lines.append(f"| {it['start']:.1f}-{it['end']:.1f} s | {it['role']} | {what} | {it.get('reason', '')} |")
     lines += ["", "## Rejected by the Compatibility Engine", ""]
     lines += [f"- {n}" for n in doc.get("engine") or []] or ["- nothing"]
@@ -1018,7 +1030,8 @@ def _restrain(items: list[dict], total: float) -> None:
         prev = name
     lo, hi = B.target_beats(total)
     graphics = [i for i in items if i["choice"]["type"] != "face" and i["choice"].get("name") not in LIGHT]
-    for it in [g for g in sorted(graphics, key=lambda x: x["score"]) if not g.get("priority")][:max(0, len(graphics) - hi)]:
+    for it in [g for g in sorted(graphics, key=lambda x: (IMPORTANCE_KEEP.get(x.get("importance"), 1), x["score"]))
+               if not g.get("priority")][:max(0, len(graphics) - hi)]:
         it["choice"] = {"type": "face"}
         it["reason"] = "dropped: more graphics than the length carries (the weakest idea goes back to the face)"
     streak: list[dict] = []
@@ -1036,7 +1049,8 @@ def _restrain(items: list[dict], total: float) -> None:
             it["reason"] += f"; face check-in first ({CHECK_IN_S} s on the face, captions on)"
             streak = [it]
         else:                                           # too short for a check-in: the weakest of the three goes back to the face
-            victim = min(streak, key=lambda x: (bool(x.get("priority")), x["score"], -x["start"]))
+            victim = min(streak, key=lambda x: (bool(x.get("priority")), IMPORTANCE_KEEP.get(x.get("importance"), 1),
+                                                x["score"], -x["start"]))
             victim["choice"] = {"type": "face"}
             victim["reason"] = "third graphic in a row and too short for a check-in: the face holds this idea (the weakest of the three)"
             streak = streak[streak.index(victim) + 1:]
@@ -1230,8 +1244,13 @@ def markdown(slug: str, doc: dict, res: dict | None = None) -> str:
             lines.append(f"- held back: {i['held_back']}")
         if i.get("story_pick"):
             lines.append(f"- picture type: {i['story_pick']}")
+        if i.get("compat") and c.get("type") != "face":
+            lines.append(f"- compatibility: {i['compat']}")
+        if i.get("accepted"):
+            lines.append(f"- fit: {i['accepted']}")
         if i.get("fit"):
-            lines.append(f"- FIT {i['fit'].upper()[:9]}{i['fit'][9:]}: confirm, swap or reject it")
+            lines.append(f"- FIT {i['fit'].upper()[:9]}{i['fit'][9:]}: keep it (`\"{i['node']}\": {{\"accept\": true}}`), "
+                         "swap or reject it")
         lines.append(f"- zoom: {i.get('zoom', '1.00')}")
         if i.get("min_hold_s"):
             lines.append(f"- keep it on screen at least {i['min_hold_s']} s (reading time for its text)")
