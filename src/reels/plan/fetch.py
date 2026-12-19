@@ -6,7 +6,12 @@ until someone found footage by hand. Here the request is served, under the rules
 
   - only when the brief gives the standing OK (`visuals.allow_web_media: true`) and the creator runs the command;
   - only Pexels and Pixabay video (never music), with the API key from the environment (`.env`, never printed);
-  - portrait or square first, at least 1080 px on the short side when available, at least as long as the idea;
+  - candidates are RANKED, never taken first-come (Objective 2, `rank_stock`): a clip must name the idea (its tags, or the
+    words of its page address, against the request's meaning-grounded concept; mood words such as "money" alone do not
+    count), be long enough, not already serve another idea, and survive the crop into the landscape stage the clip
+    plays in (wide first: a portrait clip loses about 70 % of its picture there); ties go to the author of a clip the
+    reel already uses (one series reads as one world), then to pixels. No candidate that shows the line: nothing is
+    downloaded, the face keeps the idea. The sidecar records why the clip won and the runners-up;
   - each file lands in projects/<slug>/assets/stock/ with a sidecar (kind broll, tags from the query, licence, page,
     author) and a row in projects/<slug>/assets/LICENSES.csv, so `reels visuals` matches it as a library asset (tier 1)
     on the next build, and QA checks it like any other picture;
@@ -44,7 +49,7 @@ def pending(project) -> list[dict]:
     nodes = {it.get("node"): it for it in doc.get("items") or []}
     out = []
     for r in doc.get("requests") or []:
-        if r.get("kind") != "stock_media" or not r.get("queries") or str(r.get("status", "")).startswith("dropped"):
+        if r.get("kind") != "stock_media" or not r.get("queries") or str(r.get("status", "")).startswith(("dropped", "held")):
             continue
         it = nodes.get(r["node"]) or {}
         need = max(0.0, float(it.get("end", 0) or 0) - float(it.get("start", 0) or 0))
@@ -74,17 +79,64 @@ def _download(url: str, dest: Path) -> int:
     return size
 
 
-def _score(w: int, h: int, dur: float, need_s: float) -> float:
-    """Higher is better: portrait over square over landscape, enough pixels, long enough."""
-    shape = 2.0 if h > w else (1.0 if h == w else 0.0)
-    pixels = min(min(w, h) / 1080.0, 1.0)
-    long_enough = 1.0 if dur >= need_s else dur / max(need_s, 0.1)
-    return shape + pixels + 2.0 * long_enough
+def _words_of(c: dict) -> list[str]:
+    """What a candidate says it shows: its tags, else the words of its page address (Pexels names its pages
+    "/video/woman-shopping-in-a-mall-123/")."""
+    slug = re.sub(r"\d+", " ", urllib.parse.urlparse(str(c.get("page", ""))).path)
+    return list(c.get("tags") or []) + [w for w in re.split(r"[^a-z]+", slug.lower()) if len(w) > 2 and w not in ("video", "videos")]
+
+
+def rank_stock(cands: list[dict], concept: dict, need_s: float, taken: set[str] = frozenset(),
+               authors: set[str] = frozenset()) -> tuple[list[dict], list[dict]]:
+    """(accepted best first, rejected) with a plain reason each; the same tests as the library ranking
+    (plan/assets.rank) so a fetched clip and a library clip are judged alike."""
+    from reels.plan import assets as AS
+
+    stage = AS.stage_box()
+    ok, out = [], []
+    for c in cands:
+        cid = f"{c['provider']}-{c['id']}"
+        if cid in taken:
+            out.append({**c, "why": "already serves another idea of this reel"})
+            continue
+        if c["duration"] and c["duration"] + 0.05 < need_s:
+            out.append({**c, "why": f"{c['duration']:g} s, the idea lasts {need_s:g} s"})
+            continue
+        level, names = AS.relevance(_words_of(c), concept)
+        if level not in AS.LEVELS:
+            out.append({**c, "why": f"does not show the line ({'names only ' + ', '.join(names) if names else 'names nothing of it'})"})
+            continue
+        kept, up = AS.fit((c["width"], c["height"]), stage)
+        if kept < AS.MIN_KEPT:
+            out.append({**c, "why": f"only {kept:.0%} survives the crop into the stage"})
+            continue
+        series = bool(c.get("author")) and c["author"] in authors
+        why = (f"names {', '.join(names)} ({level}); {kept:.0%} survives the stage crop"
+               + (f"; x{up} upscale" if up > 1.0 else "") + ("; same author as a clip already in the reel" if series else ""))
+        ok.append({**c, "level": level, "why": why,
+                   "_key": (AS.LEVELS.index(level), -round(kept, 1), not series, up > 1.0, -min(c["width"], c["height"]))})
+    ok.sort(key=lambda c: c.pop("_key"))
+    return ok, out
+
+
+def _used(folder: Path, node: str) -> tuple[set[str], set[str]]:
+    """Stock clips (and their authors) already fetched for OTHER ideas of this reel."""
+    taken, authors = set(), set()
+    for side in folder.glob("*.json") if folder.exists() else []:
+        try:
+            meta = json.loads(side.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        if meta.get("for_node") != node:
+            taken.add(side.stem)
+            if meta.get("author"):
+                authors.add(meta["author"])
+    return taken, authors
 
 
 def search_pexels(query: str, key: str, need_s: float, get_json=_get_json) -> list[dict]:
     url = "https://api.pexels.com/v1/videos/search?" + urllib.parse.urlencode(
-        {"query": query, "orientation": "portrait", "per_page": 8})
+        {"query": query, "orientation": "landscape", "per_page": 8})     # the stage a clip plays in is wide
     data = get_json(url, {"Authorization": key})
     out = []
     for v in data.get("videos") or []:
@@ -153,7 +205,15 @@ def fetch(project, *, dry_run: bool = False, providers: tuple[str, ...] = PROVID
         if not cands:
             skipped.append({"node": r["node"], "query": q, "why": "no result"})
             continue
-        best = max(cands, key=lambda c: _score(c["width"], c["height"], c["duration"], r["need_s"]))
+        concept = r.get("concept") or {"phrase": q, "words": [w for x in r["queries"] for w in x.split()]}
+        taken, authors = _used(folder, r["node"])
+        ranked, passed = rank_stock(cands, concept, r["need_s"], taken, authors)
+        if not ranked:
+            why = passed[0]["why"] if passed else "no result"
+            skipped.append({"node": r["node"], "query": q, "why": f"no candidate shows the line ({why}): the face keeps it"})
+            log(f"{r['node']}: nothing downloaded for {q!r}: no candidate shows the line")
+            continue
+        best = ranked[0]
         folder.mkdir(parents=True, exist_ok=True)
         stem = f"{best['provider']}-{best['id']}"
         dest = folder / f"{stem}.mp4"
@@ -168,6 +228,9 @@ def fetch(project, *, dry_run: bool = False, providers: tuple[str, ...] = PROVID
         tags = sorted({*(t for t in r["queries"]), *(t for t in best["tags"] if re.fullmatch(r"[a-z][a-z -]{2,}", t))})
         side = {"kind": "broll", "tags": tags, "licence": LICENCE[best["provider"]], "source": best["page"],
                 "author": best["author"], "fetched": date.today().isoformat(), "for_node": r["node"],
+                "query": q, "chosen_because": best["why"],
+                "runners_up": [{"id": f"{c['provider']}-{c['id']}", "page": c["page"], "why": c["why"]} for c in ranked[1:4]],
+                "passed_over": [{"id": f"{c['provider']}-{c['id']}", "why": c["why"]} for c in passed[:4]],
                 "notes": "stock clip: muted in the reel, graded with the footage's look, placed off the face"}
         dest.with_suffix(".json").write_text(json.dumps(side, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         _licence_row(project.root / "assets", f"stock/{dest.name}", best)

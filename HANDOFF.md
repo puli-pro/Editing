@@ -114,7 +114,11 @@ for any video, with the creator approving every final. Telugu, English and Tengl
 - 2026-12-19: `main` also holds `claude/project-thread-ngsfq8` (autonomy layer: `reels status/next/watch/journal/insights`,
   approval and status fixes, QA findings feeding `plan build`, optional Demucs separation) and
   `claude/story-graph-relations` (Objective 1, Story Understanding; `docs/story-refinement-2026-12-19.md`), merged at
-  the creator's request. Next: Objective 2 (automatic visual selection).
+  the creator's request.
+- 2026-12-19: `claude/visual-selection` (Objective 2, automatic visual selection inside the Visual Plan:
+  meaning-grounded concepts, ranked library and stock candidates with reasons and runners-up, Story Graph treatment,
+  swap/reject/from_word overrides, new pre-compose checks; `docs/visual-selection-2026-12-19.md`). Pushed, NOT
+  merged: waiting for the creator's approval.
 
 ### What each phase added (details: `docs/phases.md`)
 | Phase | Added |
@@ -304,7 +308,8 @@ One line each; the phase table above and `docs/plan.md` Revision 10 hold the det
   multi-agent (dependent chain, shared context, one GPU, token cost; `docs/autonomy-architecture-2026-12-18.md`).
   Open proposals: register `reels watch` as a Windows scheduled task; a capability eval set once more videos exist.
 - 2026-12-19: optional Demucs separation (isolated uv worker; never run by `plan build` or the autopilot) and
-  Story Understanding (Objective 1). Next: Objective 2, automatic visual selection.
+  Story Understanding (Objective 1). Then Objective 2, automatic visual selection, on `claude/visual-selection`
+  (waiting for approval to merge).
 
 ### 8.0d Phase 19.5, continued: architecture review, steps 1-4 (2026-12-13)
 

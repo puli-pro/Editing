@@ -19,7 +19,9 @@ from __future__ import annotations
 
 import re
 
+from reels.plan import assets as AS
 from reels.plan import beats as B
+from reels.plan import sources as SRC
 from reels.plan.assets import Asset, match
 from reels.render.primitives_html import NEW_PRIMITIVES  # noqa: F401  (registers the new primitives' templates)
 
@@ -63,6 +65,7 @@ MIN_TAPS = 2                    # one tap word is not a screen demo: "you" and "
 FOCAL_WINDOW_S = 0.5            # two different attention grabs inside this window fight each other
 LIGHT = {"follow_pill", "follow_button"}
 STATIC_HOLD_S = 7.0             # a graphic with one move held this long is a slide
+FOOTAGE_WINDOW = "composition-speaker-below-graphic"   # the technique a library clip plays in (lower_stage)
 
 
 def _tokens(words, overrides, glossary):
@@ -365,14 +368,51 @@ def _recap(items: list[dict], story: dict, by_word: dict, shown_of) -> dict | No
     return {"node": node["id"], "data": data, "node_item": it}
 
 
-def _apply_picks(items: list[dict], picks: dict) -> None:
-    """The creator's manual choices (projects/<slug>/visual_overrides.json) beat every automatic one."""
+def remap_picks(picks: dict, items: list[dict]) -> tuple[dict, list[str]]:
+    """visual_overrides.json keyed by idea id, made safe against a re-drafted story (ids renumber when ideas merge or
+    split; OpenFilm's dropped-overrides idea): an entry that names its `from_word` follows that word to whatever idea
+    holds it now; an entry whose idea is gone is reported, never silently dropped. (picks by current id, warnings)"""
+    out, warn = {}, []
+    ids = {it["node"] for it in items}
+    for key, spec in picks.items():
+        if key == "avoid" or not isinstance(spec, dict):
+            continue
+        fw = spec.get("from_word")
+        holder = next((it["node"] for it in items if fw and it["from_word"] <= fw <= it["to_word"]), None) if fw else None
+        if holder and holder != key:
+            warn.append(f"visual_overrides.json {key}: its word {fw} is now in {holder}; the override follows the word")
+            out[holder] = spec
+        elif key in ids:
+            out[key] = spec
+        else:
+            warn.append(f"visual_overrides.json {key}: no idea has this id any more (the story was re-drafted?); "
+                        "add `from_word` to the entry or re-key it; it is not applied")
+    return out, warn
+
+
+def _apply_picks(items: list[dict], picks: dict, assets: list | None = None) -> None:
+    """The creator's manual choices (projects/<slug>/visual_overrides.json) beat every automatic one.
+
+    Per idea: `use`: face | none | <primitive> | asset:<id> (swap in a library clip, e.g. a runner-up from
+    `candidates`); `data` for a primitive; `reject`: [asset ids] the ranking must skip (applied while ranking);
+    `from_word`: the idea's first word, so the entry survives a re-drafted story."""
+    by_asset = {a.id: a for a in assets or []}
     for it in items:
         spec = picks.get(it["node"])
-        if not spec:
+        if not spec or "use" not in spec:
             continue
         use = spec.get("use")
-        if use in ("face", "none"):
+        if isinstance(use, str) and use.startswith("asset:"):
+            a = by_asset.get(use[6:])
+            if a is None or a.problems:
+                it.setdefault("override_problems", []).append(
+                    f"{use}: {'not in the library' if a is None else '; '.join(a.problems)}: the automatic choice stays")
+                continue
+            it["choice"] = {"type": "asset", "asset": a.id, "kind": a.kind}
+            it["layout_mode"] = "lower_stage"
+            it["reason"] = f"manual override: {a.kind.replace('_', ' ')} '{a.id}'"
+            it["chain"] = []
+        elif use in ("face", "none"):
             it["choice"] = {"type": "face"}
             it["reason"] = "manual override: the face holds this idea"
         elif use in B.PRIMITIVES:
@@ -397,7 +437,7 @@ def _discover(items: list[dict], needs: dict, toks_of: dict, nodes: dict, pros: 
     from reels.plan import sources as SRC
 
     for k, it in enumerate(items):
-        if it["choice"]["type"] != "face" or it["role"] in ("hook", "cta") or it.get("manual") or it.get("slip"):
+        if it["choice"]["type"] != "face" or it["role"] in ("hook", "cta") or it.get("manual") or it.get("held"):
             continue                                     # a corrected slip stays on the face: its need is not real
         before = [i["choice"]["type"] != "face" for i in items[max(0, k - 2):k]]
         after = [i["choice"]["type"] != "face" for i in items[k + 1:k + 3]]
@@ -468,31 +508,41 @@ def _requests(items: list[dict], nodes: dict, opts: dict, total: float, toks_of:
             continue
         if it["role"] in ("hook", "cta") and want != "layout_shift":
             continue
+        gate = story_gate(n)
+        if want != "layout_shift" and gate["no_asset"]:
+            it["reason"] = f"{want.replace('_', ' ')} not requested: {gate['no_asset']}; the face holds this idea"
+            continue
         if want == "layout_shift":
             out.append({"node": it["node"], "tier": 5, "kind": "layout_shift", "status": "Phase 17 compositor",
                         "why": n.get("visual_why", "the speaker's position or framing should change here")})
             continue
         words = [t for _, t, _ in toks_of.get(it["node"], [])]
         if want == "real_world_broll":
-            q = SRC.queries(re.findall(r"[a-z]{3,}", str(n.get("broll_query", "")).lower()) or words)
-            phrase = str((n.get("meaning") or {}).get("stock_query") or "").strip().lower()
-            if phrase:                           # the meaning's phrase is searched as said, before the single words
-                q = [phrase] + [x for x in q if x != phrase]
+            # The search says what the idea MEANS (sources.concept): the reviewed meaning's phrase, Claude's broll_query,
+            # then the claim's first named things; one transcript word alone is never the query.
+            c = SRC.concept(n, words)
+            q = c["queries"]
             if "stock" in avoid or "web_media" in avoid:
                 continue
             req = {"node": it["node"], "tier": 3, "kind": "stock_media", "queries": q, "licences": list(SRC.OPEN_LICENCES),
                    "status": "allowed by brief (fetch, log the licence, run QA)" if opts.get("allow_web_media") else "needs your approval",
-                   "why": n.get("visual_why", "")}
+                   "why": n.get("visual_why", ""),
+                   "concept": {"phrase": c["phrase"], "words": c["words"], "source": c["source"], "sure": c["sure"]}}
             if not q:
                 req["status"] = "no English query: Claude must add `broll_query` to this story idea (stock sites do not search Telugu)"
+            elif not c["sure"]:
+                req["confirm"] = (f"the query comes from the idea's {c['source']}, not a reviewed meaning: Claude confirms or "
+                                  "rewrites it as the meaning's `stock_query` (what the viewer should SEE, e.g. 'impulse shopping')")
         else:
             if "generated" in avoid:
                 continue
             req = {"node": it["node"], "tier": 4, "kind": "generated_insert", "where": "projects/<slug>/generated_inserts/",
                    "status": "allowed by brief (insert-builder authors it, QA gates it)" if opts.get("allow_generated_inserts") else "needs your approval",
                    "why": n.get("visual_why", "")}
-        external = sum(1 for r in out if r["tier"] in (3, 4))
-        if external >= cap:
+        external = sum(1 for r in out if r["tier"] in (3, 4) and not str(r["status"]).startswith("held"))
+        if gate["no_external"]:
+            req["status"] = f"held: {gate['no_external']} (review the story first)"
+        elif external >= cap:
             req["status"] = f"dropped: external budget ({cap} per {total:.0f} s)"
         out.append(req)
         it["reason"] = (f"{want.replace('_', ' ')}: {req['kind'].replace('_', ' ')} requested ({req['status']}); "
@@ -503,6 +553,62 @@ def _requests(items: list[dict], nodes: dict, opts: dict, total: float, toks_of:
 def _tier(it: dict) -> int:
     c = it["choice"]
     return 1 if c["type"] == "primitive" else 2 if c["type"] == "asset" else 5
+
+
+# --- what the Story Graph allows each idea (Objective 2) -----------------------------------------------------------------
+# The Visual Plan reads Objective 1's fields as given (role, links, importance, viewer effect, section, uncertain); it
+# never re-reads the story. Each rule only holds a picture back or states a preference, so a graph without the new
+# fields plans exactly as before.
+SPEAKER_BEATS = ("payoff",)            # the line lands on the face: no window shrinks the speaker
+SPEAKER_EFFECTS = ("surprise",)
+UNSURE_FIELDS = ("role", "claim")      # the story itself is unsure what this idea is: nothing is fetched for it
+PREFER = {"contradicts": "comparison", "proves": "quantity", "results_from": "quantity"}
+
+
+def story_gate(n: dict, slips: dict | None = None) -> dict:
+    """{face: reason | None, no_asset: reason | None, no_external: reason | None, prefer: intent | None,
+    primitive_first: reason | None, signals: [what was read]} for one idea."""
+    from reels.plan.story import importance_of, links_of
+
+    links = links_of(n)
+    types = {x["type"] for x in links}
+    effect = n.get("viewer_effect")
+    out = {"face": None, "no_asset": None, "no_external": None, "prefer": None, "primitive_first": None, "signals": []}
+    sig = out["signals"]
+    if n.get("role") in ("hook", "cta"):
+        return out
+    if slips and n["id"] in slips:
+        out["face"] = f"corrected by {slips[n['id']]}: no picture shows the slip's value"
+        sig.append(f"corrected by {slips[n['id']]}")
+        return out
+    restated = next((x["to"] for x in links if x["type"] == "restates"), None)
+    if restated:
+        out["face"] = f"said again (restates {restated}): no new picture for a repeat, the face carries it"
+        sig.append(f"restates {restated}")
+    elif importance_of(n) == "trimmable":
+        out["face"] = "trimmable: no picture is spent on an idea the cut may drop"
+        sig.append("trimmable")
+    if n.get("role") in SPEAKER_BEATS or effect in SPEAKER_EFFECTS:
+        why = n.get("role") if n.get("role") in SPEAKER_BEATS else f"{effect} beat"
+        out["no_asset"] = f"a {why}: the speaker stays full frame (no footage window)"
+        sig.append(why)
+    unsure = [f for f in UNSURE_FIELDS if f in (n.get("uncertain") or [])]
+    if unsure:
+        out["no_external"] = f"the story is unsure of this idea's {' and '.join(unsure)}: nothing is fetched or generated for it"
+        sig.append("uncertain " + "/".join(unsure))
+    for t, intent in PREFER.items():
+        if t in types:
+            out["prefer"] = intent
+            sig.append(f"{t} {next(x['to'] for x in links if x['type'] == t)}")
+            break
+    if effect == "clarity" or "explains" in types:
+        out["primitive_first"] = "explaining: a structured graphic says it more clearly than footage"
+        sig.append("clarity")
+    if effect and effect not in sig:
+        sig.append(effect)
+    if n.get("section"):
+        sig.append(f"section {n['section']}")
+    return out
 
 
 def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, story: dict,
@@ -526,6 +632,8 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
     from reels.plan.story import superseded
 
     slips = superseded(story)
+    picks_by_id, pick_warnings = remap_picks(picks or {}, [{"node": n["id"], "from_word": n["from_word"],
+                                                          "to_word": n["to_word"]} for n in nodes])
     items, confirm = [], []
     from reels.plan.prosody import by_id as _pros_by_id
 
@@ -547,7 +655,8 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
                                               and not any(t.get("do") == "type" for t in c["data"]["taps"]))
                  and not (c["primitive"] == "step_checklist" and len(set(c["cues"])) < 2)]   # one "then" is narration, not steps
         base = {"node": n["id"], "role": n["role"], "from_word": span[0].id, "to_word": span[-1].id,
-                "start": round(start, 2), "end": round(end, 2), "text": n.get("claim", "")[:80]}
+                "start": round(start, 2), "end": round(end, 2), "text": n.get("claim", "")[:80],
+                "said": " ".join(t for _, t, _ in toks)[:120], **({"section": n["section"]} if n.get("section") else {})}
         toks_of[n["id"]] = toks
         if n["role"] == "cta" and (pill := _cta_pill(span, toks, handle)):
             prim, pdata, pconf = pill
@@ -571,11 +680,14 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
             continue
         if n["id"] in slips:
             toks_of.pop(n["id"], None)                           # no word of a corrected slip is set large (wordplay)
-        if n["id"] in slips and n["role"] not in ("hook", "cta"):
-            # A corrected slip: whatever stays of it on screen is the speaker saying it, never a graphic of its value.
+        gate = story_gate(n, slips)
+        if gate["signals"]:
+            base["story"] = gate["signals"]
+        if gate["face"] and "use" not in (picks_by_id.get(n["id"]) or {}):
+            # A corrected slip, a repeat or a trimmable idea: the face carries it, and nothing is discovered for it later.
             items.append({**base, "intent": "none", "choice": {"type": "face"}, "chain": [], "layout_mode": "full_bleed",
-                          "reason": f"corrected by {slips[n['id']]}: no picture shows the slip's value", "score": 0.0,
-                          "slip": slips[n["id"]]})
+                          "reason": gate["face"], "score": 0.0, "held": True,
+                          **({"slip": slips[n["id"]]} if n["id"] in slips else {})})
             continue
         if n["role"] in ("hook", "cta", "aside"):
             items.append({**base, "intent": "none", "choice": {"type": "face"}, "chain": [], "layout_mode": "full_bleed",
@@ -594,6 +706,11 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
         if quiet:
             cands, intent = [], None
         extra = None if quiet else _extra_picture(core_role(n["role"]), span, toks, cues, pros, has_ui=any(c["primitive"] == "ui_mockup" for c in cands))
+        pref = None
+        if gate["prefer"] and not quiet and intent != gate["prefer"] and not (n.get("meaning") or {}).get("show") and \
+                any(data_for(p, cands, toks, cues)[0] is not None for p in INTENT_CHAIN.get(gate["prefer"], [])):
+            # The idea's link to an earlier one names the picture: a contradiction is a before/after, a proof a number.
+            intent, extra, pref = gate["prefer"], None, gate["prefer"]
         kin = _key_phrase(toks, n) if intent is None and core_role(n["role"]) == "claim" and not extra and not quiet else None
         intent = extra[0] if extra else (intent or ("emphasis" if kin else "none"))
         chain, data_by, conf_by = [], {}, {}
@@ -626,19 +743,41 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
                     conf_by[prim] = []
         asset_hit = None
         want = n.get("visual_need")
-        words_q = set(cues) | {t for _, t, _ in toks} | set(re.findall(r"[a-z]{3,}", str(n.get("broll_query", "")).lower()))
-        hits = match(assets, words_q, need_s=end - start) if (intent in ("process", "none", "lookup") or want == "real_world_broll") else []
-        hits = [h for h in hits if h[0].id not in used_assets]   # one library clip plays once per reel: repeats read as a loop
-        if hits:
-            asset_hit = hits[0][0]
-            used_assets.add(asset_hit.id)
+        # What to look for comes from the idea's meaning (sources.concept), never from one transcript word.
+        concept = SRC.concept(n, [t for _, t, _ in toks])
+        if concept["source"] in ("claim", "words", None):           # a draft concept also hears the spoken loanwords
+            concept["words"] = list(dict.fromkeys(concept["words"] + SRC._content(" ".join([t for _, t, _ in toks] + cues))))
+        eligible = intent in ("process", "none", "lookup") or want == "real_world_broll" or "exemplifies" in \
+            {x.get("type") for x in n.get("links") or [] if isinstance(x, dict)}
+        spec = picks_by_id.get(n["id"]) or {}
+        ranked, passed = (AS.rank(assets, concept, end - start, used_assets, set(spec.get("reject") or []))
+                          if eligible and assets else ([], []))
+        held_back = gate["no_asset"] or (gate["primitive_first"] if chain else None)
+        if ranked and not held_back:
+            asset_hit = next(a for a in assets if a.id == ranked[0]["id"])
+            used_assets.add(asset_hit.id)          # one library clip plays once per reel: repeats read as a loop
         score = cands[0]["score"] if cands and cands[0]["primitive"] in chain[:1] else (1.0 if chain else 0.0)
         item = {**base, "intent": intent, "chain": chain, "score": score, "layout_mode": "full_bleed"}
+        if concept["phrase"]:
+            item["concept"] = {k: concept[k] for k in ("phrase", "source", "sure")}
+        if ranked or passed:
+            item["candidates"] = [{"id": c["id"], "why": c["why"]} for c in ranked[:3]]
+            item["passed_over"] = passed[:3]
+        if ranked and held_back:
+            item["held_back"] = f"{ranked[0]['id']} would fit, but {held_back}"
+        if pref:
+            item["story_pick"] = f"{pref}: the link to an earlier idea asks for it"
         if asset_hit:
+            top = ranked[0]
+            beat = f"; beat {ranked[1]['id']} ({ranked[1]['why']})" if len(ranked) > 1 else "; the only clip that shows the line"
             item.update(choice={"type": "asset", "asset": asset_hit.id, "kind": asset_hit.kind},
                         layout_mode="lower_stage",
-                        reason=f"{asset_hit.kind.replace('_', ' ')} '{asset_hit.id}' matches what is said ({', '.join(sorted(set(cues) & set(asset_hit.tags)))}); "
+                        reason=f"{asset_hit.kind.replace('_', ' ')} '{asset_hit.id}' shows the line: {top['why']}{beat}; "
                                f"it needs the lower_stage layout so the speaker stays visible (Phase 17 compositor)")
+            unsure = [w for w in (["named by one word only"] if top["level"] == "partial" else [])
+                      + ([f"the concept comes from the {concept['source']}, not a reviewed meaning"] if not concept["sure"] else [])]
+            if unsure:
+                item["fit"] = "uncertain: " + "; ".join(unsure)
             if set(cues) & DEICTIC and asset_hit.kind == "screen_recording":
                 item["annotate"] = {"primitive": "annotation", "template": B.PRIMITIVES["annotation"],
                                     "data": {"shape": "ring", "label": "?", "at": span[0].id},
@@ -675,7 +814,7 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
 
         for nid, extra in QF.visual_needs(qa, items).items():
             needs[nid] = extra + needs.get(nid, [])
-    _apply_picks(items, {k: v for k, v in (picks or {}).items() if k != "avoid"})
+    _apply_picks(items, picks_by_id, assets)
     gaps: list[dict] = []
     _lo, _hi = B.target_beats(total)
     _discover(items, needs, toks_of, node_by, pros, set((picks or {}).get("avoid") or []), gaps, assets, confirm,
@@ -718,7 +857,7 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
                          meant={n["id"]: meant_words(n.get("meaning")) for n in nodes})
     if engine and not engine.allows("insert_template", "word-swap"):
         wordplay = []
-    warnings = []
+    warnings = list(pick_warnings) + [p for i in items for p in i.get("override_problems") or []]
     used = {i["choice"].get("asset") for i in items}
     for aid in (opts or {}).get("must_include") or []:
         if aid not in used:
@@ -810,8 +949,18 @@ def _by_engine(items: list[dict], engine) -> list[str]:
     """The Compatibility Engine's say on each idea's picture, before variety and restraint: a rejected picture gives way
     to the next one in the idea's chain, else to the face; a kinetic effect follows the reel's chosen one."""
     notes = []
+    window = FOOTAGE_WINDOW
     for it in items:
         c = it["choice"]
+        if c["type"] == "asset" and not it.get("manual") and hasattr(engine, "chose") and \
+                any(t.get("id") == window for t in getattr(engine, "items", []) or []) and not engine.chose(window):
+            # Footage plays in the window-below composition; a reel whose recipe took no such move has nowhere to put it.
+            why = {x["id"]: x.get("why", "") for x in (engine.recipe or {}).get("left_out") or []}.get(window, "not chosen")
+            notes.append(f"{it['node']}: {c['asset']} not used ({window}: {why})")
+            it["choice"] = {"type": "face"}
+            it["reason"] = f"the engine took no footage window for this reel ({why}): the face holds this idea"
+            it["layout_mode"] = "full_bleed"
+            continue
         if c["type"] != "primitive":
             continue
         if not engine.allows("insert_template", c["template"]):
@@ -845,17 +994,22 @@ def beat_view(slug: str, doc: dict) -> str:
 
 
 def _restrain(items: list[dict], total: float) -> None:
-    """Variety and restraint, applied in order: no primitive twice in a row, a ceiling on graphics, face check-ins."""
-    prev = None
+    """Variety and restraint, applied in order: no primitive twice in a row, a ceiling on graphics, face check-ins.
+    A new section (a multi-topic reel) starts fresh: the same picture type opening each topic is a motif, not a repeat."""
+    prev, sec = None, None
     for it in items:
+        if it.get("section") != sec:
+            prev, sec = None, it.get("section")
         c = it["choice"]
         if c["type"] == "primitive" and c["name"] == prev and len(it["chain"]) > 1:
             alt = next(p for p in it["chain"] if p != prev)
             c.update(name=alt, template=B.PRIMITIVES[alt], data=it["_data"][alt])
             it["reason"] += f"; {prev.replace('_', ' ')} was just used, so {alt.replace('_', ' ')} instead"
         prev = _name(it)
-    prev = None
+    prev, sec = None, None
     for it in items:                                   # no alternative fits: the second one goes back to the face
+        if it.get("section") != sec:
+            prev, sec = None, it.get("section")
         name = _name(it)
         if name and name == prev:
             it["choice"] = {"type": "face"}
@@ -922,15 +1076,29 @@ def check(doc: dict, assets: list[Asset] | None = None, plan_inserts: list[dict]
     by_asset = {a.id: a for a in (assets or [])}
     risk = 0.0
     prev = None
+    shown_at: dict[str, str] = {}
+    stage = AS.stage_box()
     for it in items:
         c = it["choice"]
         name = c.get("name") or c.get("asset") if c["type"] != "face" else None
+        signals = " ".join(it.get("story") or [])
+        if c["type"] != "face" and ("corrected by" in signals or "restates" in signals or "trimmable" in signals):
+            (errors if "corrected by" in signals else warnings).append(
+                f"{it['node']}: a picture on an idea the story holds back ({signals}): the face should carry it")
+        if it.get("fit"):
+            warnings.append(f"{it['node']}: {c.get('asset') or c.get('name')}: {it['fit']}; confirm it, or swap or reject "
+                            "it in visual_overrides.json")
         dur = it["end"] - it["start"] - it.get("graphic_start_s", 0.0)
         if name and name == prev:
             risk += 2.0
             warnings.append(f"{it['node']}: {name} twice in a row")
         prev = name
         if c["type"] == "asset":
+            if c["asset"] in shown_at:
+                errors.append(f"{it['node']}: asset {c['asset']} already plays on {shown_at[c['asset']]}: a repeat reads as a loop")
+            shown_at.setdefault(c["asset"], it["node"])
+            if it["role"] == "payoff" or "surprise" in signals:
+                warnings.append(f"{it['node']}: a footage window shrinks the speaker on a {it['role'] if it['role'] == 'payoff' else 'surprise'} beat")
             a = by_asset.get(c["asset"])
             if a is None:
                 errors.append(f"{it['node']}: asset {c['asset']} is not in the library")
@@ -939,6 +1107,11 @@ def check(doc: dict, assets: list[Asset] | None = None, plan_inserts: list[dict]
                     errors.append(f"{it['node']}: asset {a.id}: {p}")
                 if not a.still and a.duration_s is not None and a.duration_s + 0.05 < dur:
                     errors.append(f"{it['node']}: asset {a.id} is {a.duration_s:.1f} s but the idea lasts {dur:.1f} s")
+                kept_share, up = AS.fit(a.size, stage)
+                if kept_share < 0.5 or up > 1.0:
+                    warnings.append(f"{it['node']}: asset {a.id}: " + ("; ".join(
+                        ([f"only {kept_share:.0%} survives the stage crop"] if kept_share < 0.5 else [])
+                        + ([f"x{up} upscale on the stage: soft"] if up > 1.0 else []))))
             if it.get("layout_mode") not in ("lower_stage", "split_50_50", "cutout_foreground"):
                 errors.append(f"{it['node']}: an asset must not sit full-bleed over the speaker (use lower_stage, split_50_50 or cutout_foreground)")
         if it.get("layout_mode") not in LAYOUTS:
@@ -1021,6 +1194,8 @@ def focal_events(items: list[dict], plan_inserts: list[dict] | None = None, time
 def markdown(slug: str, doc: dict, res: dict | None = None) -> str:
     cov = doc["coverage"]
     lines = [f"# Visual plan: {slug}", "",
+             "Review each idea below: `visual_overrides.json` takes, per idea id, `use` (face | a primitive | asset:<id>), "
+             "`reject` ([asset ids]) and `from_word` (so the entry follows its idea when the story is re-drafted).", "",
              f"Story: {doc['story_status']}. {doc['total_s']} s; target {doc['target'][0]}-{doc['target'][1]} graphics, proposed {doc['count']}. "
              f"{cov['with_picture']} of {cov['showable']} showable ideas have a picture; {cov['families']} picture famil{'y' if cov['families'] == 1 else 'ies'}.",
              "Review, fill the `?` fields, then add the chosen items to edit_plan.json `inserts`. Assets need the lower_stage layout (Phase 17).", ""]
@@ -1038,7 +1213,25 @@ def markdown(slug: str, doc: dict, res: dict | None = None) -> str:
     for i in doc["items"]:
         c = i["choice"]
         lines.append(f"## {i['node']} {i['role']}: {c.get('name') or c.get('asset') or 'face'} ({i['start']:.1f}-{i['end']:.1f} s)")
+        if i.get("said"):
+            lines.append(f"- said: \"{i['said']}\" ({i['from_word']}..{i['to_word']})")
         lines.append(f"- why: {i['reason']}")
+        if i.get("story"):
+            lines.append(f"- story: {', '.join(i['story'])}")
+        if i.get("concept"):
+            k = i["concept"]
+            lines.append(f"- looked for: \"{k['phrase']}\" (from the {k['source']}{'' if k['sure'] else ', a draft: confirm it'})")
+        for k, cnd in enumerate(i.get("candidates") or []):
+            lines.append(f"- {'picked' if k == 0 and c.get('asset') == cnd['id'] else 'runner-up'}: `{cnd['id']}`: {cnd['why']}"
+                         + ("" if k == 0 and c.get("asset") == cnd["id"] else f" (swap: `\"{i['node']}\": {{\"use\": \"asset:{cnd['id']}\"}}`)"))
+        for cnd in i.get("passed_over") or []:
+            lines.append(f"- passed over: `{cnd['id']}`: {cnd['why']}")
+        if i.get("held_back"):
+            lines.append(f"- held back: {i['held_back']}")
+        if i.get("story_pick"):
+            lines.append(f"- picture type: {i['story_pick']}")
+        if i.get("fit"):
+            lines.append(f"- FIT {i['fit'].upper()[:9]}{i['fit'][9:]}: confirm, swap or reject it")
         lines.append(f"- zoom: {i.get('zoom', '1.00')}")
         if i.get("min_hold_s"):
             lines.append(f"- keep it on screen at least {i['min_hold_s']} s (reading time for its text)")
@@ -1058,6 +1251,8 @@ def markdown(slug: str, doc: dict, res: dict | None = None) -> str:
         for r in doc["requests"]:
             extra = f" queries: {', '.join(r['queries'])}." if r.get("queries") else ""
             lines.append(f"- {r['node']}: tier {r['tier']} {r['kind'].replace('_', ' ')}: {r['status']}.{extra} {r.get('why', '')}")
+            if r.get("confirm"):
+                lines.append(f"  - confirm: {r['confirm']}")
         lines.append("")
     for w in doc.get("warnings") or []:
         lines.append(f"- warning: {w}")

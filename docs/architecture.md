@@ -137,7 +137,7 @@ flowchart TD
 |---|---|---|
 | Is the plan valid (word IDs, overrides, pacing, zoom)? | code | `plan/schema.py` `validate`, `zoom_warnings`, `pacing_warnings` |
 | Does the technique combination hold together? | code | `refs/techniques.py` check, `qa/visual_checklist.md` |
-| Which picture does each idea get? | code proposes (`reels plan build`), Claude decides | `plan/visuals.py` (reads `semantics.json`, asks `plan/engine.py`), `visual_overrides.json`, plan `inserts`; `reels beats` is a report of it |
+| Which picture does each idea get? | code proposes (`reels plan build`), Claude decides | `plan/visuals.py` (reads `semantics.json` and the Story Graph's links, importance, effects, sections and uncertainty; asks `plan/engine.py`), clips ranked by `plan/assets.rank` and stock by `plan/fetch.rank_stock` against `plan/sources.concept`, `visual_overrides.json` (use / reject / from_word), plan `inserts`; `reels beats` is a report of it (`docs/visual-selection-2026-12-19.md`) |
 | What does each idea mean, and how does it link to the others? | code drafts, Claude reviews | `plan/story.py`, `plan/story_reading.py`, `plan/semantics.py` (`--check`) |
 | Is a caption fix sure or ambiguous? | code | `plan/asr_fix.py` (auto vs ask) |
 | Does QA pass, and is a failure mechanical or creative? | code | `qa/checks.py`, `qa_patch.json` whitelist |

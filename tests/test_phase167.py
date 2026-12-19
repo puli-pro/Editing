@@ -19,6 +19,8 @@ def run(needs, opts=None, assets=None, sents=SENTS):
     story = S.draft(w, segs)
     for n, extra in zip(story["nodes"], needs):
         n.update(extra)
+        if extra and "uncertain" not in extra:
+            n.pop("uncertain", None)          # Claude reviewed the ideas it set a visual need on
     return story, V.plan(w, segs, {}, (), story, assets, opts=opts)
 
 
@@ -49,7 +51,7 @@ class RequestTests(unittest.TestCase):
         _, doc = run([{}, self.broll])
         r = doc["requests"][0]
         self.assertEqual((r["tier"], r["kind"], r["status"]), (3, "stock_media", "needs your approval"))
-        self.assertIn("phone", r["queries"])
+        self.assertEqual(r["queries"][0], "phone battery night")     # the phrase Claude wrote, searched as said
         it = next(i for i in doc["items"] if i["node"] == "n02")
         self.assertEqual((it["choice"]["type"], it["tier"]), ("face", 5))
 

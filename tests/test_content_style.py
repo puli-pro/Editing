@@ -178,13 +178,16 @@ class StockFetch(unittest.TestCase):
     def test_refused_without_the_briefs_ok(self):
         self.assertIn("allow_web_media", fetch.fetch(self._project(False))["refused"])
 
-    def test_fetches_the_best_portrait_clip_with_licence(self):
+    def test_fetches_the_best_ranked_clip_with_licence(self):
+        # Objective 2: ranked, not first-come; the stage a clip plays in is wide, so a portrait clip loses most of it.
         p = self._project(True)
         api = {"videos": [
             {"id": 1, "duration": 3, "url": "https://pexels.example/1", "user": {"name": "A"},
              "video_files": [{"link": "https://x/1.mp4", "width": 1920, "height": 1080, "file_type": "video/mp4"}]},
-            {"id": 2, "duration": 8, "url": "https://pexels.example/2", "user": {"name": "B"},
-             "video_files": [{"link": "https://x/2.mp4", "width": 1080, "height": 1920, "file_type": "video/mp4"}]}]}
+            {"id": 2, "duration": 8, "url": "https://www.pexels.com/video/phone-battery-charging-2/", "user": {"name": "B"},
+             "video_files": [{"link": "https://x/2.mp4", "width": 1920, "height": 1080, "file_type": "video/mp4"}]},
+            {"id": 3, "duration": 8, "url": "https://www.pexels.com/video/phone-battery-low-3/", "user": {"name": "C"},
+             "video_files": [{"link": "https://x/3.mp4", "width": 1080, "height": 1920, "file_type": "video/mp4"}]}]}
 
         def down(url, dest):
             dest.write_bytes(b"x")
@@ -203,6 +206,8 @@ class StockFetch(unittest.TestCase):
         self.assertEqual(side["kind"], "broll")
         self.assertIn("battery", side["tags"])
         self.assertIn("pexels-2.mp4", (p.root / "assets" / "LICENSES.csv").read_text(encoding="utf-8"))
+        self.assertIn("battery", side["chosen_because"])
+        self.assertEqual({x["id"] for x in side["passed_over"]}, {"pexels-1", "pexels-3"})   # too short / cropped away
 
 
 if __name__ == "__main__":
