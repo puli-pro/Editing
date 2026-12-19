@@ -61,7 +61,8 @@ measures or scores; it does not pick a constant:
 | Placement and framing (Phase 17) | Eyes on a configurable eye-line (default 35.5%), the window follows the speaker; captions and graphics are placed from the detected faces, eyes and hands in each frame, with one obstacle list (`docs/phase-17-compositor-audit.md`) |
 | Vignette and grade | `reels look`: a bounded vignette only when the frame edges are as bright as the subject (flat light pulls the eye nowhere); a gentle lift or calm, never a "look" filter |
 | Key-word treatment in captions | the script: an italic serif accent word for Latin text (English, Tenglish), a colour accent for Telugu script (no italic Telugu face exists); a tag (boxed label) only for a warning beat |
-| Which device appears | `reels devices`: what is said (a number of steps, a setting toggled, a battery draining, a follow ask) |
+| Which picture or device appears | the Visual Plan (`reels visuals`, inside `reels plan build`): what each idea needs (from the Story Graph and `semantics.json`: a number of steps, a setting toggled, a battery draining, a follow ask), matched to `library/capabilities.yaml` and allowed by the Compatibility Engine; `reels devices` reports the cue words |
+| The overall look (preset, caption words and motion, rhythm, zoom cap, sound level) | `reels style`: from the format and pacing mode the content earns, the speaker's pace, the script, the source resolution and the brief |
 | Where it sits | the face rule and the free space (`free_spot`), each template's natural zone (above the head, chest, caption band, full card) |
 | Transition at a jump | the beat: an eased glide on continuous speech, a hard cut on a jump, a flash of the theme colour into a new chapter |
 

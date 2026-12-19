@@ -60,6 +60,9 @@
 | `inserts[].voiceover` + `voiceover.allow` | a `card` with `voiceover: true` (the speaker leaves the screen, at most 13 s) needs plan `"voiceover": {"allow": true}`: the creator's OK |
 | `audio` | optional `{"level_takes": bool, "room_tone": "auto" \| dB \| false, "music_dip_db": -6..0 \| false}`: beats the preset's `audio:`. Leveling moves a take at most 4 dB toward the reel's median (needs `reels prosody`); room tone is brown noise at the footage's measured floor (-50..-45 dB), never on a music bed; the dip is a 2 kHz cut on the music only. `reels sound <slug>` shows what will happen |
 | `captions.routing` | `false` stops captions moving to a free strip when a face or gesturing hand sits in the caption band (default on) |
+| `audio.separation` | optional, only after `reels separate <slug>`: `{"use": true, "voice_db": 0, "music_db": -6, "duck_db": 10, "attack_ms": 120, "release_ms": 450}` (defaults shown; each clamped). The render then mixes the voice stem with the music stem ducked under the transcript's phrases; approval covers the stems; a missing stem stops a final. Absent or `use: false` = the original take |
+| `captions.display` / `highlight` / `emphasis_style` / `emphasis_scale` | `hybrid` (default: captions on talking-head bridges only), `key_phrases` or `full` / `active` (the spoken word) or `keywords` (the picked words) / `colour`, `serif` or `auto` / 1.0-1.4. `reels style` and `reels visuals --apply` (caption impact) write them; your values win |
+| `inserts[].source` | `"auto"` marks an entry `reels visuals --apply` (inside `plan build`) wrote; the next build may replace it. Hand-written entries (no `source`) and `visual_overrides.json` are never replaced |
 
 Validation errors: unknown word ID, words from two takes in one segment, reversed range, zoom out of range,
 missing reason, total longer than the platform maximum. Warnings: outside the 15-60 s target, overlapping segments,

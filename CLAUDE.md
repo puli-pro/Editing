@@ -77,7 +77,7 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 | `reels approve <slug>` | User only. Hashes the plan into approved.json | 1 |
 | `reels render <slug> --draft / --final [--autoplace]` | One-pass FFmpeg render; `--autoplace` moves `source:auto` inserts off faces | 1 |
 | `reels captions <slug>` | Every caption word with ID, confidence and flags, for proposing fixes | 3+ |
-| `reels clean <slug> [--cache]` / `reels reference init\|score <slug>` | Remove old drafts (`--cache`: also the insert cache) / score the transcript against a corrected one | 3+ / 14.5 |
+| `reels clean <slug> [--cache]` / `reels reference init\|score <slug>` / `reels sheet <slug>` | Remove old drafts (`--cache`: also the insert cache) / score the transcript against a corrected one / rebuild `qa/sheet.jpg` for the latest render | 3+ / 14.5 |
 | `reels qa <slug> [--fix] [--no-drift]` | Writes `analysis/qa_constraints.json` (story and motion findings the next `plan build` acts on: `plan/qa_feedback.py`). Spec, loudness, safe zone, captions/inserts on faces, contrast, SFX timing, behind-text, retention, flicker, seek, reading time, opening frame, overlay clipping, caption sync; sheet.jpg; --fix patches and re-drafts | 3+ |
 | `reels refs analyze\|sheet\|extract\|atomize\|aggregate\|promote` | Reference Intelligence: measure (hard cuts, soft changes, cutaways), one sheet, evidence + relations, recipe atoms, patterns, draft preset | 5-12 |
 | `reels look <slug>` / `reels moments <slug>` | Theme, halo, grade and vignette from the footage / beats (secret, reveal, warning...) the words earn | 9 / director |
@@ -105,13 +105,13 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 | `reels learn <slug>` | Record the creator's corrections (from the first rendered draft to the approved plan), caption fixes into learnings/glossary.yaml; then `/reels-learn` writes LESSONS.md | 8 |
 | `reels cover <slug> --text "..."` | Reels grid cover: clearest face frame, mouth closed, hook line off the face | 8 |
 | `reels lock` / `reels golden snapshot\|check <slug>` | Pin tools and asset hashes (doctor checks drift) / prove a reel renders identically | 8 |
-| `reels setup --cutout` / `reels cutout <slug> <id>` | Matting models into models/ (RVM GPL-3.0, never committed) / matte one behind-the-head window | 7 |
+| `reels setup --cutout\|--hands\|--sfx-kit <path>` / `reels cutout <slug> <id>` | Optional models and kits into models/ or sfx/ (RVM GPL-3.0, never committed; each download needs the creator's OK) / matte one behind-the-head window | 7 / 14.5 / 17 |
 
 A command from a later phase prints which phase builds it and exits with code 2.
 
 ## Where things are
 - **Creative reference for every final export: https://santoshclaudeskill.pages.dev/** — read `docs/creative-direction.md` before choosing a look, a preset or an insert. Our hard rules (nothing on the face, safe zone, licences) win over it.
-- Plan of record: `docs/plan.md` (later revisions win on conflicts; Revision 9 is the newest: Phase 19.5; Revision 8: what Phases 14.5-19 built (all merged); Revision 7 holds the Phase 20 roadmap, planned not built). Test-run records: `docs/test-runs/` (prove each phase on an unseen real clip). Phase status: `docs/phases.md`. Architecture: `docs/architecture.md`.
+- Plan of record: `docs/plan.md` (later revisions win on conflicts; Revision 10 is the newest: what 2026-12-14 to 2026-12-19 built (content pass, meaning layer, autonomy, voice/music separation, Story Understanding); Revision 9: Phase 19.5; Revision 8: what Phases 14.5-19 built (all merged); Revision 7 holds the Phase 20 roadmap, planned not built). Test-run records: `docs/test-runs/` (prove each phase on an unseen real clip). Phase status: `docs/phases.md`. Architecture: `docs/architecture.md`.
 - Per video: `projects/<slug>/` (brief.yaml, raw/, analysis/, plan.md, edit_plan.json, approved.json, qa_patch.json, inserts/, renders/, qa/, covers/, history/). One project per video: every file in raw/ is a take.
 - Current state, numbers and pending work: `HANDOFF.md` §3 and §7.
 - Looks: `presets/`. Platform specs and safe zones: `platforms/`. Lessons: `learnings/LESSONS.md` (read before planning) and `learnings/glossary.yaml`. Security and pins: `docs/security.md`, `tools.lock.yaml`.

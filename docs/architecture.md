@@ -26,13 +26,16 @@ flowchart TD
         look("reels look"):::code
         profile("reels profile"):::code
         asrfix("reels asr-fix --apply"):::code
+        separate("reels separate (optional)<br/>Demucs voice/music stems,<br/>isolated uv worker"):::code
     end
 
     subgraph S2["2 · Understand and propose (code)"]
         select("reels techniques select<br/>Compatibility Engine"):::code
         prosody("reels prosody<br/>loudness · pace · pauses"):::code
-        story("reels story<br/>Story Graph (Claude edits)"):::code
-        beats("reels beats<br/>Visual Beat Script"):::code
+        story("reels story<br/>Story Graph: roles, links, importance,<br/>viewer effect, sections (Claude reviews)"):::code
+        semantics("reels semantics<br/>what each idea means:<br/>labels, codes, stock query (Claude reviews)"):::code
+        build("reels plan build<br/>asr-fix, then profile → style → visuals →<br/>pacing → layouts until the plan stops changing"):::code
+        beats("reels beats (report)<br/>the Visual Plan idea by idea"):::code
         style("reels style<br/>preset, captions, rhythm, zoom cap,<br/>sound level (from content + brief)"):::code
         pacing("reels pacing<br/>glide length, where the framing moves,<br/>cut rhythm (from energy + story)"):::code
         layouts("reels layouts<br/>speaker compositions by eye-line,<br/>chosen by the Compatibility Engine"):::code
@@ -43,12 +46,12 @@ flowchart TD
         gaps("analysis/capability_gaps.md"):::file
         overrides[/"visual_overrides.json<br/>your manual picks (optional)"/]:::file
         assets[("assets/<br/>sidecar + licence")]:::file
-        devmom("reels moments · reels devices"):::code
+        devmom("reels moments · reels devices<br/>(reports: what the words earn)"):::code
         blueprint("reels techniques blueprint"):::code
     end
 
     subgraph S3["3 · Plan (Claude, reels-plan skill)"]
-        write["Claude writes plan.md + edit_plan.json<br/>word IDs, beats as inserts, captions.display"]:::claude
+        write["Claude reads what plan build decided,<br/>edits edit_plan.json, writes plan.md<br/>(visual_overrides.json survive the next build)"]:::claude
         check("reels techniques check"):::code
         validate("reels plan validate"):::code
         valid{"plan valid,<br/>no pacing or zoom warnings?"}
@@ -82,8 +85,11 @@ flowchart TD
     select --> blueprint
     profile --> beats
     ingest --> prosody --> story --> beats
-    story --> visuals
+    story --> semantics --> visuals
     story --> pacing
+    build -. "runs in order" .-> style & visuals & pacing & layouts
+    qa -. "qa_constraints.json: story and motion findings" .-> build
+    separate -. "stems, when the plan opts in" .-> draft
     visuals -. "a large graphic over the speaker" .-> layouts
     layouts -- "--apply: layout · graphic slot · eye grid" --> write
     ingest --> hands
@@ -103,8 +109,8 @@ flowchart TD
     prosody --> profile
     asrfix --> beats
     asrfix --> devmom
-    beats --> write
-    devmom --> write
+    beats -. "read for a missed idea" .-> write
+    devmom -. "read for a missed idea" .-> write
     blueprint --> write
     write --> check --> validate --> valid
     valid -- "no: wrong word ID, pacing, zoom" --> write
@@ -131,7 +137,8 @@ flowchart TD
 |---|---|---|
 | Is the plan valid (word IDs, overrides, pacing, zoom)? | code | `plan/schema.py` `validate`, `zoom_warnings`, `pacing_warnings` |
 | Does the technique combination hold together? | code | `refs/techniques.py` check, `qa/visual_checklist.md` |
-| Which picture does each idea get? | code proposes, Claude decides | `plan/beats.py`, plan `inserts` |
+| Which picture does each idea get? | code proposes (`reels plan build`), Claude decides | `plan/visuals.py` (reads `semantics.json`, asks `plan/engine.py`), `visual_overrides.json`, plan `inserts`; `reels beats` is a report of it |
+| What does each idea mean, and how does it link to the others? | code drafts, Claude reviews | `plan/story.py`, `plan/story_reading.py`, `plan/semantics.py` (`--check`) |
 | Is a caption fix sure or ambiguous? | code | `plan/asr_fix.py` (auto vs ask) |
 | Does QA pass, and is a failure mechanical or creative? | code | `qa/checks.py`, `qa_patch.json` whitelist |
 | Where does a graphic or caption go? | code, at render time | `plan/placement.py`, `plan/caption_routing.py` (one obstacle list: faces, fixed graphics, caption strips, automatic graphics; hands as hard then soft obstacles); unsolved moments warn, never hide |
@@ -234,8 +241,10 @@ The entity model behind this (reference → recipe → technique → relation �
 
 ## 3 · Visual Beat Script (`reels beats`)
 
-What the viewer sees for every idea. Proposals only: Claude fills labels and writes the chosen beats into
-`edit_plan.json` `inserts`.
+What the viewer sees for every idea. Since Phase 19.5 this is a report: the Visual Plan (`reels visuals`, run inside
+`reels plan build`) decides the pictures and writes `source: auto` inserts, and `reels beats` shows that decision idea
+by idea with what the Compatibility Engine rejected. The cue-family scoring below is the fallback the Visual Plan
+uses when the story and meaning say nothing more specific.
 
 ```mermaid
 flowchart TD
@@ -484,18 +493,24 @@ flowchart LR
     asrfix("asr-fix"):::code --> fixes["asr_fixes.md"]:::file
     hands("hands"):::code --> handsj["hands.json"]:::file
     story("story · prosody"):::code --> storyj["story.json · prosody.json"]:::file
+    sem("semantics"):::code --> semj["semantics.json"]:::file
+    sty("style"):::code --> styj["style.json / .md"]:::file
+    sep("separate (optional)"):::code --> stems["stems/(take)/"]:::file
     visuals("visuals · layouts · pacing"):::code --> visj["visuals.json/.md · capability_gaps.md"]:::file
     claude["Claude"]:::claude --> plan["edit_plan.json + plan.md"]:::file
     creator{{"creator"}}:::human --> approved["approved.json"]:::file
     insert("insert"):::code --> movs["inserts/*.mov"]:::file
     render("render"):::render --> mp4["renders/drafts · final"]:::file
-    qa("qa"):::code --> report["qa_report.json · sheet.jpg ·<br/>qa_patch.json"]:::file
+    qa("qa"):::code --> report["qa_report.json · sheet.jpg ·<br/>qa_patch.json · qa_constraints.json"]:::file
 
     words --> profile & beats & asrfix & plan & render
     faces --> render & insert & look & hands
     handsj --> render & qa
     words --> story
-    storyj --> beats & visuals
+    storyj --> beats & visuals & sem
+    semj --> visuals
+    styj --> visuals
+    stems --> render
     visj --> claude
     probe --> look & render
     packed --> claude
@@ -509,6 +524,7 @@ flowchart LR
     movs --> render
     mp4 --> qa
     report --> render
+    report -. "qa_constraints.json" .-> visuals
 
     classDef code fill:#E8F1FF,stroke:#3B6FD8,color:#0B1B3A
     classDef claude fill:#F1E9FF,stroke:#7B4BD6,color:#20113D
@@ -779,6 +795,10 @@ flowchart LR
 | `analysis/beats.md/.json`, `asr_fixes.md` | `reels beats`, `reels asr-fix` | Proposals; Claude chooses, the plan records |
 | `analysis/story.json`, `prosody.json` | `reels story`, `reels prosody` | The Story Graph (Claude reviews the draft, then `reviewed`): roles, typed links to earlier ideas, importance (core ideas must stay whole in the cut), viewer effect, sections, uncertainty (`docs/story-understanding-2026-12-19.md`); a corrected slip is never emphasised or drawn (`story.superseded`, read by `visuals` and `caption_impact`, checked by QA `slip shown`); and how each word was said |
 | `analysis/story.draft.json` | `reels story` (a fresh draft) | The machine draft as written, so `reels learn` records what the review changed |
+| `analysis/semantics.json/.md` | `reels semantics` (drafted by `plan build` when missing) | What each idea means (show, UI steps with exact labels, entities, key items, stock query); Claude reviews and sets `reviewed`; `visuals` reads it before keywords; never overwritten once reviewed |
+| `analysis/style.json/.md`, `playbook.json/.md` | `reels style`, `reels playbook` | The look from the content and its reasons; the format, spines, hooks and pacing mode |
+| `analysis/qa_constraints.json` | `reels qa` | Story and motion findings of the last draft that the next `plan build` acts on (`plan/qa_feedback.py`) |
+| `analysis/stems/<take>/` | `reels separate` (optional) | Voice and music stems with their measurements; used only when the plan sets `audio.separation.use` (approval covers them) |
 | `analysis/visuals.json/.md`, `capability_gaps.md` | `reels visuals` | The Visual Plan: picture per idea, tiers, requests, gaps; `visual_overrides.json` (yours) beats it |
 | `analysis/hands.json` | `reels hands` | Hand boxes and gesturing flags; cached on model hash, source size and kept ranges; absent = no hand avoidance (a render note says so) |
 | `edit_plan.json` | Claude (reels-plan / reels-edit) | Word IDs, never seconds. Caption fixes in `word_overrides`. Inserts carry `template` + `data` |
@@ -799,13 +819,15 @@ flowchart LR
 | `library/refs/<id>.md` | one card per reference (judged fields + technique links) |
 | `library/devices.yaml`, `library/moments.yaml` | device vocabulary and beat recipes |
 | `library/capabilities.yaml`, `assets/` | what the pipeline can show per need (kept in step with the code by a test); the licensed B-roll and screen-recording library |
-| `learnings/` | LESSONS.md, glossary.yaml, corrections/, technique_stats.json (observed + rated), ratings.jsonl, decisions/ |
+| `learnings/` | LESSONS.md, glossary.yaml, corrections/ (including story review changes), technique_stats.json (observed + rated), ratings.jsonl, decisions/ |
+| `library/playbook/`, `library/resources/` | formats, story spines, hooks, pacing modes, the decision policy and the release checklist; tools, repos, licences and production rules |
+| `logs/` (gitignored) | `journal.jsonl` (every command run), `insights.md` (patterns across videos), `autopilot.lock` |
 
 ## Skills, subagents, hooks
 
 ```mermaid
 flowchart LR
-    footage[/"new footage"/] --> plan["reels-plan<br/>ingest → beats → plan → first draft"]
+    footage[/"new footage"/] --> plan["reels-plan<br/>status → ingest → story + meaning review →<br/>plan build → plan → first draft"]
     plan --> edit["reels-edit<br/>notes → plan diffs → draft → QA → final"]
     rstyle["reels-style<br/>looks, presets, captions, inserts"] <--> plan
     rstyle <--> edit
@@ -814,13 +836,13 @@ flowchart LR
     edit -. spawns .-> fq["frame-qa"]
     rstyle -. spawns .-> ra["ref-analyst"]
     hook1{{"require_approval.py<br/>PreToolUse: blocks reels approve"}} -. guards .-> edit
-    hook2{{"reinject_state.py<br/>SessionStart: state after compaction"}} -. feeds .-> plan
+    hook2{{"reinject_state.py<br/>SessionStart: state + attention list"}} -. feeds .-> plan
 ```
 
 
 | Name | Kind | Job |
 |---|---|---|
-| `reels-plan` | Skill | ingest → recipe → plan → check → validate |
+| `reels-plan` | Skill | status → ingest → recipe → story and meaning review → `plan build` → plan → check → validate → first draft |
 | `reels-edit` | Skill | notes → plan diffs → draft → QA → frame review → hand over |
 | `reels-style` | Skill | looks, presets, captions, inserts, references |
 | `reels-learn` | Manual skill (`/reels-learn`) | corrections → short rules in LESSONS.md |
@@ -828,14 +850,14 @@ flowchart LR
 | `insert-builder` | Subagent | one insert per spawn, placed off every face |
 | `ref-analyst` | Subagent | one reference card per spawn, linked to technique ids |
 | `require_approval.py` | PreToolUse hook | blocks `reels approve` and approval edits |
-| `reinject_state.py` | SessionStart hook | state and lesson count after compaction |
+| `reinject_state.py` | SessionStart hook (startup, compaction, resume) | one line of state per project, the `reels status` attention list and the lesson count |
 
 ## Rendering
 
 One FFmpeg filtergraph: per segment `trim`/`atrim` → `crop` + `scale` → grade (`eq`) → zoom motion (`zoompan`, eased
 keys from framing changes, push-ins and moments) → vignette → chapter flash (`fade` through the theme colour) →
 `concat` (audio fades only at real jumps) → inserts and behind-the-head mattes (`overlay`) → `ass` captions last →
-voice chain with take leveling, room tone, SFX (beat grammar, sidechained under the voice) and music (speech dip, envelope) → two-pass loudnorm → one encode at 1080x1920.
+voice chain (the voice stem and a speech-ducked music stem when the plan opts into separation) with take leveling, room tone, SFX (beat grammar, sidechained under the voice) and music (speech dip, envelope) → two-pass loudnorm → one encode at 1080x1920.
 Expensive inputs (transcripts, mattes) are cached by content hash.
 
 ## GPU budget (RTX 3050, 6 GB)

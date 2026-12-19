@@ -21,7 +21,10 @@ disable-model-invocation: true
    approved plan (Claude's own planning before the first draft never counts; with no rendered draft nothing is
    recorded), lists segments cut or trimmed, zoom, padding, look, inserts and sound, records techniques the creator
    removed or added (`learnings/technique_stats.json`), merges confirmed caption fixes into `learnings/glossary.yaml`
-   and prints candidate lessons. The full record is in `learnings/corrections/<slug>.json`. If it reports 0 changes
+   and prints candidate lessons. It also lists what your story review changed from the machine draft
+   (`analysis/story.draft.json` → `story.json`: roles, links, importance, viewer effect, sections, rewritten claims,
+   merged or split ideas); those are Claude's corrections of the pipeline, so read them for rules about the story
+   drafter, not about the creator's taste. The full record is in `learnings/corrections/<slug>.json`. If it reports 0 changes
    it may still rewrite glossary.yaml's line endings: `git checkout -- learnings/glossary.yaml`.
 1b. Ask for the creator's verdict on the reel and record it:
    `uv run reels techniques rate <slug> --source human --good <ids> --bad <ids> --recipe good|bad --note "..."`.

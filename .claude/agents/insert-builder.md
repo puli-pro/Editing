@@ -19,7 +19,10 @@ Hard rules:
 Steps:
 1. Add or update the entry in `edit_plan.json` `inserts`: `{"id", "file": "inserts/<id>.mov" (cards: .mp4),
    "template", "data" (devices: word IDs in `at`), "from_word", "to_word", "x", "y", "scale", "reason"}`. Start x/y/scale
-   from the template's zone (`template.json`): above-head ~y 0.2, chest ~y 0.55, side, band (`"band": true`), full card.
+   from the template's zone (`template.json`): above-head ~y 0.2, chest ~y 0.55, side, band (`"band": true`), full card;
+   or set `"place": "auto"` and the render places it off faces, hands and torso, clear of captions. Never edit an
+   entry marked `"source": "auto"` by hand: the next `reels plan build` replaces it; put the change in
+   `visual_overrides.json` instead, or ask the caller.
    Schema: `.claude/skills/reels-plan/references/edit-plan-schema.md`; device data shapes: `library/devices.yaml`.
 2. `uv run reels insert <slug> <id>` (template, text and data come from the plan entry; HyperFrames, about 25-45 s;
    the word window sets the length). Shorter text fits more footage. Colours come from the measured theme.

@@ -13,5 +13,9 @@ what every stage did, what broke and how it was fixed, what is still open, timin
 | 2026-12-12 | Phase 18 audio acceptance on five real projects (audio-only graph runs) | measured, not yet listened to | [phase-18-audio-acceptance.md](phase-18-audio-acceptance.md) |
 | 2026-12-12 | Phase 19 acceptance audit: video-2 copy, five draft renders (normal, cache cold / warm / edit) | six pipeline fixes; cache 28% faster warm, audio sample-identical | [phase-19-audit.md](phase-19-audit.md) |
 
+| 2026-12-14..15 | two-tutorials (the credit-card tip and a battery tip combined; Telugu-English) through the content-aware pipeline: drafts 1-10 | creator's review led to root-cause fixes and the meaning layer | [../investigation-2026-12-14-visual-intelligence.md](../investigation-2026-12-14-visual-intelligence.md), [../pipeline-audit-2026-12-15.md](../pipeline-audit-2026-12-15.md), [../quality-audit-2026-12-15.md](../quality-audit-2026-12-15.md) |
+| 2026-12-18 | two-tutorials final (approved plan) | QA pass / needs review: transcript gaps, two word graphics near a hand | `projects/two-tutorials/plan.md` (local), `HANDOFF.md` §3 |
+| 2026-12-19 | Story Understanding on real transcripts (validation and acceptance checks) | relations, importance and slips checked; fixes folded in | [../story-validation-2026-12-19.md](../story-validation-2026-12-19.md), [../story-refinement-2026-12-19.md](../story-refinement-2026-12-19.md) |
+
 Next run: a clip with a different speaker or setting (outdoor, two people, English, retakes) to test what Video_2
-could not.
+and two-tutorials could not.
