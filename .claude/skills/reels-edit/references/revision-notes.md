@@ -16,7 +16,9 @@ Always the smallest change. Afterwards validate, then draft. Any change voids ap
 | "English / Tenglish captions" | `captions.mode` (te-mixed, tenglish, te-script, english; english only for English speech) | caption review |
 | "Louder / quieter" | Not a plan change: `reels qa --fix` sets gain within ±3 dB; larger is the user's decision | Loudness in the report |
 | "Use the other take" | Replace the word range with the alternative named in plan.md | `plan validate` text |
-| "Remove that graphic" / "move the chip" | delete or edit that `inserts` entry; for overlays change `x`, `y`, `scale` (the render prints a free spot if it lands on a face) | rebuild with `reels insert <slug> <id>`; `techniques check` |
+| "Remove that graphic" / "move the chip" | a hand-written entry: delete or edit it; for overlays change `x`, `y`, `scale` (the render prints a free spot if it lands on a face). An entry with `"source": "auto"` comes back on the next `plan build`: record the pick in `visual_overrides.json` (and, if it is a general mistake, fix the planner) | rebuild with `reels insert <slug> <id>`; `techniques check` |
+| "Music is too loud under me" (music in the footage) | `reels separate <slug>`, listen with `reels render <slug> --draft --audio separated`, then plan `audio.separation: {"use": true, "music_db": ...}` | `reels sound`; the approval covers the stems |
+| "That number is wrong, I corrected myself" | the Story Graph keeps the slip off screen (`story.superseded`); never emphasise or draw it. Check `reels qa` `slip shown` | QA `slip shown` |
 | "The demo shows the wrong steps" | edit the `ui-steps` insert's `data.screens` / `data.steps` (labels the speaker names, `at` word IDs) | rebuild the insert; frame review |
 | "Bigger / smaller reveal" | the moment's `captions` override, or remove the moment; punch size is capped by the room under the chin | QA face overlap |
 | "Different font / colour / style" | Not here: reels-style | |

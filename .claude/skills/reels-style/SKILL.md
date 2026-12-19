@@ -17,8 +17,9 @@ description: Defines and applies the look of a 9:16 reel for any language or foo
 8. **Pipeline first, not just the video.** Any correction or input from the creator must go into the pipeline (code, rules, presets, templates, skills) or into the learning we have built (`reels learn` → glossary and LESSONS.md, `reels techniques rate` → technique stats, the technique library and relations), not only into one video's plan. Fix the video too, but the fix that matters is the one every future video inherits. A look note becomes a preset, template or rule change, not a one-off tweak.
 
 ## What exists now
-- **Presets** (table in `presets/README.md`): `editorial` (default: Inter SemiBold + Noto Sans Telugu SemiBold, 1-2 words, sentence case, soft shadow, size 1.15, accent/halo/grade `auto`, serif-or-colour key word, captions.display hybrid, natural zoom: 1.00 / punch 1.2 / push 1.12), `santosh-inspired` (draft, rhythm measured from the reference), `calm-story` (3-4 words, eased 8% push-in, `#B4A0FF`), `high-energy`, `clean-punch` (classic upper case + yellow; dated, keep for old projects).
-- **Switching preset** = set the plan's `preset`. The look changes at once; the cut rhythm does not: pacing warnings against the new hold limit mean a re-cut (reels-edit).
+- **The look from the content** (`uv run reels style <slug>`, also run by `reels plan build`): picks the base preset and writes a `style` block into the plan (words per card, caption motion `pop`/`punch`/`fade`/`focus`/`none`, type voice, emphasis, case, display, size, cut rhythm, punch cap, sound level, ending), each with its reason in `analysis/style.md`. A look note is usually a change to how `reels style` decides (pipeline first), not a hand edit of the block. A brief that names a preset, or `"style_source": "manual"` in the plan, keeps the creator's taste; fit decisions (punch cap from the source's pixels, sound under a music bed) always apply. Allowed `style` keys: `.claude/skills/reels-plan/references/edit-plan-schema.md`.
+- **Presets** (table in `presets/README.md`; bases under `style`): `editorial` (default: Inter SemiBold + Noto Sans Telugu SemiBold, 1-2 words, sentence case, soft shadow, size 1.15, accent/halo/grade `auto`, serif-or-colour key word, captions.display hybrid, natural zoom: 1.00 / punch 1.2 / push 1.12), `santosh-inspired` (draft, rhythm measured from the reference), `calm-story` (3-4 words, eased 8% push-in), `high-energy` (both completed 2026-12-14, accents `auto`), `clean-punch` (classic upper case + yellow; dated, keep for old projects).
+- **Switching preset** = set the plan's `preset` (or the brief's `preset`; `auto` lets `reels style` choose). The look changes at once; the cut rhythm does not: pacing warnings against the new hold limit mean a re-cut (reels-edit).
 - **Caption modes** (plan `captions.mode`): `te-mixed`, `tenglish`, `te-script`, `english`. Parameters: [references/captions.md](references/captions.md).
 - **Backing box** for low contrast comes from `reels qa --fix`, never by hand.
 - **Slow push-in**: segment `push` (1.0-1.15) or the preset's `punch_in.push_in`.
@@ -27,7 +28,7 @@ description: Defines and applies the look of a 9:16 reel for any language or foo
 - **Text behind the head** (Phase 7): plan insert `mode: behind` with the `behind-word` template (one short word in caps, auto-fitted to one line; `--emph` tints it). Put it on a 1.0x shot with headroom, 1-6 s: on the creator's close-up it kept 84% visible at 1.0x and 67% at 1.12x (QA needs 70%). The render mattes the window (RVM on the GPU, MediaPipe fallback); `uv run reels cutout <slug> <id> [--engine]` mattes one window to check it first. Needs `uv run reels setup --cutout` once.
 - **Adaptive look**: `editorial` sets `accent: auto`, `halo: auto`, `grade: auto`: `uv run reels look <slug>` measures the caption band and frame (accent chosen across the whole hue wheel: 4.5:1 on what is behind the words, rich not neon, never the shirt's own hue, in harmony with the wall; one theme hue carried into every card and device; halo when white text would read under 4.5:1; card paper warm/cool/neutral; a bounded grade; a vignette only on flat light). A brand colour goes in the brief's `brand_colors` (a preference). Set a hex instead of `auto` only when the creator asks for a fixed colour.
 - **Moments and motion**: beats in `library/moments.yaml` coordinate zoom, music, sound and caption style; zoom changes on continuous speech glide; cards keep the speaker in a circle with `pip`.
-- **Sound**: the preset's `sfx` block (kit `crisp`; `auto`: pop on graphics, whoosh on cards, nothing on plain cuts) plus plan `sfx` cues on words; QA `sfx timing` must pass. Music only from `music/` with a licence row, 18 dB under the voice.
+- **Sound**: `uv run reels sound <slug>` shows what the render will do. Graphics sound by their family (beat cues: card or stage whoosh, number lands, notice rings, mark snaps; nothing under 1 s, at most 2 per second), takes are leveled from prosody, room tone sits at the footage's floor (never on a music bed), the music gets a 2 kHz dip; options in the preset `audio:` / `sfx.auto:` and the plan `audio:`. Kit `crisp` (wyzowl is installed, in no preset until the creator has listened). Plan `sfx` cues on words for anything extra; QA `sfx timing` must pass. Music only from `music/` with a licence row, 18 dB under the voice. Music already under the voice in the footage: optional `uv run reels separate <slug>` (Demucs stems), used only when the plan sets `audio.separation.use`.
 - **Match a reel the user likes**: Reference Intelligence, [references/reference-analysis.md](references/reference-analysis.md) (`reels refs analyze | sheet | aggregate | promote`, `ref-analyst` subagent).
 
 ## Script and language limits (check before promising a look)
@@ -41,11 +42,12 @@ description: Defines and applies the look of a 9:16 reel for any language or foo
 - **Transitions**: segment `transition` `ease` (default glide), `cut` (snap on a punchline) or `flash` (theme colour into a new chapter).
 
 ## Not built yet (say so, do not fake it)
-25 candidate techniques in `library/techniques/` (status `candidate`, excluded from selection unless
-`--include-candidates`): whip/slide and directional reveal transitions, speed ramps, floating cards around the head,
-lock-screen demo, waveform prop, a condensed display face, minimal serif titles, slow cinematic reveal, parallax,
-warm-neutral grade intent, atmospheric riser, and 12 kinetic effects; full background replacement (only windowed
-mattes for text behind the head are built).
+69 candidate techniques in `library/techniques/` (status `candidate`, excluded from selection unless
+`--include-candidates`; list them with `uv run reels techniques list --status candidate`), for example whip/slide and
+directional reveal transitions, speed ramps, match cuts, floating cards around the head, lock-screen demo, a condensed
+display face, minimal serif titles, slow cinematic reveal, parallax, warm-neutral grade intent, atmospheric riser and
+12 kinetic effects; typed transitions; full background replacement (only windowed mattes for text behind the head and
+the `cutout_foreground` layout are built).
 
 ## Steps
 1. Read the brief (`tone`, `goal`) and `presets/`. Ask only what changes the look.

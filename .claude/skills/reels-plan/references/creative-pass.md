@@ -3,6 +3,10 @@
 Do this with the cut, not after it. The target look is `docs/creative-direction.md` (the Santosh reference).
 Every choice gets a reason in plan.md. The hard rules still win: nothing on a face, captions in the safe zone.
 
+`reels plan build` now makes most of these choices from the content (style, pictures, word moments, pacing,
+layouts, sound cues). Use this page to judge what it decided and to fix what it got wrong, in the pipeline first
+(CLAUDE.md core rule 5), then in `visual_overrides.json` or the plan.
+
 ## 1. Hook: the first second decides the scroll
 - Something to read inside 1 s: a `hook-card` (mode card, 0.8-1.2 s) or the first caption. QA checks this.
 - The hook line states the payoff, ideally with a number or a concrete claim ("3 settings for every phone"),
@@ -31,22 +35,25 @@ Every choice gets a reason in plan.md. The hard rules still win: nothing on a fa
 
 ## 4b. Moments: direct the beats, every channel together
 A human editor choreographs: on "can I tell you a secret?" the music drops out, the picture eases closer, sounds go
-quiet and the type softens, at once. Run `uv run reels moments <slug>` (cue words in English, Telugu and Tenglish,
-questions, numbers, asks; it reads your caption fixes), then choose the few that carry the reel (about one a
-minute plus the numbered items) and add them to `moments` with a reason. Types and their full recipes:
+quiet and the type softens, at once. `uv run reels moments <slug>` is a report of the moments the words earn (cue
+words in English, Telugu and Tenglish, questions, numbers, asks; it reads your caption fixes); the Compatibility
+Engine decides which kinds this reel may use. Add the few that carry the reel (about one a minute plus the numbered
+items) to `moments` with a reason, when the build did not. Types and their full recipes:
 `library/moments.yaml` (secret, reveal, question, warning, number, ask, pause). Override a channel only when the
 moment asks for it (`"zoom": {"kind": "snap", "to": 1.15}`). A moment that keeps its pause (secret, pause) switches
 tightening off for its segment.
 
 ## 4c. Seams and motion
-- Cuts on continuous speech change only the picture; the audio is never touched. Zoom changes there glide (0.33 s
-  eased). Use `"transition": "cut"` on a segment only where a snap adds energy (a punchline, a reveal).
+- Cuts on continuous speech change only the picture; the audio is never touched. Zoom changes there glide; the
+  glide length (`ramp_ms`) and where the framing moves come from the clip's own energy (`reels pacing`, inside
+  `plan build`; a calm clip glides 0.6-0.8 s, LESSONS.md). Use `"transition": "cut"` on a segment only where a snap
+  adds energy (a punchline, a reveal).
 - Cards keep the speaker on screen: set `"pip": true` on hook and section cards (a ringed circle that shrinks in and
   grows back); cards may then run up to 4 s. Use a full cutaway (no pip) only for a deliberate breath.
 - The look adapts: `editorial` measures the footage (`uv run reels look <slug>`): accent against what is behind the
   captions, halo when white text would not read, card paper to the footage's temperature, a gentle grade.
 
-## 4d. Devices: graphics the words earn (library/devices.yaml, `reels devices`)
+## 4d. Devices: graphics the words earn (library/devices.yaml; `reels devices` reports them, the Visual Plan places them)
 
 Principles from the creator's own edit, generalised (docs/creative-direction.md). Treat every example as a principle:
 - **Promise, then orientation.** A list reel can hold its promise as a `title-header` ("3 SETTINGS") above the head
@@ -75,6 +82,8 @@ Principles from the creator's own edit, generalised (docs/creative-direction.md)
   and silence the rest (a secret, a question). Add an explicit `sfx` cue only where a word lands a point and no
   moment covers it. Never on plain cuts, never two in 120 ms.
 - Music only from `music/` with a licence row; most creators add it in the app instead.
+- `uv run reels sound <slug>` shows every automatic cue with its reason, the take leveling and the room tone, exactly
+  as the render will do them.
 
 ## 6. Before handing over
 `reels plan validate` (pacing, tightening saved, emphasis IDs), draft, `reels qa` (retention, sfx timing,

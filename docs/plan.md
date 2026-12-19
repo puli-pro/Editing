@@ -602,6 +602,24 @@ brief, glossary and graphics; `reels plan build` gives the same plan on a second
 Compatibility Engine (`plan/engine.py`) and `beats` is a view of the Visual Plan. Open: watching and rating a real
 draft (step 3), steps 5-9, movement within a cut, and the unread brief fields.
 
+## Revision 10: content, meaning, autonomy, separation and story understanding (2026-12-14 to 2026-12-19)
+
+What was built after Revision 9, in order. Where it conflicts with earlier revisions, this section wins. Status per
+item: `docs/phases.md`; diagrams: `docs/architecture.md`; state and pending work: `HANDOFF.md`.
+
+| Pass | Built | Decided while building (and why) |
+|---|---|---|
+| Content-aware pass (2026-12-14) | `reels style` (preset and a `style` block from the format, pacing mode, speaking pace, caption script, source resolution, face size, music bed and the brief), brief signals and a `must_keep` check, wider story roles, five caption motions, completed presets, `reels assets --fetch` | Taste decisions yield to a preset named in the brief or `style_source: manual`; fit decisions (punch cap from the source's pixels, sound under a music bed) always apply. Closes Revision 9's "unread brief fields" (`docs/content-aware-pass-2026-12-14.md`) |
+| Meaning layer and web stock (2026-12-15) | `reels semantics` (`analysis/semantics.json`), read by `visuals` before cue words; `plan build` makes semantics, look and hands when missing and fetches stock inside the build | The creator's review of two-tutorials found the planner matched words, not meaning. Web stock became a standing OK (`allow_web_media: true` in the template brief); it is fetched only with a key in `.env`, never music. A second model (Claude or Gemini) can draft meaning entries; Claude still reviews them (`docs/pipeline-audit-2026-12-15.md`, `docs/quality-audit-2026-12-15.md`) |
+| Autonomy layer (2026-12-18) | `reels status`, `reels next` / `reels watch`, `reels journal`, `reels insights`; QA story and motion findings into `analysis/qa_constraints.json`, read by the next `plan build` | One orchestrating session and an event-driven workflow, not multi-agent: the stages are a dependent chain over shared context on one GPU. The autopilot runs only safe steps and never renders, draws graphics or approves. Approval inputs now cover the measurements and every file the plan names (`docs/autonomy-architecture-2026-12-18.md`) |
+| Voice/music separation (2026-12-19) | optional `reels separate` (Demucs 4.1.0 `htdemucs`), stems with measurements, speech-aware music ducking when the plan opts in | uv only: Demucs and its PyTorch run in an isolated `uv run --isolated` worker, never in the project environment; never run by `plan build` or the autopilot. Measured on two-tutorials: ingest's `music_bed` flag can be a false positive |
+| Story Understanding, Objective 1 (2026-12-19) | Story Graph links read in context, importance, viewer effect, sections, uncertainty; a corrected slip is never emphasised or drawn; `reels learn` records what the story review changed | Meaning decides, stress is only a measurement; core ideas never trim; viewer effect steers pacing; QA `slip shown` fails a hand edit that shows a slip (`docs/story-understanding-2026-12-19.md`, `docs/story-refinement-2026-12-19.md`, `docs/story-validation-2026-12-19.md`) |
+
+Resolved from Revision 8's open list: the web-stock fetcher (built and run live), the unread brief fields, a watched
+draft (two-tutorials, approved final 2026-12-18). Still open: the creator's ratings, typed transitions, hand-safe
+zoom, the matte's table edge, generated inserts (tier 4), the sparse vision pass, stems correcting `music_bed`,
+Phase 20. Next: Objective 2, automatic visual selection. 967 tests pass (2026-12-19).
+
 ## Conclusion
 
 The new evidence changes where the plan's risk sits. The creative layer is not the hard part: tenfoldmarc's results come mostly from careful SKILL.md rules on top of faster-whisper, ffmpeg and HyperFrames, and those rules can be re-implemented. The hard parts are the Windows plumbing (the cublas crash, Smart App Control and `sharp`, HarfBuzz shaping) and licences that change without warning, as claude-video-effects showed one day before this research. So the CLI's `doctor`, `tools.lock.yaml` and licence logs are core features, not chores.

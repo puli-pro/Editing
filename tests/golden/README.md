@@ -2,7 +2,9 @@
 
 **Fingerprints** (`reels golden snapshot <slug>` / `reels golden check <slug>`): a reel's cuts, captions,
 filtergraph, inserts and sound, fingerprinted so a code or skill change can be proven not to alter it. Stored in
-`fingerprints/` (gitignored, machine-local). Current: `preset-test`, `my-first-reel`, `video-2`.
+`fingerprints/` (gitignored, machine-local). On this machine (2026-12-19): `preset-test`, `my-first-reel`, `video-2`;
+their projects are no longer in `projects/`, so `golden check` cannot run on them until they are restored. Snapshot
+`two-tutorials` (approved final) once the creator accepts it as the new baseline.
 
 **Golden clips** (still to record, by the creator). Three short clips kept locally (media gitignored):
 
@@ -13,4 +15,5 @@ filtergraph, inserts and sound, fingerprinted so a code or skill change can be p
 | `noisy.mp4` | 30 s near a fan or traffic | Speech-to-text and loudness under noise |
 
 Speak the way you will on camera (Telugu or Tenglish). Also useful: a 2-minute `bakeoff.mp4` with names, numbers
-and English words. Until these exist, real clips (`my-first-reel`, `video-2`) are the regression set.
+and English words. Until these exist, real clips (`two-tutorials`, and the raw `original`, `video-two` and `telugu`
+takes) are the regression set.

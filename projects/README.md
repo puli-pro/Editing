@@ -5,17 +5,26 @@ take of this video, so never mix videos in one project. Everything except `_temp
 
 ```
 projects/<slug>/
-  brief.yaml          goal, audience, tone, length, language, caption mode, glossary, handle, brand_colors
+  brief.yaml          goal, audience, tone, length, speech_language, caption mode, preset (auto), glossary, handle,
+                      brand_colors, must_keep, call_to_action, visuals (web stock opt-in, budget)
   raw/                your takes, untouched
-  analysis/           words.json (immutable), takes_packed.md, faces.json, silence.json, diagnostics.json,
-                      look.json, profile.json, techniques.json/.md, blueprint.json/.md, devices/moments suggestions
+  analysis/           measured: words.json (immutable), takes_packed.md, probe.json, faces.json, hands.json,
+                      silence.json, diagnostics.json, prosody.json, look.json, profile.json, stems/<take>/ (optional)
+                      drafted, then reviewed by Claude: story.json (+ story.draft.json, story.md), semantics.json/.md
+                      decided by the planners: playbook, techniques, blueprint, style, visuals, capability_gaps;
+                      reports: beats, moments, devices, asr_fixes.md; qa_constraints.json (from the last QA)
   plan.md             human-readable plan with a reason for every choice and caption fixes to confirm
-  edit_plan.json      word-ID plan Claude writes (segments, captions, moments, inserts, sfx, music)
+  edit_plan.json      word-ID plan (segments, captions, style, moments, inserts, layouts, sfx, music, audio);
+                      `reels plan build` writes the automatic parts, Claude reviews and edits
+  visual_overrides.json  optional: your picture picks, which win over the automatic ones on every build
   approved.json       written only by `reels approve` (the creator, in their own terminal)
   qa_patch.json       whitelisted QA fixes
-  inserts/            rendered graphics (.mov overlays, .mp4 cards) and their filled pages
+  assets/             this video's own clips and fetched stock (assets/stock/, each with a sidecar and licence row)
+  inserts/            rendered graphics (.mov overlays, .mp4 cards), their filled pages and .src.json
   history/            one snapshot per distinct plan (renders mark the snapshot they rendered)
-  renders/draft/  renders/final/
-  qa/                 qa_report.json, sheet.jpg, visual_checklist.md
+  renders/draft/  renders/final/  renders/.segcache/ (opt-in draft cache)
+  qa/                 qa_report.json (with the release call), sheet.jpg, visual_checklist.md
   covers/             grid cover image
 ```
+
+`uv run reels status <slug>` reads these files and says what is stale, what is next and who owns it.

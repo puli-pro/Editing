@@ -1,6 +1,7 @@
 # Measurements on this laptop
 
 RTX 3050 6 GB Laptop (driver 581.95), i5-13450HX, 16 GB RAM, Windows 11. Dated 2026-11-29/30.
+Later numbers (render, hands, QA, the segment cache) live in `HANDOFF.md` §9 and `docs/test-runs/`.
 
 ## Speech-to-text: faster-whisper large-v3-turbo
 

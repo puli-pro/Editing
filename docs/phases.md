@@ -21,14 +21,18 @@ flowchart TB
         P145["14.5 quick wins"] --> P15["15 story graph + prosody"] --> P16["16 visual plan + primitives"] --> P165["16.5 primitives 2 +<br/>caption impact"]
         P165 --> P166["16.6 auto-discovery"] --> P167["16.7 tiers + opt-ins"] --> P17["17 compositor + hands"] --> P18["18 sound"] --> P19["19 story + motion QA"] --> P195["19.5 words, compositions,<br/>one build + one selector"]
     end
-    subgraph D["Planned (20)"]
+    subgraph E["Content, meaning, autonomy, story (2026-12-14 to 12-19)"]
         direction LR
-        NEXT["next: creator listens to<br/>Phases 18-19, rates 15-19"] -.-> P20["20 notes ledger, variants"]
+        CP["content pass:<br/>reels style"] --> SEM["meaning layer +<br/>web stock"] --> AUT["autonomy layer +<br/>QA feedback"] --> SEP["voice/music<br/>separation"] --> SU["Story Understanding<br/>(Objective 1)"]
     end
-    A --> B --> C --> D
+    subgraph D["Planned"]
+        direction LR
+        NEXT["next: Objective 2,<br/>automatic visual selection;<br/>creator rates two-tutorials"] -.-> P20["20 notes ledger, variants"]
+    end
+    A --> B --> C --> E --> D
     classDef done fill:#E6F7EC,stroke:#2E9B57,color:#0C2E19
     classDef next fill:#FFF6D6,stroke:#C9A23C,color:#3A2E0B
-    class P0,P1,P2,P3,P4,P5,P6,P7,P8,DP,P9,P10,P11,P12,P13,P13b,P14,P145,P15,P16,P165,P166,P167,P17,P18,P19,P195 done
+    class P0,P1,P2,P3,P4,P5,P6,P7,P8,DP,P9,P10,P11,P12,P13,P13b,P14,P145,P15,P16,P165,P166,P167,P17,P18,P19,P195,CP,SEM,AUT,SEP,SU done
     class NEXT,P20 next
 ```
 
@@ -61,7 +65,11 @@ flowchart TB
 | 18 | Sound: beat cues by graphic family, take leveling, room tone, music dip, `reels sound` | **Done** (merged 2026-12-12); audio measured, not yet listened to by the creator (`docs/test-runs/phase-18-audio-acceptance.md`); the wyzowl kit is about 24 dB quieter than crisp |
 | 19 | Story and motion QA (`qa/story.py`), draft segment cache (`--segment-cache`) | **Done** (merged 2026-12-12), audited (`docs/test-runs/phase-19-audit.md`); not yet seen by the creator on a watched reel |
 | Content pass | `reels style` (style from the content and brief, taste vs fit), brief signals and must_keep check, wider story roles, five caption entry motions, punch cap from source resolution, completed presets, stock fetcher, rupee fallback (`docs/content-aware-pass-2026-12-14.md`) | **Built** (2026-12-14); unit tests only, no video rendered |
-| 19.5 | Words as design (`plan/wordplay.py`); speaker compositions from the library, chosen by the Compatibility Engine and placed by eye-line (`plan/compose.py`, `library/compositions.yaml`); wajidsarwar4 reference card; `reels plan build`, the engine as one selector (`plan/engine.py`), fingerprints in the approval | **Built** (2026-12-13); stills and unit tests only, no video rendered, not yet reviewed by the creator |
+| 19.5 | Words as design (`plan/wordplay.py`); speaker compositions from the library, chosen by the Compatibility Engine and placed by eye-line (`plan/compose.py`, `library/compositions.yaml`); wajidsarwar4 reference card; `reels plan build`, the engine as one selector (`plan/engine.py`), fingerprints in the approval | **Built** (2026-12-13); exercised in the two-tutorials drafts and final (2026-12-14 to 12-18) |
+| Meaning + stock | `reels semantics` (what each idea means: UI steps with exact labels, codes, things, a stock query; read by `visuals` before keywords; optional `--model claude\|gemini`), `plan build` makes semantics, look and hands when missing and fetches web stock (Pexels/Pixabay) when the brief allows it and a key is in `.env` | **Built** (2026-12-15, Gemini 2026-12-18); run on two-tutorials (`docs/pipeline-audit-2026-12-15.md`, `docs/quality-audit-2026-12-15.md`); a live Pixabay fetch is proven |
+| Autonomy | `reels status` (observer; printed at session start), `reels next` / `reels watch` (autopilot for safe steps), `reels journal`, `reels insights`; approval inputs v2; status judges approval by the final's own gate; QA story and motion findings feed the next `plan build` (`analysis/qa_constraints.json`, `plan/qa_feedback.py`) | **Built** (2026-12-18; `docs/autonomy-architecture-2026-12-18.md`) |
+| Separation | Optional `reels separate`: Demucs 4.1.0 voice/music stems in an isolated uv worker, measured; the render uses them only when the plan's `audio.separation.use` is set, or a draft asks `--audio separated` | **Built** (2026-12-19); run on two-tutorials and telugu takes; not yet heard in a reel by the creator |
+| Story Understanding | Objective 1: Story Graph links read in context, importance (core / supporting / trimmable), viewer effect, drafted sections, uncertainty, corrected slips kept off screen, QA `story judgment` and `slip shown`, `reels learn` records the story review | **Built** (2026-12-19; `docs/story-understanding-2026-12-19.md`, `docs/story-refinement-2026-12-19.md`, `docs/story-validation-2026-12-19.md`) |
 
 ### Roadmap (Revision 7, 2026-12-10): 14.5-19 are built (rows above); 20 is planned, each starts with the creator's go-ahead
 
@@ -85,8 +93,8 @@ Architecture review, steps 1, 2 and 4:
 - [x] Approval covers transcript, brief, glossary and graphics; stale graphics fail validation; near misses reported at ingest.
 - [x] `reels plan build`, identical on a second run (checked on copies of two real videos).
 - [x] The planners ask the Compatibility Engine; `beats` is a view of the Visual Plan.
-- [ ] Review step 3: watch and rate a real draft (`projects/my-first-reel-review` is set up; 6 graphics and the draft are not rendered).
-- [ ] Remaining audit findings: brief fields `audience`, `tone`, `must_keep`, `call_to_action` unread; no golden plans.
+- [ ] Review step 3: watch and rate a real draft. The creator watched the two-tutorials drafts and approved its final (2026-12-18); the rating is still owed.
+- [x] Brief fields `audience`, `tone`, `must_keep`, `call_to_action` are read (content pass, 2026-12-14). Still open: no golden plans.
 - [ ] Side compositions can put a graphic partly outside the safe zone (seen on the review copy).
 - [ ] Review steps 5-9: category layer, time anchors, vision pass, brief into decisions, more references.
 

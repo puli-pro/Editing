@@ -38,15 +38,16 @@ winget install --id astral-sh.uv -e --source winget
 ```
 
 ```powershell
-uv sync --extra asr
+uv sync --extra asr --extra vision
 ```
 
 ```powershell
 uv run reels doctor
 ```
 
-`uv sync --extra asr` creates `.venv` and installs faster-whisper plus the NVIDIA cuBLAS and
-cuDNN 9 libraries as pip packages (about 15 minutes the first time, mostly downloads).
+`uv sync --extra asr --extra vision` creates `.venv` and installs faster-whisper plus the NVIDIA cuBLAS and
+cuDNN 9 libraries as pip packages (about 15 minutes the first time, mostly downloads), and MediaPipe for faces, eyes
+and hands. `--all-extras` also installs `meaning` (the optional Claude or Gemini pass of `reels semantics --model`).
 `reels` adds their DLL folders at startup, so no CUDA Toolkit install is needed. If you see
 `cublas64_12.dll not found`, run `uv run reels doctor`: it reports which DLL folder is missing.
 
@@ -65,10 +66,22 @@ fall back to the CPU. Update through the NVIDIA app or nvidia.com/drivers, then 
 Node 22 or newer is already installed. If Windows **Smart App Control** blocks the `sharp`
 library, `reels doctor` records it and inserts are turned off until you allow it.
 
-## 6. GPU matting (Phase 7 only)
+## 6. Optional models and workers (each download needs the creator's OK)
 
-Install `onnxruntime-gpu` only. Never install it next to `onnxruntime` or
-`onnxruntime-directml`, since they overwrite each other.
+- **Hands:** `uv run reels setup --hands` fetches the pinned MediaPipe hand model into `models/mediapipe/`.
+- **Matting (Phase 7):** `uv run reels setup --cutout` fetches RVM (GPL-3.0, `models/` only) and the MediaPipe
+  segmenter. The matte worker runs `onnxruntime-gpu` in its own isolated uv environment. Never install it next to
+  `onnxruntime` or `onnxruntime-directml` in one environment, since they overwrite each other.
+- **Voice/music separation:** `uv run reels separate <slug>` needs no setup step. On first use uv builds an isolated
+  environment with Demucs 4.1.0 and PyTorch 2.14.1 (the CUDA 12.6 build from download.pytorch.org, because the
+  Windows PyPI build is CPU-only) and fetches the `htdemucs` weights into `models/demucs/`. It uses the GPU only when
+  2.5 GB are free, otherwise the CPU.
+
+## 7. Session start
+
+Start Claude Code in `E:\Editing\reels` itself: the approval hook, permission rules, skills and subagents load only
+from there, and the session-start hook prints `reels status`. Do not `cd` into a subfolder in a session: the hook's
+path is relative and every shell call then fails.
 
 ## Disk
 

@@ -1,4 +1,4 @@
-# Security and supply-chain review (Phase 8, 2026-12-01; re-checked 2026-12-10)
+# Security and supply-chain review (Phase 8, 2026-12-01; re-checked 2026-12-10, 2026-12-11, 2026-12-12 and 2026-12-19)
 
 Every third-party piece the pipeline runs, what it can reach, and how it is pinned. Re-read this before adding a
 tool, skill, plugin or MCP server, and add a row.
@@ -16,6 +16,9 @@ tool, skill, plugin or MCP server, and add a row.
 | RVM MobileNetV3 fp16 | `reels setup --cutout` → gitignored `models/rvm/`; size + sha256 checked | matte worker | one download from GitHub releases | **GPL-3.0** | OK: never committed (a test asserts `models/` is ignored and untracked); repo stays MIT |
 | MediaPipe Hand Landmarker (`hand_landmarker.task`) | `reels setup --hands` → `models/mediapipe/`, Hugging Face `litert-community/MediaPipe-HandLandmarker-Full` pinned to revision `74806d5014cd…`, 7,819,105 bytes, sha256 `fbc2a300…cde1` checked on every setup, byte-identical to Google's official file (same size and md5); no token needed | hands for captions and graphics | one download | Apache-2.0 | OK |
 | MediaPipe multiclass segmenter | `reels setup --cutout` → `models/mediapipe/` | matte fallback | one download | Apache-2.0 | OK |
+| Demucs 4.1.0 + PyTorch 2.14.1 (cu126 build, or CPU) | `audio/separate.py` pins both; installed by `uv run --isolated` into uv's cache on first `reels separate`, never into `.venv`; CUDA wheels from download.pytorch.org (the Windows PyPI build is CPU-only) | optional `reels separate` worker only; never run by `plan build` or the autopilot | PyPI and the PyTorch index on first use; `htdemucs` weights once into `models/demucs/` (Hugging Face hub telemetry off) | MIT code; the weights state no licence (personal use until one is stated, `THIRD_PARTY_LICENSES.md`) | OK. Note: the worker inherits the process environment, so any token `reels` loaded from `.env` is visible to it; it needs none |
+| Pexels / Pixabay APIs | `plan/fetch.py` (standard library HTTP) | `reels assets --fetch` and `plan build`, only with `visuals.allow_web_media: true` and a key | api.pexels.com, pixabay.com: video search and download | per-site licences, recorded per clip in `assets/stock/LICENSES.csv` | OK: video only, never music; the key is read from the environment and never printed |
+| anthropic, google-genai SDKs | `uv.lock`, extra `meaning` (not installed by default) | `reels semantics --model` only | api.anthropic.com or Google's Gemini API, with the transcript's claims | MIT / Apache-2.0 | OK: opt-in per run; sends transcript text to the provider, so use it only with the creator's OK for that video |
 | Fonts (Inter, Noto Sans Telugu, Instrument Serif, Montserrat) | `fonts/` + `LICENSES.csv`; sha256 in `tools.lock.yaml` | captions, inserts | none | OFL 1.1 | OK |
 | Reference reels (Santosh clips) | `refs/` (gitignored), downloaded with the creator's OK | `reels refs analyze` | none | © the creator; studied only, never in outputs | OK |
 
@@ -27,8 +30,16 @@ tool, skill, plugin or MCP server, and add a row.
 - `permissions.deny`: edits to approved.json, reads of `.env`.
 
 ## Secrets
-`.env` holds tokens (HF_TOKEN, GITHUB_TOKEN, SARVAM_API_KEY); `reels` loads it into the environment and never
-prints it; Claude never reads it (deny rule). No token is needed by any step that runs today.
+`.env` holds tokens; `reels` loads it into the environment and never prints it; Claude never reads it (deny rule).
+Names the code reads: `PEXELS_API_KEY` / `PIXABAY_API_KEY` (web stock), `ANTHROPIC_API_KEY`,
+`GEMINI_API_KEY` / `GOOGLE_API_KEY` (the optional meaning pass), `HF_TOKEN` (sent to Hugging Face only if set). No
+token is needed by the default path: ingest, `plan build` without stock, render and QA run offline.
+
+## Re-check 2026-12-19 (meaning model, web stock, autonomy, Demucs)
+Three new optional network paths, each off by default: the meaning pass (`reels semantics --model`, extra `meaning`),
+web stock (brief opt-in plus a key), and Demucs (an isolated uv environment fetched on first `reels separate`). The
+autonomy layer adds no dependency; `logs/journal.jsonl` records command lines, exit codes, error text and the platform,
+Python, git head and tool versions, never a value from `.env`, and `logs/` is gitignored. The autopilot's safe set never includes a download step.
 
 ## Drift
 `reels lock` records versions and hashes; `reels doctor` warns on any drift (`tool lock`). `reels golden check`
