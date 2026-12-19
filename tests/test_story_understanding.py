@@ -82,6 +82,17 @@ class DraftUnderstandingTests(unittest.TestCase):
         keep = next(n for n in s["nodes"] if n.get("must_keep"))
         self.assertEqual(keep["importance"], "core")
 
+    def test_brief_cta_settles_the_drafts_doubts(self):
+        w = words_of(["this one habit changed my mornings", "i wake up and drink water first thing",
+                      "it keeps me sharp until lunch every day", "you should really give it a try tomorrow"])
+        d = story.draft(w, [seg(w)])
+        self.assertIn("role", d["nodes"][-1].get("uncertain", []))     # no cue word: the draft guessed claim
+        s = story.apply_brief(d, {"call_to_action": "give it a try tomorrow"})
+        cta = s["nodes"][-1]
+        self.assertEqual((cta["role"], cta["importance"], cta["viewer_effect"]), ("cta", "core", "urgency"))
+        self.assertNotIn("role", cta.get("uncertain", []))
+        self.assertEqual(story.validate(s, w, [seg(w)]), [])
+
 
 class ValidationTests(unittest.TestCase):
     def setUp(self):
@@ -149,6 +160,15 @@ class DownstreamTests(unittest.TestCase):
                             None)["segments"]
         self.assertNotEqual(plain[2]["kind"], "topic")                  # without sections: same role, no shift
 
+    def test_one_unnamed_section_is_not_a_topic_shift(self):
+        n = 14
+        w = words_of([" ".join(f"x{k}" for k in range(n))] * 3, gap=0.0)
+        segs = [seg(w[i:i + n], f"s{i // n}") for i in range(0, 3 * n, n)]
+        span = lambda k: (w[k * n].id, w[k * n + n - 1].id)            # noqa: E731
+        nodes = [node("n1", "hook", *span(0)), node("n2", "claim", *span(1)), node("n3", "claim", *span(2), section="money")]
+        out = pacing.plan(segs, w, {"nodes": nodes}, None)["segments"]
+        self.assertNotEqual(out[2]["kind"], "topic")
+
     def test_hook_paid_by_an_answers_link(self):
         nodes = [node("n1", "hook", "w_0001", "w_0003", hook_formula="curiosity_gap", open_loop_id="n2"),
                  node("n2", "claim", "w_0004", "w_0006"),
@@ -157,12 +177,15 @@ class DownstreamTests(unittest.TestCase):
         self.assertEqual([f.level for f in found], ["pass"])
 
     def test_qa_asks_for_open_story_calls_only_when_reviewed(self):
-        s = {"status": "draft", "nodes": [node("n1", "hook", "w_0001", "w_0003", uncertain=["links"])]}
+        trim = node("n2", "claim", "w_0004", "w_0006", importance="trimmable", links=[{"type": "restates", "to": "n1"}])
+        s = {"status": "draft", "nodes": [node("n1", "hook", "w_0001", "w_0003", uncertain=["links"]), trim]}
         self.assertEqual(check_story_judgment(s), [])
         s["status"] = "reviewed"
-        self.assertEqual(check_story_judgment(s)[0].level, "warn")
-        s["nodes"][0].pop("uncertain")
-        self.assertEqual(check_story_judgment(s)[0].level, "pass")
+        self.assertEqual(check_story_judgment(s)[0].level, "warn")          # a restatement still in the reel
+        s["nodes"].pop()
+        found = check_story_judgment(s)[0]
+        self.assertEqual(found.level, "pass")       # a field left uncertain after review is a record, not a nag
+        self.assertEqual(found.data["uncertain"], 1)
         self.assertEqual(LEVERS["story judgment"], "claude")
 
 
@@ -184,6 +207,9 @@ class LearningTests(unittest.TestCase):
         merged["nodes"][1]["to_word"] = merged["nodes"][2]["to_word"]
         del merged["nodes"][2]
         self.assertIn("story_merged", {x["kind"] for x in story_diff(drafted, merged)})
+        trimmed = copy.deepcopy(reviewed)
+        del trimmed["nodes"][2]                                         # its words cut from the reel
+        self.assertIn("story_removed", {x["kind"] for x in story_diff(drafted, trimmed)})
         lessons = candidate_lessons({"changes": [], "qa_patches": [], "word_fixes": [],
                                      "story_corrections": story_diff(drafted, reviewed)})
         self.assertTrue(any("claim->setup" in x for x in lessons))

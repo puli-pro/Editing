@@ -108,7 +108,9 @@ def plan(segments: list, words: list, story: dict | None, prosody: dict | None =
             new_idea = bool(node and prev_node and node["id"] != prev_node["id"])
             # A new section (multi-topic videos) is a topic shift even when the role repeats; a restatement of the idea
             # just before is not a new idea, whatever its role.
-            section = new_idea and bool(node.get("section")) and node.get("section") != prev_node.get("section")
+            # Both ideas must name their section: one unnamed side says nothing about a change of topic.
+            section = new_idea and bool(node.get("section")) and bool(prev_node.get("section")) \
+                and node["section"] != prev_node["section"]
             restates = new_idea and any(x["type"] == "restates" and x["to"] == prev_node["id"] for x in links_of(node))
             shift = section or (new_idea and not restates and node.get("role") != prev_node.get("role")
                                 and not (node.get("role") == "step" and prev_node.get("role") == "step"))

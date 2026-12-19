@@ -225,16 +225,22 @@ def check_hook_payoff(story: dict | None) -> list[Finding]:
 
 
 def check_story_judgment(story: dict | None) -> list[Finding]:
-    """A REVIEWED Story Graph should leave nothing half-decided: fields still marked uncertain, or an idea marked
-    trimmable (a restatement) that is still in the reel. A draft is not judged here (status lists the review)."""
+    """A REVIEWED Story Graph should leave no editing call half-made: an idea marked trimmable (a restatement) that
+    is still in the reel, or a restatement kept as core. Fields left `uncertain` after review are a deliberate record
+    (the words do not say) and are only counted. A draft is not judged here (status lists the review)."""
     if not story or story.get("status") != "reviewed":
         return []
-    notes = review_notes(story)
+    nodes = story.get("nodes") or []
+    unsure = sum(1 for n in nodes if n.get("uncertain"))
+    tail = f"; {unsure} idea(s) keep a field marked uncertain" if unsure else ""
+    notes = review_notes(story, uncertain=False)
     if notes:
         return [Finding("story judgment", "warn", f"{len(notes)} story call(s) left open: " + "; ".join(notes[:3]) +
-                        ". Decide each in analysis/story.json, re-plan if a cut changes", {"notes": notes})]
-    core = sum(1 for n in story.get("nodes") or [] if importance_of(n) == "core")
-    return [Finding("story judgment", "pass", f"every story call is made; {core} core idea(s) protected")]
+                        ". Cut it in the plan (needs approval again) or mark it supporting" + tail,
+                        {"notes": notes, "uncertain": unsure})]
+    core = sum(1 for n in nodes if importance_of(n) == "core")
+    return [Finding("story judgment", "pass", f"every editing call is made; {core} core idea(s) protected" + tail,
+                    {"uncertain": unsure})]
 
 
 OPENING_WORDS = (10, 15)            # shorts-skills scoring target for the spoken opening line (a target, not a limit)

@@ -69,7 +69,8 @@ from this footage: theme from `reels look`, techniques from `reels techniques se
      measurement; meaning decides), set `hook_formula` on the hook, link `open_loop_id` to its `payoff_id`, set `need`
      (face, demo, metric, list, contrast). Then read how the ideas connect: confirm or fix each `links` entry (an
      earlier idea this one contradicts, proves, answers, explains, results_from, delivers or restates), set
-     `importance` (core never trims; trimmable = a restatement you will cut, then re-plan the cut), `viewer_effect`
+     `importance` (core never trims; trimmable = a restatement you will cut: cut its words in the plan and delete its
+     node, which needs approval again like any cut), `viewer_effect`
      (curiosity, surprise, clarity, reassurance, urgency: what the viewer should feel, not how it was said), `section`
      only on multi-topic videos, and clear each `uncertain` field you have judged; leave it where the words truly do
      not say. Then `"status": "reviewed"` and `reels story <slug> --check` (it lists the calls still open).

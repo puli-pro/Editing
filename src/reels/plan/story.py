@@ -28,7 +28,8 @@ helpers `links_of`, `importance_of`, `viewer_effect_of`, so every planner works 
          Not the speaker's delivery (that is energy_target, checked against prosody); pacing marks a surprise entry.
   section: a short topic name, only for multi-topic videos; a change of section is a topic shift for pacing.
   uncertain: [field, ...] what the draft (or Claude) could not decide from the words: role | claim | links |
-         importance | viewer_effect | boundaries. Recorded instead of invented; QA asks for a look while any remain.
+         importance | viewer_effect | boundaries. Recorded instead of invented; `story --check` lists them. On a
+         reviewed graph a field left uncertain is deliberate (the words do not say), so QA counts it, never nags.
 
 Division of labour (the project principle): code MEASURES (sentence edges from pauses and segment ends, stressed
 words from prosody, cue words for a first-guess role); Claude JUDGES (reads the draft, fixes roles, writes the claim
@@ -217,6 +218,15 @@ def _toks(text: str) -> set[str]:
     return {t for t in (re.sub(r"[^\w]+", "", x.lower()) for x in str(text).split()) if len(t) > 2}
 
 
+def _settle(node: dict, fields: tuple[str, ...]) -> None:
+    """Drop fields from `uncertain` once something surer (the brief, the reviewer) has decided them."""
+    left = [f for f in node.get("uncertain") or [] if f not in fields]
+    if left:
+        node["uncertain"] = left
+    else:
+        node.pop("uncertain", None)
+
+
 def apply_brief(graph: dict, brief: dict) -> dict:
     """What the brief says about the story, written into the draft: the idea that carries the call to action becomes
     the `cta` (when the cue words missed it), and ideas that hold a must_keep line are marked so no planner drops them.
@@ -228,6 +238,8 @@ def apply_brief(graph: dict, brief: dict) -> dict:
         if len(cta & _toks(best.get("claim", ""))) >= min(2, len(cta)):
             best["role"], best["need"] = "cta", "face"
             best["importance"], best["viewer_effect"] = "core", "urgency"
+            # The brief decided the role and the importance: the draft's doubts about them are settled.
+            _settle(best, ("role", "importance", "viewer_effect"))
             best["why"] = "the brief's call to action is said here"
     for line in brief.get("must_keep") or []:
         want = _toks(line)
@@ -235,6 +247,7 @@ def apply_brief(graph: dict, brief: dict) -> dict:
             if want and len(want & _toks(n.get("claim", ""))) >= max(1, int(0.6 * len(want))):
                 n["must_keep"] = True
                 n["importance"] = "core"
+                _settle(n, ("importance",))
     ctx = {k: brief.get(k) for k in ("tone", "audience", "goal", "call_to_action") if brief.get(k)}
     if ctx:
         graph["brief"] = ctx
@@ -379,18 +392,20 @@ def _validate_narrative(nodes: list[dict], words: list, order: dict[str, int], s
     return errs
 
 
-def review_notes(story: dict | None) -> list[str]:
+def review_notes(story: dict | None, uncertain: bool = True) -> list[str]:
     """What still wants a judgment (not errors): fields marked uncertain, ideas marked trimmable that are still in the
-    reel, and a restatement kept as core."""
+    reel, and a restatement kept as core. `uncertain=False` leaves out the uncertain fields (after review they are a
+    deliberate record: the words do not say)."""
     out = []
     for n in (story or {}).get("nodes") or []:
-        if n.get("uncertain"):
+        if uncertain and n.get("uncertain"):
             out.append(f"{n['id']}: unsure about {', '.join(n['uncertain'])}")
         if importance_of(n) == "trimmable":
             seconds = max(0.0, float(n.get("end", 0)) - float(n.get("start", 0)))
             said = next((x["to"] for x in links_of(n) if x["type"] == "restates"), None)
             out.append(f"{n['id']}: trimmable ({'restates ' + said if said else 'removable'}"
-                       f"{f', {seconds:.1f} s' if seconds else ''}): cut it from the plan, or mark it supporting")
+                       f"{f', {seconds:.1f} s' if seconds else ''}): cut its words from the plan and drop its node, "
+                       "or mark it supporting")
         elif importance_of(n) == "core" and any(x["type"] == "restates" for x in links_of(n)):
             out.append(f"{n['id']}: core but restates {next(x['to'] for x in links_of(n) if x['type'] == 'restates')}: "
                        "keep it only if it says it better (then drop the earlier one)")

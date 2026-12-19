@@ -98,8 +98,17 @@ def story_diff(drafted: dict | None, reviewed: dict | None) -> list[dict]:
     out: list[dict] = []
     ends_a = {n.get("to_word") for n in a.values()}
     ends_b = {n.get("to_word") for n in b.values()}
+    def num(wid) -> int:
+        try:
+            return int(str(wid).rsplit("_", 1)[-1])
+        except ValueError:
+            return -1
+    spans = [(num(n.get("from_word")), num(n.get("to_word"))) for n in b.values()]
     for w in sorted(a.keys() - b.keys()):
-        out.append({"kind": "story_merged", "from_word": w, "was": a[w].get("role"), "claim": a[w].get("claim", "")[:80]})
+        # Inside a reviewed idea: merged into it. Inside none: the idea was trimmed from the reel.
+        kind = "story_merged" if any(x <= num(w) <= y for x, y in spans) else "story_removed"
+        out.append({"kind": kind, "from_word": w, "was": a[w].get("role"),
+                    "importance": a[w].get("importance"), "claim": a[w].get("claim", "")[:80]})
     for w in sorted(b.keys() - a.keys()):
         out.append({"kind": "story_split", "from_word": w, "now": b[w].get("role"), "claim": b[w].get("claim", "")[:80]})
     if ends_a != ends_b and not out:
