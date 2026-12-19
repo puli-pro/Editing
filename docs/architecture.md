@@ -103,7 +103,7 @@ flowchart TD
     visuals --> needs --> caps
     caps -- "a capability serves it,<br/>slots filled from the transcript" --> visuals
     caps -- "no capability serves it" --> ladder --> gaps
-    overrides -. "beats every automatic pick" .-> visuals
+    overrides -. "use · reject · accept · from_word:<br/>beats every automatic pick" .-> visuals
     visuals -- "--apply: source:auto entries" --> write
     visuals --> write
     prosody --> profile
@@ -539,11 +539,11 @@ flowchart LR
 |---|---|---|
 | What the viewer sees per idea | `plan/beats.py` → `analysis/beats.md` | 6-10 beats per 45-60 s, one focal graphic at a time |
 | Beat primitives | `render/beats_html.py` + `hyperframes/templates/{flow-diagram,search-pill,comparison-strike,stat-split}` | layout only; surface `glass_dark` / `clean_light` / `minimal_card` |
-| Visual Plan (Phase 16) | `plan/visuals.py` → `analysis/visuals.md` | intent per story idea → primitive or asset with fallbacks; the planner places each graphic's entry clear of the plan's punch-ins, caption pops and kinetic titles (0.5 s), then the pre-compose check verifies (slideshow risk, focal pile-up, assets). Phase 16.5 adds state toggles, level meter, waveform (from prosody), counter stack, recap pills, follow pill and device screen, a persistent series title, and `plan/caption_impact.py` (the words to pick out: colour, size, serif; written to `captions`) |
+| Visual Plan (Phase 16) | `plan/visuals.py` → `analysis/visuals.md` | intent per story idea → primitive or asset with fallbacks; the planner places each graphic's entry clear of the plan's punch-ins, caption pops and kinetic titles (0.5 s), then the pre-compose check verifies (slideshow risk, focal pile-up, assets; since Objective 2 also a picture on a corrected slip or a clip played twice as errors, and a picture on a restatement or trimmable idea, footage on a payoff or surprise, a stage crop under 50 % or an upscale, and an unsure fit as warnings). Phase 16.5 adds state toggles, level meter, waveform (from prosody), counter stack, recap pills, follow pill and device screen, a persistent series title, and `plan/caption_impact.py` (the words to pick out: colour, size, serif; written to `captions`) |
 | Picture sources and tiers (Phase 16.7) | story `visual_need` / `visual_why` / `broll_query`; `plan/visuals.py` `_requests`; `brief.yaml` `visuals:` | Every idea is placed on a tier (1 primitive, 2 library, 3 web stock, 4 generated, 5 face). Tiers 3-4 are opt-in per brief, requested not fetched, English queries only, capped per minute together; the face holds the idea until a source is approved |
 | Creative auto-discovery (Phase 16.6) | `plan/needs.py`, `library/capabilities.yaml` + `plan/capabilities.py`, `plan/autofill.py`, `plan/sources.py`, `plan/visuals_apply.py`; `projects/<slug>/visual_overrides.json` | The planner decides what each idea needs from the content (a long face stretch, a topic shift, stress, numbers, contrast, steps, state changes; vocabulary is supporting evidence, not the trigger), matches the need to a capability the registry lists (never an unlisted picture type), fills slots from the transcript (`auto_filled`, listed for veto), and records a gap with a sources ladder when nothing serves it. `--apply` writes `source: auto` entries into the plan; hand-written entries and `visual_overrides.json` always win; nothing downloads or renders without the creator's OK |
 | Phase 16 primitives | `render/primitives_html.py` + `hyperframes/templates/{annotation,timeline,chart-story,before-after,definition-card,notification}` | same contract as the beat primitives; word-timed, surface from the footage |
-| Asset library | `plan/assets.py`, `assets/`, `projects/<slug>/assets/` | sidecar + licence row; placement is the Phase 17 compositor |
+| Asset library | `plan/assets.py`, `assets/`, `projects/<slug>/assets/` | sidecar + licence row; `assets.rank` gates each clip (licence clean, not rejected, not already in this reel, long enough, names the idea's `sources.concept`, survives the stage crop: stock under 35 % kept is refused, own footage only warned) and orders the rest by relevance, crop, no upscale, own footage, series author; a clip plays only in the `lower_stage` window, placed by the Phase 17 compositor (`docs/visual-selection-2026-12-19.md`) |
 | UI demo paint | `render/devices_html.py` `SURFACES`, `pick_surface` | speaker blurred behind by default; `ribbed` opt-in |
 | Caption display | `captions.display` (plan, else preset) | `hybrid` default, `key_phrases`, `full` |
 | Caption handoff | `captions_ass.handoff` | leave one frame before a graphic enters; resume on its exit frame with a 100 ms fade |
@@ -631,7 +631,9 @@ reads `style.effective(preset, plan)`, so validation, render, QA and pacing see 
 it. TASTE decisions yield to a preset named in the brief or `style_source: manual`; FIT decisions (punch cap from the
 source's pixels, sound under a music bed) always apply. The brief's tone, audience, call to action and must_keep lines
 are profile signals (`refs/profile.brief_signals`), story input (`story.apply_brief`) and a validation check
-(`plan/brief_check.py`). Stock B-roll requests are served by `reels assets <slug> --fetch` (`plan/fetch.py`).
+(`plan/brief_check.py`). Stock B-roll requests are served by `reels assets <slug> --fetch` (`plan/fetch.py`): searched
+landscape for the ~2.16:1 stage, ranked by `fetch.rank_stock` against the idea's concept, and nothing is downloaded
+when no candidate shows the line.
 Details and what is still fixed: `docs/content-aware-pass-2026-12-14.md`.
 
 ## Speaker compositions (2026-12-13)
@@ -799,7 +801,7 @@ flowchart LR
 | `analysis/style.json/.md`, `playbook.json/.md` | `reels style`, `reels playbook` | The look from the content and its reasons; the format, spines, hooks and pacing mode |
 | `analysis/qa_constraints.json` | `reels qa` | Story and motion findings of the last draft that the next `plan build` acts on (`plan/qa_feedback.py`) |
 | `analysis/stems/<take>/` | `reels separate` (optional) | Voice and music stems with their measurements; used only when the plan sets `audio.separation.use` (approval covers them) |
-| `analysis/visuals.json/.md`, `capability_gaps.md` | `reels visuals` | The Visual Plan: picture per idea, tiers, requests, gaps; `visual_overrides.json` (yours) beats it |
+| `analysis/visuals.json/.md`, `capability_gaps.md` | `reels visuals` | The Visual Plan: picture per idea, tiers, requests, gaps; per clip pick the `concept` looked for, `candidates` (pick and runners-up with why), `passed_over`, `compat` and an unsure `fit`; `visual_overrides.json` (yours: `use`, `reject`, `accept`, `from_word`) beats it |
 | `analysis/hands.json` | `reels hands` | Hand boxes and gesturing flags; cached on model hash, source size and kept ranges; absent = no hand avoidance (a render note says so) |
 | `edit_plan.json` | Claude (reels-plan / reels-edit) | Word IDs, never seconds. Caption fixes in `word_overrides`. Inserts carry `template` + `data` |
 | `approved.json` | `reels approve`, run by you | Claude may not write it (hook + `permissions.deny`) |
@@ -851,6 +853,23 @@ flowchart LR
 | `ref-analyst` | Subagent | one reference card per spawn, linked to technique ids |
 | `require_approval.py` | PreToolUse hook | blocks `reels approve` and approval edits |
 | `reinject_state.py` | SessionStart hook (startup, compaction, resume) | one line of state per project, the `reels status` attention list and the lesson count |
+
+## Support modules (no creative decisions)
+
+Code the diagrams above leave out because it measures, guards or keeps house rather than choosing anything.
+
+| Module | Job |
+|---|---|
+| `doctor.py`, `lockfile.py`, `winenv.py` | `reels doctor` checks the machine and writes `.platform.json`; `reels lock` pins FFmpeg, Node, HyperFrames, models, fonts and SFX in `tools.lock.yaml` and doctor warns on drift; NVIDIA DLL paths for the GPU steps on Windows |
+| `env.py`, `paths.py` | `.env` loaded into the environment (shell wins, never printed); repo and project folders |
+| `diskguard.py` | A render or insert refuses to start when the drive is too full to finish |
+| `maintain.py` | `reels clean` (old drafts, `--cache`) and `reels reference init\|score` (word and character error rate against a corrected transcript) |
+| `golden.py` | `reels golden snapshot\|check`: fingerprint of cuts, captions, filtergraph, inserts and cues, so a code change is proven not to alter a reel (`tests/golden/`) |
+| `asr/` (`registry`, `faster_whisper`, `refine`, `bench`), `ingest/transcribe.py`, `ingest/diagnose.py` | Speech-to-text engines (IndicWhisper medium windowed for Telugu, Whisper for English), word edges snapped at pauses, `reels asr bench`; audio facts (music bed, untranscribed speech, language) |
+| `plan/captions_review.py`, `plan/load.py`, `plan/sfx_wyzowl.py`, `learn/history.py` | `reels captions` (every caption word with flags, `analysis/caption_review.md`); a project's plan with what validation needs; the CC0 wyzowl SFX kit (`reels setup --sfx-kit`); a plan snapshot in `history/` on every distinct version, which `reels learn` diffs |
+| `qa/checks.py`, `qa/readcheck.py`, `qa/framecheck.py`, `qa/glyphs.py`, `qa/drift.py`, `qa/sheet.py` | QA rows: spec, loudness, safe zone, faces and the other render checks; reading hold and opening frame; one-frame flicker and seek determinism; every caption character in a bundled font; caption sync by re-transcribing the render (`--no-drift` skips it); the contact sheet |
+| `render/insert_cache.py`, `render/segment_cache.py`, `render/translit.py`, `render/icons.py` | `inserts/.cache` and `renders/.segcache`; Telugu to Tenglish captions; icon drawing for primitives |
+| `refs/measure.py`, `refs/cut_sheet.py`, `refs/aggregate.py`, `refs/resources.py` | `reels refs analyze\|sheet\|aggregate`; `reels resources` over `library/resources/` |
 
 ## Rendering
 

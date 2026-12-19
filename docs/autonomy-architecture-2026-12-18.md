@@ -150,7 +150,7 @@ deterministic observer, an LLM only where judgment is needed) follows from their
 | 1 | **Run journal** (`logs/journal.jsonl`, written by the CLI itself; `reels journal`) | Every run has exit, duration, environment and parent; replaces `r.ps1` and ad-hoc logs |
 | 2 | **Observer** (`reels status [slug] [--json]`), used by the session-start hook | Waiting work, stale artifacts and creator blockers listed with owner and exact command; today 3 un-ingested projects and 1 unlearned final are invisible |
 | 3 | **Autopilot** (`reels next <slug>`, `reels watch`) for safe steps only, locked, step-capped, journaled | The repeated sequence runs without a prompt; a scheduled `reels watch` ingests new footage on its own |
-| 4 | **Insights** (`reels insights`, `learnings/insights.md`) | Recurring failures, gaps, noise and learning debt across all videos in one report; proposals, never auto-applied |
+| 4 | **Insights** (`reels insights`, `logs/insights.md`) | Recurring failures, gaps, noise and learning debt across all videos in one report; proposals, never auto-applied |
 | 5 | Wiring: hook, `reels-plan` / `reels-edit` skills, `CLAUDE.md`, `architecture.md` | Every session starts from the attention list |
 
 **Not built, on purpose:** new agents, an always-on model loop, a vector memory, automatic rule promotion,
@@ -158,3 +158,21 @@ auto-rendering. Each fails the "measurable benefit for this system" test above o
 
 **Proposed, not built (needs the creator):** registering `reels watch` as a Windows scheduled task (a persistent
 change on the machine), and a 20-task capability eval set drawn from the insights report once there are more videos.
+
+---
+
+## Since this was written (as of 2026-12-19)
+
+Parts 1-5 are built and in `main`; the current shape is in [architecture.md](architecture.md) (Autonomy layer).
+What changed after this design:
+
+- Insights are written to `logs/insights.md` (machine-specific, like the journal), not under `learnings/`.
+- The observer judges approval by the final render's own gate (`approval_state`: `approved.json` must match the plan's
+  hash) and watches every plan input; a delivered final is not reopened by a later input change, and re-planning an
+  approved reel is a judgment item for Claude, never an automatic rebuild.
+- `reels qa` writes `analysis/qa_constraints.json`; `plan/qa_feedback.py` routes its story and motion findings to
+  `visuals`, `pacing`, Claude or `insights`, and the observer asks for a rebuild when the constraints are newer than
+  the Visual Plan.
+- The autopilot's safe list is `ingest`, `plan build`, `qa` and `doctor`; optional voice/music separation
+  (`reels separate`) and web stock fetches are never run by it.
+- Still proposed, not built: `reels watch` as a Windows scheduled task, and the capability eval set.
