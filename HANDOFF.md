@@ -31,8 +31,8 @@ Goal: a new session continues with zero context loss and never re-litigates a se
    $env:PYTHONUTF8='1'; $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
    ```
    Everything runs through uv: `uv run reels <command>`; tests: `uv run python -m unittest discover -s tests`.
-4. Sanity: `uv run reels doctor` (ready, 1 WARN expected: NVENC needs NVIDIA driver 610+). Tests: 967 pass, 1 skipped
-   (about 2.5 min warm on 2026-12-19; longer cold, because the MediaPipe cutout and hand tests load models).
+4. Sanity: `uv run reels doctor` (ready, 1 WARN expected: NVENC needs NVIDIA driver 610+). Tests: 1006 pass, 1 skipped
+   (about 2-3 min warm on 2026-12-19; longer cold, because the MediaPipe cutout and hand tests load models).
    `reels hands` needs `reels setup --hands` once.
 4b. **What needs attention:** `uv run reels status` (also printed at session start). `uv run reels next <slug>` runs the
    safe steps; `uv run reels journal --failed` shows what broke and whether it was the machine or the pipeline;
