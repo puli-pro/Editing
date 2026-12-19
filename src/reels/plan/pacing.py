@@ -16,7 +16,7 @@ edit plan (segments marked `pacing: manual` are never touched). `check()` is the
 """
 from __future__ import annotations
 
-from reels.plan.story import links_of, viewer_effect_of
+from reels.plan.story import CONTINUES, VIEWER_EFFECTS, links_of, viewer_effect_of
 
 FPS = 30
 GLIDE_MS = (800, 320)            # calm .. energetic
@@ -25,6 +25,7 @@ PUNCH = (1.15, 1.22)
 DEFAULT_GLIDE_MS = 333           # what a plan without `ramp_ms` gets (RAMP_FRAMES = 10)
 CALM_BELOW = 0.4
 SLOW_GLIDE_MS = 450              # a calm clip should glide at least this slowly
+CLARITY_GLIDE_MS = -(-SLOW_GLIDE_MS // round(1000 / FPS)) * round(1000 / FPS)   # the same, in whole frames
 
 
 def _lerp(a: float, b: float, t: float) -> float:
@@ -112,8 +113,9 @@ def plan(segments: list, words: list, story: dict | None, prosody: dict | None =
             # Both ideas must name their section: one unnamed side says nothing about a change of topic.
             section = new_idea and bool(node.get("section")) and bool(prev_node.get("section")) \
                 and node["section"] != prev_node["section"]
-            restates = new_idea and any(x["type"] == "restates" for x in links_of(node))   # any earlier idea, said again
-            shift = section or (new_idea and not restates and node.get("role") != prev_node.get("role")
+            # Said again, narrowed, limited or fixed: the same thought carries on, whatever the role.
+            continues = new_idea and any(x["type"] in CONTINUES for x in links_of(node))
+            shift = section or (new_idea and not continues and node.get("role") != prev_node.get("role")
                                 and not (node.get("role") == "step" and prev_node.get("role") == "step"))
             jump = not _contiguous(prev, s)
             if shift or jump:
@@ -130,6 +132,18 @@ def plan(segments: list, words: list, story: dict | None, prosody: dict | None =
                            f"{'punch-in ' + str(punch) if want > 1 else 'back to 1.00'}")
                 else:
                     why = f"{'a new idea' if shift else 'a jump cut'}, but the last framing change was {t - last_change_t:.1f} s ago (dwell {dwell:.1f} s): it holds"
+        # What the idea should do to the viewer, where the story says so explicitly (an unset effect changes nothing;
+        # surprise is handled with the transition below). Each rule can only hold or settle the framing, never add a
+        # punch-in, so no effect makes the reel busier.
+        effect = node.get("viewer_effect") if node and node.get("viewer_effect") in VIEWER_EFFECTS else None
+        entering = bool(node) and k > 0 and node["id"] != (prev_node or {}).get("id")
+        if entering and effect == "curiosity" and new_zoom > zoom + 0.001:
+            new_zoom, why = zoom, why.split(":")[0] + ": curiosity, the framing holds so the question hangs (the answer gets the move)"
+        elif entering and effect == "reassurance":
+            if new_zoom > 1.001 and zoom <= 1.001:
+                new_zoom, why = 1.0, why.split(":")[0] + ": reassurance, it lands on the steady open frame (no punch-in)"
+            elif zoom > 1.001 and abs(new_zoom - zoom) <= 0.001 and t - last_change_t >= dwell:
+                new_zoom, kind, why = 1.0, "settle", "reassurance: the proof lands back on the open frame"
         # The preset's hold limit wins over the dwell: one framing for too long reads as static, so the cut that would
         # break it moves the frame even inside an idea.
         if k > 0 and abs(new_zoom - zoom) <= 0.001 and _longest_still(held_since, t, s.duration, edges) > max_hold - 0.2:
@@ -145,8 +159,16 @@ def plan(segments: list, words: list, story: dict | None, prosody: dict | None =
                 and t - last_flash_t >= dwell:
             # A surprise lands with a flash, but not twice within one dwell: back-to-back flashes read as a tic.
             transition, last_flash_t = "flash", t
+        elif entering and effect == "urgency":
+            transition = "cut"                       # the ask arrives crisply, no glide into it
+            why += "; urgency: a straight cut into the ask"
         else:
             transition = "ease"
+        if effect == "clarity" and glide < CLARITY_GLIDE_MS:
+            glide = CLARITY_GLIDE_MS                 # explaining: any framing move is calm
+            why += f"; clarity: framing moves glide at least {CLARITY_GLIDE_MS} ms"
+        elif effect == "urgency":
+            glide = min(glide, GLIDE_MS[1])          # the ask: quick moves
         out.append({"id": s.id, "zoom": round(zoom, 2), "transition": transition, "ramp_ms": glide, "kind": kind, "reason": why,
                     "changed": changed})
         prev_node = node or prev_node

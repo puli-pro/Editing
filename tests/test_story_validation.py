@@ -45,19 +45,18 @@ class RelationshipTests(unittest.TestCase):
         self.assertEqual(story.validate(d, w, [seg(w)]), [])
         self.assertEqual(links(n[1]), [("contradicts", "n01")])
         self.assertEqual(links(n[2]), [("proves", "n02")])
-        # LIMITATION: "for example" is not read as an explains link; the draft leaves the role a guess instead.
-        self.assertEqual(links(n[3]), [])
-        self.assertIn("role", n[3]["uncertain"])
+        self.assertEqual(links(n[3]), [("exemplifies", "n02")])          # "for example": a case of the turn's point
+        self.assertNotIn("role", n[3]["uncertain"])
 
-    def test_self_correction_is_a_guess_not_a_contradiction(self):
-        # LIMITATION: "actually sorry, thirty grams" corrects the speaker's own slip; the draft reads the cue word as a
-        # contradiction. It is marked uncertain, so the review (or the take choice: cut the slip) must decide.
+    def test_self_correction_is_a_correction_not_a_contradiction(self):
         w, d = draft(["you need twenty grams of protein per meal",
                       "actually sorry thirty grams is the right number for most adults",
                       "eat it within an hour of waking up"])
-        turn = d["nodes"][1]
-        self.assertEqual(links(turn), [("contradicts", "n01")])
-        self.assertIn("links", turn["uncertain"])
+        fix = d["nodes"][1]
+        self.assertEqual(links(fix), [("corrects", "n01")])
+        self.assertEqual((fix["role"], fix["viewer_effect"]), ("claim", "clarity"))    # no turn, no flash
+        self.assertIn("claim", d["nodes"][0]["uncertain"])             # the hook holds the slip: review its value
+        self.assertEqual(story.validate(d, w, [seg(w)]), [])
 
     def test_refinement_is_not_called_a_contradiction(self):
         w, d = draft(["saving money is about cutting costs",
@@ -72,7 +71,7 @@ class RelationshipTests(unittest.TestCase):
                       "that is how i doubled my sales in one week",
                       "comment sales and i will send you the checklist"])
         pay = next(n for n in d["nodes"] if n["role"] == "payoff")
-        self.assertEqual(links(pay), [("answers", "n01")])
+        self.assertEqual(links(pay), [("delivers", "n01")])            # the hook promised to show it
         self.assertEqual(d["nodes"][0]["payoff_id"], pay["id"])
         self.assertEqual([f.level for f in check_hook_payoff(d)], ["pass"])
 
@@ -147,11 +146,11 @@ class ViewerEffectPacingTests(unittest.TestCase):
                     ("payoff", {"viewer_effect": "surprise"}), ("cta", {})], n_words=5)          # ~2 s ideas
         self.assertEqual([o["transition"] for o in out].count("flash"), 1)
 
-    def test_effects_other_than_surprise_do_not_add_motion(self):
+    def test_effects_other_than_surprise_never_add_motion(self):
         calm = pace([("hook", {}), ("claim", {"viewer_effect": "curiosity"}), ("claim", {"viewer_effect": "clarity"}),
                      ("proof", {"viewer_effect": "reassurance"}), ("cta", {"viewer_effect": "urgency"})])
         plain = pace([("hook", {}), ("claim", {}), ("claim", {}), ("proof", {}), ("cta", {})])
-        self.assertEqual(calm, plain)
+        self.assertLessEqual(sum(o["changed"] for o in calm), sum(o["changed"] for o in plain))
         self.assertNotIn("flash", [o["transition"] for o in calm])
 
     def test_punch_ins_respect_the_dwell_on_short_ideas(self):

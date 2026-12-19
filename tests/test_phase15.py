@@ -132,9 +132,10 @@ class StoryTests(unittest.TestCase):
         self.assertTrue(any("no node" in e for e in story.validate({"nodes": [full[0]]}, self.words, segs)))
 
     def test_cut_words_are_flagged(self):
-        segs = segs_for(self.words[3:])
+        # Trimming an idea's first words is ordinary tightening (2026-12-19): only an idea with no word left is wrong.
         s = {"nodes": [{"id": "n1", "role": "claim", "from_word": "w_0001", "to_word": "w_0006", "emphasis": []}]}
-        self.assertTrue(any("cut" in e for e in story.validate(s, self.words, segs)))
+        self.assertFalse(any("cut" in e for e in story.validate(s, self.words, segs_for(self.words[3:6]))))
+        self.assertTrue(any("cut" in e for e in story.validate(s, self.words, segs_for(self.words[6:]))))
 
     def test_beats_follow_the_story(self):
         plain = script(self.words, self.segs)

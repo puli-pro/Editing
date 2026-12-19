@@ -68,11 +68,13 @@ from this footage: theme from `reels look`, techniques from `reels techniques se
      Fix each role, write the claim in the speaker's meaning, keep 0-2 emphasis words per idea (stress is only a
      measurement; meaning decides), set `hook_formula` on the hook, link `open_loop_id` to its `payoff_id`, set `need`
      (face, demo, metric, list, contrast). Then read how the ideas connect: confirm or fix each `links` entry (an
-     earlier idea this one contradicts, proves, answers, explains, results_from, delivers or restates), set
+     earlier idea this one contradicts, proves, answers, explains, exemplifies, results_from, delivers, restates,
+     corrects, refines or qualifies; a corrected slip's wrong value never goes on screen), set
      `importance` (core never trims; trimmable = a restatement you will cut: cut its words in the plan and delete its
      node, which needs approval again like any cut), `viewer_effect`
-     (curiosity, surprise, clarity, reassurance, urgency: what the viewer should feel, not how it was said), `section`
-     only on multi-topic videos, and clear each `uncertain` field you have judged; leave it where the words truly do
+     (curiosity, surprise, clarity, reassurance, urgency: what the viewer should feel, not how it was said; set it
+     only where it matters, since each one steers pacing), confirm or rename the drafted `section`s (multi-topic
+     videos only; delete them if the reel is one topic), and clear each `uncertain` field you have judged; leave it where the words truly do
      not say. Then `"status": "reviewed"` and `reels story <slug> --check` (it lists the calls still open).
    - `uv run reels semantics <slug>` (`analysis/semantics.md`): what each idea MEANS. Exact UI labels in the order
      meant, codes as key items, `show: stock` with a short English `stock_query` where real footage helps,

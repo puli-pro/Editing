@@ -19,15 +19,22 @@ Narrative understanding (2026-12-19, all optional; a graph without them reads ex
 helpers `links_of`, `importance_of`, `viewer_effect_of`, so every planner works on old graphs):
   links: [{type, to, why?}]: how this idea relates to an EARLIER idea (`to` is an earlier node id, so links never
          dangle forward): contradicts (a belief, then the turn) | proves (claim -> evidence) | answers (question ->
-         answer) | explains (statement -> example or explanation) | results_from (step -> result) | delivers
-         (promise -> delivery) | restates (says an earlier idea again). A hook's open loop stays open_loop_id/payoff_id;
-         an `answers`/`delivers` link back to the hook also pays it (qa hook payoff).
+         answer) | explains (statement -> why) | exemplifies (statement -> a case of it) | results_from (step ->
+         result) | delivers (promise -> delivery) | restates (says an earlier idea again) | corrects (the speaker
+         fixes a slip: the earlier idea's wrong value must not reach the screen) | refines (narrows it) | qualifies
+         (limits it: "but only if"). corrects / refines / qualifies / restates continue a thought (pacing never reads
+         them as a new idea). A hook's open loop stays open_loop_id/payoff_id; an `answers`/`delivers` link back to
+         the hook also pays it (qa hook payoff). The draft reads them in context: plan/story_reading.py.
   importance: core (never trimmed: hook, the turn, essential proof, payoff, cta, a brief must_keep) | supporting |
          trimmable (a restatement or a removable aside). A core idea that loses its emphasis word, or keeps under
          70% of its meaningful words (fillers and function words do not count), is an error.
   viewer_effect: what the idea should do to the VIEWER: curiosity | surprise | clarity | reassurance | urgency.
-         Not the speaker's delivery (that is energy_target, checked against prosody); pacing marks a surprise entry.
-  section: a short topic name, only for multi-topic videos; a change of section is a topic shift for pacing.
+         Not the speaker's delivery (that is energy_target, checked against prosody). Pacing, only where it is SET
+         (an unset effect changes nothing, except surprise, the role turn's default): curiosity holds the framing,
+         surprise flashes (once per dwell), clarity glides calmly, reassurance lands on the open frame, urgency cuts
+         straight into the ask. None of them adds a punch-in. The draft sets it only where the idea's job shows it.
+  section: a short topic name, only for multi-topic videos; a change between two named sections is a topic shift.
+         The draft proposes sections (story_reading.draft_sections) and marks each boundary uncertain.
   uncertain: [field, ...] what the draft (or Claude) could not decide from the words: role | claim | links |
          importance | viewer_effect | boundaries. Recorded instead of invented; `story --check` lists them. On a
          reviewed graph a field left uncertain is deliberate (the words do not say), so QA counts it, never nags.
@@ -59,12 +66,18 @@ NEEDS = ("face", "demo", "metric", "list", "contrast", "none")
 VISUAL_NEEDS = ("face_only", "structured_graphic", "real_world_broll", "custom_diagram", "layout_shift")
 HOOK_FORMULAS = ("curiosity_gap", "contrarian", "result_first", "callout", "loss_aversion", "mid_action")
 ENERGY = ("fast_hook", "build", "valley", "peak", "tight_ending", "loop_ending")
-LINK_TYPES = ("contradicts", "proves", "answers", "explains", "results_from", "delivers", "restates")
+LINK_TYPES = ("contradicts", "proves", "answers", "explains", "results_from", "delivers", "restates",
+              "corrects", "refines", "qualifies", "exemplifies")
 # Two links from one idea to the same earlier idea that cannot both be true.
-CONFLICTING_LINKS = ({"restates", "contradicts"}, {"restates", "proves"}, {"restates", "answers"})
+CONFLICTING_LINKS = ({"restates", "contradicts"}, {"restates", "proves"}, {"restates", "answers"},
+                     {"corrects", "contradicts"}, {"corrects", "proves"}, {"corrects", "restates"},
+                     {"qualifies", "contradicts"}, {"refines", "contradicts"})
+# Links that continue the idea they point to (same thought, said again, narrowed, limited or fixed): pacing never
+# reads them as a new idea.
+CONTINUES = ("restates", "corrects", "refines", "qualifies")
 IMPORTANCE = ("core", "supporting", "trimmable")
 VIEWER_EFFECTS = ("curiosity", "surprise", "clarity", "reassurance", "urgency")
-UNCERTAIN_FIELDS = ("role", "claim", "links", "importance", "viewer_effect", "boundaries")
+UNCERTAIN_FIELDS = ("role", "claim", "links", "importance", "viewer_effect", "boundaries", "section")
 # What an idea does to the viewer when nobody said otherwise (the role's usual job).
 DEFAULT_EFFECT = {"hook": "curiosity", "turn": "surprise", "proof": "reassurance", "payoff": "reassurance",
                   "cta": "urgency", "claim": "clarity", "step": "clarity", "setup": "clarity"}
@@ -108,36 +121,71 @@ def _content(text: str) -> set[str]:
     return {t for t in _toks(text) if len(t) > 3}
 
 
-def draft_relations(nodes: list[dict], turn_first: dict[str, bool]) -> None:
-    """First-guess links, importance and viewer effect from cue words and word overlap. Every link the draft adds is
-    marked uncertain: a cue word shows where a relation is likely, only reading the meaning can confirm it."""
+def draft_relations(nodes: list[dict], total_s: float = 0.0) -> None:
+    """First-guess links, role fixes, importance, viewer effect and sections, read in context by
+    `plan/story_reading.py`. Every link and section the draft adds is marked uncertain: context makes a relation
+    likely, only reading the meaning confirms it."""
+    from reels.plan import story_reading as R
+
     for i, n in enumerate(nodes):
-        links, unsure = [], set(n.get("uncertain") or [])
+        links, unsure = list(n.get("links") or []), set(n.get("uncertain") or [])
         prev = nodes[i - 1] if i else None
-        if prev and n["role"] == "turn" and turn_first.get(n["id"]):
-            links.append({"type": "contradicts", "to": prev["id"], "why": "opens on a turn word right after it"})
-        elif prev and n["role"] == "proof" and prev["role"] in ("claim", "turn", "setup", "hook"):
-            links.append({"type": "proves", "to": prev["id"], "why": "a number or result right after the point"})
-        elif prev and n["role"] == "proof" and prev["role"] == "step":
-            links.append({"type": "results_from", "to": prev["id"], "why": "a result right after a step"})
-        if n["role"] == "payoff" and nodes[0].get("payoff_id") == n["id"]:
-            links.append({"type": "answers", "to": nodes[0]["id"], "why": "returns to the hook's own words"})
-        mine = _content(n.get("claim", ""))
-        if n["role"] not in ("hook", "cta", "payoff") and len(mine) >= 3:
+        toks = R.words(n.get("claim", ""))
+        link, role = (None, None) if n["role"] in ("hook", "cta") else R.read_relation(n, prev, nodes[:i], toks)
+        if link and not any(x["to"] == link["to"] and x["type"] == link["type"] for x in links):
+            links.append(link)
+            if role and role != n["role"]:
+                n["role"] = role
+                n["need"] = "metric" if role == "proof" else "face"
+                n["visual_need"] = "structured_graphic" if role == "proof" else "face_only"
+            unsure.discard("role") if role or link["type"] != "contradicts" else None
+            if link["type"] == "corrects":                      # the slip: its value must not reach the screen
+                slip = next(m for m in nodes if m["id"] == link["to"])
+                if slip["role"] in ("hook", "cta") or slip.get("must_keep"):
+                    slip["uncertain"] = sorted(set(slip.get("uncertain") or []) | {"claim"}, key=UNCERTAIN_FIELDS.index)
+                else:
+                    slip["importance"] = "trimmable"
+                    slip["uncertain"] = sorted(set(slip.get("uncertain") or []) | {"importance"}, key=UNCERTAIN_FIELDS.index)
+        mine = R.stems(n.get("claim", ""))
+        if not links and n["role"] not in ("hook", "cta", "payoff") and len(mine) >= 3:
             for m in nodes[1:i]:
-                if m["role"] != "hook" and len(mine & _content(m.get("claim", ""))) >= RESTATE_SHARE * len(mine):
-                    links.append({"type": "restates", "to": m["id"], "why": "most of its words were already said there"})
-                    n["importance"] = "trimmable"
-                    unsure.add("importance")
+                if m["role"] != "hook" and len(mine & R.stems(m.get("claim", ""))) >= RESTATE_SHARE * len(mine):
+                    links.append({"type": "restates", "to": m["id"], "why": "most of its word stems were already said there"})
                     break
+        if any(x["type"] == "restates" for x in links) and n["role"] not in CORE_ROLES:
+            n["importance"] = "trimmable"
+            unsure.add("importance")
         if links:
             n["links"] = links
             unsure.add("links")
         n.setdefault("importance", importance_of(n))
-        if (eff := viewer_effect_of(n)) is not None:
-            n.setdefault("viewer_effect", eff)
         if unsure:
             n["uncertain"] = [f for f in UNCERTAIN_FIELDS if f in unsure]
+    for n in nodes:
+        if (eff := _evident_effect(n)) is not None:
+            n.setdefault("viewer_effect", eff)
+    names = R.draft_sections(nodes, total_s)
+    if names:
+        for k, (n, name) in enumerate(zip(nodes, names)):
+            n["section"] = name
+            if k and names[k - 1] != name:
+                n["uncertain"] = [f for f in UNCERTAIN_FIELDS if f in set(n.get("uncertain") or []) | {"section"}]
+
+
+def _evident_effect(n: dict) -> str | None:
+    """A viewer effect only where the idea's job makes it evident; the rest stay unset (no effect on every idea)."""
+    types = {x["type"] for x in links_of(n)}
+    if n.get("role") == "hook":
+        return "curiosity"
+    if n.get("role") == "cta":
+        return "urgency"
+    if n.get("role") == "payoff" or types & {"proves", "results_from", "answers", "delivers"}:
+        return "reassurance"
+    if "contradicts" in types:
+        return "surprise"
+    if types & {"corrects", "refines", "qualifies", "explains", "exemplifies"}:
+        return "clarity"
+    return None
 
 
 def _cue_sets():
@@ -161,6 +209,11 @@ def draft(words: list, segments: list, overrides: dict | None = None, glossary: 
     times = output_times(segments, words)
     pros = by_id(prosody)
     seg_ends = {s.word_ids[-1] for s in segments if s.word_ids}
+    # A reorder seam (the next kept word comes from another take, or from earlier in this one) always ends an idea,
+    # so no idea spans two places in the recording.
+    tpos = {w.id: i for i, w in enumerate(words)}
+    seams = {a.word_ids[-1] for a, b2 in zip(segments, segments[1:]) if a.word_ids and b2.word_ids
+             and (a.source != b2.source or tpos.get(b2.word_ids[0], 0) < tpos.get(a.word_ids[-1], 0))}
 
     def shown(w) -> str:
         return (overrides.get(w.id) or to_english(w.text, glossary) or w.text).strip(".,!?\"'")
@@ -172,14 +225,16 @@ def draft(words: list, segments: list, overrides: dict | None = None, glossary: 
         dur = times[cur[-1].id][1] - times[cur[0].id][0]
         gap = times[nxt.id][0] - times[w.id][1] if nxt else 0.0
         stop = w.id in seg_ends or gap >= 0.35
-        if nxt is None or (stop and dur >= MIN_NODE_S) or dur >= MAX_NODE_S:
+        if nxt is None or w.id in seams or (stop and dur >= MIN_NODE_S) or dur >= MAX_NODE_S:
             groups.append(cur)
             cur = []
-    if len(groups) > 1 and times[groups[-1][-1].id][1] - times[groups[-1][0].id][0] < 1.2:
+    if len(groups) > 1 and times[groups[-1][-1].id][1] - times[groups[-1][0].id][0] < 1.2 \
+            and groups[-2][-1].id not in seams:
         tail = groups.pop()
         groups[-1] += tail
+    groups = [part for g in groups for part in _repair_parts(g, shown)]
 
-    nodes, turn_first = [], {}
+    nodes = []
     for k, g in enumerate(groups):
         toks = [b.cue_of(p) for w in g for p in (shown(w).lower().split() or [shown(w).lower()])]
         cues = set(toks)
@@ -205,18 +260,36 @@ def draft(words: list, segments: list, overrides: dict | None = None, glossary: 
                       "visual_need": "structured_graphic" if need in ("demo", "metric", "list", "contrast") else "face_only",
                       "start": round(start, 2), "end": round(times[g[-1].id][1], 2),
                       **({"uncertain": ["role"]} if guessed else {})})
-        turn_first[nodes[-1]["id"]] = bool(toks) and toks[0] in TURN_WORDS
-    # The hook's open loop: a later node that returns to the hook's own key words answers it (payoff).
-    if len(nodes) > 2 and nodes[0]["role"] == "hook":
-        hook_words = {t for t in nodes[0]["claim"].lower().split() if len(t) > 3}
-        for n in nodes[2:]:
-            if n["role"] in ("claim", "proof") and len(hook_words & set(n["claim"].lower().split())) >= 2:
-                n["role"] = "payoff"
-                nodes[0]["payoff_id"] = n["id"]
-                n.pop("uncertain", None)
-                break
-    draft_relations(nodes, turn_first)
+    # The hook's open loop: the later idea that returns to the hook's meaning pays it (story_reading.find_payoff).
+    total = round(sum(s.duration for s in segments), 1)
+    from reels.plan.story_reading import find_payoff
+
+    pay, kind = find_payoff(nodes, total)
+    if pay is not None:
+        pay["role"], pay["need"], pay["visual_need"] = "payoff", "face", "face_only"
+        nodes[0]["payoff_id"] = pay["id"]
+        pay["links"] = [{"type": kind, "to": nodes[0]["id"], "why": "returns to the hook's meaning near the end"}]
+        pay["uncertain"] = ["links"]
+    draft_relations(nodes, total)
     return {"status": "draft", "total_s": round(sum(s.duration for s in segments), 1), "nodes": nodes}
+
+
+def _repair_parts(group: list, shown) -> list[list]:
+    """A slip and its fix said in one breath ("20 grams, sorry, 30") become two ideas, so the fix can correct the slip
+    and the slip can be cut; any other group is returned whole."""
+    from reels.plan.story_reading import repair_split
+
+    toks = [shown(w).lower() for w in group]
+    if not repair_split(toks):
+        return [group]
+    for k, t in enumerate(toks):
+        if t in ("sorry", "oops") or (t == "mean" and k and toks[k - 1] == "i"):
+            k = k - 1 if t == "mean" else k
+            # the repair cue may follow "actually" / "no": the fix starts there
+            while k > 0 and toks[k - 1] in ("actually", "no", "wait"):
+                k -= 1
+            return [group[:k], group[k:]] if 0 < k < len(group) else [group]
+    return [group]
 
 
 def _toks(text: str) -> set[str]:
@@ -269,6 +342,9 @@ def validate(story: dict, words: list, segments: list | None = None) -> list[str
     if not nodes:
         return ["story has no nodes"]
     kept = {wid for s in (segments or []) for wid in s.word_ids}
+    # Ideas follow the REEL's order: with segments, an idea's place is where its kept words play (takes can be
+    # reordered); without them, the transcript order is all there is.
+    out_pos = {wid: i for i, wid in enumerate(wid for s in (segments or []) for wid in s.word_ids)}
     seen, prev_end = set(), -1
     for n in nodes:
         nid = n.get("id", "?")
@@ -283,11 +359,19 @@ def validate(story: dict, words: list, segments: list | None = None) -> list[str
             continue
         if order[a] > order[z]:
             errs.append(f"{nid}: from_word {a} comes after to_word {z}")
-        if order[a] <= prev_end:
-            errs.append(f"{nid}: overlaps the node before it (starts at {a})")
-        prev_end = order[z]
-        if segments is not None and a not in kept:
-            errs.append(f"{nid}: from_word {a} is cut from the reel")
+        if segments is None:
+            if order[a] <= prev_end:
+                errs.append(f"{nid}: overlaps the node before it (starts at {a})")
+            prev_end = order[z]
+        else:
+            # A trimmed first or last word is ordinary tightening: the idea is the kept words inside its range.
+            played = sorted(out_pos[w.id] for w in words[order[a]:order[z] + 1] if w.id in out_pos)
+            if not played:
+                errs.append(f"{nid}: every word of this idea is cut from the reel; drop the node or merge it")
+            else:
+                if played[0] <= prev_end:
+                    errs.append(f"{nid}: overlaps the idea before it in the reel (starts at {a})")
+                prev_end = played[-1]
         for e in n.get("emphasis") or []:
             if e not in order or not order[a] <= order[e] <= order[z]:
                 errs.append(f"{nid}: emphasis {e} is not inside the node")
@@ -415,7 +499,12 @@ def review_notes(story: dict | None, uncertain: bool = True) -> list[str]:
     reel, and a restatement kept as core. `uncertain=False` leaves out the uncertain fields (after review they are a
     deliberate record: the words do not say)."""
     out = []
-    for n in (story or {}).get("nodes") or []:
+    nodes = (story or {}).get("nodes") or []
+    fixed_by = {x["to"]: m["id"] for m in nodes for x in links_of(m) if x["type"] == "corrects"}
+    for n in nodes:
+        if n["id"] in fixed_by:
+            out.append(f"{n['id']}: corrected by {fixed_by[n['id']]}: cut the slip, or keep its wrong value off screen "
+                       "(captions and graphics)")
         if uncertain and n.get("uncertain"):
             out.append(f"{n['id']}: unsure about {', '.join(n['uncertain'])}")
         if importance_of(n) == "trimmable":
