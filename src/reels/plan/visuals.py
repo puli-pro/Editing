@@ -331,7 +331,11 @@ def _recap(items: list[dict], story: dict, by_word: dict, shown_of) -> dict | No
     # Only the steps of the topic the recap closes: after a turn ("second tip") the first tutorial's steps are another
     # story, and ticking them over a Wi-Fi claim shows the wrong thing (two-tutorials draft 7 audit).
     last_turn = max((k for k, n in enumerate(nodes[:-2]) if n["role"] == "turn"), default=-1)
-    steps = [n for n in nodes[last_turn + 1:-2] if n["role"] == "step" and (n.get("emphasis") or n.get("meaning"))]
+    from reels.plan.story import superseded
+
+    slips = superseded(story)                                    # a corrected step names nothing in the recap
+    steps = [n for n in nodes[last_turn + 1:-2] if n["role"] == "step" and n["id"] not in slips
+             and (n.get("emphasis") or n.get("meaning"))]
     labels, seen = [], set()
     for n in steps:
         m = n.get("meaning") or {}
@@ -393,8 +397,8 @@ def _discover(items: list[dict], needs: dict, toks_of: dict, nodes: dict, pros: 
     from reels.plan import sources as SRC
 
     for k, it in enumerate(items):
-        if it["choice"]["type"] != "face" or it["role"] in ("hook", "cta") or it.get("manual"):
-            continue
+        if it["choice"]["type"] != "face" or it["role"] in ("hook", "cta") or it.get("manual") or it.get("slip"):
+            continue                                     # a corrected slip stays on the face: its need is not real
         before = [i["choice"]["type"] != "face" for i in items[max(0, k - 2):k]]
         after = [i["choice"]["type"] != "face" for i in items[k + 1:k + 3]]
         crowded = (len(before) == 2 and all(before)) or (before and before[-1] and after and after[0])
@@ -519,6 +523,9 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
     times = output_times(segments, words)
     total = round(sum(s.duration for s in segments), 1)
     nodes = story.get("nodes") or []
+    from reels.plan.story import superseded
+
+    slips = superseded(story)
     items, confirm = [], []
     from reels.plan.prosody import by_id as _pros_by_id
 
@@ -561,6 +568,14 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
                           "_conf": {p: pconf for p in chain},
                           "_data": {prim: pdata, **({"follow_button": {"text": "Follow", "at": pdata["at"]}}
                                                     if prim == "follow_pill" else {})}})
+            continue
+        if n["id"] in slips:
+            toks_of.pop(n["id"], None)                           # no word of a corrected slip is set large (wordplay)
+        if n["id"] in slips and n["role"] not in ("hook", "cta"):
+            # A corrected slip: whatever stays of it on screen is the speaker saying it, never a graphic of its value.
+            items.append({**base, "intent": "none", "choice": {"type": "face"}, "chain": [], "layout_mode": "full_bleed",
+                          "reason": f"corrected by {slips[n['id']]}: no picture shows the slip's value", "score": 0.0,
+                          "slip": slips[n["id"]]})
             continue
         if n["role"] in ("hook", "cta", "aside"):
             items.append({**base, "intent": "none", "choice": {"type": "face"}, "chain": [], "layout_mode": "full_bleed",

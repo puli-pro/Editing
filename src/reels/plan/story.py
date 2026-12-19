@@ -102,6 +102,20 @@ def links_of(node: dict) -> list[dict]:
     return [x for x in node.get("links") or [] if isinstance(x, dict) and x.get("type") in LINK_TYPES and x.get("to")]
 
 
+def superseded(story: dict | None) -> dict[str, str]:
+    """{slip id: id of the idea that corrects it}. A slip's words may stay in the cut (the creator's call), but nothing
+    may present them as fact: no emphasis, no word set large, no picture or value graphic built from them."""
+    return {x["to"]: n["id"] for n in (story or {}).get("nodes") or [] for x in links_of(n) if x["type"] == "corrects"}
+
+
+def in_slip(story: dict | None):
+    """A test word id -> True when the word sits inside a corrected slip (the same from_word..to_word reading every
+    plan step uses)."""
+    by = {n["id"]: n for n in (story or {}).get("nodes") or []}
+    spans = [(by[s]["from_word"], by[s]["to_word"]) for s in superseded(story) if s in by]
+    return lambda wid: any(a <= wid <= z for a, z in spans)
+
+
 def importance_of(node: dict) -> str:
     """The editing priority: the reviewed value, else what the role and the brief imply."""
     if node.get("importance") in IMPORTANCE:

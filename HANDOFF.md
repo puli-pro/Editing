@@ -101,6 +101,12 @@ for any video, with the creator approving every final. Telugu, English and Tengl
 - Older branches (`phase-1`..`phase-8`, `director-pass`, `phase-9-devices`, `hardening`, `creative-pass`,
   `real-clip-fixes`, `plan-binding-tenglish`, `cleanup-docs-cli`) are merged and can be deleted.
 
+- Not yet in `main` (2026-12-19): `claude/project-thread-ngsfq8` (autonomy layer: `reels status/next/watch/journal/insights`,
+  approval and status fixes, QA findings feeding `plan build`, optional Demucs separation) and, stacked on it,
+  `claude/story-graph-relations` (Objective 1, Story Understanding: links, importance, viewer effect, sections,
+  uncertainty, corrected slips kept off screen; `docs/story-refinement-2026-12-19.md`). Merging the story branch
+  brings both. Waiting on the creator's approval; Objective 2 (automatic visual selection) starts after.
+
 ### What each phase added (details: `docs/phases.md`)
 | Phase | Added |
 |---|---|
@@ -333,6 +339,8 @@ Known limits of step 4: only templates, effects, moments and transitions a techn
 3. Phases 14.5-19 are built and merged. Next: the creator watches a draft of a real clip with Phases 17-19 on, listens to the Phase 18 sound, rates the Phase 15-19 clips (`reels techniques rate`), then the Phase 20 go-ahead. Open inside Phase 17: typed transitions, hand-safe zoom, the matte's table edge.
 
 ### Waiting on the user
+0. (2026-12-19) Approve merging `claude/story-graph-relations` (it also brings `claude/project-thread-ngsfq8`) into
+   `main`; then Objective 2.
 1. Feedback received (2026-12-10) and built as Phase 14. Next: the go-ahead to re-plan Video_2 with the whole chain (story, visuals, pacing, layouts, hands), then a draft, then a new approval. Also: re-render real-nasa and my-first-reel with eyes and hands (both ingested, not yet rendered with them).
 2. Answer the ambiguous caption questions in `projects/video-2/analysis/asr_fixes.md` (the spoken code: "HS100"?,
    "ఫైపస్", complete/computer, discount/design, next/night...).

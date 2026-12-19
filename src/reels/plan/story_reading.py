@@ -4,8 +4,10 @@ A part of `plan/story.py`'s draft, not a second story layer: it only fills the d
 fixes, importance, viewer effect, sections, uncertain) and every value it writes is a guess the review confirms.
 
 It reads CONTEXT, not single keywords: a cue only counts together with what it does to the idea before it.
-  correction   a repair cue ("sorry", "I mean", "no wait") AND the idea replaces a value or repeats the frame of the
-               idea before it, with no sign of an intended change ("was 99, now 49" is an offer, not a slip)
+  correction   a repair cue ("sorry", "I mean", "no wait") AND the idea replaces a value for the same thing (a shared
+               frame: "30 grams" fixes "20 grams", up to three ideas back) or repeats the idea just before, with no
+               sign of an intended change ("was 99, now 49" is an offer, not a slip); a bare "sorry, 49" fixes only
+               the value just said
   qualification  "but only / unless / except / as long as" limits the idea before it: not a contradiction
   refinement   "more precisely / specifically / to be exact" narrows the idea before it
   contradiction  a turn cue at the start that overturns ("but actually", "the truth is"), not a limit or a repair
@@ -17,6 +19,8 @@ It reads CONTEXT, not single keywords: a cue only counts together with what it d
                phrase, or a conclusion cue ("that's why", "in the end") with at least one shared stem
 Sections: a topic change is read from the whole reel, not from a pause: the vocabulary on both sides of a boundary
 must barely overlap, what follows must be new to the reel so far, and the ideas across it must not link.
+A hook-like question alone ("did you know...", "what if...") opens a section only when the talk after it leaves the
+old topic's words behind.
 Telugu cue words are mapped to the same English cues (beats.cue_of plus the table below).
 """
 from __future__ import annotations
@@ -38,7 +42,8 @@ STOP = frozenset({"this", "that", "with", "have", "your", "from", "they", "them"
                   "there", "into", "about", "because", "would", "could", "should", "their", "which", "where", "also",
                   "really", "actually", "basically", "like", "know", "mean", "sorry", "thing", "things", "people"})
 NUM_WORDS = {"zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
-             "nine": 9, "ten": 10, "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "hundred": 100}
+             "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "fifteen": 15, "twenty": 20, "thirty": 30, "forty": 40,
+             "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90, "hundred": 100, "thousand": 1000}
 
 REPAIR = ("sorry", "oops", "i mean", "no wait", "wait no", "or rather", "correction", "my bad", "let me correct",
           "i meant", "కాదు కాదు")
@@ -64,9 +69,11 @@ CLOSE = ("complete", "completed", "done", "that's it", "that is it", "finished",
 PROMISE = ("i will show", "i'll show", "let me show", "here's how", "here is how", "you'll learn", "how i", "how to",
            "i'm going to show", "watch till", "by the end")
 
+SLIP_REACH = 3                 # a late repair reaches at most this many ideas back
 SECTION_MIN_NODES = 6          # shorter reels are one topic: no sections
 SECTION_MIN_S = 25.0
 SECTION_SIM = 0.2              # at most this share of shared stems across a boundary
+SECTION_LOOKAHEAD = 3          # a rehook's section must not return to the old topic within this many ideas
 SECTION_NOVEL = 0.5            # at least this share of what follows is new to the reel so far
 REHOOK = ("if your", "if you", "why", "how", "what if", "did you know", "have you", "do you", "here's how",
           "here is how", "ever wondered", "the problem")
@@ -142,15 +149,12 @@ def read_relation(n: dict, prev: dict | None, earlier: list[dict], toks: list[st
     """(link to an earlier idea or None, the role this idea should have or None to keep it) from context."""
     if prev is None:
         return None, None
-    ptoks = words(prev.get("claim", ""))
-    mine, theirs = stems(n.get("claim", "")), stems(prev.get("claim", ""))
-    frame = mine & theirs
+    mine = stems(n.get("claim", ""))
     # Correction: a repair cue, and it replaces a value or repeats the frame; an intended change is not a slip.
     if _opens(toks, REPAIR) and not _has(toks, CHANGE):
-        swapped = values(toks) and values(ptoks) and values(toks) != values(ptoks)
-        if swapped or frame:
-            return ({"type": "corrects", "to": prev["id"],
-                     "why": "a repair cue, then " + ("a different value" if swapped else "the same point said again")},
+        slip, why = _slip_of(toks, mine, prev, earlier)
+        if slip is not None:
+            return ({"type": "corrects", "to": slip["id"], "why": why},
                     "claim" if n["role"] in ("turn", "proof") else None)
     if (q := _opens(toks, QUALIFY)) is not None:
         return {"type": "qualifies", "to": prev["id"], "why": f"'{q}' limits the idea before it"}, \
@@ -176,6 +180,29 @@ def read_relation(n: dict, prev: dict | None, earlier: list[dict], toks: list[st
             return {"type": "proves", "to": target["id"], "why": "a number, study or result after the point"}, \
                 "proof" if n["role"] == "claim" else None
     return None, None
+
+
+def _slip_of(toks: list[str], mine: set[str], prev: dict, earlier: list[dict]) -> tuple[dict | None, str]:
+    """The idea a repair corrects. It must share the frame of the fix (the unit or thing: "grams", "salt", "monday"):
+    a different number alone is not enough, or "stir for one minute. Sorry, 30 grams" would mark the stirring as the
+    slip. A bare fix ("sorry, 49") has no frame and can only mean the idea just before, if that one said a value.
+    The slip may sit a few ideas back when the speaker noticed late ("20 grams of salt. Stir it. Sorry, 30 grams")."""
+    vals = values(toks)
+    mine = {t for t in mine if t not in NUM_WORDS and not t.replace(".", "", 1).isdigit()}   # the frame, not the number
+    if not mine:
+        if vals and values(words(prev.get("claim", ""))):
+            return prev, "a bare repair cue and a new value right after a value"
+        return None, ""
+    for m in reversed(earlier[-SLIP_REACH:]):
+        theirs = values(words(m.get("claim", "")))
+        frame = mine & {t for t in stems(m.get("claim", "")) if t not in NUM_WORDS}
+        if not frame:
+            continue
+        if vals and theirs and vals != theirs:
+            return m, f"a repair cue, then a different value for the same {sorted(frame)[0]}"
+        if m is prev:
+            return m, "a repair cue, then the same point said again"
+    return None, ""
 
 
 def _nearest_point(n: dict, earlier: list[dict]) -> dict | None:
@@ -205,8 +232,8 @@ def find_payoff(nodes: list[dict], total_s: float) -> tuple[dict | None, str]:
         if n.get("role") in ("step", "cta", "hook") or float(n.get("start", 0)) < 0.4 * total_s:
             continue
         toks = words(n.get("claim", ""))
-        if _opens(toks, RESTATE):
-            continue                                            # "in other words": a summary, not the answer
+        if _opens(toks, RESTATE) or _opens(toks, REPAIR):
+            continue                                            # "in other words" / "sorry, 30": a summary or a fix, not the answer
         shared = len(hs & stems(n.get("claim", "")))
         phrase = any((stem(a), stem(b)) in pairs for a, b in zip(toks, toks[1:]))
         concl = bool(_opens(toks, CONCLUDE, within=2))
@@ -245,9 +272,11 @@ def draft_sections(nodes: list[dict], total_s: float) -> list[str] | None:
                      if x.get("type") in ("restates", "explains", "exemplifies", "proves", "qualifies", "refines",
                                           "corrects", "results_from"))
         toks = words(nodes[i].get("claim", ""))
-        sign = bool(_opens(toks, NEW_TOPIC)) or _has(words(nodes[i - 1].get("claim", "")), CLOSE) or _rehook(toks)
-        if linked or not sign:
+        named = bool(_opens(toks, NEW_TOPIC)) or _has(words(nodes[i - 1].get("claim", "")), CLOSE)
+        if linked or not (named or _rehook(toks)):
             continue
+        if not named and _returns(st, cuts[-1] if cuts else 0, i):
+            continue                    # a hook-like question inside the topic ("did you know..."): the talk comes back
         if sim <= SECTION_SIM and novel >= SECTION_NOVEL:
             if not cuts or i - cuts[-1] >= 2:
                 cuts.append(i)
@@ -260,6 +289,17 @@ def draft_sections(nodes: list[dict], total_s: float) -> list[str] | None:
     for k, (a, z) in enumerate(zip(bounds, bounds[1:])):
         out += [names[k]] * (z - a)
     return out
+
+
+def _returns(st: list[set[str]], start: int, i: int) -> bool:
+    """True when the ideas right after `i` come back to the topic words of the part before it (a stem said in two or
+    more of its ideas). A question opened like a hook only starts a new section when the talk does not return."""
+    counts: dict[str, int] = {}
+    for s in st[start:i]:
+        for t in s:
+            counts[t] = counts.get(t, 0) + 1
+    topic = {t for t, c in counts.items() if c >= 2 and t not in NUM_WORDS}
+    return bool(topic & set().union(*st[i:i + SECTION_LOOKAHEAD]))
 
 
 def _section_name(claims: list[str], k: int) -> str:

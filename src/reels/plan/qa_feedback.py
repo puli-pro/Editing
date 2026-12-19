@@ -26,7 +26,7 @@ from pathlib import Path
 
 LEVERS = {"change density": "visuals", "beat coverage": "visuals", "cut rhythm": "pacing",
           "hook payoff": "claude", "story judgment": "claude", "opening line": "claude", "pacing arc": "claude", "variety": "claude",
-          "persistent title": "claude", "caption impact": "claude",
+          "persistent title": "claude", "caption impact": "claude", "slip shown": "claude",
           "eye line": "pipeline", "speaker position": "pipeline", "skin tone": "pipeline"}
 NEED_STRENGTH = 0.8                    # above discovery's 0.5 floor and its 0.6 asset floor
 DWELL_SCALE = {"fail": 1.5, "warn": 1.25}

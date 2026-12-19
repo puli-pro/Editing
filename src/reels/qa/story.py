@@ -243,6 +243,27 @@ def check_story_judgment(story: dict | None) -> list[Finding]:
                     {"uncertain": unsure})]
 
 
+def check_slips_shown(story: dict | None, plan: dict) -> list[Finding]:
+    """A corrected slip ("99 dollars... sorry, 49") may stay in the cut as the speaker said it, but nothing may present
+    its value as fact: no emphasised caption word and no graphic that enters on it. Catches a hand edit or a manual
+    override that undid what `visuals` and `caption_impact` leave out on their own."""
+    from reels.plan.story import in_slip, superseded
+
+    slips = superseded(story)
+    if not slips:
+        return []
+    inside = in_slip(story)
+    emph = [w for w in (plan.get("captions") or {}).get("emphasis") or [] if inside(w)]
+    shown = [i.get("id", "?") for i in plan.get("inserts") or []
+             if i.get("from_word") and inside(str((i.get("data") or {}).get("at") or i["from_word"]))]
+    if emph or shown:
+        what = ([f"caption emphasis on {', '.join(emph[:3])}"] if emph else []) + \
+               ([f"graphic {', '.join(shown[:3])}"] if shown else [])
+        return [Finding("slip shown", "fail", "a corrected slip is presented as fact (" + "; ".join(what) +
+                        "): drop the emphasis or the graphic, or cut the slip", {"emphasis": emph, "inserts": shown})]
+    return [Finding("slip shown", "pass", f"{len(slips)} corrected slip(s): none emphasised or drawn")]
+
+
 OPENING_WORDS = (10, 15)            # shorts-skills scoring target for the spoken opening line (a target, not a limit)
 OPENING_MAX = 22                    # past this the hook is a paragraph: warn
 WEAK_OPENERS = ("in this video", "in today's video", "today i", "today we", "hi guys", "hey guys", "hello guys",

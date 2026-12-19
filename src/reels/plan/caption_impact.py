@@ -60,12 +60,17 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
     pros = by_id(prosody)
     gloss = {g.lower() for g in glossary}
     node_emph = {e for n in story.get("nodes") or [] for e in n.get("emphasis") or []}
+    from reels.plan.story import in_slip
+
+    slipped = in_slip(story)                 # a corrected slip is never picked out: its value is not the fact
 
     def shown(w) -> str:
         return (overrides.get(w.id) or to_english(w.text, glossary) or w.text).strip(".,!?\"'")
 
     cands = []
     for k, w in enumerate(kept):
+        if slipped(w.id):
+            continue
         sig = _signals(w, shown(w), node_emph, pros, gloss)
         if sig:
             score = sum(SCORES[s] for s in sig) + min(float((pros.get(w.id) or {}).get("rel_db", 0)), 6.0) / 6.0

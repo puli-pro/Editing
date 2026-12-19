@@ -172,7 +172,8 @@ now: validate ok; before this pass: ['n09: overlaps the node before it (starts a
 
 - No language model in the draft: Claude's review is the reasoning step; the draft stays deterministic and free.
 - No stemmer or NLP dependency: a small suffix and irregular-verb table covers the payoff and restatement cases.
-- `needs.py`, beats and visuals do not read the new links, effects or sections: that is Objective 2.
+- `needs.py`, beats and visuals do not read the new links, effects or sections (except corrected slips, kept off
+  screen since the acceptance checks): that is Objective 2.
 - Visuals still match ideas to words by comparing ids as text (`from_word <= w.id <= to_word`), which happens to
   work because ids are zero-padded; left as is (Objective 2 territory).
 
@@ -182,8 +183,57 @@ now: validate ok; before this pass: ['n09: overlaps the node before it (starts a
   overlap. Every drafted link stays `uncertain` until reviewed.
 - A correction without a repair cue ("twenty grams... thirty grams, that's right") is not found.
 - A payoff that shares no word stem with the hook (Educational "so the fix is eating more protein") is not found.
-- Sections need one of the structural signs; a topic change with no sign and no new vocabulary is missed, and a
-  long single-topic reel that opens a second problem with a hook-like line may be split (marked uncertain).
+- Sections need one of the structural signs; a topic change with no sign and no new vocabulary is missed. A
+  hook-like line ("did you know", "what if", "why") only opens a section when the next three ideas leave the old
+  topic's words behind; a reel whose second topic keeps reusing the first one's words stays one section.
+- A late correction reaches at most three ideas back, and only to an idea that names the same thing (unit, noun).
+- A slip the creator keeps in the cut is still captioned as said (plain text, never emphasised or drawn).
 - `importance` stays a review decision for proof (supporting by default).
 - Two ideas whose transcript ranges overlap (a reorder that interleaves words of one take) are reported as
   overlapping; the fix is to split the idea at the seam, which the draft now does itself.
+
+## Pre-merge acceptance checks (2026-12-19)
+
+The three checks the creator set before merging. Tests: `tests/test_story_acceptance.py` (12). Full suite: 967 tests
+pass (1 skipped).
+
+### 1. Correction safety
+
+Found three gaps and fixed them:
+
+| Case | Before | Now |
+|---|---|---|
+| "It costs 99 dollars." / "Sorry, I mean 49 dollars." | link right, but captions emphasised **99** | 99 is never emphasised; 49 is |
+| "Ninety nine dollars, sorry, forty nine" (one breath) | captions emphasised **nine** of the slip | only the fix's words can be emphasised |
+| "Mix 20 grams of salt." / "Stir it for one full minute." / "Oh sorry, that should be 30 grams of salt." | the fix corrected the **stirring** (any other number counted), marked it trimmable, and the fix became the hook's payoff | the fix corrects "20 grams of salt" (same thing named, three ideas back at most); the stirring is untouched; a fix is never a payoff |
+| "This course used to cost 99" / "now it is only 49" | not a slip | not a slip, 49 still emphasised |
+
+How a slip is kept off screen (one source, `story.superseded`: every idea a later idea `corrects`):
+- `visuals` gives a slip the face, with the reason "corrected by nX", and capability discovery never adds a picture
+  to it; its words are never set large (wordplay); a corrected step names nothing in the recap.
+- `caption_impact` never picks a slip's word for emphasis.
+- `reels qa` row `slip shown` (checklist `slip-not-shown`, blocker): fails when a hand edit or a manual override
+  emphasises a slip's word or starts a graphic on it.
+- The slip stays `trimmable` with the review note "cut the slip". If the creator keeps it, it is captioned as said.
+
+### 2. Single-topic reel with a hook-like example
+
+Three single-topic tutorials of 37-43 s with a hook-like line in the middle ("did you know a daily coffee costs
+you...", "what if you could learn a whole language...", "why does that work so well..."). Before: the first two were
+split into two sections. Now: all three are one section, because the ideas after the question return to the topic
+words said before it. A real second topic opened by a question ("if your phone battery drains fast...") still splits,
+and the two-tutorials fresh draft still finds "credit transfer" (n01-n08) and "wifi scanning" (n09-n12).
+
+### 3. Adjacent viewer effects
+
+Every ordered pair of the five effects (25), on short, medium and long ideas, and every run of three (125): no
+conflict. At each cut exactly one rule decides the transition, in a fixed order (tight cut, then a surprise flash
+spaced by the dwell, then an urgency cut, else ease); the glide follows the idea being entered (clarity at least
+462 ms, urgency at most 320 ms, never both). No effect, alone or next to another, adds a framing change
+(a surprise changes only the transition), results are deterministic, and the preset's hold limit still wins between holding effects
+(curiosity, reassurance). No code change was needed.
+
+### Two-tutorials regression
+
+On the reviewed story, the pacing plan, caption emphasis, Visual Plan choices and wordplay are identical to the code
+before this branch (`claude/project-thread-ngsfq8`). `reels story two-tutorials --check`: ok, 12 nodes.
