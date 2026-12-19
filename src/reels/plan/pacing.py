@@ -16,6 +16,8 @@ edit plan (segments marked `pacing: manual` are never touched). `check()` is the
 """
 from __future__ import annotations
 
+from reels.plan.story import links_of, viewer_effect_of
+
 FPS = 30
 GLIDE_MS = (800, 320)            # calm .. energetic
 DWELL_S = (6.0, 3.5)
@@ -103,8 +105,13 @@ def plan(segments: list, words: list, story: dict | None, prosody: dict | None =
             kind, why, new_zoom = "open", "the hook opens on the baseline framing", 1.0
         else:
             prev = segments[k - 1]
-            shift = bool(node and prev_node and node["id"] != prev_node["id"] and node.get("role") != prev_node.get("role")
-                         and not (node.get("role") == "step" and prev_node.get("role") == "step"))
+            new_idea = bool(node and prev_node and node["id"] != prev_node["id"])
+            # A new section (multi-topic videos) is a topic shift even when the role repeats; a restatement of the idea
+            # just before is not a new idea, whatever its role.
+            section = new_idea and bool(node.get("section")) and node.get("section") != prev_node.get("section")
+            restates = new_idea and any(x["type"] == "restates" and x["to"] == prev_node["id"] for x in links_of(node))
+            shift = section or (new_idea and not restates and node.get("role") != prev_node.get("role")
+                                and not (node.get("role") == "step" and prev_node.get("role") == "step"))
             jump = not _contiguous(prev, s)
             if shift or jump:
                 kind = "topic" if shift else "jump"
@@ -114,7 +121,9 @@ def plan(segments: list, words: list, story: dict | None, prosody: dict | None =
                            "(Compatibility Engine): the framing holds")
                 elif t - last_change_t >= dwell:
                     new_zoom = want
-                    why = (f"{'a new idea (' + prev_node['role'] + ' to ' + node['role'] + ')' if shift else 'a jump cut'}: "
+                    what = (f"a new section ({node['section']})" if section else
+                            f"a new idea ({prev_node['role']} to {node['role']})")
+                    why = (f"{what if shift else 'a jump cut'}: "
                            f"{'punch-in ' + str(punch) if want > 1 else 'back to 1.00'}")
                 else:
                     why = f"{'a new idea' if shift else 'a jump cut'}, but the last framing change was {t - last_change_t:.1f} s ago (dwell {dwell:.1f} s): it holds"
@@ -129,7 +138,7 @@ def plan(segments: list, words: list, story: dict | None, prosody: dict | None =
         zoom = new_zoom
         if getattr(s, "tight", False):
             transition = "cut"
-        elif node and node.get("role") == "turn" and k > 0 and node["id"] != (prev_node or {}).get("id"):
+        elif node and viewer_effect_of(node) == "surprise" and k > 0 and node["id"] != (prev_node or {}).get("id"):
             transition = "flash"
         else:
             transition = "ease"

@@ -81,6 +81,60 @@ def qa_patches(project_root: Path) -> list[dict]:
     return out
 
 
+STORY_FIELDS = ("role", "importance", "viewer_effect", "energy_target", "need", "hook_formula", "section")
+
+
+def story_diff(drafted: dict | None, reviewed: dict | None) -> list[dict]:
+    """What the review changed in the Story Graph, from the machine draft (analysis/story.draft.json) to the reviewed
+    graph: merged or split ideas, roles, importance, viewer effect, links and rewritten claims. Ideas are matched by
+    their first word (ids are renumbered when ideas merge), so a correction always names transcript words.
+    The draft heuristics learn from these; the transcript and the reviewed graph are never changed."""
+    if not drafted or not reviewed or reviewed.get("status") != "reviewed":
+        return []
+    from reels.plan.story import importance_of, links_of, viewer_effect_of
+
+    a = {n.get("from_word"): n for n in drafted.get("nodes") or []}
+    b = {n.get("from_word"): n for n in reviewed.get("nodes") or []}
+    out: list[dict] = []
+    ends_a = {n.get("to_word") for n in a.values()}
+    ends_b = {n.get("to_word") for n in b.values()}
+    for w in sorted(a.keys() - b.keys()):
+        out.append({"kind": "story_merged", "from_word": w, "was": a[w].get("role"), "claim": a[w].get("claim", "")[:80]})
+    for w in sorted(b.keys() - a.keys()):
+        out.append({"kind": "story_split", "from_word": w, "now": b[w].get("role"), "claim": b[w].get("claim", "")[:80]})
+    if ends_a != ends_b and not out:
+        out.append({"kind": "story_boundaries_changed", "was": len(a), "now": len(b)})
+    resolved = {"importance": importance_of, "viewer_effect": viewer_effect_of}
+    for w in sorted(a.keys() & b.keys()):
+        x, y = a[w], b[w]
+        for field in STORY_FIELDS:
+            get = resolved.get(field, lambda n, f=field: n.get(f))
+            if get(x) != get(y):
+                out.append({"kind": f"story_{field}_changed", "from_word": w, "was": get(x), "now": get(y)})
+        lx = {(k["type"], a.get(_from_of(drafted, k["to"]), {}).get("from_word")) for k in links_of(x)}
+        ly = {(k["type"], b.get(_from_of(reviewed, k["to"]), {}).get("from_word")) for k in links_of(y)}
+        out += [{"kind": "story_link_removed", "from_word": w, "type": t, "to_word": to} for t, to in sorted(lx - ly, key=str)]
+        out += [{"kind": "story_link_added", "from_word": w, "type": t, "to_word": to} for t, to in sorted(ly - lx, key=str)]
+        if " ".join(str(x.get("claim", "")).split()) != " ".join(str(y.get("claim", "")).split()):
+            out.append({"kind": "story_claim_rewritten", "from_word": w, "was": x.get("claim", "")[:80],
+                        "now": y.get("claim", "")[:80]})
+    return out
+
+
+def _from_of(story: dict, node_id: str) -> str | None:
+    return next((n.get("from_word") for n in story.get("nodes") or [] if n.get("id") == node_id), None)
+
+
+def _story_files(project_root: Path) -> tuple[dict | None, dict | None]:
+    def read(name: str) -> dict | None:
+        p = project_root / "analysis" / name
+        try:
+            return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+        except (OSError, ValueError):
+            return None
+    return read("story.draft.json"), read("story.json")
+
+
 def extract(project_root: Path) -> dict:
     from reels.learn.history import first_seen
 
@@ -100,7 +154,8 @@ def extract(project_root: Path) -> dict:
     return {"project": project_root.name, "versions": len(versions), "changes": changes,
             "baseline": hist[start].name if start is not None and hist else None,
             "word_fixes": word_fixes(final, project_root / "analysis" / "words.json"),
-            "qa_patches": qa_patches(project_root)}
+            "qa_patches": qa_patches(project_root),
+            "story_corrections": story_diff(*_story_files(project_root))}
 
 
 def candidate_lessons(c: dict) -> list[str]:
@@ -122,6 +177,14 @@ def candidate_lessons(c: dict) -> list[str]:
         out.append(f"{len(moved)} insert(s) repositioned after review (check placement rules)")
     if any(p.get("caption_backing") for p in c["qa_patches"]):
         out.append("QA needed a caption backing for contrast: light clothing or background (plan for it)")
+    story = c.get("story_corrections") or []
+    if story:
+        kinds: dict[str, int] = {}
+        for x in story:
+            kinds[x["kind"]] = kinds.get(x["kind"], 0) + 1
+        roles = [f"{x['was']}->{x['now']}" for x in story if x["kind"] == "story_role_changed"]
+        out.append("Story review changed the draft: " + ", ".join(f"{k.removeprefix('story_')} x{v}" for k, v in sorted(kinds.items()))
+                   + (f" (roles {', '.join(roles[:4])})" if roles else ""))
     if c["word_fixes"]:
         out.append(f"{len(c['word_fixes'])} caption fix(es) learned into the glossary; they are suggested on the next reel")
     return out

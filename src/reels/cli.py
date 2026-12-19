@@ -1157,6 +1157,8 @@ def _story(args: argparse.Namespace) -> int:
             return 1
         errs = st.validate(current, words, result.segments)
         print("\n".join(errs) if errs else f"story ok: {len(current['nodes'])} nodes, status {current.get('status', 'draft')}")
+        for note in st.review_notes(current):              # judgments left open; they never fail the check
+            print(f"  to judge: {note}")
         return 1 if errs else 0
     if current and not args.redraft:
         print(f"story.json exists (status {current.get('status', 'draft')}); kept. --redraft overwrites, --check validates.")
@@ -1701,7 +1703,8 @@ def _learn(args: argparse.Namespace) -> int:
         out.write_text(json.dumps(c, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         new, updated = glossary.merge(c["word_fixes"], args.slug)
     print(f"{args.slug}: {c['versions']} plan version(s), {len(c['changes'])} change(s), "
-          f"{len(c['word_fixes'])} caption fix(es), {len(c['qa_patches'])} QA patch(es)")
+          f"{len(c['word_fixes'])} caption fix(es), {len(c['qa_patches'])} QA patch(es), "
+          f"{len(c.get('story_corrections') or [])} story correction(s)")
     for line in corr.candidate_lessons(c):
         print(f"  - {line}")
     try:

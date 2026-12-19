@@ -67,7 +67,12 @@ from this footage: theme from `reels look`, techniques from `reels techniques se
    - `uv run reels prosody <slug>`, then `uv run reels story <slug>` (`analysis/story.md`): what each idea is FOR.
      Fix each role, write the claim in the speaker's meaning, keep 0-2 emphasis words per idea (stress is only a
      measurement; meaning decides), set `hook_formula` on the hook, link `open_loop_id` to its `payoff_id`, set `need`
-     (face, demo, metric, list, contrast), then `"status": "reviewed"` and `reels story <slug> --check`.
+     (face, demo, metric, list, contrast). Then read how the ideas connect: confirm or fix each `links` entry (an
+     earlier idea this one contradicts, proves, answers, explains, results_from, delivers or restates), set
+     `importance` (core never trims; trimmable = a restatement you will cut, then re-plan the cut), `viewer_effect`
+     (curiosity, surprise, clarity, reassurance, urgency: what the viewer should feel, not how it was said), `section`
+     only on multi-topic videos, and clear each `uncertain` field you have judged; leave it where the words truly do
+     not say. Then `"status": "reviewed"` and `reels story <slug> --check` (it lists the calls still open).
    - `uv run reels semantics <slug>` (`analysis/semantics.md`): what each idea MEANS. Exact UI labels in the order
      meant, codes as key items, `show: stock` with a short English `stock_query` where real footage helps,
      `show: face` where nothing should compete; `"status": "reviewed"` and `--check`.

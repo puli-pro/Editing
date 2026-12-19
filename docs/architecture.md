@@ -777,7 +777,8 @@ flowchart LR
 | `analysis/look.json` | `reels look` | Measured theme; templates and captions read it |
 | `analysis/profile.json`, `techniques.json/.md` | `reels profile`, `reels techniques select` | The recipe the plan follows |
 | `analysis/beats.md/.json`, `asr_fixes.md` | `reels beats`, `reels asr-fix` | Proposals; Claude chooses, the plan records |
-| `analysis/story.json`, `prosody.json` | `reels story`, `reels prosody` | The Story Graph (Claude reviews the draft, then `reviewed`) and how each word was said |
+| `analysis/story.json`, `prosody.json` | `reels story`, `reels prosody` | The Story Graph (Claude reviews the draft, then `reviewed`): roles, typed links to earlier ideas, importance (core ideas must stay whole in the cut), viewer effect, sections, uncertainty (`docs/story-understanding-2026-12-19.md`); and how each word was said |
+| `analysis/story.draft.json` | `reels story` (a fresh draft) | The machine draft as written, so `reels learn` records what the review changed |
 | `analysis/visuals.json/.md`, `capability_gaps.md` | `reels visuals` | The Visual Plan: picture per idea, tiers, requests, gaps; `visual_overrides.json` (yours) beats it |
 | `analysis/hands.json` | `reels hands` | Hand boxes and gesturing flags; cached on model hash, source size and kept ranges; absent = no hand avoidance (a render note says so) |
 | `edit_plan.json` | Claude (reels-plan / reels-edit) | Word IDs, never seconds. Caption fixes in `word_overrides`. Inserts carry `template` + `data` |

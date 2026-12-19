@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import re
 
+from reels.plan.story import importance_of, links_of, review_notes
 from reels.qa.checks import Finding, visual_changes
 
 PICTURE_NEEDS = ("structured_graphic", "real_world_broll", "custom_diagram", "layout_shift")
@@ -197,8 +198,11 @@ def check_hook_payoff(story: dict | None) -> list[Finding]:
     by_id = {n["id"]: n for n in nodes}
     index = {n["id"]: k for k, n in enumerate(nodes)}
     found: list[Finding] = []
+    # A later idea that answers or delivers on a node pays its loop too (Story Graph links), so a graph that links
+    # the answer back to the hook needs no duplicate payoff_id.
+    answered = {x["to"]: m["id"] for m in nodes for x in links_of(m) if x["type"] in ("answers", "delivers")}
     for n in nodes:
-        pay = n.get("payoff_id")
+        pay = n.get("payoff_id") or (answered.get(n["id"]) if n.get("open_loop_id") else None)
         if n.get("open_loop_id") or (n.get("role") == "hook" and pay):
             if not pay or pay not in by_id:
                 found.append(Finding("hook payoff", "fail", f"idea {n['id']} opens a loop but its payoff "
@@ -209,13 +213,28 @@ def check_hook_payoff(story: dict | None) -> list[Finding]:
     if not found:
         if hook is None:
             found.append(Finding("hook payoff", "warn", "the Story Graph has no hook idea"))
-        elif not (hook.get("open_loop_id") or hook.get("payoff_id")) and hook.get("hook_formula") == "curiosity_gap":
+        elif not (hook.get("open_loop_id") or hook.get("payoff_id") or answered.get(hook["id"])) \
+                and hook.get("hook_formula") == "curiosity_gap":
             found.append(Finding("hook payoff", "warn", f"hook {hook['id']} is a curiosity gap but names no payoff; "
                                  "set payoff_id to the idea that answers it"))
         else:
-            found.append(Finding("hook payoff", "pass", "the hook's promise is paid" if hook.get("payoff_id") else
+            found.append(Finding("hook payoff", "pass", "the hook's promise is paid"
+                                 if hook.get("payoff_id") or answered.get(hook["id"]) else
                                  "the hook opens no loop that needs paying"))
     return found
+
+
+def check_story_judgment(story: dict | None) -> list[Finding]:
+    """A REVIEWED Story Graph should leave nothing half-decided: fields still marked uncertain, or an idea marked
+    trimmable (a restatement) that is still in the reel. A draft is not judged here (status lists the review)."""
+    if not story or story.get("status") != "reviewed":
+        return []
+    notes = review_notes(story)
+    if notes:
+        return [Finding("story judgment", "warn", f"{len(notes)} story call(s) left open: " + "; ".join(notes[:3]) +
+                        ". Decide each in analysis/story.json, re-plan if a cut changes", {"notes": notes})]
+    core = sum(1 for n in story.get("nodes") or [] if importance_of(n) == "core")
+    return [Finding("story judgment", "pass", f"every story call is made; {core} core idea(s) protected")]
 
 
 OPENING_WORDS = (10, 15)            # shorts-skills scoring target for the spoken opening line (a target, not a limit)

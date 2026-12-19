@@ -15,6 +15,21 @@ is making. The Story Graph names the ideas first, so pictures, zooms and sound c
   energy_target: fast_hook | build | valley | peak | tight_ending | loop_ending (the delivery this idea should get)
   need: what the viewer should SEE: face | demo | metric | list | contrast | none (free text allowed for Claude)
 
+Narrative understanding (2026-12-19, all optional; a graph without them reads exactly as before through the
+helpers `links_of`, `importance_of`, `viewer_effect_of`, so every planner works on old graphs):
+  links: [{type, to, why?}]: how this idea relates to an EARLIER idea (`to` is an earlier node id, so links never
+         dangle forward): contradicts (a belief, then the turn) | proves (claim -> evidence) | answers (question ->
+         answer) | explains (statement -> example or explanation) | results_from (step -> result) | delivers
+         (promise -> delivery) | restates (says an earlier idea again). A hook's open loop stays open_loop_id/payoff_id;
+         an `answers`/`delivers` link back to the hook also pays it (qa hook payoff).
+  importance: core (never trimmed: hook, the turn, essential proof, payoff, cta, a brief must_keep) | supporting |
+         trimmable (a restatement or a removable aside). A core idea that loses its words in the cut is an error.
+  viewer_effect: what the idea should do to the VIEWER: curiosity | surprise | clarity | reassurance | urgency.
+         Not the speaker's delivery (that is energy_target, checked against prosody); pacing marks a surprise entry.
+  section: a short topic name, only for multi-topic videos; a change of section is a topic shift for pacing.
+  uncertain: [field, ...] what the draft (or Claude) could not decide from the words: role | claim | links |
+         importance | viewer_effect | boundaries. Recorded instead of invented; QA asks for a look while any remain.
+
 Division of labour (the project principle): code MEASURES (sentence edges from pauses and segment ends, stressed
 words from prosody, cue words for a first-guess role); Claude JUDGES (reads the draft, fixes roles, writes the claim
 in the speaker's meaning, picks the emphasis); the validator below checks the result against the transcript. A draft
@@ -42,12 +57,79 @@ NEEDS = ("face", "demo", "metric", "list", "contrast", "none")
 VISUAL_NEEDS = ("face_only", "structured_graphic", "real_world_broll", "custom_diagram", "layout_shift")
 HOOK_FORMULAS = ("curiosity_gap", "contrarian", "result_first", "callout", "loss_aversion", "mid_action")
 ENERGY = ("fast_hook", "build", "valley", "peak", "tight_ending", "loop_ending")
+LINK_TYPES = ("contradicts", "proves", "answers", "explains", "results_from", "delivers", "restates")
+# Two links from one idea to the same earlier idea that cannot both be true.
+CONFLICTING_LINKS = ({"restates", "contradicts"}, {"restates", "proves"}, {"restates", "answers"})
+IMPORTANCE = ("core", "supporting", "trimmable")
+VIEWER_EFFECTS = ("curiosity", "surprise", "clarity", "reassurance", "urgency")
+UNCERTAIN_FIELDS = ("role", "claim", "links", "importance", "viewer_effect", "boundaries")
+# What an idea does to the viewer when nobody said otherwise (the role's usual job).
+DEFAULT_EFFECT = {"hook": "curiosity", "turn": "surprise", "proof": "reassurance", "payoff": "reassurance",
+                  "cta": "urgency", "claim": "clarity", "step": "clarity", "setup": "clarity"}
+CORE_ROLES = ("hook", "turn", "payoff", "cta")
+KEEP_SHARE = 0.6                    # a core idea with less of its words in the cut has lost its meaning
+RESTATE_SHARE = 0.6                 # this share of an idea's content words already said earlier = a restatement
 MIN_NODE_S = 2.0
 MAX_NODE_S = 9.0
 HOOK_WINDOW_S = 4.0
 MAX_EMPHASIS = 2
 TURN_WORDS = {"but", "actually", "however", "instead", "except", "unless", "mistake", "wrong", "secret", "truth"}
 PROOF_WORDS = {"percent", "%", "rupees", "free", "zero", "discount", "result", "results", "saved", "save"}
+
+
+def links_of(node: dict) -> list[dict]:
+    return [x for x in node.get("links") or [] if isinstance(x, dict) and x.get("type") in LINK_TYPES and x.get("to")]
+
+
+def importance_of(node: dict) -> str:
+    """The editing priority: the reviewed value, else what the role and the brief imply."""
+    if node.get("importance") in IMPORTANCE:
+        return node["importance"]
+    if node.get("must_keep") or node.get("role") in CORE_ROLES:
+        return "core"
+    if any(x["type"] == "restates" for x in links_of(node)):
+        return "trimmable"
+    return "supporting"
+
+
+def viewer_effect_of(node: dict) -> str | None:
+    return node["viewer_effect"] if node.get("viewer_effect") in VIEWER_EFFECTS else DEFAULT_EFFECT.get(node.get("role"))
+
+
+def _content(text: str) -> set[str]:
+    return {t for t in _toks(text) if len(t) > 3}
+
+
+def draft_relations(nodes: list[dict], turn_first: dict[str, bool]) -> None:
+    """First-guess links, importance and viewer effect from cue words and word overlap. Every link the draft adds is
+    marked uncertain: a cue word shows where a relation is likely, only reading the meaning can confirm it."""
+    for i, n in enumerate(nodes):
+        links, unsure = [], set(n.get("uncertain") or [])
+        prev = nodes[i - 1] if i else None
+        if prev and n["role"] == "turn" and turn_first.get(n["id"]):
+            links.append({"type": "contradicts", "to": prev["id"], "why": "opens on a turn word right after it"})
+        elif prev and n["role"] == "proof" and prev["role"] in ("claim", "turn", "setup", "hook"):
+            links.append({"type": "proves", "to": prev["id"], "why": "a number or result right after the point"})
+        elif prev and n["role"] == "proof" and prev["role"] == "step":
+            links.append({"type": "results_from", "to": prev["id"], "why": "a result right after a step"})
+        if n["role"] == "payoff" and nodes[0].get("payoff_id") == n["id"]:
+            links.append({"type": "answers", "to": nodes[0]["id"], "why": "returns to the hook's own words"})
+        mine = _content(n.get("claim", ""))
+        if n["role"] not in ("hook", "cta", "payoff") and len(mine) >= 3:
+            for m in nodes[1:i]:
+                if m["role"] != "hook" and len(mine & _content(m.get("claim", ""))) >= RESTATE_SHARE * len(mine):
+                    links.append({"type": "restates", "to": m["id"], "why": "most of its words were already said there"})
+                    n["importance"] = "trimmable"
+                    unsure.add("importance")
+                    break
+        if links:
+            n["links"] = links
+            unsure.add("links")
+        n.setdefault("importance", importance_of(n))
+        if (eff := viewer_effect_of(n)) is not None:
+            n.setdefault("viewer_effect", eff)
+        if unsure:
+            n["uncertain"] = [f for f in UNCERTAIN_FIELDS if f in unsure]
 
 
 def _cue_sets():
@@ -89,7 +171,7 @@ def draft(words: list, segments: list, overrides: dict | None = None, glossary: 
         tail = groups.pop()
         groups[-1] += tail
 
-    nodes = []
+    nodes, turn_first = [], {}
     for k, g in enumerate(groups):
         toks = [b.cue_of(p) for w in g for p in (shown(w).lower().split() or [shown(w).lower()])]
         cues = set(toks)
@@ -107,12 +189,15 @@ def draft(words: list, segments: list, overrides: dict | None = None, glossary: 
             role, need = "step", "demo"
         else:
             role, need = "claim", "face"
+        guessed = role == "claim"                       # no cue word matched: the role is a default, not a reading
         stressed = sorted((w for w in g if pros.get(w.id, {}).get("stress")),
                           key=lambda w: -pros[w.id]["rel_db"])[:MAX_EMPHASIS]
         nodes.append({"id": f"n{k + 1:02d}", "role": role, "from_word": g[0].id, "to_word": g[-1].id,
                       "claim": " ".join(shown(w) for w in g), "emphasis": [w.id for w in stressed], "need": need,
                       "visual_need": "structured_graphic" if need in ("demo", "metric", "list", "contrast") else "face_only",
-                      "start": round(start, 2), "end": round(times[g[-1].id][1], 2)})
+                      "start": round(start, 2), "end": round(times[g[-1].id][1], 2),
+                      **({"uncertain": ["role"]} if guessed else {})})
+        turn_first[nodes[-1]["id"]] = bool(toks) and toks[0] in TURN_WORDS
     # The hook's open loop: a later node that returns to the hook's own key words answers it (payoff).
     if len(nodes) > 2 and nodes[0]["role"] == "hook":
         hook_words = {t for t in nodes[0]["claim"].lower().split() if len(t) > 3}
@@ -120,7 +205,9 @@ def draft(words: list, segments: list, overrides: dict | None = None, glossary: 
             if n["role"] in ("claim", "proof") and len(hook_words & set(n["claim"].lower().split())) >= 2:
                 n["role"] = "payoff"
                 nodes[0]["payoff_id"] = n["id"]
+                n.pop("uncertain", None)
                 break
+    draft_relations(nodes, turn_first)
     return {"status": "draft", "total_s": round(sum(s.duration for s in segments), 1), "nodes": nodes}
 
 
@@ -140,12 +227,14 @@ def apply_brief(graph: dict, brief: dict) -> dict:
         best = max(nodes[1:] or nodes, key=lambda n: (len(cta & _toks(n.get("claim", ""))), n.get("start", 0)))
         if len(cta & _toks(best.get("claim", ""))) >= min(2, len(cta)):
             best["role"], best["need"] = "cta", "face"
+            best["importance"], best["viewer_effect"] = "core", "urgency"
             best["why"] = "the brief's call to action is said here"
     for line in brief.get("must_keep") or []:
         want = _toks(line)
         for n in nodes:
             if want and len(want & _toks(n.get("claim", ""))) >= max(1, int(0.6 * len(want))):
                 n["must_keep"] = True
+                n["importance"] = "core"
     ctx = {k: brief.get(k) for k in ("tone", "audience", "goal", "call_to_action") if brief.get(k)}
     if ctx:
         graph["brief"] = ctx
@@ -213,6 +302,7 @@ def validate(story: dict, words: list, segments: list | None = None) -> list[str
         missing = [wid for s in segments for wid in s.word_ids if wid not in covered]
         if missing:
             errs.append(f"{len(missing)} kept words belong to no node (first: {missing[0]}): every idea needs a node")
+    errs += _validate_narrative(nodes, words, order, segments)
     roles = [n.get("role") for n in nodes]
     if roles.count("hook") > 1:
         errs.append("more than one hook")
@@ -223,15 +313,108 @@ def validate(story: dict, words: list, segments: list | None = None) -> list[str
     return errs
 
 
+def _validate_narrative(nodes: list[dict], words: list, order: dict[str, int], segments: list | None) -> list[str]:
+    """The optional narrative fields: links point to an earlier node and agree with each other, importance protects
+    what the story cannot lose, and a core idea keeps its words in the cut."""
+    errs: list[str] = []
+    index = {n.get("id"): k for k, n in enumerate(nodes)}
+    paid = {n.get("payoff_id") for n in nodes if n.get("payoff_id")}
+    targets: dict[str, list[str]] = {}
+    for k, n in enumerate(nodes):
+        nid = n.get("id", "?")
+        raw = n.get("links")
+        if raw is not None and not isinstance(raw, list):
+            errs.append(f"{nid}: links must be a list of {{type, to}}")
+            raw = []
+        by_target: dict[str, set[str]] = {}
+        for x in raw or []:
+            if not isinstance(x, dict) or x.get("type") not in LINK_TYPES:
+                errs.append(f"{nid}: link {x!r} needs a type, one of {', '.join(LINK_TYPES)}")
+                continue
+            to = x.get("to")
+            if to not in index or to == nid:
+                errs.append(f"{nid}: {x['type']} link to {to!r} is not another node of this story (dangling)")
+                continue
+            if index[to] > k:
+                errs.append(f"{nid}: {x['type']} link to {to} points forward; a link names the EARLIER idea it answers")
+                continue
+            by_target.setdefault(to, set()).add(x["type"])
+            targets.setdefault(to, []).append(x["type"])
+        for to, types in by_target.items():
+            for pair in CONFLICTING_LINKS:
+                if pair <= types:
+                    errs.append(f"{nid}: links to {to} say both {' and '.join(sorted(pair))}; one idea cannot be both")
+        imp = n.get("importance")
+        if imp is not None and imp not in IMPORTANCE:
+            errs.append(f"{nid}: importance {imp!r} must be one of {', '.join(IMPORTANCE)}")
+        if n.get("viewer_effect") is not None and n["viewer_effect"] not in VIEWER_EFFECTS:
+            errs.append(f"{nid}: viewer_effect {n['viewer_effect']!r} must be one of {', '.join(VIEWER_EFFECTS)}")
+        if n.get("section") is not None and not (isinstance(n["section"], str) and n["section"].strip()):
+            errs.append(f"{nid}: section must be a short topic name")
+        bad = [f for f in n.get("uncertain") or [] if f not in UNCERTAIN_FIELDS]
+        if bad or (n.get("uncertain") is not None and not isinstance(n["uncertain"], list)):
+            errs.append(f"{nid}: uncertain lists field names, from {', '.join(UNCERTAIN_FIELDS)}")
+        if imp == "trimmable":
+            why = ("it is the hook" if n.get("role") == "hook" else "it is the call to action" if n.get("role") == "cta"
+                   else "the brief marks it must_keep" if n.get("must_keep") else "it pays the hook's loop" if nid in paid
+                   else None)
+            if why:
+                errs.append(f"{nid}: marked trimmable but {why}; it cannot be cut")
+    for n in nodes:
+        nid = n.get("id")
+        if importance_of(n) == "trimmable" and any(t in ("proves", "answers", "delivers", "results_from")
+                                                    for t in targets.get(nid, [])):
+            errs.append(f"{nid}: marked trimmable but a later idea depends on it ({', '.join(sorted(set(targets[nid])))})")
+    if segments is not None:
+        kept = {wid for s in segments for wid in s.word_ids}
+        for n in nodes:
+            a, z = n.get("from_word"), n.get("to_word")
+            if a not in order or z not in order or importance_of(n) != "core":
+                continue
+            span = [w.id for w in words[order[a]:order[z] + 1]]
+            share = sum(1 for wid in span if wid in kept) / len(span)
+            if share < KEEP_SHARE:
+                errs.append(f"{n.get('id')}: a core idea ({n.get('role')}) keeps only {share:.0%} of its words in the cut; "
+                            "put its words back, or mark it supporting if the reel can lose it")
+    return errs
+
+
+def review_notes(story: dict | None) -> list[str]:
+    """What still wants a judgment (not errors): fields marked uncertain, ideas marked trimmable that are still in the
+    reel, and a restatement kept as core."""
+    out = []
+    for n in (story or {}).get("nodes") or []:
+        if n.get("uncertain"):
+            out.append(f"{n['id']}: unsure about {', '.join(n['uncertain'])}")
+        if importance_of(n) == "trimmable":
+            seconds = max(0.0, float(n.get("end", 0)) - float(n.get("start", 0)))
+            said = next((x["to"] for x in links_of(n) if x["type"] == "restates"), None)
+            out.append(f"{n['id']}: trimmable ({'restates ' + said if said else 'removable'}"
+                       f"{f', {seconds:.1f} s' if seconds else ''}): cut it from the plan, or mark it supporting")
+        elif importance_of(n) == "core" and any(x["type"] == "restates" for x in links_of(n)):
+            out.append(f"{n['id']}: core but restates {next(x['to'] for x in links_of(n) if x['type'] == 'restates')}: "
+                       "keep it only if it says it better (then drop the earlier one)")
+    return out
+
+
 def markdown(slug: str, story: dict) -> str:
     lines = [f"# Story graph: {slug}", "",
              f"Status: **{story.get('status', 'draft')}**. {story.get('total_s', 0)} s of kept speech, "
-             f"{len(story['nodes'])} ideas. Edit analysis/story.json (roles, claims, emphasis, need), set "
+             f"{len(story['nodes'])} ideas. Edit analysis/story.json (roles, claims, emphasis, need, links, importance; "
+             f"`?` = the draft is unsure, clear `uncertain` once judged), set "
              f"`\"status\": \"reviewed\"`, then `reels story {slug} --check`.", "",
-             "| node | time | role | needs | visual | emphasis | claim |", "|---|---|---|---|---|---|---|"]
+             "| node | time | role | importance | effect | links | needs | visual | emphasis | claim |",
+             "|---|---|---|---|---|---|---|---|---|---|"]
     for n in story["nodes"]:
-        lines.append(f"| {n['id']} | {n.get('start', 0):.1f}-{n.get('end', 0):.1f} | {n['role']} | {n.get('need', '')} | {n.get('visual_need', '-')} | "
+        q = lambda field: "?" if field in (n.get("uncertain") or []) else ""      # noqa: E731 (unsure: judge it)
+        links = ", ".join(f"{x['type']} {x['to']}" for x in links_of(n)) or "-"
+        lines.append(f"| {n['id']} | {n.get('start', 0):.1f}-{n.get('end', 0):.1f} | {n['role']}{q('role')} | "
+                     f"{importance_of(n)}{q('importance')} | {viewer_effect_of(n) or '-'}{q('viewer_effect')} | "
+                     f"{links}{q('links')} | {n.get('need', '')} | {n.get('visual_need', '-')} | "
                      f"{', '.join(n.get('emphasis') or []) or '-'} | {n.get('claim', '')[:70]} |")
+    notes = review_notes(story)
+    if notes:
+        lines += ["", "Still to judge:", *[f"- {x}" for x in notes]]
     return "\n".join(lines) + "\n"
 
 
@@ -241,7 +424,12 @@ def load(project) -> dict | None:
 
 
 def write(project, story: dict) -> Path:
+    """story.json and story.md; a fresh draft is also kept as story.draft.json, so `reels learn` can record what the
+    review changed (roles, links, importance, merges and splits) without touching the reviewed graph."""
     out = project.analysis / "story.json"
+    if story.get("status", "draft") == "draft":
+        (project.analysis / "story.draft.json").write_text(json.dumps(story, indent=2, ensure_ascii=False) + "\n",
+                                                           encoding="utf-8")
     out.write_text(json.dumps(story, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (project.analysis / "story.md").write_text(markdown(project.slug, story), encoding="utf-8")
     return out

@@ -25,7 +25,7 @@ from datetime import datetime
 from pathlib import Path
 
 LEVERS = {"change density": "visuals", "beat coverage": "visuals", "cut rhythm": "pacing",
-          "hook payoff": "claude", "opening line": "claude", "pacing arc": "claude", "variety": "claude",
+          "hook payoff": "claude", "story judgment": "claude", "opening line": "claude", "pacing arc": "claude", "variety": "claude",
           "persistent title": "claude", "caption impact": "claude",
           "eye line": "pipeline", "speaker position": "pipeline", "skin tone": "pipeline"}
 NEED_STRENGTH = 0.8                    # above discovery's 0.5 floor and its 0.6 asset floor
