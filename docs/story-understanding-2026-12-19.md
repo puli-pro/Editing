@@ -31,7 +31,7 @@ None of the four has cross-segment narrative relationships in code. The gap had 
 | Field on a node | Values | Read by |
 |---|---|---|
 | `links: [{type, to, why?}]` | contradicts, proves, answers, explains, results_from, delivers, restates; `to` is an EARLIER node | pacing (a restatement is not a new idea), QA hook payoff (an `answers`/`delivers` link pays the hook), validation |
-| `importance` | core, supporting, trimmable (default from role, brief `must_keep` and a `restates` link) | validation (a core idea keeping under 60% of its words in the cut is an error; trimmable cannot be the hook, the cta, a must_keep line, the hook's payoff or something a later idea proves from), QA story judgment |
+| `importance` | core, supporting, trimmable (default from role, brief `must_keep` and a `restates` link) | validation (a core idea that loses its emphasis word or keeps under 70% of its meaningful words in the cut is an error, see `docs/story-validation-2026-12-19.md`; trimmable cannot be the hook, the cta, a must_keep line, the hook's payoff or something a later idea proves from), QA story judgment |
 | `viewer_effect` | curiosity, surprise, clarity, reassurance, urgency (default from role) | pacing: a surprise entry gets the flash transition (was: only the role `turn`) |
 | `section` | short topic name, multi-topic videos only | pacing: a change between two NAMED sections is a topic shift even when the role repeats |
 | `uncertain` | role, claim, links, importance, viewer_effect, boundaries | `story.md` marks them `?`, `reels story --check` lists them; on a reviewed graph a field left uncertain is deliberate, so QA only counts it |

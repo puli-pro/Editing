@@ -23,7 +23,8 @@ helpers `links_of`, `importance_of`, `viewer_effect_of`, so every planner works 
          (promise -> delivery) | restates (says an earlier idea again). A hook's open loop stays open_loop_id/payoff_id;
          an `answers`/`delivers` link back to the hook also pays it (qa hook payoff).
   importance: core (never trimmed: hook, the turn, essential proof, payoff, cta, a brief must_keep) | supporting |
-         trimmable (a restatement or a removable aside). A core idea that loses its words in the cut is an error.
+         trimmable (a restatement or a removable aside). A core idea that loses its emphasis word, or keeps under
+         70% of its meaningful words (fillers and function words do not count), is an error.
   viewer_effect: what the idea should do to the VIEWER: curiosity | surprise | clarity | reassurance | urgency.
          Not the speaker's delivery (that is energy_target, checked against prosody); pacing marks a surprise entry.
   section: a short topic name, only for multi-topic videos; a change of section is a topic shift for pacing.
@@ -68,7 +69,13 @@ UNCERTAIN_FIELDS = ("role", "claim", "links", "importance", "viewer_effect", "bo
 DEFAULT_EFFECT = {"hook": "curiosity", "turn": "surprise", "proof": "reassurance", "payoff": "reassurance",
                   "cta": "urgency", "claim": "clarity", "step": "clarity", "setup": "clarity"}
 CORE_ROLES = ("hook", "turn", "payoff", "cta")
-KEEP_SHARE = 0.6                    # a core idea with less of its words in the cut has lost its meaning
+KEEP_SHARE = 0.7                    # a core idea keeping less of its CONTENT words in the cut has lost its meaning
+# Words whose loss never changes what an idea means: spoken fillers and short function words. Trimming them is
+# ordinary tightening, so the core-idea check does not count them (validation 2026-12-19).
+NON_CONTENT = frozenset({"um", "uh", "umm", "uhh", "hmm", "erm", "like", "basically", "literally", "actually", "just",
+                         "really", "okay", "yeah", "know", "mean", "right", "you", "the", "and", "but", "so", "that",
+                         "this", "is", "are", "was", "it's", "its", "for", "with", "then", "very", "kind", "sort",
+                         "నే", "సో", "ఇక", "ఆ", "అన్", "అంటే", "అయితే"})
 RESTATE_SHARE = 0.6                 # this share of an idea's content words already said earlier = a restatement
 MIN_NODE_S = 2.0
 MAX_NODE_S = 9.0
@@ -384,12 +391,23 @@ def _validate_narrative(nodes: list[dict], words: list, order: dict[str, int], s
             a, z = n.get("from_word"), n.get("to_word")
             if a not in order or z not in order or importance_of(n) != "core":
                 continue
-            span = [w.id for w in words[order[a]:order[z] + 1]]
-            share = sum(1 for wid in span if wid in kept) / len(span)
+            span = words[order[a]:order[z] + 1]
+            lost = [e for e in n.get("emphasis") or [] if e in order and e not in kept]
+            if lost:
+                errs.append(f"{n.get('id')}: a core idea ({n.get('role')}) lost its emphasis word {lost[0]} in the cut; "
+                            "the word that carries it must stay")
+            content = [w for w in span if _is_content(w.text)]
+            judged = content if len(content) >= 3 else span        # a very short idea: every word counts
+            share = sum(1 for w in judged if w.id in kept) / len(judged)
             if share < KEEP_SHARE:
-                errs.append(f"{n.get('id')}: a core idea ({n.get('role')}) keeps only {share:.0%} of its words in the cut; "
-                            "put its words back, or mark it supporting if the reel can lose it")
+                errs.append(f"{n.get('id')}: a core idea ({n.get('role')}) keeps only {share:.0%} of its meaningful words "
+                            "in the cut (fillers do not count); put them back, or mark it supporting if the reel can lose it")
     return errs
+
+
+def _is_content(text: str) -> bool:
+    t = str(text).lower().strip(".,!?\"'()")
+    return len(t) >= 3 and t not in NON_CONTENT
 
 
 def review_notes(story: dict | None, uncertain: bool = True) -> list[str]:

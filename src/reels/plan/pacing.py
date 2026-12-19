@@ -93,6 +93,7 @@ def plan(segments: list, words: list, story: dict | None, prosody: dict | None =
     dwell = _lerp(DWELL_S[0], DWELL_S[1], e_all) * max(1.0, dwell_scale)
     edges = sorted(graphic_edges or [])
     out, zoom, last_change_t, held_since, t = [], 1.0, -99.0, 0.0, 0.0
+    last_flash_t = -99.0
     prev_node = None
     for k, s in enumerate(segments):
         node = _node_of(story or {}, s.word_ids[0], order) if (story and s.word_ids) else None
@@ -111,7 +112,7 @@ def plan(segments: list, words: list, story: dict | None, prosody: dict | None =
             # Both ideas must name their section: one unnamed side says nothing about a change of topic.
             section = new_idea and bool(node.get("section")) and bool(prev_node.get("section")) \
                 and node["section"] != prev_node["section"]
-            restates = new_idea and any(x["type"] == "restates" and x["to"] == prev_node["id"] for x in links_of(node))
+            restates = new_idea and any(x["type"] == "restates" for x in links_of(node))   # any earlier idea, said again
             shift = section or (new_idea and not restates and node.get("role") != prev_node.get("role")
                                 and not (node.get("role") == "step" and prev_node.get("role") == "step"))
             jump = not _contiguous(prev, s)
@@ -140,8 +141,10 @@ def plan(segments: list, words: list, story: dict | None, prosody: dict | None =
         zoom = new_zoom
         if getattr(s, "tight", False):
             transition = "cut"
-        elif node and viewer_effect_of(node) == "surprise" and k > 0 and node["id"] != (prev_node or {}).get("id"):
-            transition = "flash"
+        elif node and viewer_effect_of(node) == "surprise" and k > 0 and node["id"] != (prev_node or {}).get("id") \
+                and t - last_flash_t >= dwell:
+            # A surprise lands with a flash, but not twice within one dwell: back-to-back flashes read as a tic.
+            transition, last_flash_t = "flash", t
         else:
             transition = "ease"
         out.append({"id": s.id, "zoom": round(zoom, 2), "transition": transition, "ramp_ms": glide, "kind": kind, "reason": why,
