@@ -654,6 +654,7 @@ Not built: moving within one cut (a layout holds a whole segment), and drawing e
 | Music dip | `plan/sound.music_dip`, `graph.mix_chain` | 2 kHz cut on the music path only |
 | Report | `reels sound <slug>` | The render calls the same functions, so the report is what is rendered |
 | Settings | preset `audio:` and `sfx.auto:`; plan `audio:` wins | `level_takes`, `room_tone`, `music_dip_db`, `beats`, `beat_out`, `emphasis` |
+| Voice / music separation (optional, 2026-12-19) | `reels separate`, `audio/separate.py`, `audio/demucs_worker.py` | For footage with music under the voice. Demucs 4.1.0 (`htdemucs`) runs in an isolated `uv run --isolated` worker with its own pinned PyTorch (CUDA build when the GPU has 2.5 GB free, otherwise the CPU; an out-of-memory error retries on the CPU), so reels never imports PyTorch. Weights are fetched on first use into `models/demucs/`. Stems go to `analysis/stems/<take>/` with their measurements (time, memory, split quality, sync against the take). The take is never touched: the render uses the stems only when the plan sets `audio.separation.use: true` (approval then covers the stems), or for a draft with `--audio separated`; missing stems keep the original on a draft and stop a final. Controls: `voice_db`, `music_db`, `duck_db`, `attack_ms`, `release_ms` (the music ducks under the transcript's phrases, not under loud music). Never run by `plan build` or the autopilot |
 
 ## Story and motion QA, draft cache (Phase 19, built)
 
@@ -839,4 +840,5 @@ Expensive inputs (transcripts, mattes) are cached by content hash.
 ## GPU budget (RTX 3050, 6 GB)
 
 GPU steps run one at a time. Whisper is unloaded before matting; RVM runs in an isolated worker with a free-VRAM
-check. Face detection runs on CPU.
+check. Demucs (optional `reels separate`) runs in its own isolated worker too and uses the GPU only when 2.5 GB are
+free, otherwise the CPU. Face detection runs on CPU.

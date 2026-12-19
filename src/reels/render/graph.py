@@ -336,7 +336,10 @@ def filtergraph(segments: list[Resolved], crops: list[Crop], ass_name: str | Non
                 loudnorm: str, inserts: list | None = None, pushes: list[float] | None = None,
                 mix: dict | None = None, mattes: dict | None = None, motions: list | None = None,
                 grade: str = "", finish: str = "", flash: str | None = None, layout_mattes: dict | None = None,
-                gains: list[float] | None = None, cached: set[int] | None = None) -> str:
+                gains: list[float] | None = None, cached: set[int] | None = None,
+                audio_idx: list[int] | None = None) -> str:
+    """`audio_idx`: the input each segment's sound comes from when it is not the segment's own input (the separated
+    and remixed take, reels.audio.separate); None keeps the take's own audio."""
     chains = []
     for k, (s, c) in enumerate(zip(segments, crops)):
         d = s.duration
@@ -358,7 +361,7 @@ def filtergraph(segments: list[Resolved], crops: list[Crop], ass_name: str | Non
         if not lay.identity or glide:
             chains += layout_chains(k, lay, d, pic, f"v{k}", (layout_mattes or {}).get(k), glide)
         chains.append(
-            f"[{k}:a]aformat=sample_rates=48000:channel_layouts=stereo,apad,atrim=duration={d:.4f},"
+            f"[{audio_idx[k] if audio_idx else k}:a]aformat=sample_rates=48000:channel_layouts=stereo,apad,atrim=duration={d:.4f},"
             f"asetpts=PTS-STARTPTS{gain_filter(gains, k)}{fades}[a{k}]"
         )
     pairs = "".join(f"[v{k}][a{k}]" for k in range(len(segments)))
@@ -382,20 +385,21 @@ def gain_filter(gains: list[float] | None, k: int) -> str:
     return f",volume={g:+.2f}dB" if g else ""
 
 
-def audio_only_graph(segments: list[Resolved], mix: dict | None = None, gains: list[float] | None = None) -> tuple[str, str]:
+def audio_only_graph(segments: list[Resolved], mix: dict | None = None, gains: list[float] | None = None,
+                     audio_idx: list[int] | None = None) -> tuple[str, str]:
     """Returns (graph, label of the audio to measure)."""
-    graph = _audio_concat(segments, gains)
+    graph = _audio_concat(segments, gains, audio_idx)
     audio_chains, audio = mix_chain(**(mix or {"duration": 0}))
     return ";\n".join([graph.rstrip("\n"), *audio_chains]) + "\n", audio
 
 
-def _audio_concat(segments: list[Resolved], gains: list[float] | None = None) -> str:
+def _audio_concat(segments: list[Resolved], gains: list[float] | None = None, audio_idx: list[int] | None = None) -> str:
     """Pass 1 of two-pass loudnorm: the same audio chain, measured, no video."""
     chains = []
     for k, s in enumerate(segments):
         d = s.duration
-        chains.append(f"[{k}:a]aformat=sample_rates=48000:channel_layouts=stereo,apad,atrim=duration={d:.4f},"
-                      f"asetpts=PTS-STARTPTS{gain_filter(gains, k)}[a{k}]")
+        chains.append(f"[{audio_idx[k] if audio_idx else k}:a]aformat=sample_rates=48000:channel_layouts=stereo,apad,"
+                      f"atrim=duration={d:.4f},asetpts=PTS-STARTPTS{gain_filter(gains, k)}[a{k}]")
     chains.append("".join(f"[a{k}]" for k in range(len(segments))) + f"concat=n={len(segments)}:v=0:a=1[acat]")
     return ";\n".join(chains) + "\n"
 

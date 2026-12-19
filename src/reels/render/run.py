@@ -52,12 +52,17 @@ def _nvenc_available(repo: Path) -> bool:
     return bool(json.loads(platform_file.read_text(encoding="utf-8")).get("nvenc"))
 
 
+def _n_inputs(args: list[str]) -> int:
+    """How many FFmpeg inputs an argument list opens (the next input's index)."""
+    return sum(1 for a in args if a == "-i")
+
+
 def _measure_loudness(inputs: list[str], segments, work: Path, target: dict, mix: dict | None = None,
-                      gains: list[float] | None = None) -> str:
+                      gains: list[float] | None = None, audio_idx: list[int] | None = None) -> str:
     """Two-pass loudnorm: measure the finished mix (voice, music, SFX), then normalise linearly to the target."""
     i, tp = target.get("integrated_lufs", -14), target.get("true_peak_dbtp", -1)
     graph = work / "loudness_pass1.txt"
-    audio_graph, label = audio_only_graph(segments, mix, gains)
+    audio_graph, label = audio_only_graph(segments, mix, gains, audio_idx)
     graph.write_text(audio_graph.rstrip("\n") +
                      f";\n[{label}]loudnorm=I={i}:TP={tp}:LRA=11:print_format=json[aout]\n", encoding="utf-8")
     log = run([tool("ffmpeg"), "-hide_banner", "-nostats", *inputs, "-/filter_complex", graph.name,
@@ -612,7 +617,11 @@ def wants_segment_cache(final: bool, flag: bool | None, preset: dict) -> bool:
     return bool(flag) if flag is not None else bool((preset.get("render") or {}).get("segment_cache"))
 
 
-def run_render(slug: str, final: bool, log=print, segment_cache: bool | None = None) -> Path:
+def run_render(slug: str, final: bool, log=print, segment_cache: bool | None = None, audio: str | None = None) -> Path:
+    """`audio`: draft only, "original" or "separated" to hear a draft either way whatever the plan says (a final
+    always follows the plan's `audio.separation`)."""
+    if final and audio:
+        raise ProjectError("--audio is for drafts; a final follows the plan's audio.separation")
     project = Project.open(slug)
     repo = find_repo_root()
     from reels.learn.history import snapshot
@@ -772,8 +781,19 @@ def run_render(slug: str, final: bool, log=print, segment_cache: bool | None = N
                 "voice_target_lufs": voice_target, "polish": polish, "noisy": noisy, "music_env": env,
                 "room_tone_db": room_db, "music_dip": dip}
 
-    loudnorm = _measure_loudness(inputs + audio_inputs, segments, work, platform.get("loudness") or {},
-                                 mix_for(len(segments)), gains)
+    # Optional separated audio (reels.audio.separate): each segment's sound from the take's remixed voice + music,
+    # seeked exactly like the take. Appended after every other input, so no existing index moves.
+    from reels.audio import separate as sep
+
+    remixed = sep.for_render(project, plan, load_words(project), sorted({s.source for s in segments}), audio, final, log)
+    sep_inputs = [a for s in segments for a in ("-ss", f"{s.start:.4f}", "-t", f"{s.duration + 0.25:.4f}",
+                                                "-i", short(str(remixed[s.source])))] if remixed else []
+
+    def sep_idx(first: int) -> list[int] | None:
+        return [first + k for k in range(len(segments))] if remixed else None
+
+    loudnorm = _measure_loudness(inputs + audio_inputs + sep_inputs, segments, work, platform.get("loudness") or {},
+                                 mix_for(len(segments)), gains, sep_idx(_n_inputs(inputs + audio_inputs)))
     if patch.get("gain_db"):
         loudnorm += f",volume={float(patch['gain_db']):+.2f}dB"
     graph = work / "graph.txt"
@@ -785,14 +805,15 @@ def run_render(slug: str, final: bool, log=print, segment_cache: bool | None = N
     graph.write_text(filtergraph(segments, crops, ass_name, fonts_rel, loudnorm, result.inserts, pushes,
                                  mix_for(len(segments) + len(result.inserts) + len(matte_inputs) // 2), mattes,
                                  motions, preset.get("grade_filter", ""), preset.get("finish_filter", ""),
-                                 (preset.get("theme") or {}).get("deep"), layout_mattes=lmattes, gains=gains, cached=set(seg_clips)),
+                                 (preset.get("theme") or {}).get("deep"), layout_mattes=lmattes, gains=gains, cached=set(seg_clips),
+                                 audio_idx=sep_idx(_n_inputs(inputs + insert_inputs + matte_inputs + audio_inputs))),
                      encoding="utf-8")
 
     nvenc = _nvenc_available(repo)
     max_mbps = int(((platform.get("output") or {}).get("bitrate_mbps") or [8, 16])[-1])
     tmp_out = work / "out.mp4"
     run([tool("ffmpeg"), "-y", "-hide_banner", "-nostats", "-v", "error", *inputs, *insert_inputs, *matte_inputs, *audio_inputs,
-         "-/filter_complex", graph.name,
+         *sep_inputs, "-/filter_complex", graph.name,
          "-map", "[vout]", "-map", "[aout]", *encoder_args(final, nvenc, max_mbps), tmp_out.name], cwd=work)
     shutil.move(str(tmp_out), out_path)
 
@@ -806,6 +827,8 @@ def run_render(slug: str, final: bool, log=print, segment_cache: bool | None = N
                  "align": c.align}
                 for c in result.sfx],
         "sfx_stem": str(stem) if stem else None,
+        "audio_source": "separated" if remixed else "original",
+        "separated_audio": {k: str(v) for k, v in remixed.items()} if remixed else None,
         "behind": behind_report,
         "cutout": cutout_report,
         "halo": (preset.get("captions") or {}).get("halo") is True,   # the measured look turned the caption halo on

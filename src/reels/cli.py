@@ -79,6 +79,9 @@ def _build_parser() -> argparse.ArgumentParser:
     mode.add_argument("--final", action="store_true")
     render.add_argument("--segment-cache", action="store_true",
                         help="Draft only: reuse each unchanged segment's picture from renders/.segcache (a beat edit rebuilds only what changed)")
+    render.add_argument("--audio", choices=("original", "separated"),
+                        help="Draft only: hear this draft with the take's own audio or the separated voice + music "
+                             "(`reels separate`), whatever the plan's audio.separation says")
     render.add_argument("--autoplace", action="store_true",
                         help="Move `source: auto` inserts to the free spot the face check finds (never touches hand-written inserts)")
     qa = slug_cmd("qa", PLANNED["qa"][1])
@@ -171,6 +174,14 @@ def _build_parser() -> argparse.ArgumentParser:
     sy = sub.add_parser("style", help="The look of this reel from its content: preset, caption type, words and motion, rhythm, zoom cap and sound level, each with its reason (analysis/style.md)")
     sy.add_argument("slug")
     sy.add_argument("--apply", action="store_true", help="Write the style block (and the preset) into edit_plan.json; a plan marked style_source: manual is kept; the plan needs re-approval")
+    sp = sub.add_parser("separate", help="Optional: split each take into voice and music (Demucs, isolated environment, "
+                        "model fetched on first use); the render uses them only when the plan's audio.separation.use is true")
+    sp.add_argument("slug")
+    sp.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto",
+                    help="auto: the GPU when it has room, otherwise the CPU")
+    sp.add_argument("--force", action="store_true", help="Separate again even when the stems are up to date")
+    sp.add_argument("--compare", action="store_true",
+                    help="Also write analysis/stems/<take>/compare.wav: the same seconds original, then separated")
     sn = sub.add_parser("sound", help="What the render will do with the sound: take leveling, room tone, music dip, and every sound cue with its reason")
     sn.add_argument("slug")
     lp = sub.add_parser("layouts", help="Planner-chosen layouts: where a large graphic makes the speaker step into a window, and the graphic fitted to the stage")
@@ -329,7 +340,8 @@ def _phase1(args: argparse.Namespace) -> int:
             from reels.render.run import InsertsOnFaces
 
             try:
-                run_render(args.slug, final=args.final, segment_cache=True if args.segment_cache else None)
+                run_render(args.slug, final=args.final, segment_cache=True if args.segment_cache else None,
+                           audio=args.audio)
             except InsertsOnFaces as exc:
                 if not args.autoplace:
                     raise
@@ -340,7 +352,8 @@ def _phase1(args: argparse.Namespace) -> int:
                     print(f"autoplace: {line}")
                 if left:
                     raise ProjectError(f"hand-written inserts still on a face (not moved): {', '.join(left)}\n{exc}")
-                run_render(args.slug, final=args.final, segment_cache=True if args.segment_cache else None)
+                run_render(args.slug, final=args.final, segment_cache=True if args.segment_cache else None,
+                           audio=args.audio)
             return 0
     except (ProjectError, ApprovalError, FFmpegError, PatchError) as exc:
         print(f"error: {exc}", file=sys.stderr)
@@ -733,6 +746,55 @@ def _hands(args: argparse.Namespace) -> int:
     return 0
 
 
+def _separate(args: argparse.Namespace) -> int:
+    """Optional voice / music separation (reels.audio.separate). Never part of plan build or the autopilot."""
+    import json as _json
+
+    from reels.audio import separate as sep
+    from reels.plan.load import load_words
+    from reels.project import Project, ProjectError
+
+    try:
+        project = Project.open(args.slug)
+    except ProjectError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    try:
+        words = load_words(project)
+    except ProjectError:
+        words = []         # not ingested yet: the stems still work; ducking then follows the voice stem
+        print("note: no transcript yet, so the speech measurements are skipped and ducking follows the voice stem")
+    probes = project.read_json(project.analysis / "probe.json") if (project.analysis / "probe.json").exists() else {}
+    takes = sorted(probes) or sorted(p.name for p in project.sources())
+    plan = project.read_json(project.plan_path) if project.plan_path.exists() else {}
+    c = sep.controls(plan.get("audio") if isinstance(plan.get("audio"), dict) else {})
+    failed = 0
+    for take in takes:
+        try:
+            r = sep.separate_take(project, take, words, device=args.device, force=args.force)
+        except (sep.SeparationError, OSError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            failed += 1
+            continue
+        if not r.get("cached"):
+            q = r.get("quality") or {}
+            sync = ", ".join(f"{w['lag_ms']} ms" for w in r.get("sync") or []) or "not measured"
+            print(f"{take}: {r.get('device')} ({r.get('device_reason')}), {r.get('seconds')} s for {r.get('input_s')} s "
+                  f"(x{r.get('realtime_factor')}), model load {r.get('model_load_s')} s, RAM peak {r.get('ram_peak_mib', '?')} MiB"
+                  + (f", VRAM peak {r['vram_peak_mib']} MiB" if r.get("vram_peak_mib") else "")
+                  + (f"; {r['fallback']}" if r.get("fallback") else ""))
+            print(f"  split rebuilds the take to {q.get('reconstruction_snr_db')} dB; voice over music under speech "
+                  f"{q.get('voice_over_music_db')} dB; voice left in pauses {q.get('voice_leak_in_pauses_db')} dB "
+                  f"against the music; sync {sync}")
+            print(f"  {r.get('verdict')}")
+        if args.compare:
+            print(f"  compare: {sep.compare(project, take, words, c)}")
+    print(f"Stems in {sep.stems_root(project)}. The render keeps the original audio until edit_plan.json has "
+          f"\"audio\": {{\"separation\": {{\"use\": true}}}} (re-approval), or for a draft: "
+          f"`uv run reels render {args.slug} --draft --audio separated`.")
+    return 1 if failed else 0
+
+
 def _sound(args: argparse.Namespace) -> int:
     from reels.plan import sound
     from reels.plan.load import load_and_validate
@@ -766,6 +828,12 @@ def _sound(args: argparse.Namespace) -> int:
     if any(s.get("music_bed") for s in sources.values()):
         print("\nThis footage has music under the voice. Pauses cannot be tightened and every jump cut also cuts the music: "
               "for the next shoot, record the voice alone and add the music in the edit (plan `music`).")
+        from reels.audio import separate as sep
+
+        made = [t for t in sorted(sources) if sep.ready(project, t)]
+        print("Optional: `uv run reels separate " + args.slug + "` splits each take into voice and music (Demucs), so the "
+              "music can be lowered and ducked under speech" + (f"; stems already made for {', '.join(made)}" if made else "")
+              + ". The render uses them only when the plan sets audio.separation.use.")
     return 0
 
 
@@ -1901,6 +1969,8 @@ def _dispatch(args: argparse.Namespace) -> int:
         return _pacing(args)
     if args.command == "sound":
         return _sound(args)
+    if args.command == "separate":
+        return _separate(args)
     if args.command == "hands":
         return _hands(args)
     if args.command == "layouts":

@@ -108,6 +108,15 @@ def render_inputs(project: Project, plan: dict) -> dict[str, str | None]:
         if ins.get("file"):
             out[f"graphic {ins.get('id')}"] = _file(project.root / ins["file"])
             named.add(str(ins["file"]))
+    audio = plan.get("audio") if isinstance(plan.get("audio"), dict) else {}
+    sepc = audio.get("separation")
+    if (sepc.get("use") if isinstance(sepc, dict) else sepc is True):
+        # The separated stems are what the final plays instead of the takes' own audio (reels.audio.separate).
+        stems = project.analysis / "stems"
+        for d in sorted(stems.iterdir()) if stems.is_dir() else []:
+            for name in ("voice.wav", "music.wav"):
+                if (d / name).is_file():
+                    out[f"stems {d.name}/{name}"] = _file(d / name)
     refs: set = set()
     _plan_paths(plan, refs)
     for ref in sorted(refs - named):

@@ -20,6 +20,7 @@ Check here **before** adding any tool, model, font, sound or track. Sources: [do
 | Component | Licence | Condition |
 |---|---|---|
 | RobustVideoMatting (RVM) | **GPL-3.0** | Downloaded into `models/` at setup, never committed. If this tool is ever sold or shipped, switch to MediaPipe Selfie Segmenter |
+| Demucs 4.1.0 (adefossez/demucs, maintained fork of the archived facebookresearch/demucs) | MIT code; the `htdemucs` weights on Hugging Face state no licence | Optional `reels separate`. Runs in an isolated environment (never a reels dependency); weights fetched on first use into `models/demucs/`, never committed or redistributed. Treat the weights as personal use until a licence is stated |
 | IndicWhisper / IndicConformer (AI4Bharat) | MIT | Candidate Telugu engines (Phase 0 bake-off) |
 | Sarvam `saaras:v4` | Commercial API | Paid key in `.env`, never committed |
 | Remotion | Company licence above 3 people | Not installed |
