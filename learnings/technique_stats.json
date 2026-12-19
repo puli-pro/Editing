@@ -7,5 +7,41 @@
     "reels": [
       "video-2"
     ]
+  },
+  "caption-key-word-only": {
+    "observed": {},
+    "rated": {
+      "good": 1
+    },
+    "reels": [
+      "story-sample-18"
+    ]
+  },
+  "composition-nothing-on-the-face": {
+    "observed": {},
+    "rated": {
+      "bad": 1
+    },
+    "reels": [
+      "story-sample-18"
+    ]
+  },
+  "hook-face-by-1-5s": {
+    "observed": {},
+    "rated": {
+      "good": 1
+    },
+    "reels": [
+      "story-sample-18"
+    ]
+  },
+  "pacing-change-every-hold-limit": {
+    "observed": {},
+    "rated": {
+      "bad": 1
+    },
+    "reels": [
+      "story-sample-18"
+    ]
   }
 }
