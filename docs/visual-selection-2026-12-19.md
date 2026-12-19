@@ -65,6 +65,9 @@ screen; the restraint pass still caps runs and repeats.
 | `contradicts` link | the comparison picture when the data supports it |
 | `proves` / `results_from` link | the quantity picture when the data supports it |
 | `importance: core`, effect `clarity`, role `explains` | a built primitive before footage |
+| effect `urgency` | a built primitive before footage (a bold graphic reads at once) |
+| effect `curiosity` (not the hook) | no footage: a tease shown as footage gives the answer away |
+| `answers` / `delivers` link | keeps its picture before supporting ideas when restraint must drop one |
 | `section` change | a picture type may repeat across sections (a motif), never back to back inside one |
 
 **Review and overrides** (`visual_overrides.json`, per idea id): `use` (face, a primitive or `asset:<id>`), `reject`
@@ -117,11 +120,6 @@ stock test in `test_content_style.py` (ranked, landscape stage).
   add a new placement solver.
 - Stock fetching still needs a `PEXELS_API_KEY` or `PIXABAY_API_KEY` in `.env` (the creator's to add).
 - Nothing was rendered; the before/after is from the plan, not from frames.
-- A clip ranked for one idea is reserved before the restraint pass runs; if restraint later sends that idea back to
-  the face, a later idea that passed the clip over as "already shown" does not get a second chance at it.
-- Viewer effects other than `surprise` and `clarity` (curiosity, urgency, reassurance...) and the `answers` link are
-  shown on the review page but do not change the picture yet: no rule was clear enough to code without a reel to
-  check it against.
 
 ## 7. Second review pass (2026-12-19)
 
@@ -137,3 +135,14 @@ Re-read against the brief, the creator asked "check if anything has been missed"
 | `reels beats` printed "asset" instead of the clip's id | fixed |
 
 two-tutorials after the pass: the same picks, requests, word moments and pacing as `main`.
+
+## 8. Open items closed (2026-12-19, "continue")
+
+| Item | Now |
+|---|---|
+| A clip reserved by an idea that restraint later sends to the face was lost to later ideas | `_reoffer`: the next idea that ranked the clip and was refused only because it was taken gets it, never next to another graphic (runs and ceiling still hold); its reason names whose pick it was |
+| Viewer effects other than surprise and clarity changed nothing | `curiosity` keeps footage off (the tease stays on the face); `urgency` puts a built graphic before footage |
+| The `answers` link changed nothing | the answer (or the idea that `delivers` a promise) keeps its picture like a core idea when restraint drops one |
+
+`reassurance` still changes nothing on its own: its usual home (proof, payoff) is already handled by the `proves`
+link and the payoff rule. two-tutorials after this: the same picks as `main`.

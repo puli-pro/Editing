@@ -399,5 +399,60 @@ class SecondPassTests(unittest.TestCase):
         self.assertIn(CART.id, V.beat_view("spend", doc))
 
 
+class OpenItemsTests(unittest.TestCase):
+    """The three items left open by the review pass (2026-12-19)."""
+
+    def test_a_clip_freed_by_restraint_goes_to_the_next_idea_that_ranked_it(self):
+        items = [
+            {"node": "n03", "role": "claim", "start": 0, "end": 4, "score": 1.0, "chain": [], "reason": "dropped",
+             "choice": {"type": "face"}, "candidates": [{"id": CART.id, "why": "w"}]},
+            {"node": "n04", "role": "claim", "start": 4, "end": 8, "score": 0.0, "chain": [], "reason": "face",
+             "choice": {"type": "face"}, "passed_over": [{"id": CART.id, "why": "already shown in this reel"}],
+             "_waiting": [{"id": CART.id, "why": "names online, sale (strong)", "level": "strong", "sure": True}]},
+            {"node": "n05", "role": "claim", "start": 8, "end": 12, "score": 0.0, "chain": [], "reason": "face",
+             "choice": {"type": "face"}}]
+        V._reoffer(items, [CART])
+        self.assertEqual(items[1]["choice"].get("asset"), CART.id)
+        self.assertIn("n03's pick", items[1]["reason"])
+        self.assertEqual(items[1]["passed_over"], [])
+        self.assertNotIn("fit", items[1])
+
+    def test_a_freed_clip_is_not_pushed_next_to_another_graphic(self):
+        items = [{"node": "n03", "role": "step", "start": 0, "end": 4, "score": 1.0, "chain": ["ui_mockup"], "reason": "r",
+                  "choice": {"type": "primitive", "name": "ui_mockup"}},
+                 {"node": "n04", "role": "claim", "start": 4, "end": 8, "score": 0.0, "chain": [], "reason": "face",
+                  "choice": {"type": "face"},
+                  "_waiting": [{"id": CART.id, "why": "w", "level": "strong", "sure": True}]}]
+        V._reoffer(items, [CART])
+        self.assertEqual(items[1]["choice"]["type"], "face")
+        self.assertNotIn("_waiting", items[1])
+
+    def test_a_still_shown_clip_is_never_offered_twice(self):
+        items = [{"node": "n03", "role": "claim", "start": 0, "end": 4, "score": 1.0, "chain": [], "reason": "r",
+                  "choice": {"type": "asset", "asset": CART.id, "kind": "broll"}},
+                 {"node": "n04", "role": "claim", "start": 4, "end": 8, "score": 0.0, "chain": [], "reason": "face",
+                  "choice": {"type": "face"}, "_waiting": [{"id": CART.id, "why": "w", "level": "strong", "sure": True}]}]
+        V._reoffer(items, [CART])
+        self.assertEqual(items[1]["choice"]["type"], "face")
+
+    def test_a_tease_stays_on_the_face_and_an_urgent_line_gets_a_graphic_first(self):
+        tease = V.story_gate({"id": "n03", "role": "claim", "viewer_effect": "curiosity"})
+        self.assertIn("curiosity", tease["no_asset"])
+        urgent = V.story_gate({"id": "n04", "role": "claim", "viewer_effect": "urgency"})
+        self.assertIn("urgent", urgent["primitive_first"])
+        self.assertIsNone(V.story_gate({"id": "n01", "role": "hook", "viewer_effect": "curiosity"})["no_asset"])
+
+    def test_the_answer_keeps_its_picture_before_a_supporting_idea(self):
+        def it(nid, start, score, **extra):
+            return {"node": nid, "role": "step", "start": start, "end": start + 2.0, "score": score, "chain": ["x"],
+                    "choice": {"type": "primitive", "name": nid, "template": "t", "data": {}}, "reason": "r",
+                    "_data": {}, **extra}
+        items = [it("a", 0, 0.9), it("b", 2, 0.4, delivers=True), it("c", 4, 0.8)]
+        V._restrain(items, 60.0)
+        self.assertEqual([i["choice"]["type"] for i in items], ["primitive", "primitive", "face"])
+        self.assertIn("answers n02", " ".join(V.story_gate(
+            {"id": "n05", "role": "claim", "links": [{"type": "answers", "to": "n02"}]})["signals"]))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -66,6 +66,17 @@ FOCAL_WINDOW_S = 0.5            # two different attention grabs inside this wind
 LIGHT = {"follow_pill", "follow_button"}
 STATIC_HOLD_S = 7.0             # a graphic with one move held this long is a slide
 IMPORTANCE_KEEP = {"trimmable": 0, "supporting": 1, "core": 2}   # restraint drops a supporting picture before a core one
+DELIVERS = {"answers", "delivers"}   # the idea that pays off an earlier question or promise keeps its picture like a core one
+
+
+def _keep(it: dict) -> int:
+    return max(IMPORTANCE_KEEP.get(it.get("importance"), 1), 2 if it.get("delivers") else 0)
+
+
+def _links_of(n: dict) -> list[dict]:
+    from reels.plan.story import links_of
+
+    return links_of(n)
 FOOTAGE_WINDOW = "composition-speaker-below-graphic"   # the technique a library clip plays in (lower_stage)
 
 
@@ -565,7 +576,7 @@ def _tier(it: dict) -> int:
 # never re-reads the story. Each rule only holds a picture back or states a preference, so a graph without the new
 # fields plans exactly as before.
 SPEAKER_BEATS = ("payoff",)            # the line lands on the face: no window shrinks the speaker
-SPEAKER_EFFECTS = ("surprise",)
+SPEAKER_EFFECTS = ("surprise", "curiosity")   # a twist lands on the face; a tease shown as footage gives the answer away
 UNSURE_FIELDS = ("role", "claim")      # the story itself is unsure what this idea is: nothing is fetched for it
 PREFER = {"contradicts": "comparison", "proves": "quantity", "results_from": "quantity"}
 
@@ -609,6 +620,12 @@ def story_gate(n: dict, slips: dict | None = None) -> dict:
     if effect == "clarity" or "explains" in types:
         out["primitive_first"] = "explaining: a structured graphic says it more clearly than footage"
         sig.append("clarity")
+    elif effect == "urgency":
+        out["primitive_first"] = "urgent: a bold graphic reads at once, footage takes a beat to read"
+        sig.append("urgency")
+    if types & DELIVERS:
+        to = next(x["to"] for x in links if x["type"] in DELIVERS)
+        sig.append(f"{'answers' if 'answers' in types else 'delivers'} {to}: keeps its picture before others")
     if effect and effect not in sig:
         sig.append(effect)
     if n.get("section"):
@@ -662,7 +679,8 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
         base = {"node": n["id"], "role": n["role"], "from_word": span[0].id, "to_word": span[-1].id,
                 "start": round(start, 2), "end": round(end, 2), "text": n.get("claim", "")[:80],
                 "said": " ".join(t for _, t, _ in toks)[:120], **({"section": n["section"]} if n.get("section") else {}),
-                **({"importance": n["importance"]} if n.get("importance") else {})}
+                **({"importance": n["importance"]} if n.get("importance") else {}),
+                **({"delivers": True} if {x["type"] for x in _links_of(n)} & DELIVERS else {})}
         toks_of[n["id"]] = toks
         if n["role"] == "cta" and (pill := _cta_pill(span, toks, handle)):
             prim, pdata, pconf = pill
@@ -759,6 +777,12 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
         ranked, passed = (AS.rank(assets, concept, end - start, used_assets, set(spec.get("reject") or []))
                           if eligible and assets else ([], []))
         held_back = gate["no_asset"] or (gate["primitive_first"] if chain else None)
+        waiting = []
+        if eligible and assets and not ranked and not held_back and not chain:
+            busy = {p["id"] for p in passed if p["why"] == "already shown in this reel"}
+            if busy:                               # second in line for a clip another idea holds: offered it if freed
+                waiting = [c for c in AS.rank(assets, concept, end - start, frozenset(), set(spec.get("reject") or []))[0]
+                           if c["id"] in busy]
         if ranked and not held_back:
             asset_hit = next(a for a in assets if a.id == ranked[0]["id"])
             used_assets.add(asset_hit.id)          # one library clip plays once per reel: repeats read as a loop
@@ -771,6 +795,8 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
             item["passed_over"] = passed[:3]
         if ranked and held_back:
             item["held_back"] = f"{ranked[0]['id']} would fit, but {held_back}"
+        if waiting:
+            item["_waiting"] = [{**c, "sure": concept["sure"]} for c in waiting]
         if pref:
             item["story_pick"] = f"{pref}: the link to an earlier idea asks for it"
         if asset_hit:
@@ -835,6 +861,7 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
         confirm.append(f"{rc['node']}: recap labels come from the emphasised word of each step: confirm or rename them")
     left = _by_engine(items, engine) if engine else []
     _restrain(items, total)
+    _reoffer(items, assets or [])
     # A caption colour pop never evicts a picture: the emphasis words are this planner's own earlier pick, so counting
     # them made `plan build` drop a graphic on its second round (two-tutorials n03, the Play Store pill). The picture
     # wins; the caption under it stands down.
@@ -1030,7 +1057,7 @@ def _restrain(items: list[dict], total: float) -> None:
         prev = name
     lo, hi = B.target_beats(total)
     graphics = [i for i in items if i["choice"]["type"] != "face" and i["choice"].get("name") not in LIGHT]
-    for it in [g for g in sorted(graphics, key=lambda x: (IMPORTANCE_KEEP.get(x.get("importance"), 1), x["score"]))
+    for it in [g for g in sorted(graphics, key=lambda x: (_keep(x), x["score"]))
                if not g.get("priority")][:max(0, len(graphics) - hi)]:
         it["choice"] = {"type": "face"}
         it["reason"] = "dropped: more graphics than the length carries (the weakest idea goes back to the face)"
@@ -1049,11 +1076,41 @@ def _restrain(items: list[dict], total: float) -> None:
             it["reason"] += f"; face check-in first ({CHECK_IN_S} s on the face, captions on)"
             streak = [it]
         else:                                           # too short for a check-in: the weakest of the three goes back to the face
-            victim = min(streak, key=lambda x: (bool(x.get("priority")), IMPORTANCE_KEEP.get(x.get("importance"), 1),
-                                                x["score"], -x["start"]))
+            victim = min(streak, key=lambda x: (bool(x.get("priority")), _keep(x), x["score"], -x["start"]))
             victim["choice"] = {"type": "face"}
             victim["reason"] = "third graphic in a row and too short for a check-in: the face holds this idea (the weakest of the three)"
             streak = streak[streak.index(victim) + 1:]
+
+
+def _reoffer(items: list[dict], assets: list) -> None:
+    """A clip an earlier idea held but no longer shows (restraint or the engine sent that idea back to the face) goes to
+    the next idea that ranked it and was refused only because it was taken. Never next to another graphic, so the
+    restraint pass's runs and ceiling still hold (one picture left, one picture arrives)."""
+    shown = {i["choice"]["asset"] for i in items if i["choice"]["type"] == "asset"}
+    by_id = {a.id: a for a in assets}
+    heavy = lambda i: i["choice"]["type"] != "face" and i["choice"].get("name") not in LIGHT
+    for k, it in enumerate(items):
+        wait = it.pop("_waiting", None)
+        if not wait or it["choice"]["type"] != "face" or it.get("manual") or it.get("held"):
+            continue
+        if (k and heavy(items[k - 1])) or (k + 1 < len(items) and heavy(items[k + 1])):
+            continue
+        c = next((c for c in wait if c["id"] not in shown and c["id"] in by_id), None)
+        if c is None:
+            continue
+        a = by_id[c["id"]]
+        freed = next((i["node"] for i in items if any(x["id"] == a.id for x in i.get("candidates") or [])
+                      and i is not it and i["choice"]["type"] == "face"), "an earlier idea")
+        it.update(choice={"type": "asset", "asset": a.id, "kind": a.kind}, layout_mode="lower_stage",
+                  reason=f"{a.kind.replace('_', ' ')} '{a.id}' shows the line: {c['why']}; it was {freed}'s pick, which "
+                         f"went back to the face; it needs the lower_stage layout so the speaker stays visible")
+        it["candidates"] = [{"id": c["id"], "why": c["why"]}]
+        it["passed_over"] = [p for p in it.get("passed_over") or [] if p["id"] != a.id]
+        unsure = (["named by one word only"] if c["level"] == "partial" else []) + \
+                 ([] if c["sure"] else ["the concept is a draft, not a reviewed meaning"])
+        if unsure:
+            it["fit"] = "uncertain: " + "; ".join(unsure)
+        shown.add(a.id)
 
 
 def _assign_zoom(items: list[dict]) -> None:
