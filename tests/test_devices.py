@@ -29,6 +29,11 @@ SAMPLES = {
     "device-screen": {"time": "10:24", "date": "Sunday, 29 Nov", "notification": {"app": "Messages", "title": "New message", "body": "Mom, now", "icon": "message", "at": "w_0002"}},
     "waveform": {"levels": [0.2, 0.4, 0.7, 0.9, 0.6, 0.8, 1.0, 0.5, 0.3, 0.6, 0.85, 0.4], "at": "w_0001"},
     "word-swap": {"lead": "mee daggara", "words": [{"text": "Vivo", "at": "w_0001"}, {"text": "Redmi", "at": "w_0003"}]},
+    "speech-lockup": {"size": [640, 320], "accent": True, "lines": [
+        {"file": "InstrumentSerif-Italic.ttf", "px": 60, "x": 18, "y": 18, "w": 400, "align": "left",
+         "words": [{"text": "I bought", "at": "w_0001"}]},
+        {"file": "Anton-Regular.ttf", "px": 200, "x": 18, "y": 90, "w": 600, "hero": True, "align": "center",
+         "words": [{"text": "STORE", "at": "w_0003"}]}]},
     "title-header": {"text": "3 settings"},
     "chapter-card": {"number": 2, "total": 3, "label": "Save battery"},
     "ui-steps": {"label": "01 // Louder sound",

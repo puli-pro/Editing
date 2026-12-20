@@ -1,0 +1,282 @@
+"""Speech as a creative asset, steps 1 and 2 (2026-12-20): hearing (pitch, lengthening, pause after), the Phrase Map,
+Speech Design (voice, size, place per phrase) and the lockup page. No video is rendered."""
+import unittest
+
+import numpy as np
+
+from reels.asr.base import Word
+from reels.plan import phrases as PH
+from reels.plan import prosody
+from reels.plan import speech_design as SD
+from reels.plan.inserts import Insert, face_zone, resolve
+from reels.plan.schema import Resolved
+
+RATE = 16000
+
+
+def words_of(spec, conf=0.95):
+    """spec: [(text, start, end)] in one source."""
+    return [Word(f"w_{i + 1:04d}", t, a, b, conf, "s_001", "a.mp4") for i, (t, a, b) in enumerate(spec)]
+
+
+def one_segment(words):
+    return [Resolved("s1", "a.mp4", words[0].start, words[-1].end + 0.2, 1.0, None, [w.id for w in words], "", "")]
+
+
+def pros_doc(words, **marks):
+    """A prosody document with chosen marks per word id: {w_0003: {"stress": True}}."""
+    rows = []
+    for k, w in enumerate(words):
+        nxt = words[k + 1] if k + 1 < len(words) else None
+        row = {"id": w.id, "db": -20, "rel_db": 0.0, "pause_before": 0.0, "wps": 3, "dur": w.end - w.start, "rel_wps": 1,
+               "stress": False, "after_pause": False, "pause_after": round(nxt.start - w.end, 2) if nxt else None,
+               "f0": None, "pitch_st": None, "slope_st": None, "pitch_peak": False, "lengthened": False}
+        row.update(marks.get(w.id, {}))
+        rows.append(row)
+    return {"version": prosody.VERSION, "words": rows}
+
+
+class HearingTests(unittest.TestCase):
+    def test_pitch_of_a_voiced_word_and_none_for_noise(self):
+        t = np.arange(int(0.3 * RATE)) / RATE
+        f0, slope = prosody.word_pitch((0.3 * np.sin(2 * np.pi * 180 * t)).astype(np.float32), RATE)
+        self.assertAlmostEqual(f0, 180, delta=8)
+        self.assertAlmostEqual(slope, 0.0, delta=0.5)
+        rise = 180 * (1 + t / 0.3 * 0.25)
+        _, slope = prosody.word_pitch((0.3 * np.sin(2 * np.pi * np.cumsum(rise) / RATE)).astype(np.float32), RATE)
+        self.assertGreater(slope, 1.0)                    # a rising word: a question or a lift
+        noise = np.random.RandomState(0).randn(4800).astype(np.float32) * 0.1
+        self.assertEqual(prosody.word_pitch(noise, RATE), (None, None))
+
+    def test_pause_after_lengthening_and_version(self):
+        ws = words_of([("so", 0.0, 0.2), ("go", 0.2, 0.4), ("now", 0.4, 0.6), ("soooo", 1.2, 2.4), ("ok", 2.4, 2.6)])
+        t = np.arange(int(2.8 * RATE)) / RATE
+        x = (0.2 * np.sin(2 * np.pi * 160 * t)).astype(np.float32)
+        doc = prosody.measure(ws, {"a.mp4": (x, RATE)})
+        by = prosody.by_id(doc)
+        self.assertAlmostEqual(by["w_0003"]["pause_after"], 0.6, places=2)
+        self.assertTrue(by["w_0004"]["lengthened"])       # 1.2 s on a word whose letters need far less
+        self.assertFalse(by["w_0001"]["lengthened"])
+        self.assertIsNone(by["w_0005"]["pause_after"])
+        self.assertTrue(prosody.current(doc))
+        self.assertFalse(prosody.current({"words": []}))   # an older document is measured again
+
+
+class PhraseMapTests(unittest.TestCase):
+    def draft(self, spec, story=None, marks=None, glossary=(), conf=0.95, emphasis=None):
+        ws = words_of(spec, conf)
+        return ws, PH.draft(ws, one_segment(ws), {}, glossary, story, pros_doc(ws, **(marks or {})), None, emphasis)
+
+    def test_breaks_at_a_pause_and_a_sentence_end(self):
+        _, d = self.draft([("I", 0.0, 0.1), ("bought", 0.1, 0.4), ("this", 0.4, 0.6), ("store.", 0.6, 1.0),
+                           ("For", 1.1, 1.3), ("my", 1.3, 1.4), ("daughter", 1.4, 1.9), ("Ashley", 2.6, 3.2), ("today", 3.2, 3.6)])
+        texts = [p["text"] for p in d["phrases"]]
+        self.assertEqual(texts[0], "I bought this store")
+        self.assertEqual(texts[1], "For my daughter")
+        self.assertEqual(len(d["phrases"]), 3)
+
+    def test_parallel_limbs_split_and_marked(self):
+        _, d = self.draft([("gang", 0.0, 0.4), ("lo", 0.4, 0.5), ("okadu", 0.5, 0.9), ("gang", 0.9, 1.3), ("tho", 1.3, 1.4),
+                           ("okadu", 1.4, 1.8)])
+        self.assertEqual([p["text"] for p in d["phrases"]], ["gang lo okadu", "gang tho okadu"])
+        self.assertTrue(all("parallel" in p["form"] for p in d["phrases"]))
+
+    def test_hero_tiers_and_the_number(self):
+        _, d = self.draft([("you", 0.0, 0.2), ("save", 0.2, 0.5), ("50%", 0.5, 1.0), ("on", 1.0, 1.1), ("fees", 1.1, 1.5)])
+        p = d["phrases"][0]
+        tiers = {r["text"]: r["tier"] for r in p["words"]}
+        self.assertEqual(tiers["50%"], "hero")
+        self.assertEqual(tiers["you"], "whisper")
+        self.assertEqual(tiers["fees"], "support")
+        self.assertIn("number", p["form"])
+
+    def test_unsure_word_and_slip_never_get_a_hero(self):
+        _, d = self.draft([("only", 0.0, 0.3), ("99", 0.3, 0.8), ("rupees", 0.8, 1.2)], conf=0.3)
+        self.assertIsNone(d["phrases"][0]["hero"])
+        self.assertTrue(d["phrases"][0]["uncertain"])
+        story = {"nodes": [{"id": "n1", "role": "claim", "from_word": "w_0001", "to_word": "w_0003"},
+                           {"id": "n2", "role": "claim", "from_word": "w_0004", "to_word": "w_0006",
+                            "links": [{"type": "corrects", "to": "n1"}]}]}
+        _, d = self.draft([("only", 0.0, 0.3), ("99", 0.3, 0.8), ("rupees", 0.8, 1.2), ("sorry", 1.6, 1.9), ("49", 1.9, 2.4),
+                           ("rupees", 2.4, 2.8)], story=story)
+        self.assertIsNone(d["phrases"][0]["hero"])
+        self.assertTrue(d["phrases"][0]["slip"])
+        self.assertEqual(d["phrases"][1]["hero"], "w_0005")
+
+    def test_a_name_of_two_words_is_one_hero(self):
+        _, d = self.draft([("the", 0.0, 0.2), ("Gang", 0.2, 0.6), ("Leader", 0.6, 1.1), ("arrives", 1.1, 1.6)],
+                          glossary=("Gang Leader",))
+        p = d["phrases"][0]
+        self.assertEqual(p["hero_words"], ["w_0002", "w_0003"])
+        self.assertEqual(PH.validate(d), [])
+
+    def test_meaning_tags_and_feeling(self):
+        _, d = self.draft([("write", 0.0, 0.4), ("it", 0.4, 0.5), ("on", 0.5, 0.6), ("paper", 0.6, 1.1)])
+        self.assertIn("writing", d["phrases"][0]["tags"])
+        story = {"nodes": [{"id": "n1", "role": "hook", "from_word": "w_0001", "to_word": "w_0003", "viewer_effect": "urgency"}]}
+        _, d = self.draft([("never", 0.0, 0.4), ("do", 0.4, 0.6), ("this", 0.6, 1.0)], story=story)
+        self.assertEqual(d["phrases"][0]["feeling"], "warning")
+
+    def test_validate_catches_two_heroes(self):
+        _, d = self.draft([("save", 0.0, 0.4), ("50%", 0.4, 0.9), ("today", 0.9, 1.3)])
+        d["phrases"][0]["words"][0]["tier"] = "hero"
+        self.assertTrue(any("one hero" in e for e in PH.validate(d)))
+
+
+FACE = (380, 820, 700, 1120)           # a medium shot: room above the head and on the chest
+TIGHT = (380, 700, 700, 1060)          # a closer shot: only the chest is free
+PLATFORM = {"safe_zone": {"x": [65, 1015], "y": [270, 1250]}, "caption_band": {"y": [1340, 1470]}}
+
+
+def phrase(pid, a, b, rows, hero, job="claim", form=None, start=0.0):
+    return {"id": pid, "from_word": a, "to_word": b, "text": " ".join(r[1] for r in rows), "node": "n1", "job": job,
+            "hero": hero, "hero_words": [hero] if hero else [], "words": [{"id": i, "text": t, "tier": tier, "why": ""} for i, t, tier in rows],
+            "form": form or ["statement"], "tags": [], "feeling": "neutral", "slip": False, "uncertain": False,
+            "start": start, "end": start + 1.4, "pause_after": 0.4}
+
+
+class SpeechDesignTests(unittest.TestCase):
+    def setUp(self):
+        self.ws = words_of([(f"w{k}", k * 0.5, k * 0.5 + 0.45) for k in range(12)])
+        self.times = {w.id: (w.start, w.end) for w in self.ws}
+        rows = lambda a: [(f"w_{a:04d}", "maybe", "support"), (f"w_{a + 1:04d}", "you", "whisper"),
+                          (f"w_{a + 2:04d}", "LOST", "hero")]
+        self.doc = {"phrases": [phrase("p001", "w_0001", "w_0003", rows(1), "w_0003"),
+                                phrase("p002", "w_0004", "w_0006", rows(4), "w_0006", start=1.5),
+                                phrase("p003", "w_0007", "w_0009", rows(7), "w_0009", start=3.0),
+                                phrase("p004", "w_0010", "w_0012", [("w_0010", "and", "whisper"), ("w_0011", "then", "whisper"),
+                                                                    ("w_0012", "so", "whisper")], None, start=4.5)]}
+        self.faces = [(t / 10, FACE) for t in range(0, 70)]
+
+    def design(self, others=(), spans=(), hands=()):
+        return SD.design(self.doc, {}, self.faces, list(hands), PLATFORM, list(others), list(spans), self.times)
+
+    def test_lockups_stay_off_the_face_and_move(self):
+        res = self.design()
+        placed = [d for d in res["phrases"] if d["place"] != "band"]
+        self.assertEqual(len(placed), 3)
+        zone = face_zone(FACE)
+        for d in placed:
+            r = d["rect"]
+            self.assertFalse(r[0] < zone[2] and r[2] > zone[0] and r[1] < zone[3] and r[3] > zone[1], d)
+            self.assertGreaterEqual(r[0], 65)
+            self.assertLessEqual(r[2], 1015)
+        places = [d["place"] for d in placed]
+        self.assertFalse(places[0] == places[1] == places[2])      # never three running in one place
+        self.assertGreater(len(set(places)), 1)
+        self.assertEqual(res["phrases"][3]["place"], "band")         # no hero: the caption band carries it
+        self.assertIn("no word", res["phrases"][3]["why"])
+
+    def test_only_one_free_place_never_runs_three(self):
+        self.faces = [(t / 10, TIGHT) for t in range(0, 70)]
+        res = self.design()
+        places = [d["place"] for d in res["phrases"][:3]]
+        self.assertEqual(places[:2], ["chest", "chest"])
+        self.assertEqual(places[2], "band")
+        self.assertIn("keeps moving", res["phrases"][2]["why"])
+
+    def test_inserts_are_word_timed_speech_overlays(self):
+        res = self.design()
+        e = res["inserts"][0]
+        self.assertEqual(e["source"], "speech")
+        self.assertEqual(e["template"], "speech-lockup")
+        self.assertTrue(all(isinstance(wd["at"], str) and wd["at"].startswith("w_") for ln in e["data"]["lines"] for wd in ln["words"]))
+        w, h = e["data"]["size"]
+        self.assertAlmostEqual(e["scale"], w / 1080, places=3)
+        self.assertEqual(SD.check({"inserts": res["inserts"], "speech_design": {"source": "auto"}}), [])
+
+    def test_full_frame_picture_layout_and_gesture_keep_the_band(self):
+        res = self.design(others=[(0.0, 1.4, None)], spans=[(1.4, 2.9)])
+        self.assertEqual(res["phrases"][0]["place"], "band")
+        self.assertIn("picture", res["phrases"][0]["why"])
+        self.assertEqual(res["phrases"][1]["place"], "band")
+        self.assertIn("layout", res["phrases"][1]["why"])
+        no_face = SD.design({"phrases": self.doc["phrases"][:1]}, {}, [(9.0, FACE)], [], PLATFORM, [], [], self.times)
+        self.assertEqual(no_face["phrases"][0]["place"], "band")      # a person in the reel, none measured here
+
+    def test_voice_follows_meaning_and_job(self):
+        g = PH.grammar()
+        self.assertEqual(SD.voice_for({"tags": ["writing"], "job": "claim"}, g)["hero"], "note")
+        payoff = SD.voice_for({"tags": [], "job": "payoff", "feeling": "neutral", "form": []}, g)
+        self.assertEqual(payoff["hero"], "punch")
+        self.assertTrue(payoff["accent"])
+
+    def test_apply_keeps_other_inserts_and_a_manual_block(self):
+        res = self.design()
+        mine = {"id": "chip", "source": "auto", "from_word": "w_0001", "to_word": "w_0002"}
+        old = {"id": "say-old", "source": "speech", "from_word": "w_0001", "to_word": "w_0002"}
+        new, rep = SD.apply({"inserts": [mine, old]}, res)
+        ids = [i["id"] for i in new["inserts"]]
+        self.assertIn("chip", ids)
+        self.assertNotIn("say-old", ids)
+        self.assertEqual(len(rep["added"]), 3)
+        kept, rep = SD.apply({"inserts": [mine], "speech_design": {"source": "manual"}}, res)
+        self.assertEqual(kept["inserts"], [mine])
+        self.assertFalse(SD.enabled({"speech_design": {"enabled": False}}))
+        self.assertFalse(SD.enabled({}, {"speech_design": False}))
+        self.assertTrue(SD.enabled({}))
+
+    def test_text_width_uses_the_real_font(self):
+        narrow = SD.text_width("BebasNeue-Regular.ttf", "STORE", 100)
+        wide = SD.text_width("Montserrat-ExtraBold.ttf", "STORE", 100)
+        self.assertLess(narrow, wide)                     # a condensed display face really is narrower
+        self.assertAlmostEqual(SD.text_width("Anton-Regular.ttf", "AA", 200), 2 * SD.text_width("Anton-Regular.ttf", "A", 200), delta=1)
+
+    def test_qa_rows(self):
+        res = self.design()
+        new, _ = SD.apply({"inserts": []}, res)
+        rows = SD.qa(new)
+        self.assertEqual(rows[-1][0], "pass")
+        self.assertEqual(SD.qa({}), [])
+
+
+class LockupPageTests(unittest.TestCase):
+    def test_builder_times_every_word_and_refuses_odd_fonts(self):
+        from reels.render.devices_html import BUILDERS, make_resolver
+
+        data = {"size": [600, 300], "accent": True, "slam": True,
+                "lines": [{"file": "InstrumentSerif-Italic.ttf", "fallback": "NTR-Regular.ttf", "px": 60, "y": 18, "x": 18, "w": 400,
+                           "align": "left", "words": [{"text": "I bought", "at": "w_0001"}, {"text": "this", "at": "w_0002", "whisper": True}]},
+                          {"file": "Anton-Regular.ttf", "px": 200, "y": 90, "x": 18, "w": 560, "hero": True, "align": "center",
+                           "words": [{"text": "STORE", "at": "w_0003"}]}]}
+        out = BUILDERS["speech-lockup"](data, make_resolver({"w_0001": 0.0, "w_0002": 0.4, "w_0003": 0.7}, 2.0), 2.0,
+                                        {"THEME_ACCENT": "#E8C547"})
+        self.assertEqual(out["BODY_HTML"].count('class="wd'), 3)
+        self.assertIn("slam-in", out["DEVICE_CSS"])
+        self.assertIn("0.70s", out["DEVICE_CSS"])          # the hero lands when it is said
+        self.assertIn("#E8C547", out["DEVICE_CSS"])
+        self.assertEqual(out["DEVICE_CSS"].count("@font-face"), 3)
+        bad = {**data, "lines": [{**data["lines"][0], "file": "../secret.ttf"}]}
+        with self.assertRaises(ValueError):
+            BUILDERS["speech-lockup"](bad, make_resolver({"w_0001": 0.0, "w_0002": 0.4}, 2.0), 2.0, {})
+
+
+class WiringTests(unittest.TestCase):
+    def test_resolve_keeps_the_source_and_captions_step_aside(self):
+        ws = words_of([("a", 0.0, 0.4), ("b", 0.4, 0.8)])
+        plan = {"inserts": [{"id": "say-p001", "source": "speech", "file": "inserts/say-p001.mov", "from_word": "w_0001",
+                             "to_word": "w_0002", "x": 0.5, "y": 0.3, "scale": 0.5, "reason": "speech design"}]}
+        ins, errs, _ = resolve(plan, one_segment(ws), ws, 1.0)
+        self.assertEqual(errs, [])
+        self.assertEqual(ins[0].source, "speech")
+        from reels.render.run import _quiet_windows
+
+        self.assertEqual(len(_quiet_windows({"display": "full"}, {}, ins)), 1)     # even in full display
+        self.assertEqual(SD.others(ins), [])
+
+    def test_visuals_apply_never_counts_a_lockup_as_the_creators(self):
+        from reels.plan.visuals_apply import apply
+
+        plan = {"segments": [], "inserts": [{"id": "say-p001", "source": "speech", "from_word": "w_0001", "to_word": "w_0002"}]}
+        new, rep = apply(plan, {"items": [], "persistent": [], "wordplay": []})
+        self.assertEqual(rep["kept_manual"], [])
+        self.assertEqual([i["id"] for i in new["inserts"]], ["say-p001"])
+
+    def test_build_round_ends_with_speech(self):
+        from reels.plan.build import ROUND
+
+        self.assertEqual(ROUND[-1], ("speech", "--apply"))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -599,8 +599,10 @@ def _quiet_windows(caps: dict, preset: dict, inserts: list) -> list[tuple[float,
     on = caps.get("suppress_during_inserts", pc.get("suppress_during_inserts", True))
     hybrid = caption_display(caps, preset) == "hybrid"
     # An overlay that takes the caption band always clears it: two things in one place is never right.
+    # A designed phrase (Speech Design) IS the caption for its words: the band steps aside in every display.
     return [(i.start, i.end) for i in inserts
             if (on and getattr(i, "mode", "overlay") == "card") or getattr(i, "band", False)
+            or getattr(i, "source", "") == "speech"
             or (hybrid and getattr(i, "mode", "overlay") in ("overlay", "behind"))]
 
 

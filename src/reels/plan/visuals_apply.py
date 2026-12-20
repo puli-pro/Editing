@@ -113,7 +113,9 @@ def apply(plan: dict, doc: dict) -> tuple[dict, dict]:
     for s in plan["segments"]:                   # an earlier automatic stage layout is re-derived from the plan below
         if (s.get("layout") or {}).get("source") == "auto":
             s.pop("layout")
-    manual = [i for i in plan.get("inserts") or [] if i.get("source") != "auto"]
+    # Speech Design's lockups are re-derived after the pictures (plan/speech_design.py): they never block a picture.
+    speech = [i for i in plan.get("inserts") or [] if i.get("source") == "speech"]
+    manual = [i for i in plan.get("inserts") or [] if i.get("source") not in ("auto", "speech")]
     new, skipped, held, stage = [], [], [], []
     for e in build(doc):
         if e.get("mode") == "stage":
@@ -140,7 +142,7 @@ def apply(plan: dict, doc: dict) -> tuple[dict, dict]:
             continue
         clash = next((m for m in manual if _overlap(e, m) and m["template"] != "title-header"), None)
         (skipped if clash else new).append((e, clash))
-    out = {**plan, "inserts": manual + [e for e, _ in new]}
+    out = {**plan, "inserts": manual + [e for e, _ in new] + speech}
     caps = dict(plan.get("captions") or {})
     cap_note = "kept (you set emphasis by hand)"
     if not caps.get("emphasis") or caps.get("source") == "auto":

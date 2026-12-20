@@ -13,7 +13,10 @@ from reels.project import Project
 
 ONCE = (("asr-fix", "--apply"),)                                        # caption spelling first: graphics are built on it
 # style before the pictures: words per card, caption motion and the punch strength are read by visuals and pacing.
-ROUND = (("profile",), ("style", "--apply"), ("visuals", "--apply"), ("pacing", "--apply"), ("layouts", "--apply"))
+# Speech Design last: the pictures, the cuts and the layouts decide where the free space is; each phrase is then set in
+# what they leave (plan/speech_design.py). It never moves a picture, so the round still converges.
+ROUND = (("profile",), ("style", "--apply"), ("visuals", "--apply"), ("pacing", "--apply"), ("layouts", "--apply"),
+         ("speech", "--apply"))
 MAX_ROUNDS = 6
 
 
@@ -40,7 +43,9 @@ def build(project: Project, run: Callable[[list[str]], int], log=print) -> dict:
     for cmd in ONCE:
         step(cmd)
     # Measurements and the story draft are made only when missing: a reviewed story is never overwritten.
-    if not (project.analysis / "prosody.json").exists():
+    from reels.plan import prosody as _pros
+
+    if not _pros.current(_pros.load(project)):       # missing, or measured before pitch and lengthening existed
         step(("prosody",))
     if not (project.analysis / "story.json").exists():
         step(("story",))

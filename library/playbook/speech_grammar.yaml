@@ -1,0 +1,131 @@
+# Speech grammar: how spoken words become the design of the edit (speech design, 2026-12-20).
+#
+# Read by plan/phrases.py (the Phrase Map) and plan/speech_design.py (what each phrase looks like and where it goes).
+# Everything creative here is data: change a rule, a list or a budget and every future reel follows it, no code.
+#
+# Learned from four references the creator chose (projects/videos, studied 2026-12-20; refs/talk-conversation,
+# refs/talk-before-after, refs/talk-rough-to-final, refs/wajid-before-after). What all four do:
+#   - the PHRASE (a breath group of 2-7 words) is the unit of design, not the caption card and not the idea
+#   - one HERO word per phrase, 3-5x the height of the words around it; the other words stay, small, as one lockup
+#   - the hero's face changes with what the phrase means (handwriting for writing, a script for feeling)
+#   - every phrase decides its own place from the free space (above the head, beside the face, the chest); the same
+#     place never runs long, and the strongest word of a section may go behind the head
+#   - each word appears on its own onset; the lockup holds to the phrase's end, then clears
+version: 1
+evidence:
+  - {ref: talk-conversation, at: "0.7-2.0s", what: "raju set large, cheyyali / anukunte small to its right and below: lead-hero-tail lockup"}
+  - {ref: talk-conversation, at: "5.5s", what: "the drawn-out 'Sooo' split around the head"}
+  - {ref: talk-before-after, at: "7.0-9.75s", what: "IMPROVE across the chest, the small words at shoulder height either side"}
+  - {ref: talk-rough-to-final, at: "7.75-10.3s", what: "'get a piece of paper and a pen and write out' in a handwriting face"}
+  - {ref: wajid-before-after, at: "2.5-3.5s", what: "small serif italic lead over a heavy grotesque hero ('a professional video / Editor')"}
+
+# --- the Phrase Map (plan/phrases.py) ---------------------------------------------------------------------------------
+phrase:
+  max_words: 7            # longer than this is two phrases: a viewer reads a lockup at a glance
+  min_words: 2            # a single word stands alone only when it is drawn out, a sound word, or framed by pauses
+  break_gap_s: 0.22       # a gap this long on the OUTPUT timeline ends a phrase (tightened cuts remove most pauses)
+  break_pause_s: 0.35     # a pause this long in the speech ends a phrase even when the cut tightened it
+  min_s: 0.5              # shorter phrases join their neighbour (too quick to read as a design)
+  alone_pause_s: 0.3      # a strong single word with pauses this long on both sides may stand alone
+
+hero:
+  min_conf: 0.55          # a word the transcript is unsure of is never set large: a wrong word this big is worse than none
+  scores:                 # why a word carries its phrase; the highest total wins
+    story: 3.0            # the Story Graph named it as the idea's emphasis
+    number: 3.0
+    glossary: 2.5         # a name the creator listed
+    pick: 2.5             # caption impact already picked it out
+    meaning: 2.0          # the idea's meaning names it (semantics: entities, key items)
+    stress: 2.0           # said louder than the speaker's usual
+    pitch_peak: 1.0       # said higher than the speaker's usual
+    lengthened: 1.0       # held long
+    after_pause: 0.5      # a beat of silence before it
+    content_long: 0.5     # a content word of five letters or more
+    callback: 0.5         # it was a hero before: the edit can call back to it
+
+lexicon:
+  # Words that are grammar, not meaning: kept on screen, but small (the "whisper" tier). Romanised Telugu and Hindi
+  # because captions write Tenglish and Hinglish in Latin letters.
+  function:
+    en: [a, an, the, in, on, at, of, to, for, by, as, is, are, was, were, be, been, am, do, does, did, can, could, will,
+         would, should, may, might, must, have, has, had, it, its, "it's", i, "i'm", we, you, he, she, they, me, my, our,
+         your, his, her, their, and, or, but, so, if, not, no, just, that, this, with, from, then, than, up, out, all,
+         very, there, here, what, when, how, who, which, into, onto, about, also, even, still, only, because, while,
+         "that's", "don't", "doesn't", "you're", "we're", "they're", "there's", get, got, going, gonna]
+    tenglish: [lo, ki, ni, ga, ante, kada, ra, andi, oka, ee, aa, mee, meeru, memu, nenu, naa, nuvvu, neeku, idi, adi,
+               ila, ala, kani, inka, mari, ani, chesi, undi, untundi, vachi, kuda, kooda, aithe, avvali, ledu]
+    hi: [hai, hain, ka, ki, ke, ko, se, me, mein, toh, to, bhi, ye, yeh, wo, woh, aur, ek, kar, ho, hota, hoti, tha, thi,
+         raha, rahi, rahe, apne, aap, hum, main, mai, ne, par, pe, kya, na, nahi, hona, karna, uss, iss]
+    te: [మీరు, మీకు, అది, ఇది, అని, కానీ, ఇలా, అలా, దానికి, దాన్ని, చేసి, చాలా, ఉంటుంది, అయితే, ఎందుకంటే, కాబట్టి,
+         మరియు, ఉన్న, తర్వాత, మనకు, నేను, ఆ, ఈ, ఒక, లో, కి, ని, గా]
+  filler: [um, umm, uh, uhh, hmm, er, ah, okay, ok, "నే", "సో", "ఇక", "అన్", "అంటే"]
+  sound_words: [ting, ding, boom, bang, pop, whoosh, swoosh, click, snap, tick, tak, dhishum, dham, zoom, crash, poof,
+                bam, wham, thud, ping]
+  question: [what, why, how, who, where, when, which, kya, kyun, kaise, kaun, kahan, enti, endhuku, ela, evaru, ekkada,
+             eppudu, ఏంటి, ఎందుకు, ఎలా, ఎవరు, ఎక్కడ, ఎప్పుడు]
+  # What a phrase is ABOUT, by the words in it. A tag changes the voice of the type (writing -> a handwriting face).
+  meaning_tags:
+    writing: [write, writes, writing, written, wrote, pen, pencil, paper, note, notes, notebook, diary, journal, letter,
+              sign, draw, likh, likho, likhna, likha, raayi, raasi, raayandi, rayandi, రాయ, రాసి, రాయండి, కాగితం, పెన్]
+    tender: [love, heart, mother, father, amma, nanna, family, prema, pyaar, dil, maa, ప్రేమ, అమ్మ, నాన్న]
+    warning: [never, danger, careful, stop, mistake, mistakes, wrong, avoid, jagratha, galti, జాగ్రత్త, తప్పు]
+
+feeling:                # from the Story Graph's viewer effect first, then from how the phrase was said
+  from_effect: {urgency: warning, surprise: awe, curiosity: intrigue, reassurance: tenderness, clarity: calm}
+  loud_db: 2.0          # louder than this (mean, relative to the speaker) reads as conviction
+  quiet_db: -2.5        # quieter than this reads as calm (an aside, a confession)
+
+# --- Speech Design (plan/speech_design.py) ----------------------------------------------------------------------------
+tiers:                  # size of each tier relative to the hero (the references: hero 3-5x the small words)
+  hero: 1.0
+  support: 0.34
+  whisper: 0.27
+sizes:
+  hero_max_px: 230      # on a 1080 x 1920 frame
+  hero_min_px: 96       # below this the hero no longer reads as a design: the phrase goes to the caption band
+  small_min_px: 40      # the smallest word a phone viewer reads at arm's length
+  small_max_px: 72
+  line_gap: 0.04        # of the hero size, between lines
+
+lockups:                # how the small words sit around the hero
+  hero: "the hero alone (a one-word phrase, or every other word dropped)"
+  lead-hero: "small words above the hero, flush with its left edge"
+  hero-tail: "small words below the hero, flush with its right edge"
+  lead-hero-tail: "small words above-left and below-right: the references' most used lockup"
+  pair: "two heroes, one over the other, for a parallel pair or a two-item list"
+  spread: "one drawn-out word, its letters split either side of the head"
+
+voices:                 # the face each tier takes; the first rule whose `when` matches wins. Roles: render/fonts.py
+  - {when: {tag: writing}, hero: note, small: note, case: as-spoken, why: "the words are about writing: a handwritten face"}
+  - {when: {feeling: [tenderness, awe]}, hero: key, small: body, case: as-spoken, why: "a soft feeling: an italic, not a shout"}
+  - {when: {job: [hook]}, hero: hook, small: key, case: upper, why: "the hook sets the reel's voice in its first second"}
+  - {when: {job: [payoff, turn]}, hero: punch, small: key, case: upper, accent: true, why: "the line the reel was building to lands loudest"}
+  - {when: {feeling: [warning]}, hero: punch, small: body, case: upper, accent: true, why: "a warning in the loudest face and the accent"}
+  - {when: {}, hero: punch, small: key, case: upper, why: "a heavy hero against a quiet lead"}
+
+places:                 # where a phrase may go; the Compose step turns a place into pixels from the faces and hands
+  above_head: "between the safe zone's top and the hair"
+  beside_face: "the side the speaker looks into, level with the eyes"
+  chest: "under the chin, clear of gesturing hands"
+  around_head: "a drawn-out word split either side of the head, at eye level"
+  band: "the caption band: the fallback when no designed place fits"
+  behind: "behind the head (needs a person matte): only when the plan sets speech_design.depth"
+place_rules:            # preference order per phrase; the first rule whose `when` matches gives the order to try
+  - {when: {form: [drawn_out]}, prefer: [around_head, above_head, beside_face]}
+  - {when: {job: [hook]}, prefer: [above_head, chest, beside_face]}
+  - {when: {job: [payoff, turn]}, prefer: [above_head, beside_face, chest]}
+  - {when: {form: [question]}, prefer: [beside_face, above_head, chest]}
+  - {when: {form: [list, number, pair]}, prefer: [beside_face, chest, above_head]}
+  - {when: {}, prefer: [chest, above_head, beside_face]}
+
+budgets:
+  same_place_run: 2     # never the same place three phrases running: position changes with the speech
+  behind_every_s: 8.0   # at most one word behind the head in this long (only with speech_design.depth)
+  hold_s: 0.35          # a lockup stays this long after its last word when the next phrase does not start sooner
+  min_window_s: 0.7     # on screen at least this long
+
+motion:                 # timings the lockup builder uses (render/lockup_html.py)
+  word_in_s: 0.22       # each word: ghosted to solid, out of a slight blur, on its own onset
+  hero_in_s: 0.32       # the hero rises a little further
+  slam_scale: 1.12      # a payoff hero lands from this scale
+  out_s: 0.22

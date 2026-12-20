@@ -14,7 +14,7 @@ from reels import __version__
 
 EXIT_NOT_BUILT = 2
 BUILT = {"ingest", "plan validate", "approve", "render", "qa", "sheet", "insert", "cutout",
-         "prosody", "story", "semantics", "eyes", "hands", "visuals", "pacing", "layouts", "style", "sound", "assets", "refs analyze", "refs sheet", "refs aggregate", "refs promote", "refs extract", "refs atomize"}
+         "prosody", "story", "semantics", "phrases", "speech", "eyes", "hands", "visuals", "pacing", "layouts", "style", "sound", "assets", "refs analyze", "refs sheet", "refs aggregate", "refs promote", "refs extract", "refs atomize"}
 
 # command name -> (phase that builds it, one-line help)
 PLANNED: dict[str, tuple[int, str]] = {
@@ -235,6 +235,13 @@ def _build_parser() -> argparse.ArgumentParser:
     st.add_argument("slug")
     st.add_argument("--check", action="store_true", help="Validate the story.json Claude edited; write nothing")
     st.add_argument("--redraft", action="store_true", help="Overwrite story.json with a fresh draft (loses edits)")
+    ph = sub.add_parser("phrases", help="Phrase Map: speech as breath groups, each with the hero word it turns on, its form and feeling (analysis/phrases.json)")
+    ph.add_argument("slug")
+    ph.add_argument("--check", action="store_true", help="Validate the phrases.json Claude reviewed; write nothing")
+    ph.add_argument("--redraft", action="store_true", help="Overwrite a reviewed phrases.json with a fresh draft")
+    sp = sub.add_parser("speech", help="Speech Design: each phrase's type, size and place (lockups off the face), or the caption band, with reasons")
+    sp.add_argument("slug")
+    sp.add_argument("--apply", action="store_true", help="Write the speech_design block and its lockup inserts (source: speech) into edit_plan.json")
     se = sub.add_parser("semantics", help="What each idea means (UI steps, codes, things, stock query): analysis/semantics.json, read before keywords")
     se.add_argument("slug")
     se.add_argument("--check", action="store_true", help="Validate the semantics.json Claude reviewed; write nothing")
@@ -960,7 +967,7 @@ def _pacing(args: argparse.Namespace) -> int:
         return 1
     story = st.load(project)
     pros = load_prosody(project)
-    edges = sorted({e for i in result.inserts for e in (i.start, i.end)})
+    edges = sorted({e for i in result.inserts if getattr(i, "source", "") != "speech" for e in (i.start, i.end)})
     from reels.plan.engine import Engine
 
     engine = Engine.for_project(project)
@@ -1074,7 +1081,9 @@ def _layouts(args: argparse.Namespace) -> int:
     recipe = Engine.for_project(project).recipe
     faces_p, probe_p = project.analysis / "faces.json", project.analysis / "probe.json"
     eyes = cm.eyes_for(result.segments, project.read_json(probe_p), project.read_json(faces_p)) if faces_p.exists() else {}
-    graphics = cm.sized(result.inserts, _json.loads(project.plan_path.read_text(encoding="utf-8")).get("inserts") or [])
+    from reels.plan.speech_design import others as _not_speech
+
+    graphics = cm.sized(_not_speech(result.inserts), _not_speech(_json.loads(project.plan_path.read_text(encoding="utf-8")).get("inserts") or []))
     story = st.load(project)
     order = {w.id: i for i, w in enumerate(words)}
     roles = {s.id: lo._role_at(story, s, order) for s in result.segments}
@@ -1120,6 +1129,9 @@ def _qa_dwell(project) -> float:
 def _visuals(args: argparse.Namespace) -> int:
     import json as _json
 
+    from reels.plan.speech_design import enabled as speech_on
+    from reels.plan.speech_design import others as _not_speech
+
     from reels.plan import story as st
     from reels.plan import visuals as vz
     from reels.plan.engine import Engine
@@ -1156,11 +1168,13 @@ def _visuals(args: argparse.Namespace) -> int:
     picks_path = project.root / "visual_overrides.json"
     picks = _json.loads(picks_path.read_text(encoding="utf-8")) if picks_path.exists() else {}
     doc = vz.plan(words, result.segments, overrides_map(plan), _glossary(project), story, assets,
-                  prosody=load_prosody(project), emphasis=emphasis, plan_inserts=plan.get("inserts") or [],
+                  prosody=load_prosody(project), emphasis=emphasis, plan_inserts=_not_speech(plan.get("inserts") or []),
                   handle=(project.brief().get("handle") or None), picks=picks,
                   opts=project.brief().get("visuals") or {}, engine=Engine.for_project(project),
                   qa=_qa_constraints(project))
-    res = vz.check(doc, assets, plan.get("inserts") or [], times, result.segments, emphasis)
+    if speech_on(plan, project.brief()):
+        doc["wordplay"] = []              # Speech Design sets every phrase's hero: a second word-swap would compete
+    res = vz.check(doc, assets, _not_speech(plan.get("inserts") or []), times, result.segments, emphasis)
     from reels.plan import caption_impact as ci
 
     cap_plan = ci.plan(words, result.segments, overrides_map(plan), _glossary(project), story, load_prosody(project))
@@ -1291,6 +1305,74 @@ def _story(args: argparse.Namespace) -> int:
     out = st.write(project, draft)
     print(st.markdown(args.slug, draft))
     print(f"Written to {out} (draft: review it, fix roles and claims, set status reviewed)")
+    return 0
+
+
+def _phrases(args: argparse.Namespace) -> int:
+    from reels.plan import phrases as PH
+    from reels.plan.load import load_words
+    from reels.project import Project, ProjectError
+
+    try:
+        project = Project.open(args.slug)
+        if args.check:
+            path = PH.path(project)
+            if not path.exists():
+                print(f"error: no analysis/phrases.json; run `reels phrases {args.slug}` first", file=sys.stderr)
+                return 1
+            import json as _json
+
+            errs = PH.validate(_json.loads(path.read_text(encoding="utf-8")), load_words(project))
+            print("\n".join(errs) if errs else "phrases ok")
+            return 1 if errs else 0
+        doc, wrote = PH.run(project, redraft=args.redraft)
+    except (ProjectError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    print(PH.markdown(args.slug, doc))
+    print(f"{PH.summary(doc)}. " + (f"Written to {PH.path(project)} (draft: review heroes, forms and feeling, then set status reviewed)"
+                                    if wrote else f"Kept {PH.path(project)} (status {doc.get('status')})."))
+    return 0
+
+
+def _speech(args: argparse.Namespace) -> int:
+    import json as _json
+
+    from reels.plan import phrases as PH
+    from reels.plan import speech_design as SD
+    from reels.plan.load import load_and_validate, load_words
+    from reels.project import Project, ProjectError
+
+    try:
+        project = Project.open(args.slug)
+        plan, result, platform, preset = load_and_validate(project)
+        words = load_words(project)
+        if not SD.enabled(plan, project.brief()):
+            print("speech design is off for this reel (speech_design: false); the caption band carries every phrase")
+            if args.apply and any(SD.is_speech(i) for i in plan.get("inserts") or []):
+                plan = {**plan, "inserts": SD.others(plan.get("inserts") or [])}
+                project.plan_path.write_text(_json.dumps(plan, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                print("Removed the speech lockups from edit_plan.json.")
+            return 0
+        PH.run(project)                              # the Phrase Map follows the current cut (a reviewed one is kept)
+        res = SD.plan_for(project, plan, result, platform, preset, words)
+    except (ProjectError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    md = SD.markdown(args.slug, res)
+    (project.analysis / "speech_design.md").write_text(md, encoding="utf-8")
+    print(md)
+    print(SD.summary(res))
+    if args.apply:
+        new_plan, rep = SD.apply(plan, res)
+        if rep.get("kept_manual"):
+            print("speech_design.source is manual: the creator's decisions are kept; nothing written.")
+        elif new_plan != plan:
+            project.plan_path.write_text(_json.dumps(new_plan, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            print(f"Applied to edit_plan.json: {len(rep['added'])} lockups ({', '.join(rep['added']) or 'none'}); "
+                  f"{rep['band']} phrases in the caption band. Build each with `reels insert {args.slug} <id>`.")
+        else:
+            print("edit_plan.json already holds this speech design.")
     return 0
 
 
@@ -2110,6 +2192,10 @@ def _dispatch(args: argparse.Namespace) -> int:
         return _story(args)
     if args.command == "semantics":
         return _semantics(args)
+    if args.command == "phrases":
+        return _phrases(args)
+    if args.command == "speech":
+        return _speech(args)
     if args.command == "devices":
         return _devices(args)
     if args.command == "profile":

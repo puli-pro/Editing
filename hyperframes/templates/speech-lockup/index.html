@@ -1,0 +1,38 @@
+<!doctype html>
+<!--
+  speech-lockup: one spoken phrase set as a design. The hero word large, the small words round it, each word arriving
+  as it is said. Why: in the creator's references (2026-12-20) the phrase, not the caption card, is the unit of design,
+  and each phrase finds its own place in the free space.
+  Typeset by plan/speech_design.py (real font metrics, canvas sized to the lockup); drawn by the "speech-lockup"
+  builder (src/reels/render/lockup_html.py). DEVICE_CSS also loads the faces the plan's type system chose for this phrase.
+  Pure CSS animation: renders offline.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "F_te"; src: url("NotoSansTelugu-Bold.ttf"); }
+  html, body { margin: 0; background: transparent; }
+  #root { position: relative; width: {{WIDTH}}px; height: {{HEIGHT}}px; overflow: hidden;
+          -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
+  .layer, .lockup { position: absolute; inset: 0; }
+  .ln { position: absolute; white-space: nowrap; color: #FFFFFF;
+        text-shadow: 0 3px 18px rgba(0, 0, 0, .42), 0 1px 2px rgba(0, 0, 0, .35); }
+  .ln.hl { letter-spacing: -.015em; text-shadow: 0 8px 34px rgba(0, 0, 0, .40), 0 2px 3px rgba(0, 0, 0, .30); }
+  .wd { display: inline-block; opacity: 0; transform: translateY(.22em); filter: blur(6px); }
+  .wd.hero { transform: translateY(.30em); transform-origin: 50% 70%; }
+  .wd.whisper { color: rgba(255, 255, 255, .84); }
+  @keyframes wd-in { to { opacity: 1; transform: none; filter: none; } }
+  @keyframes hero-in { to { opacity: 1; transform: none; filter: none; } }
+  @keyframes spread { from { letter-spacing: -.015em; } to { letter-spacing: .09em; } }
+  @keyframes lockup-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-12px); } }
+{{DEVICE_CSS}}
+</style>
+</head>
+<body>
+  <div id="root" data-composition-id="speech-lockup" data-start="0" data-duration="{{DURATION}}"
+       data-width="{{WIDTH}}" data-height="{{HEIGHT}}" data-no-timeline>
+    <div class="layer clip" data-start="0" data-duration="{{DURATION}}" data-track-index="0">{{BODY_HTML}}</div>
+  </div>
+</body>
+</html>

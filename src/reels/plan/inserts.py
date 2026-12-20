@@ -73,6 +73,8 @@ class Insert:
     # Keyframed motion on the output timeline (render/keyframes.py): {"x"|"y"|"opacity"|"speed": Track}, keys in
     # seconds from the insert's start. From the entry's `keyframes` or a named `move` (library/creative/motion_moves.yaml).
     motion: dict | None = None
+    # Who made it: "auto" (the planners), "speech" (Speech Design, plan/speech_design.py), "" (the creator).
+    source: str = ""
 
 
 DOCK_Y_DEFAULT = 430          # docked captions: top of the safe zone plus room for a breadcrumb above
@@ -268,6 +270,7 @@ def resolve(plan: dict, segments: list[Resolved], words: list[Word], total: floa
     for i in inserts:
         i.template = by_id.get(i.id, "")
         i.purpose = purposes.get(i.id, "")
+        i.source = str((entries.get(i.id) or {}).get("source") or "")
         i.actions = actions_of(entries.get(i.id) or {}, times, i.start, i.end)
         try:
             i.motion = insert_motion(entries.get(i.id) or {}, times, i.start, i.end, i.mode)

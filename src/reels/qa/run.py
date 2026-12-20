@@ -57,6 +57,9 @@ def story_findings(project, plan: dict, result, preset: dict, info: dict, render
     found += S.check_cut_rhythm(info)
     found += S.check_caption_impact(plan, len(pros["words"]) if pros else None)
     found += S.check_persistent_title(visuals, story, inserts)
+    from reels.plan.speech_design import qa as speech_qa
+
+    found += [Finding("speech design", level, msg) for level, msg in speech_qa(plan)]
     try:
         found += S.check_skin_tone(S.measure_skin_pairs(render, info, faces, probes, project.raw))
     except (OSError, KeyError, ValueError) as exc:           # frames unreadable: say so, never fail the whole QA run

@@ -31,7 +31,7 @@ SCHEMA = 1                    # bump when the key's recipe changes, so old entri
 MAX_BYTES = 2 * 1024 ** 3     # ProRes 4444 overlays are tens of MB each
 MAX_FILES = 80
 # The modules that turn plan data into a page. A change in any of them can change the pixels.
-PAGE_SOURCES = ("insert.py", "devices_html.py", "icons.py", "beats_html.py")
+PAGE_SOURCES = ("insert.py", "devices_html.py", "icons.py", "beats_html.py", "lockup_html.py")
 
 
 def _sha(*parts: bytes) -> str:

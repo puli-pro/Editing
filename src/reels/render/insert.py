@@ -227,6 +227,20 @@ def build_insert(slug: str, insert_id: str, template: str | None = None, text: s
         shutil.copy2(repo / "fonts" / font, work / font)
     meta = template_meta(src.parent / "template.json")
     size = meta["size"]
+    if meta.get("size_from_data"):          # a speech lockup: the canvas is the typeset phrase (plan/speech_design.py)
+        ds = data.get("size")
+        if not (isinstance(ds, list) and len(ds) == 2 and all(isinstance(v, int) and 40 <= v <= 1920 for v in ds)):
+            raise ProjectError(f"insert {insert_id} ({template}): data.size must be [w, h] in px")
+        size = [ds[0] // 2 * 2, ds[1] // 2 * 2]
+    data_fonts: list[str] = []
+    if meta.get("fonts_from_data"):         # the faces the reel's type system chose for this phrase
+        from reels.render.lockup_html import fonts_of
+
+        data_fonts = fonts_of(data)
+        for font in data_fonts:
+            if not (repo / "fonts" / font).is_file():
+                raise ProjectError(f"insert {insert_id}: font {font} is not in fonts/")
+            shutil.copy2(repo / "fonts" / font, work / font)
     pip_html, pip_css, pip_class = "", "", ""
     clip_spec: dict | None = None      # the speaker clip an insert embeds (pip circle, kinetic card), cut only on a miss
     if pip:
@@ -293,7 +307,7 @@ def build_insert(slug: str, insert_id: str, template: str | None = None, text: s
 
     inputs = {
         "hyperframes": insert_cache.hyperframes_version(repo),
-        "source": insert_cache.source_fingerprint(repo, src.parent, FONTS),
+        "source": insert_cache.source_fingerprint(repo, src.parent, FONTS + tuple(data_fonts)),
         "insert": {"template": template, "text": text, "data": data, "number": number, "emph": emph,
                    "accent": accent, "compact": compact, "pip": pip, "brand": BRAND},
         "look": tokens,                                   # theme tokens measured from the footage (reels look)

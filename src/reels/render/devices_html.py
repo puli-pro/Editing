@@ -735,3 +735,4 @@ def make_resolver(offsets: dict[str, float], total: float) -> Resolver:
 
 # Visual beat primitives live in their own module and register themselves into BUILDERS on import.
 import reels.render.beats_html  # noqa: E402,F401
+import reels.render.lockup_html  # noqa: E402,F401

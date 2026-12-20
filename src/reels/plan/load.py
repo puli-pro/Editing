@@ -130,6 +130,9 @@ def load_and_validate(project: Project, with_patch: bool = True) -> tuple[dict, 
         result.warnings.append(tighten_note)
     result.errors += font_errors
     result.errors += sty.validate(plan.get("style"), repo)
+    from reels.plan.speech_design import check as speech_check
+
+    result.errors += speech_check(plan)
     from reels.plan.brief_check import must_keep_check
 
     if result.segments:                                  # a line the creator marked must_keep is in the cut

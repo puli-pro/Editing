@@ -8,6 +8,14 @@ speaker's median). From these, two flags the Story Graph and the beat planner ca
 Code measures; Claude decides what the stress MEANS (emphasis, a turn, a punchline).
 
 Language-agnostic: nothing here reads the words' letters, only their times. Works for Telugu, English and Tenglish.
+
+Version 2 (2026-12-20, speech design): how a word was said also decides how it is SET. Three more measures per word,
+still numpy only:
+  f0 / pitch_st   the word's median pitch (Hz, autocorrelation over 40 ms frames) and its distance from this
+                  speaker's median in semitones; a word well above the speaker's own pitch is a pitch peak
+  slope_st        pitch movement inside the word (second half minus first half): a rise or a fall at a phrase end
+  pause_after     the silence after the word (the beat a phrase lands on)
+  lengthened      the word is held far longer than its letters need ("Sooo"): a drawn-out word the edit can spread
 """
 from __future__ import annotations
 
@@ -23,6 +31,55 @@ STRESS_DB = 3.0           # louder than the speaker's median word by this much
 MIN_STRESS_S = 0.12       # a sliver of a word is not stressed, it is a fragment
 RATE_WINDOW = 3           # words either side for the local pace
 FLOOR_DB = -80.0
+VERSION = 2
+F0_RANGE = (70.0, 400.0)  # speech pitch, adult voices
+F0_FRAME_S, F0_HOP_S = 0.04, 0.01
+VOICED_R = 0.45           # normalised autocorrelation a frame needs to count as voiced
+PEAK_ST = 2.5             # a pitch this many semitones above the speaker's median is a peak
+LENGTHEN_X = 2.2          # held this many times longer per letter than the speaker's usual
+LENGTHEN_MIN_S = 0.42
+
+
+def f0_track(x: np.ndarray, rate: int) -> list[float]:
+    """Pitch per frame (Hz, 0 = unvoiced) by normalised autocorrelation: enough to tell a raised word from a flat one."""
+    n, hop = int(F0_FRAME_S * rate), int(F0_HOP_S * rate)
+    lo, hi = int(rate / F0_RANGE[1]), int(rate / F0_RANGE[0])
+    if n <= hi or x.size < n:
+        return []
+    out = []
+    win = np.hanning(n).astype(np.float32)
+    for a in range(0, x.size - n + 1, hop):
+        f = x[a:a + n] * win
+        f = f - f.mean()
+        e = float(np.dot(f, f))
+        if e < 1e-7:
+            out.append(0.0)
+            continue
+        spec = np.fft.rfft(f, 2 * n)
+        ac = np.fft.irfft(spec * np.conj(spec))[:n]
+        ac = ac / ac[0]
+        seg = ac[lo:hi]
+        k = int(np.argmax(seg))
+        out.append(rate / (lo + k) if seg[k] >= VOICED_R else 0.0)
+    return out
+
+
+def word_pitch(x: np.ndarray, rate: int) -> tuple[float | None, float | None]:
+    """(median f0 in Hz, slope in semitones second half minus first half) for one word's samples; None when unvoiced."""
+    tr = f0_track(x, rate)
+    voiced = [f for f in tr if f > 0]
+    if len(voiced) < 3:
+        return None, None
+    med = float(np.median(voiced))
+    half = len(tr) // 2
+    a = [f for f in tr[:half] if f > 0]
+    b = [f for f in tr[half:] if f > 0]
+    slope = 12 * math.log2(float(np.median(b)) / float(np.median(a))) if a and b else 0.0
+    return med, slope
+
+
+def _letters(text: str) -> int:
+    return max(sum(ch.isalnum() for ch in text), 1)
 
 
 def read_wav(path: Path) -> tuple[np.ndarray, int]:
@@ -54,8 +111,9 @@ def measure(words: list, audio: dict[str, tuple[np.ndarray, int]], offsets: dict
         a = int(max(0.0, w.start - offsets.get(w.source or "", 0.0)) * rate)
         b = int(max(0.0, w.end - offsets.get(w.source or "", 0.0)) * rate)
         seg = x[a:b]
+        f0, slope = word_pitch(seg, rate) if seg.size else (None, None)
         rows.append({"id": w.id, "source": w.source, "start": w.start, "end": w.end,
-                     "db": round(rms_db(seg), 1)})
+                     "db": round(rms_db(seg), 1), "f0": f0, "slope": slope, "letters": _letters(w.text)})
     voiced = [r["db"] for r in rows if r["db"] > FLOOR_DB + 5]
     median_db = float(np.median(voiced)) if voiced else FLOOR_DB
     spread = float(np.percentile(voiced, 90) - np.percentile(voiced, 10)) if len(voiced) >= 10 else 0.0
@@ -72,11 +130,24 @@ def measure(words: list, audio: dict[str, tuple[np.ndarray, int]], offsets: dict
                     "wps": round(wps, 2) if wps else None, "dur": round(r["end"] - r["start"], 2)})
     wps_vals = [d for d in durs if d]
     median_wps = float(np.median(wps_vals)) if wps_vals else 0.0
-    for o in out:
+    f0s = [r["f0"] for r in rows if r["f0"]]
+    median_f0 = float(np.median(f0s)) if f0s else None
+    per_letter = [(r["end"] - r["start"]) / r["letters"] for r in rows if r["end"] > r["start"]]
+    usual = float(np.median(per_letter)) if per_letter else 0.0
+    for k, (o, r) in enumerate(zip(out, rows)):
         o["rel_wps"] = round(o["wps"] / median_wps, 2) if o["wps"] and median_wps else None
         o["stress"] = bool(o["rel_db"] >= STRESS_DB and o["dur"] >= MIN_STRESS_S)
         o["after_pause"] = o["pause_before"] >= PAUSE_S
-    return {"median_db": round(median_db, 1), "dynamics_db": round(spread, 1), "median_wps": round(median_wps, 2),
+        nxt = rows[k + 1] if k + 1 < len(rows) and rows[k + 1]["source"] == r["source"] else None
+        o["pause_after"] = round(max(0.0, nxt["start"] - r["end"]), 2) if nxt else None
+        o["f0"] = round(r["f0"], 1) if r["f0"] else None
+        o["pitch_st"] = round(12 * math.log2(r["f0"] / median_f0), 1) if r["f0"] and median_f0 else None
+        o["slope_st"] = round(r["slope"], 1) if r["slope"] is not None else None
+        o["pitch_peak"] = bool(o["pitch_st"] is not None and o["pitch_st"] >= PEAK_ST and o["dur"] >= MIN_STRESS_S)
+        held = (r["end"] - r["start"]) / r["letters"]
+        o["lengthened"] = bool(usual and o["dur"] >= LENGTHEN_MIN_S and held >= LENGTHEN_X * usual)
+    return {"version": VERSION, "median_db": round(median_db, 1), "dynamics_db": round(spread, 1),
+            "median_wps": round(median_wps, 2), "median_f0": round(median_f0, 1) if median_f0 else None,
             "stress_threshold_db": STRESS_DB, "pause_s": PAUSE_S, "words": out}
 
 
@@ -112,5 +183,13 @@ def summary(doc: dict) -> str:
     ws = doc["words"]
     st = [w["id"] for w in ws if w["stress"]]
     ap = [w["id"] for w in ws if w["after_pause"]]
-    return (f"median {doc['median_db']} dB, dynamics {doc['dynamics_db']} dB, pace {doc['median_wps']} words/s; "
-            f"{len(st)} stressed words, {len(ap)} after a pause")
+    pk = [w["id"] for w in ws if w.get("pitch_peak")]
+    held = [w["id"] for w in ws if w.get("lengthened")]
+    pitch = f", pitch {doc['median_f0']} Hz" if doc.get("median_f0") else ""
+    return (f"median {doc['median_db']} dB, dynamics {doc['dynamics_db']} dB, pace {doc['median_wps']} words/s{pitch}; "
+            f"{len(st)} stressed words, {len(ap)} after a pause, {len(pk)} pitch peaks, {len(held)} drawn out")
+
+
+def current(doc: dict | None) -> bool:
+    """True when the document carries every measure this version makes (older ones lack pitch and lengthening)."""
+    return bool(doc) and int(doc.get("version") or 1) >= VERSION
