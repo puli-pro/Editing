@@ -279,8 +279,9 @@ def faces_in_output(render_info: dict, faces: dict, probes: dict, width: int = 1
         src = probes[seg["source"]]
         c = seg["crop"]
         lay = resolve(seg.get("layout"))
-        sx, sy = width / c["w"], height / c["h"]
-        from reels.render.graph import crop_at
+        from reels.render.graph import crop_at, picture_map
+
+        sx, sy, ox, oy = picture_map(c, width, height)
 
         for sample in (faces.get(seg["source"]) or {}).get("samples", []):
             if not seg["start"] <= sample["t"] <= seg["end"]:
@@ -290,7 +291,7 @@ def faces_in_output(render_info: dict, faces: dict, probes: dict, width: int = 1
                 fy0 = (f["cy"] - f["h"] / 2) * src["height"]
                 fx1, fy1 = fx0 + f["w"] * src["width"], fy0 + f["h"] * src["height"]
                 cx0, cy0 = crop_at(c, sample["t"] - seg["start"])        # the window may follow the speaker
-                box = ((fx0 - cx0) * sx, (fy0 - cy0) * sy, (fx1 - cx0) * sx, (fy1 - cy0) * sy)
+                box = ((fx0 - cx0) * sx + ox, (fy0 - cy0) * sy + oy, (fx1 - cx0) * sx + ox, (fy1 - cy0) * sy + oy)
                 if box[2] < 0 or box[0] > width or box[3] < 0 or box[1] > height:
                     continue                                  # face is outside this crop
                 box = to_output(lay, box)                     # a layout moves and shrinks the picture: so does the face
@@ -314,14 +315,16 @@ def hands_in_output(render_info: dict, hands: dict, probes: dict, width: int = 1
         dur = seg["end"] - seg["start"]
         src, c = probes[seg["source"]], seg["crop"]
         lay = resolve(seg.get("layout"))
-        sx, sy = width / c["w"], height / c["h"]
+        from reels.render.graph import picture_map
+
+        sx, sy, ox, oy = picture_map(c, width, height)
         for sample in annotate((hands.get(seg["source"]) or {}).get("samples", [])):
             if not seg["start"] <= sample["t"] <= seg["end"]:
                 continue
             cx0, cy0 = crop_at(c, sample["t"] - seg["start"])
             for h in sample["hands"]:
-                box = ((h["x0"] * src["width"] - cx0) * sx, (h["y0"] * src["height"] - cy0) * sy,
-                       (h["x1"] * src["width"] - cx0) * sx, (h["y1"] * src["height"] - cy0) * sy)
+                box = ((h["x0"] * src["width"] - cx0) * sx + ox, (h["y0"] * src["height"] - cy0) * sy + oy,
+                       (h["x1"] * src["width"] - cx0) * sx + ox, (h["y1"] * src["height"] - cy0) * sy + oy)
                 if box[2] < 0 or box[0] > width or box[3] < 0 or box[1] > height:
                     continue
                 box = to_output(lay, box)
@@ -485,8 +488,10 @@ def visual_changes(render_info: dict) -> list[float]:
         if prev is not None:
             jump = seg["source"] != prev["source"] or abs(seg["start"] - prev["end"]) > 0.02
             reframe = seg.get("zoom") != prev.get("zoom") or seg.get("crop") != prev.get("crop")
-            if jump or reframe:
+            if jump or reframe or seg.get("shot_change"):
                 times.append(round(t, 3))
+        # cuts already in the footage (qa/run.py marks them from analysis/shots.json): the picture changes there too
+        times += [round(t + float(c), 3) for c in seg.get("shot_cuts") or []]
         t += seg["end"] - seg["start"]
         prev = seg
     for ins in render_info.get("inserts") or []:

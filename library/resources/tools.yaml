@@ -800,3 +800,30 @@
   what: Catalogue benchmarking ~660 open video and motion repos on render time, copy legibility, sound and visual style.
   notes: An index for finding new sources, not code. Check a listed repo's own licence before using anything from it.
   sources: ["Library.md 2.5", "Knowledge_base_for editing.md 2.5"]
+
+# === Test footage datasets (unseen clips for pipeline evaluation; added 2026-12-19 at the creator's request) =======
+# Raw videos go only into projects/<slug>/raw/ (gitignored), a few chosen clips, never a whole dataset.
+
+- id: infobay-english-vertical-story-video
+  name: InfoBay AI, English Vertical Storyline Video Dataset (Kaggle)
+  url: https://www.kaggle.com/datasets/infobayai/english-vertical-story-video-dataset/data
+  licence: custom
+  licence_note: "CC BY 4.0 on Kaggle (attribution: InfoBay AI); the card says research and educational use, sample data only. Credit the dataset in any reel made from it; ask the creator before publishing one."
+  use: external
+  status: partial
+  areas: [ingest, qa]
+  what: Six public sample files (3.4 GB) of scripted English vertical micro-drama, 720x1280 or 1080x1920 at 30 fps, five of about 6-8.5 min and one of 28 s; multi-character dialogue scenes, already cut and graded, not raw talking-head takes.
+  notes: "Public download, no Kaggle key needed (2026-12-19). Samples 3 (28 s) and 18 (6.2 min, 410 MB) are in projects/story-sample-03 and story-sample-18 for the 2026-12-19 pipeline evaluation. Tests story picking from finished dialogue footage, not take selection."
+  sources: ["creator request 2026-12-19"]
+
+- id: tiktok-10m
+  name: The-data-company/TikTok-10M (Hugging Face)
+  url: https://huggingface.co/datasets/The-data-company/TikTok-10M
+  licence: unverified
+  licence_note: "Card says license: other with no terms, and asks users to follow TikTok's terms of service."
+  use: avoid
+  status: reference
+  areas: [ingest, hook, pacing]
+  what: Metadata for 10 million TikTok posts from spring 2025 (10 parquet shards of about 1 GB; caption text, hashtags, play, like and share counts, duration, music, POI, post URL), no video files.
+  notes: "Getting a video means downloading it from tiktok.com by its URL, which TikTok's terms do not allow and which is someone else's content, so reels does not fetch videos from it. Usable as text and numbers: which descriptions, durations and hooks go with high play counts, for library/playbook evidence."
+  sources: ["creator request 2026-12-19"]

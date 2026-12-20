@@ -83,6 +83,12 @@ def tighten_setting(project: Project, plan: dict, preset: dict) -> tuple[int | N
     return int(floor[0] if isinstance(floor, list) else floor), None
 
 
+def _shots(project: Project) -> dict:
+    from reels.ingest import shots as shots_mod
+
+    return shots_mod.load(project)
+
+
 def load_and_validate(project: Project, with_patch: bool = True) -> tuple[dict, Validation, dict, dict]:
     """Returns (plan, validation, platform spec, preset).
 
@@ -125,9 +131,13 @@ def load_and_validate(project: Project, with_patch: bool = True) -> tuple[dict, 
     tighten_ms, tighten_note = tighten_setting(project, rendered_plan, preset)
     result = validate(rendered_plan, words, durations, platform, max_zoom, set(presets),
                       speech_language, max_hold, brief.get("caption_mode"), brief.get("target_seconds"),
-                      tighten_ms)
+                      tighten_ms, shots=_shots(project))
     if tighten_note:
         result.warnings.append(tighten_note)
+    for s in result.segments:                            # a framed card takes the source's own shape (render/layout.py)
+        if isinstance(s.layout, dict) and s.layout.get("mode") == "framed" and s.source in probes:
+            p = probes[s.source]
+            s.layout = {**s.layout, "aspect": round(p["height"] / max(p["width"], 1), 4)}
     result.errors += font_errors
     result.errors += sty.validate(plan.get("style"), repo)
     from reels.plan.brief_check import must_keep_check

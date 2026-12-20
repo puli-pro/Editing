@@ -22,6 +22,7 @@ FPS = 30
 GLIDE_MS = (800, 320)            # calm .. energetic
 DWELL_S = (6.0, 3.5)
 PUNCH = (1.15, 1.22)
+CLEAN_PUNCH = PUNCH[0]           # below this a punch-in reads as wobble (plan/schema.py MICRO_ZOOM), not as a decision
 DEFAULT_GLIDE_MS = 333           # what a plan without `ramp_ms` gets (RAMP_FRAMES = 10)
 CALM_BELOW = 0.4
 SLOW_GLIDE_MS = 450              # a calm clip should glide at least this slowly
@@ -71,7 +72,8 @@ def _longest_still(held_since: float, t: float, dur: float, edges: list[float]) 
 
 def plan(segments: list, words: list, story: dict | None, prosody: dict | None = None, max_hold: float = 8.0,
          graphic_edges: list[float] | None = None, punches: bool = True,
-         punch_max: float | None = None, dwell_scale: float = 1.0) -> dict:
+         punch_max: float | None = None, dwell_scale: float = 1.0,
+         source_edges: list[float] | None = None, shot_cuts: list[bool] | None = None) -> dict:
     """{"segments": [{id, zoom, transition, ramp_ms, kind, reason}], "energy": e, ...}
 
     `graphic_edges`: output times where a graphic comes or goes. The picture changes there, so the hold limit counts
@@ -79,7 +81,12 @@ def plan(segments: list, words: list, story: dict | None, prosody: dict | None =
     `punches`: whether this reel's recipe took punch-ins on new ideas and jump cuts (the Compatibility Engine's call,
     `motion-punch-in-idea-change`). Without them a new idea holds the framing; the hold limit still moves it.
     `punch_max`: the strongest punch this reel may use (the effective preset's `punch_in.zoom`, which `reels style`
-    caps by the source resolution and the pacing mode); the energy still chooses within it."""
+    caps by the source resolution and the pacing mode); the energy still chooses within it. When that cap is below a
+    clean punch (CLEAN_PUNCH: a low-resolution source), the framing holds: a 1.10 punch reads as wobble, not a move.
+    `source_edges`: output times where the footage itself cuts to a new shot (analysis/shots.json): the picture
+    changes there, so they count for the hold limit like graphic edges.
+    `shot_cuts`: per plan cut (segment k-1 to k), whether the source shot changes across it. Such a cut already
+    changes the picture (a new camera angle, often a new speaker): it is not a jump cut and needs no punch-in."""
     by_id = {w.id: w for w in words}
     order = {w.id: i for i, w in enumerate(words)}
     pro = {w["id"]: w for w in (prosody or {}).get("words", [])} if prosody else None
@@ -90,9 +97,10 @@ def plan(segments: list, words: list, story: dict | None, prosody: dict | None =
     if punch_max and punch_max > PUNCH[1]:                 # a mode that wants bigger punches (fast lists, montage)
         hi = punch_max
     punch = round(_lerp(lo, hi, e_all), 2)
+    clean = punch >= CLEAN_PUNCH - 1e-6
     # `dwell_scale` > 1 when the last draft's framing moved at too many cuts (QA cut rhythm, plan/qa_feedback.py).
     dwell = _lerp(DWELL_S[0], DWELL_S[1], e_all) * max(1.0, dwell_scale)
-    edges = sorted(graphic_edges or [])
+    edges = sorted([*(graphic_edges or []), *(source_edges or [])])
     out, zoom, last_change_t, held_since, t = [], 1.0, -99.0, 0.0, 0.0
     last_flash_t = -99.0
     prev_node = None
@@ -104,6 +112,7 @@ def plan(segments: list, words: list, story: dict | None, prosody: dict | None =
         kind, why = "flow", "the same idea carries on: the framing holds"
         new_zoom = zoom
         section = shift = False
+        new_shot = False
         if k == 0:
             kind, why, new_zoom = "open", "the hook opens on the baseline framing", 1.0
         else:
@@ -118,17 +127,26 @@ def plan(segments: list, words: list, story: dict | None, prosody: dict | None =
             continues = new_idea and any(x["type"] in CONTINUES for x in links_of(node))
             shift = section or (new_idea and not continues and node.get("role") != prev_node.get("role")
                                 and not (node.get("role") == "step" and prev_node.get("role") == "step"))
-            jump = not _contiguous(prev, s)
-            if shift or jump:
+            new_shot = bool(shot_cuts and k - 1 < len(shot_cuts) and shot_cuts[k - 1])
+            jump = not _contiguous(prev, s) and not new_shot
+            if new_shot and (shift or not _contiguous(prev, s)):
+                kind, why = "shot", "the footage cuts to a new shot here: the picture already changes, the framing holds"
+                if zoom > 1.001:
+                    new_zoom, why = 1.0, "the footage cuts to a new shot here: it opens on the full 1.00 frame"
+            elif shift or jump:
                 kind = "topic" if shift else "jump"
                 want = punch if zoom <= 1.001 else 1.0
                 if not punches:
                     why = (f"{'a new idea' if shift else 'a jump cut'}, but this reel's recipe takes no punch-ins "
                            "(Compatibility Engine): the framing holds")
+                elif want > 1 and not clean:
+                    why = (f"{'a new idea' if shift else 'a jump cut'}, but this source allows only a {punch:g} punch "
+                           f"(under a clean {CLEAN_PUNCH:g}; it would read as wobble): the framing holds")
                 elif t - last_change_t >= dwell:
                     new_zoom = want
-                    what = (f"a new section ({node['section']})" if section else
-                            f"a new idea ({prev_node['role']} to {node['role']})")
+                    # Only a shift names its ideas: a jump cut without a story (no story.json yet) has none.
+                    what = "" if not shift else (f"a new section ({node['section']})" if section else
+                                                 f"a new idea ({prev_node['role']} to {node['role']})")
                     why = (f"{what if shift else 'a jump cut'}: "
                            f"{'punch-in ' + str(punch) if want > 1 else 'back to 1.00'}")
                 else:
@@ -145,9 +163,12 @@ def plan(segments: list, words: list, story: dict | None, prosody: dict | None =
                 new_zoom, why = 1.0, why.split(":")[0] + ": reassurance, it lands on the steady open frame (no punch-in)"
             elif zoom > 1.001 and abs(new_zoom - zoom) <= 0.001 and t - last_change_t >= dwell:
                 new_zoom, kind, why = 1.0, "settle", "reassurance: the proof lands back on the open frame"
+        if new_shot:
+            held_since = max(held_since, t)          # the footage changed shot at this cut: the picture is new
         # The preset's hold limit wins over the dwell: one framing for too long reads as static, so the cut that would
         # break it moves the frame even inside an idea.
-        if k > 0 and abs(new_zoom - zoom) <= 0.001 and _longest_still(held_since, t, s.duration, edges) > max_hold - 0.2:
+        if k > 0 and abs(new_zoom - zoom) <= 0.001 and _longest_still(held_since, t, s.duration, edges) > max_hold - 0.2 \
+                and (clean or zoom > 1.001):
             new_zoom = punch if zoom <= 1.001 else 1.0
             kind, why = "rest", f"nothing on screen has changed for {_longest_still(held_since, t, s.duration, edges):.1f} s (preset limit {max_hold:g} s): this cut moves the framing to {new_zoom:g}"
         changed = abs(new_zoom - zoom) > 0.001
@@ -181,6 +202,7 @@ def plan(segments: list, words: list, story: dict | None, prosody: dict | None =
         t += s.duration
     changes = sum(1 for o in out[1:] if o["changed"])
     return {"energy": round(e_all, 2), "glide_ms": _glide_ms(e_all), "dwell_s": round(dwell, 1), "punch": punch,
+            "punch_clean": clean,
             "segments": out, "changes": changes, "cuts": max(len(out) - 1, 0)}
 
 

@@ -19,7 +19,7 @@ from reels.plan.schema import caption_mode, overrides_map
 from reels.project import Project
 from reels.render.captions_ass import caption_text
 
-LOW_CONF = 0.6
+from reels.plan.wordplay import UNSURE_CONF as LOW_CONF   # one threshold for "the transcript is not sure"
 
 
 def review(slug: str) -> Path:

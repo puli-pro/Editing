@@ -73,6 +73,22 @@
   fallback: face, captions and one held silence
   qa: [the turn lands, the silence is meant, not a dropout]
 
+- id: scripted-dialogue
+  name: Scripted scene or dialogue (drama, sketch, interview cut between cameras)
+  detect: {all: [dialogue], any: [edited_source, story, story_contrast, secret_or_reveal, story_payoff]}
+  evidence: the performances, the reactions and the line that turns the scene
+  grammar: recap the scene from its strongest line; cut on sentence ends and on the source's own shot changes; the actors carry it, no graphics over a two-shot
+  preset: calm-story
+  pacing: suspense-reveal
+  spines: [semantic-beat-sheet, question-investigation-answer, before-after]
+  hooks: [podcast-lead-in, editorial-headline]
+  prefer: [hook-strongest-line-first, transition-split-edit, structure-silence-before-turn, moment-deliberate-pause, sound-music-drop-on-secret]
+  avoid_techniques: [graphics-tap-actions, structure-chapter-cards, structure-claim-cutaway, hook-word-swap-names, motion-camera-shake-impact]
+  captions: full running captions, sentence case, low enough to clear the faces; no pop
+  sound: keep the source's own mix; any cue only on the turn
+  fallback: the faces and the captions
+  qa: [every speaker's line is captioned, no caption or graphic on a face, cuts land on sentence ends]
+
 - id: before-after
   name: Before / after transformation
   detect: {any: [story_contrast, story_proof, spoken_levels]}

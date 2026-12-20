@@ -282,7 +282,8 @@ class AsrFixTests(unittest.TestCase):
             self.assertEqual((hit["text"], hit["level"]), (en, "auto"), te)
 
     def test_native_words_are_never_touched(self):
-        for te in ("మన", "మీద", "మీకు", "చేయండి", "ఉంటే", "ఇతే", "అక్కడ", "వల్ల", "విషయం", "తెలిసింటే", "ముందే"):
+        for te in ("మన", "మీద", "మీకు", "చేయండి", "ఉంటే", "ఇతే", "అక్కడ", "వల్ల", "విషయం", "తెలిసింటే", "ముందే",
+                   "ఏండ్రై", "ఏంట్రా", "ఏంటి"):
             self.assertIsNone(near_miss(te), te)
 
     def test_ambiguous_is_asked(self):

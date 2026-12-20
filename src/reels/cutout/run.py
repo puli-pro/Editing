@@ -64,11 +64,12 @@ END_PAD = 6        # frames of the last picture a window clip may borrow at the 
 
 def build_clip(source: Path, win: dict, out: Path) -> Path:
     """The pre-roll + window, framed exactly like the render (fps, crop, scale, and the same push-in ramp)."""
-    from reels.render.graph import OUT_H, OUT_W
+    from reels.render.graph import Crop, _scale
 
     c = win["crop"]
     total = win["pre_frames"] + win["frames"]
-    vf = (f"fps={FPS},crop={c['w']}:{c['h']}:{c['x']}:{c['y']},scale={OUT_W}:{OUT_H}:flags=lanczos")
+    shape = Crop(c["w"], c["h"], c["x"], c["y"], fit=bool(c.get("fit")))
+    vf = f"fps={FPS},crop={c['w']}:{c['h']}:{c['x']}:{c['y']},{_scale(shape)}"   # framed clips stay letterboxed
     if win.get("motion"):
         # The render's own keyframed zoom (ramp, push, moments), shifted to this clip's first frame so the matte
         # lines up with the moving picture frame by frame.

@@ -86,7 +86,9 @@ def _tokens(words, overrides, glossary):
     def shown(w) -> str:
         return (overrides.get(w.id) or to_english(w.text, glossary) or w.text).strip(".,!?\"'")
 
-    return [(w.id, p, w.text) for w in words for p in (shown(w).lower().split() or [shown(w).lower()])]
+    # A word an override hides ("text": "", e.g. the second half of a joined "plus-size") is not on screen at all.
+    return [(w.id, p, w.text) for w in words if overrides.get(w.id, None) != ""
+            for p in (shown(w).lower().split() or [shown(w).lower()])]
 
 
 def data_for(prim: str, cands: list[dict], toks: list, words_cues: list[str]) -> tuple[dict | None, list[str]]:
@@ -886,8 +888,15 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
         persistent = [p for p in persistent if engine.allows("insert_template", p["template"])]
     from reels.plan.wordplay import meant_words
 
+    from reels.ingest.diagnose import swallowed
+    from reels.plan.wordplay import UNSURE_CONF as LOW_CONF
+
+    stretched = {w.id for w in kept for a, _ in swallowed(kept) if w.start < a <= w.end}
+    unsure = {w.id for w in kept if w.id not in overrides
+              and ((w.conf is not None and w.conf < LOW_CONF) or w.id in stretched)}
+    held = {nid for nid, spec in picks_by_id.items() if str(spec.get("use") or "") == "face"}
     wordplay = _wordplay(items, persistent, toks_of, segments, times, plan_inserts,
-                         meant={n["id"]: meant_words(n.get("meaning")) for n in nodes})
+                         meant={n["id"]: meant_words(n.get("meaning")) for n in nodes}, unsure=unsure, held=held)
     if engine and not engine.allows("insert_template", "word-swap"):
         wordplay = []
     warnings = list(pick_warnings) + [p for i in items for p in i.get("override_problems") or []]
@@ -902,7 +911,8 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
 
 
 def _wordplay(items: list[dict], persistent: list[dict], toks_of: dict, segments: list, times: dict,
-              plan_inserts: list[dict] | None, meant: dict | None = None) -> list[dict]:
+              plan_inserts: list[dict] | None, meant: dict | None = None, unsure: set | None = None,
+              held: set | None = None) -> list[dict]:
     """The words set large on every stretch no other picture holds (plan/wordplay.py)."""
     from reels.plan import wordplay as WP
 
@@ -914,7 +924,7 @@ def _wordplay(items: list[dict], persistent: list[dict], toks_of: dict, segments
     busy += [span(i.get("from_word"), i.get("to_word")) for i in plan_inserts or [] if i.get("source") != "auto"]
     segment_of = {wid: s.id for s in segments for wid in s.word_ids}
     return WP.moments([(i["node"], toks_of.get(i["node"], [])) for i in items], times, segment_of,
-                      [b for b in busy if b], meant=meant)
+                      [b for b in busy if b], meant=meant, unsure=unsure, held=held)
 
 
 def _clamp_ats(data, first: str):

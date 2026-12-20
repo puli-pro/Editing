@@ -1,1 +1,3 @@
 {"at": "2026-12-05T19:16:01", "slug": "video-2", "source": "review", "good": ["caption-dock-on-demo"], "bad": [], "recipe": null, "note": "frame-qa: docked captions between breadcrumb and panel; cursor covered a label (template fixed)", "pairs_rated": 0}
+{"at": "2026-12-19T23:42:30", "slug": "story-sample-18", "source": "review", "good": ["caption-key-word-only", "hook-face-by-1-5s"], "bad": ["composition-nothing-on-the-face", "pacing-change-every-hold-limit"], "recipe": null, "note": "", "pairs_rated": 0}
+{"at": "2026-12-20T01:10:51", "slug": "nani", "source": "review", "good": ["typography-spoken-word-large", "colour-theme-from-footage", "motion-slow-push"], "bad": ["hook-paper-card-pip"], "recipe": null, "note": "", "pairs_rated": 0}
