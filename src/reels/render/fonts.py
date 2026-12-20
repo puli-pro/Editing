@@ -39,14 +39,56 @@ def _family_from_file(path: Path) -> str | None:
     try:
         from fontTools.ttLib import TTFont
 
-        names = TTFont(str(path), lazy=True)["name"]
-        for nid in (1, 16):        # libass matches the family (id 1); typographic family (16) as a fallback
-            rec = names.getName(nid, 3, 1) or names.getName(nid, 1, 0)
-            if rec:
-                return str(rec.toUnicode()).strip()
+        with TTFont(str(path), lazy=True) as font:
+            names = font["name"]
+            for nid in (1, 16):    # libass matches the family (id 1); typographic family (16) as a fallback
+                rec = names.getName(nid, 3, 1) or names.getName(nid, 1, 0)
+                if rec:
+                    return str(rec.toUnicode()).strip()
     except Exception:
         return None
     return None
+
+
+# libass sizes a face by its whole line span (OS/2 winAscent + winDescent), not by its letters. Telugu display faces
+# carry very tall spans, so at one \\fs their letters draw 25-45% shorter than Noto Sans Telugu's and a "bigger" punch
+# word came out smaller (specimen check, 2026-12-20). Each Telugu face is scaled so its consonants stand as tall as
+# Noto's: TELUGU_REF is Noto Sans Telugu's mean consonant height over its line span.
+TELUGU_REF = 0.48
+TELUGU_PROBE = "కమనరలదపవ"
+SCALE_RANGE = (0.8, 1.8)
+
+
+def _optical(path: Path) -> float | None:
+    """Mean height of common Telugu consonants over the face's line span; None when it cannot be measured."""
+    try:
+        from fontTools.pens.boundsPen import BoundsPen
+        from fontTools.ttLib import TTFont
+
+        heights = []
+        with TTFont(str(path), lazy=True) as font:
+            cmap, glyphs, os2 = font.getBestCmap(), font.getGlyphSet(), font["OS/2"]
+            span = os2.usWinAscent + os2.usWinDescent
+            for ch in TELUGU_PROBE:
+                name = cmap.get(ord(ch))
+                if not name:
+                    continue
+                pen = BoundsPen(glyphs)
+                glyphs[name].draw(pen)
+                if pen.bounds:
+                    heights.append(pen.bounds[3] - pen.bounds[1])
+        return sum(heights) / len(heights) / span if heights and span else None
+    except Exception:
+        return None
+
+
+def optical_scale(path: Path) -> float | None:
+    """How much a Telugu face must grow (or shrink) to sit level with Noto Sans Telugu; None = level already."""
+    ratio = _optical(path)
+    if not ratio:
+        return None
+    s = round(min(max(TELUGU_REF / ratio, SCALE_RANGE[0]), SCALE_RANGE[1]), 2)
+    return s if abs(s - 1) > 0.05 else None
 
 
 @lru_cache(maxsize=4)
@@ -62,7 +104,12 @@ def _catalog(fonts_dir: str) -> tuple[dict, ...]:
         if not path.is_file():
             continue
         fam = _family_from_file(path) or f.get("family")
-        out.append({**f, "family": fam})
+        entry = {**f, "family": fam}
+        if f.get("script") == "telugu" and "scale" not in f:
+            sc = optical_scale(path)
+            if sc:
+                entry["scale"] = sc
+        out.append(entry)
     return tuple(out)
 
 
@@ -81,7 +128,7 @@ def _score(face: dict, moods: list[str], role: str) -> float:
 
 def spec(face: dict) -> dict:
     out = {"file": face["file"], "family": face["family"]}
-    for k in ("bold", "italic", "case"):
+    for k in ("bold", "italic", "case", "scale"):
         if k in face:
             out[k] = face[k]
     return out

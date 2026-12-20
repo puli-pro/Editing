@@ -59,10 +59,22 @@ def _build_parser() -> argparse.ArgumentParser:
         return p
 
     cap = sub.add_parser("captions", help="List every caption word with ID, confidence and flags (for fixes); "
-                                          "--formats shows Telugu, Mix and Tenglish side by side")
+                                          "--formats previews Telugu, Mix and Tenglish side by side for choosing")
     cap.add_argument("slug")
     cap.add_argument("--formats", action="store_true",
-                     help="the reel's captions in every format of its speech (analysis/caption_formats.md)")
+                     help="preview the reel's captions in every format of its speech, to choose the one the video uses "
+                          "(analysis/caption_formats.md)")
+    cr = sub.add_parser("creative", help="The creative library: fonts, transitions and caption motions (list, check, "
+                                         "add-font)")
+    cr.add_argument("action", choices=["list", "check", "add-font"])
+    cr.add_argument("font_id", nargs="?", help="add-font: the Fontsource id, e.g. bebas-neue")
+    cr.add_argument("--ffmpeg", action="store_true", help="check: also build every transition through FFmpeg")
+    cr.add_argument("--subset", default="latin", help="add-font: latin or telugu")
+    cr.add_argument("--weight", type=int, default=400)
+    cr.add_argument("--style", default="normal", choices=["normal", "italic"])
+    cr.add_argument("--roles", default="key", help="add-font: comma list of body, key, punch, hook, note")
+    cr.add_argument("--mood", default="", help="add-font: comma list, e.g. bold,energetic")
+    cr.add_argument("--dry-run", action="store_true")
     cl = sub.add_parser("clean", help="Delete old drafts, work folders and QA test files")
     cl.add_argument("slug")
     cl.add_argument("--keep", type=int, default=2, help="Newest drafts to keep (default 2)")
@@ -410,6 +422,33 @@ def _qa(args: argparse.Namespace) -> int:
     print(f"{'PASS' if report['pass'] else 'FAIL'}  report: {Path(report['render']).parent.parent.parent / 'qa' / 'qa_report.json'}"
           f"  sheet: {report.get('sheet')}")
     return 0 if report["pass"] else 1
+
+
+def _creative(args: argparse.Namespace) -> int:
+    from reels import creative
+
+    if args.action == "list":
+        print(creative.listing())
+        return 0
+    if args.action == "check":
+        errs = creative.check(ffmpeg=args.ffmpeg)
+        for e in errs:
+            print(f"error: {e}")
+        print(f"creative library: {len(errs)} problem(s)" + (" (transitions built through FFmpeg)" if args.ffmpeg else ""))
+        return 1 if errs else 0
+    if not args.font_id:
+        print("add-font needs a Fontsource id, e.g. `reels creative add-font bebas-neue --roles hook,punch`")
+        return 2
+    script = "telugu" if args.subset == "telugu" else "latin"
+    try:
+        done = creative.add_font(args.font_id, subset=args.subset, weight=args.weight, style=args.style, script=script,
+                                 roles=[r.strip() for r in args.roles.split(",") if r.strip()],
+                                 mood=[m.strip() for m in args.mood.split(",") if m.strip()], dry_run=args.dry_run)
+    except Exception as exc:
+        print(f"error: {exc}")
+        return 1
+    print("\n".join(done))
+    return 0
 
 
 def _maintain(args: argparse.Namespace) -> int:
@@ -2092,6 +2131,8 @@ def _dispatch(args: argparse.Namespace) -> int:
         return 0
     if args.command == "cutout":
         return _cutout(args)
+    if args.command == "creative":
+        return _creative(args)
     if args.command in ("captions", "clean", "reference"):
         return _maintain(args)
     if args.command in ("new", "ingest", "plan", "approve", "render"):

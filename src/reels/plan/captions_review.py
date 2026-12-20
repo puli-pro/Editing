@@ -72,8 +72,8 @@ def review(slug: str) -> Path:
 
 
 def formats_report(slug: str) -> Path:
-    """`reels captions <slug> --formats`: the planned reel's captions in every format of its speech, card by card,
-    with the one the render burns in marked. Writes analysis/caption_formats.md."""
+    """`reels captions <slug> --formats`: a preview of the planned reel's captions in every format of its speech, card
+    by card, so the creator can choose one. The video uses only the chosen one. Writes analysis/caption_formats.md."""
     from reels.learn.glossary import english_terms
     from reels.render import caption_formats as cf
 
@@ -87,10 +87,11 @@ def formats_report(slug: str) -> Path:
     wpc = (plan.get("captions") or {}).get("words_per_card") or (preset.get("captions") or {}).get("words_per_card") or 3
     tracks = cf.tracks(result.segments, words, plan, modes, glossary, int(wpc[-1] if isinstance(wpc, list) else wpc))
     lines = [f"# Caption formats: {slug}", "",
-             f"Burned into the video: **{cf.NAMES.get(burned, burned)}** (`{burned}`). Every render also writes "
-             + ", ".join(f"`<render>.{cf.FILE_TAG[m]}.srt`" for m in modes) + " beside the video.",
-             "Switch the burned-in format with `captions.mode` in edit_plan.json (`te-script`, `te-mixed`, `tenglish`) "
-             "or `caption_mode` in brief.yaml (`telugu`, `mix`, `tenglish`).", ""]
+             f"This video uses **{cf.NAMES.get(burned, burned)}** (`{burned}`), burned in and written as "
+             f"`<render>.{cf.FILE_TAG.get(burned, burned)}.srt`. One format per video; the others below are a preview "
+             "for choosing, never shipped.",
+             "Choose another with `caption_mode` in brief.yaml (`telugu`, `mix`, `tenglish`; blank = Tenglish for "
+             "Telugu speech) or `captions.mode` in edit_plan.json.", ""]
     problems = cf.consistency(tracks)
     lines += [f"- problem: {p}" for p in problems] or ["All formats have the same cards on the same frames.", ""]
     lines += ["", cf.table(tracks)]

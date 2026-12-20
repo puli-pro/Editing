@@ -11,6 +11,7 @@ surprise). This pass decides HOW a meaningful cut looks, from what the cut means
   a turn ("but", కానీ)                       channel split, whip right
   a new idea                                 whip left / zoom blur / crash zoom by energy; a focus pull when calm
 
+The cues, the menu and the transitions themselves live in library/creative/transitions.yaml.
 Everything else keeps its hard cut or glide: rules.yaml says a transition must say something, so most cuts stay plain.
 A budget keeps it that way (one typed transition per ~7 s at most, loud ones at most twice a reel, never the same one
 twice in a row, a dwell between them), and variety comes from picking the least-used fitting option. The Compatibility
@@ -20,36 +21,27 @@ from __future__ import annotations
 
 import re
 
-from reels.render.transitions import CATALOG, get
+from reels.render.transitions import CATALOG, get, library
 
-# Words that say what a cut means. English, Telugu script and the Tenglish spelling of the same words.
-CUES = {
-    "warning": ("careful", "warning", "never", "don't", "dont", "avoid", "mistake", "danger", "stop", "scam", "wrong",
-                "beware", "జాగ్రత్త", "వద్దు", "తప్పు", "ప్రమాదం", "మోసం", "ఆగండి", "jagratha", "jaagratha", "vaddu",
-                "tappu", "pramadam", "mosam"),
-    "reveal": ("result", "finally", "secret", "trick", "answer", "actually", "here's", "reveal", "అసలు", "రహస్యం",
-               "చివరికి", "ఫలితం", "asalu", "rahasyam", "chivariki"),
-    "time": ("then", "later", "after", "years", "one day", "next day", "back then", "yesterday", "తర్వాత", "అప్పుడు",
-             "ఒకరోజు", "ఆ రోజు", "సంవత్సరాలు", "tarvatha", "appudu", "okaroju"),
-    "contrast": ("but", "however", "instead", "versus", "vs", "otherwise", "కానీ", "కాని", "బదులు", "kani", "kaani"),
-}
-# What each meaning reaches for, most fitting first, by energy (calm < 0.4 <= mid < 0.62 <= high).
-MENU = {
-    "warning": {"high": ["glitch", "shake", "rgb-split"], "mid": ["rgb-split", "glitch"], "low": ["rgb-split", "dip-black"]},
-    "surprise": {"high": ["flash", "shake", "flash-white", "exposure"], "mid": ["flash", "exposure", "crash-zoom"],
-                 "low": ["exposure", "iris", "flash"]},
-    "section": {"high": ["whip-left", "zoom-blur", "flash", "whip-up"], "mid": ["zoom-blur", "blur", "dip-black"],
-                "low": ["dip-black", "blur", "colour-bloom", "iris"]},
-    "time": {"high": ["dip-black", "colour-bloom"], "mid": ["dip-black", "colour-bloom", "blur"],
-             "low": ["dip-black", "colour-bloom", "blur"]},
-    "reveal": {"high": ["crash-zoom", "whip-up", "exposure", "flash-white"], "mid": ["crash-zoom", "exposure", "iris"],
-               "low": ["exposure", "iris", "blur"]},
-    "contrast": {"high": ["rgb-split", "whip-right", "crash-zoom"], "mid": ["whip-right", "rgb-split", "blur"],
-                 "low": ["blur", "colour-bloom"]},
-    "idea": {"high": ["whip-left", "zoom-blur", "crash-zoom", "whip-up"], "mid": ["crash-zoom", "whip-left", "blur"],
-             "low": ["blur"]},
-    "jump": {"high": [], "mid": [], "low": ["blur"]},
-}
+def _menu() -> dict:
+    """What each meaning reaches for, most fitting first, by energy (calm < 0.4 <= mid < 0.62 <= high): the library's
+    menu, then every library transition that says it `means` that, in catalogue order. New transitions join here
+    without code (library/creative/transitions.yaml)."""
+    lib = library()
+    menu = {m: {bd: list(opts or []) for bd, opts in (bands or {}).items()} for m, bands in (lib.get("menu") or {}).items()}
+    for t in CATALOG.values():
+        for m, bands in (t.means or {}).items():
+            for bd in bands or []:
+                opts = menu.setdefault(m, {}).setdefault(bd, [])
+                if t.id not in opts:
+                    opts.append(t.id)
+    return menu
+
+
+# Words that say what a cut means (English, Telugu script, Tenglish), from the library.
+CUES = {k: tuple(str(x) for x in v or []) for k, v in (library().get("cues") or {}).items()}
+MENU = _menu()
+
 STORY_FORMATS = ("personal-story", "kinetic-quote", "film-clip", "podcast-interview-clip")
 SECONDS_PER_TYPED = 7.0
 MIN_GAP_S = 3.0
@@ -61,7 +53,7 @@ def _band(e: float) -> str:
 
 def _cue(text: str, kind: str) -> bool:
     low = text.lower()
-    for c in CUES[kind]:
+    for c in CUES.get(kind, ()):
         if re.search(r"[a-z]", c):
             if re.search(rf"(?<![a-z']){re.escape(c)}(?![a-z'])", low):
                 return True
@@ -122,7 +114,7 @@ def assign(prop: dict, segments: list, words: list, *, signals: dict | None = No
         if meanings and typed < max_typed and at - last_t >= gap:
             band = _band(float(p.get("energy", prop.get("energy", 0.5))))
             for m in meanings:
-                options = [t for t in MENU[m][band] if t != last_id]
+                options = [t for t in MENU.get(m, {}).get(band, []) if t != last_id and t in CATALOG]
                 options = [t for t in options if not (CATALOG[t].loud and loud >= max_loud)]
                 if fits is not None:
                     options = [t for t in options if fits(t)[0]]

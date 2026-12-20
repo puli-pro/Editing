@@ -76,7 +76,7 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 | `reels style <slug> [--apply]` | The look of this reel from its content: preset, caption words/motion/type/size, cut rhythm, punch cap from source resolution, sound level; each with a reason (`analysis/style.md`); `--apply` writes the plan's `style` block. A brief `preset` other than `auto` or `style_source: manual` keeps the creator's taste | content pass |
 | `reels approve <slug>` | User only. Hashes the plan into approved.json | 1 |
 | `reels render <slug> --draft / --final [--autoplace]` | One-pass FFmpeg render; `--autoplace` moves `source:auto` inserts off faces | 1 |
-| `reels captions <slug>` | Every caption word with ID, confidence and flags, for proposing fixes | 3+ |
+| `reels captions <slug> [--formats]` | Every caption word with ID, confidence and flags, for proposing fixes / `--formats`: the reel in Telugu, Mix and Tenglish side by side (every render also writes all three as .srt beside the video; `render/caption_formats.py`) | 3+ |
 | `reels clean <slug> [--cache]` / `reels reference init\|score <slug>` / `reels sheet <slug>` | Remove old drafts (`--cache`: also the insert cache) / score the transcript against a corrected one / rebuild `qa/sheet.jpg` for the latest render | 3+ / 14.5 |
 | `reels qa <slug> [--fix] [--no-drift]` | Writes `analysis/qa_constraints.json` (story and motion findings the next `plan build` acts on: `plan/qa_feedback.py`). Spec, loudness, safe zone, captions/inserts on faces, contrast, SFX timing, behind-text, retention, flicker, seek, reading time, opening frame, overlay clipping, caption sync; sheet.jpg; --fix patches and re-drafts | 3+ |
 | `reels refs analyze\|sheet\|extract\|atomize\|aggregate\|promote` | Reference Intelligence: measure (hard cuts, soft changes, cutaways), one sheet, evidence + relations, recipe atoms, patterns, draft preset | 5-12 |
@@ -114,6 +114,7 @@ A command from a later phase prints which phase builds it and exits with code 2.
 - Plan of record: `docs/plan.md` (later revisions win on conflicts; Revision 10 is the newest: what 2026-12-14 to 2026-12-19 built (content pass, meaning layer, autonomy, voice/music separation, Story Understanding); Revision 9: Phase 19.5; Revision 8: what Phases 14.5-19 built (all merged); Revision 7 holds the Phase 20 roadmap, planned not built). Test-run records: `docs/test-runs/` (prove each phase on an unseen real clip). Phase status: `docs/phases.md`. Architecture: `docs/architecture.md`.
 - Per video: `projects/<slug>/` (brief.yaml, raw/, analysis/, plan.md, edit_plan.json, approved.json, qa_patch.json, inserts/, renders/, qa/, covers/, history/). One project per video: every file in raw/ is a take.
 - Current state, numbers and pending work: `HANDOFF.md` §3 and §7.
+- Captions and cuts (2026-12-20): `captions.motion` (build, karaoke, stack, dynamic) and a per-reel type system from `fonts/catalog.yaml` (`render/fonts.py`) are chosen by `reels style`; 17 in-place transitions (`render/transitions.py`) are picked per cut from what it means by `plan/transitions.py` inside `reels pacing`.
 - Looks: `presets/`. Platform specs and safe zones: `platforms/`. Lessons: `learnings/LESSONS.md` (read before planning) and `learnings/glossary.yaml`. Security and pins: `docs/security.md`, `tools.lock.yaml`.
 
 ## Working style

@@ -7,7 +7,7 @@ tone: ""                   # e.g. warm, direct, playful
 preset: auto               # auto = chosen from the content by `reels style` (format, pacing, tone);
                            # name one of presets/ to keep its look (then only fit adjustments apply)
 speech_language: ""        # blank = detect; or te | te-en | tenglish | en | hi-en
-caption_mode: ""           # blank = follow speech_language; or te-mixed | te-script | tenglish | english
+caption_mode: ""           # one format per video. blank = tenglish for Telugu speech, english otherwise; or telugu | mix | tenglish | english
 glossary: []               # names and brand words to spell right, e.g. [Claude, Vyapar]
 handle: ""                 # the creator's handle for follow-profile and handle-mark devices, e.g. techsravan
 brand_colors: []           # optional hex preference for the theme, e.g. ["#E8601C"]; blank = chosen from the footage

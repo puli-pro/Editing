@@ -396,3 +396,41 @@
     - {source: "research:resources/gl-transitions", kind: research, confidence: 0.25, note: "colour-phase shaders as a reference look"}
   status: built
 
+
+# --- transitions composed from primitives in library/creative/transitions.yaml (no code) ---------------------------
+- id: transition-spin-blur
+  category: transition
+  character: {energy: 3, attention: secondary, register: [playful, informational]}
+  name: Spin blur into the next section
+  summary: The outgoing shot turns and blurs away, the incoming one turns back into place; a twist or a new section.
+  signals: {any: [list_content, tutorial_steps, fast_speech, story_contrast]}
+  cost: 0.5
+  apply: {transition: spin}
+  verify: ["no black corner on any frame", "upright and sharp again within 0.2 s"]
+  evidence:
+    - {source: "research:resources/gl-transitions", kind: research, confidence: 0.25, note: "rotate-and-blur transitions as a reference look"}
+  status: built
+- id: transition-dream-glow
+  category: transition
+  character: {energy: 1, attention: ambient, register: [cinematic, editorial]}
+  name: Dream glow into a memory
+  summary: The picture softens into light over the cut and clears again; a memory, a daydream, then to now.
+  signals: {any: [story, story_payoff, calm_speech, calm_footage]}
+  cost: 0
+  apply: {transition: dream}
+  verify: ["sharp again within 0.3 s", "highlights never clip on the face"]
+  evidence:
+    - {source: "research:resources/gl-transitions", kind: research, confidence: 0.25, note: "luma glow dissolves as a reference look"}
+  status: built
+- id: transition-punch-pulse
+  category: transition
+  character: {energy: 2, attention: secondary, register: [informational, playful]}
+  name: Punch pulse on a beat
+  summary: The incoming shot punches in a few percent and settles in four frames; a beat that lands without a flash.
+  signals: {any: [list_content, tutorial_steps, secret_or_reveal, story_payoff]}
+  cost: 0
+  apply: {transition: pulse}
+  verify: ["settled within 0.15 s", "no edge shows"]
+  evidence:
+    - {source: "research:resources/gl-transitions", kind: research, confidence: 0.2, note: "scale-pulse cuts as a reference look"}
+  status: built

@@ -41,12 +41,24 @@ assets:
   models/ct2/vasista22-te-large-v2/model.bin:
     bytes: 3086913037
     sha256: c5f3184e70c6de8491adc9501b8084bbca4c249d17aef2be8d24adda7535fac5
+  fonts/Anton-Regular.ttf:
+    bytes: 43796
+    sha256: 56ff0da14df67cbdd38d47bd657c7bb65c3defe2af792472c895c21cb1c4e341
+  fonts/BebasNeue-Regular.ttf:
+    bytes: 35004
+    sha256: 1551a5e5f8c3288fcb62dd7438525748e3e541d58683911392da95883bcbfa4e
+  fonts/Gidugu-Regular.ttf:
+    bytes: 387368
+    sha256: f23ddc4e7f5896a77ef138068ebafd2f116ea184d8f32e02bd5569366b72827d
   fonts/InstrumentSerif-Italic.ttf:
     bytes: 50908
     sha256: 96d8189b55e15aa208f0f596bc560762e13a7534a7cd8c2a60ef414f1866286c
   fonts/Inter-SemiBold.ttf:
     bytes: 67144
     sha256: fb6efb6500fe6531b73c7a06d025ceaefc562ee03e9d840c76d48ee11e85b998
+  fonts/Mandali-Regular.ttf:
+    bytes: 588952
+    sha256: e6776d858f3954563ddae9f894419000ccdad60c121305b0552ac42c7f24c25b
   fonts/Montserrat-ExtraBold.ttf:
     bytes: 49324
     sha256: 4a79f3ba15938cde3c17b55189b8d975ec2646959d47723f2918f93d161a31e6
@@ -56,6 +68,27 @@ assets:
   fonts/NotoSansTelugu-SemiBold.ttf:
     bytes: 150252
     sha256: 0a437f5f9f1048ad6b3646f20b3311aed1ee4089be41fe860966c1dd082a99ae
+  fonts/NTR-Regular.ttf:
+    bytes: 351584
+    sha256: ccc25b89e9a8c960fe7ae724e38ad0fd52847722b57f65911add3c3c7ce75f9f
+  fonts/PermanentMarker-Regular.ttf:
+    bytes: 70788
+    sha256: 7c5f5f686eb5f834a26e6dfa9632ef057598df87f52a6b2029e77cc2de175570
+  fonts/PlayfairDisplay-Italic.ttf:
+    bytes: 49364
+    sha256: 252c0406f724dca3c87a8bf949d8bac7ba553d17730cacfda3c6dab6d8ed887c
+  fonts/Poppins-Black.ttf:
+    bytes: 15792
+    sha256: 2eb6deb6ada7b859d58c403d2c4d43a0eb1e2e1283f211fc90c9d18bde0fe8b9
+  fonts/Ramabhadra-Regular.ttf:
+    bytes: 701624
+    sha256: 9532f8956a26a326fe8c3fbe6d28a60a4c99349bd07f1417cb01fbd4973d85b6
+  fonts/Suranna-Regular.ttf:
+    bytes: 602928
+    sha256: 80cbd69d60f6fff964494a310b669968e74636c8ca910368f25994df2e3d81f4
+  fonts/TenaliRamakrishna-Regular.ttf:
+    bytes: 626596
+    sha256: 4ed0351bb9aa3f59b324dfd923e8ed44373b22d7761f62bc49d423c58988fe5f
   sfx/kit.json:
     bytes: 5666
     sha256: 0c6419d8072ad668d4583813c0f0b695c17b970aba96aa2036bb33567934fc5e

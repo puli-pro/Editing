@@ -28,7 +28,29 @@ from pathlib import Path
 from reels.paths import find_repo_root
 
 CARD_ANIMATIONS = ("pop", "punch", "fade", "focus", "none")
-MOTIONS = ("static", "build", "karaoke", "stack", "dynamic")
+def motions() -> tuple[str, ...]:
+    """Every caption motion the library declares (library/creative/caption_motions.yaml)."""
+    from reels.render.captions_ass import caption_motions
+
+    return caption_motions()
+
+
+def choose_motion(story: bool, pacing: str | None, signals) -> tuple[str, str]:
+    """(motion, why): the first `choose` rule in library/creative/caption_motions.yaml whose `when` holds."""
+    from reels.render.captions_ass import motion_library
+
+    lib = motion_library()
+    for rule in lib.get(None) or []:
+        when = rule.get("when") or {}
+        if "story" in when and bool(when["story"]) != bool(story):
+            continue
+        if "pacing" in when and pacing not in (when.get("pacing") or []):
+            continue
+        if "signals" in when and not set(signals or ()) & set(when.get("signals") or []):
+            continue
+        if rule.get("motion") in lib:
+            return str(rule["motion"]), str(rule.get("why", ""))
+    return "dynamic", "no library rule matched: the content decides per card"
 STORY_FORMATS = ("personal-story", "kinetic-quote", "podcast-interview-clip", "photo-led-story", "premium-editorial")
 EMPHASIS = ("auto", "colour", "serif")
 HIGHLIGHTS = ("keywords", "active")
@@ -120,7 +142,7 @@ def validate(style: dict | None, repo: Path | None = None) -> list[str]:
                     if isinstance(spec, dict) and not (repo / "fonts" / str(spec.get("file", ""))).is_file():
                         errors.append(f"style.captions.fonts.{script}.{role}: fonts/{spec.get('file')} is missing")
     for key, allowed in (("animation", CARD_ANIMATIONS), ("emphasis_style", EMPHASIS), ("highlight", HIGHLIGHTS),
-                         ("display", DISPLAYS), ("case", CASES), ("motion", MOTIONS)):
+                         ("display", DISPLAYS), ("case", CASES), ("motion", motions())):
         if key in cap and cap[key] not in allowed:
             errors.append(f"style.captions.{key}: {cap[key]!r} is not one of {', '.join(allowed)}")
     for key in ("font_latin", "font_telugu"):
@@ -247,12 +269,8 @@ def decide(signals: dict, pb: dict, presets: set[str], *, fmt: dict | None = Non
 
         # How spoken words arrive: built word by word for a story, lit up as spoken for an explanation, and changing
         # with the content (stacked key words, single-word pops) for energetic delivery.
-        if story or mode.get("id") in ("reflective-premium", "suspense-reveal"):
-            mot, m_why = "build", "a story or a reveal: each word appears as it is said, so the viewer listens"
-        elif mode.get("id") in ("fast-punchy", "beat-montage") or signals.keys() & {"tone_energetic", "tone_playful"}:
-            mot, m_why = "dynamic", "energetic delivery: key words stack large, phrases light up word by word"
-        else:
-            mot, m_why = "dynamic", "an explanation: phrases light up as spoken and the strongest key words stack"
+        # The rules live in library/creative/caption_motions.yaml (`choose`), so a new motion is chosen without code.
+        mot, m_why = choose_motion(story, mode.get("id"), signals)
         cap["motion"] = mot
         why("captions.motion", mot, m_why)
 

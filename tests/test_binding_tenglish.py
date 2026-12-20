@@ -45,8 +45,8 @@ class TenglishTests(unittest.TestCase):
 
     def test_caption_mode_priority(self):
         self.assertEqual(caption_mode({}, "tenglish"), "tenglish")
-        self.assertEqual(caption_mode({}, "te-en"), "te-mixed")
-        self.assertEqual(caption_mode({}, "te-en", "tenglish"), "tenglish")             # brief beats default
+        self.assertEqual(caption_mode({}, "te-en"), "tenglish")                         # Tenglish is the default
+        self.assertEqual(caption_mode({}, "te-en", "te-mixed"), "te-mixed")             # brief beats default
         self.assertEqual(caption_mode({"captions": {"mode": "te-script"}}, "te-en", "tenglish"), "te-script")
 
     def test_tenglish_speech_uses_the_telugu_engine(self):

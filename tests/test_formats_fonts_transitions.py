@@ -134,6 +134,37 @@ class TypeSystemTests(unittest.TestCase):
         ass = build_ass(v.segments, words, {}, preset, PLATFORM, mode="te-script", emphasis={"w_0002"})
         self.assertIn("\\fnTeLoud", ass)
 
+    def test_telugu_faces_are_scaled_to_stand_as_tall_as_noto(self):
+        from reels.render.fonts import available
+
+        scale = {f["file"]: f.get("scale") for f in available() if f.get("script") == "telugu"}
+        self.assertIsNone(scale.get("NotoSansTelugu-Bold.ttf"))            # the reference
+        for f, s in scale.items():
+            if s is not None:
+                self.assertTrue(0.8 <= s <= 1.8, (f, s))
+        if "Ramabhadra-Regular.ttf" in scale:                                 # tall line span: draws small unscaled
+            self.assertGreater(scale["Ramabhadra-Regular.ttf"], 1.3)
+
+    def test_a_scaled_key_face_sets_its_own_size_and_hands_back(self):
+        words = [w(1, "అసలు", 0.2, 0.6), w(2, "రహస్యం", 0.65, 1.2), w(3, "చూడండి", 1.25, 1.6)]
+        v = validate(plan(seg("a", "w_0001", "w_0003")), words, {"a.mp4": 3.0}, PLATFORM, 2.0, {"clean-punch"}, "te")
+        fonts = {"telugu": {"body": {"file": "x", "family": "Noto Sans Telugu"},
+                            "key": {"file": "y", "family": "TeLoud", "scale": 1.5}}}
+        preset = {"captions": {"words_per_card": 3, "highlight": "keywords", "fonts": fonts}}
+        ass = build_ass(v.segments, words, {}, preset, PLATFORM, mode="te-script", emphasis={"w_0002"})
+        self.assertIn("\\fnTeLoud\\b0\\fs134", ass)                          # round(82 x 1.08) x 1.5 optical
+        self.assertIn("\\fnNoto Sans Telugu\\b1\\i0\\fs82\\c&HFFFFFF&} చూడండి", ass)  # next word back at body size
+
+    def test_latin_word_in_a_scaled_punch_card_keeps_its_size(self):
+        words = [w(1, "Gang", 0.2, 0.6), w(2, "లీడర్", 0.65, 1.2)]
+        v = validate(plan(seg("a", "w_0001", "w_0002")), words, {"a.mp4": 3.0}, PLATFORM, 2.0, {"clean-punch"}, "te")
+        fonts = {"telugu": {"body": {"file": "x", "family": "Noto Sans Telugu"},
+                            "hook": {"file": "y", "family": "TeLoud", "scale": 1.5}}}
+        preset = {"captions": {"words_per_card": 3, "fonts": fonts, "motion": "karaoke"}}
+        ass = build_ass(v.segments, words, {}, preset, PLATFORM, mode="te-script")
+        self.assertIn("\\fnTeLoud\\b0\\fs123", ass)                          # hook card: 82 x 1.5
+        self.assertIn("\\fs82}GANG{\\fnTeLoud\\fs123}", ass)                  # Latin word unscaled, then back
+
 
 class MotionTests(unittest.TestCase):
     WORDS = [w(1, "Save", 0.2, 0.5), w(2, "5000", 0.55, 1.0), w(3, "rupees.", 1.05, 1.5),
