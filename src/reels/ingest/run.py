@@ -18,7 +18,8 @@ from reels.ingest.pack import pack
 from reels.ingest.transcribe import asr_settings, transcribe_sources
 from reels.project import Project, sha256_file
 
-INGEST_VERSION = 4   # 3: all faces + jawOpen; 4: audio diagnostics + language probe
+INGEST_VERSION = 4   # 3: all faces + jawOpen; 4: audio diagnostics + language probe (shots.json is added
+                     # when missing by `reels plan build`, so older projects need no re-ingest)
 OUTPUTS = ("probe.json", "words.json", "silence.json", "faces.json", "diagnostics.json", "takes_packed.md")
 
 
@@ -119,6 +120,13 @@ def run_ingest(slug: str, force: bool = False, log=print) -> Path:
         log(f"faces  {src.name}: " + (f"{f['coverage']:.0%} of sampled frames" if f.get("available")
                                        else f.get("reason", "skipped")))
     project.write_json(project.analysis / "faces.json", faces)
+
+    # Cuts already in the footage (an edited drama, a documentary): pacing, the Story Graph and QA read them.
+    from reels.ingest import shots as shots_mod
+
+    for name, cuts in shots_mod.measure(project, log)["sources"].items():
+        diagnostics["sources"].setdefault(name, {})["shot_cuts"] = cuts
+    project.write_json(project.analysis / "diagnostics.json", diagnostics)
 
     # Misheard English words are reported now, before anything is planned on them (`reels asr-fix` applies them).
     from reels.learn.glossary import english_terms

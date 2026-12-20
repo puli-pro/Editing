@@ -70,6 +70,7 @@
   name: Names land as one swapping big word
   summary: A small serif lead with one big word that changes on each spoken name or brand.
   signals: {all: [brand_names]}
+  avoid: [dialogue]       # two people talking: a word set large over a two-shot competes with the faces (drama test 2026-12-19)
   slot: hook.graphic
   cost: 1
   apply: {insert_template: word-swap}

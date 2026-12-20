@@ -968,13 +968,18 @@ def _pacing(args: argparse.Namespace) -> int:
     story = st.load(project)
     pros = load_prosody(project)
     edges = sorted({e for i in result.inserts if getattr(i, "source", "") != "speech" for e in (i.start, i.end)})
+    from reels.ingest import shots as shots_mod
     from reels.plan.engine import Engine
+
+    shots = shots_mod.load(project)
 
     engine = Engine.for_project(project)
     prop = pc.plan(result.segments, words, story, pros, max_hold=float((preset.get("pacing") or {}).get("allow_hold_up_to_s", 8)),
                    graphic_edges=edges, punches=engine.chose(pc.PUNCH_TECHNIQUE),
                    punch_max=float(((preset.get("punch_in") or {}).get("zoom") or [1.0, 0])[-1]) or None,
-                   dwell_scale=_qa_dwell(project))
+                   dwell_scale=_qa_dwell(project),
+                   source_edges=shots_mod.output_edges(result.segments, shots),
+                   shot_cuts=shots_mod.plan_cut_changes(result.segments, shots))
     prop = pc.judged(prop, engine)
     from reels.plan import transitions as ptr
     from reels.refs.playbook import format_for
@@ -1154,7 +1159,10 @@ def _visuals(args: argparse.Namespace) -> int:
     story = st.load(project)
     if story is None:
         print("note: no analysis/story.json; using a fresh draft (run `reels story` and review it first)")
-        story = st.draft(words, result.segments, overrides_map(plan), _glossary(project), load_prosody(project))
+        from reels.ingest import shots as shots_mod
+
+        story = st.draft(words, result.segments, overrides_map(plan), _glossary(project), load_prosody(project),
+                         shots=shots_mod.load(project))
     story = {**story, "slug": args.slug}
     from reels.plan import semantics as sem
 
@@ -1226,8 +1234,21 @@ def _visuals(args: argparse.Namespace) -> int:
             rep["added"] = [a for a in rep["added"] if a not in waits]
             rep["held"] = [*rep.get("held", []), *waits.items()]
         project.plan_path.write_text(_json.dumps(new_plan, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        # Room before rendering: an automatic graphic with no free spot on the planned frame is dropped now, not
+        # after its insert has been rendered and the render's face guard refuses it.
+        from reels.plan.visuals_apply import drop_without_room
+
+        try:
+            no_room = drop_without_room(project)
+        except ProjectError as exc:                          # an unrelated plan error: the render's guard still applies
+            no_room = []
+            print(f"note: free space not checked before rendering ({exc})")
+        if no_room:
+            rep["added"] = [a for a in rep["added"] if not any(line.startswith(a + " ") for line in no_room)]
         print(f"\nApplied to edit_plan.json: {len(rep['added'])} auto inserts ({', '.join(rep['added']) or 'none'}); "
               f"manual kept: {len(rep['kept_manual'])}; skipped where a manual insert overlaps: {rep['skipped'] or 'none'}; captions: {rep['captions']}.")
+        for line in no_room:
+            print(f"  {line}")
         if rep.get("stage"):
             import shutil
             from reels.plan import assets as _assets
@@ -1301,7 +1322,10 @@ def _story(args: argparse.Namespace) -> int:
     pros = load_prosody(project)
     if pros is None:
         print("note: no analysis/prosody.json; stressed words are not marked (run `reels prosody` first)")
-    draft = st.apply_brief(st.draft(words, result.segments, overrides_map(plan), _glossary(project), pros),
+    from reels.ingest import shots as shots_mod
+
+    draft = st.apply_brief(st.draft(words, result.segments, overrides_map(plan), _glossary(project), pros,
+                                    shots=shots_mod.load(project, make=True)),
                            project.brief())
     out = st.write(project, draft)
     print(st.markdown(args.slug, draft))

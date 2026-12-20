@@ -336,6 +336,8 @@ def check_eye_jump(render_info: dict, px: int = EYE_JUMP_PX) -> list[Finding]:
             continue
         if a.get("source") and b.get("source") and a["source"] != b["source"]:
             continue        # a different recording is a new scene, not a jump cut (render/run.py matches one source only)
+        if b.get("shot_change"):
+            continue        # the footage itself cuts to a new shot here: the crop follows a different face, correctly
         d = abs(ea - eb) * OUT_H
         if d > px:
             bad.append((round(t, 2), round(d)))
@@ -388,6 +390,8 @@ def check_cut_rhythm(render_info: dict) -> list[Finding]:
     segs = render_info.get("segments") or []
     cuts = reframes = 0
     for a, b in zip(segs, segs[1:]):
+        if b.get("shot_change"):
+            continue        # a new source shot changes the camera anyway: re-centring on it is following, not habit
         cuts += 1
         if _reframed(a, b):
             reframes += 1

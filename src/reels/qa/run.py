@@ -73,6 +73,10 @@ def run_checks(slug: str, render: Path | None = None, drift: bool = True) -> dic
     render = render or latest_render(project)
     info_path = render.with_name(render.stem + ".render.json")
     info = json.loads(info_path.read_text(encoding="utf-8")) if info_path.exists() else None
+    if info:
+        from reels.ingest import shots as shots_mod
+
+        shots_mod.annotate(info, shots_mod.load(project))   # cuts already in the footage (edited sources)
 
     findings: list[Finding] = []
     findings += check_spec(render, platform)

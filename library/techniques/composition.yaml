@@ -47,6 +47,7 @@
   name: The named thing set large as it is said
   summary: Where the face holds the screen, the term being named goes up large above the head, then clears.
   signals: {any: []}
+  avoid: [dialogue]       # two people talking: a word set large over a two-shot competes with the faces (drama test 2026-12-19)
   core: true
   cost: 0
   apply: {insert_template: word-swap}

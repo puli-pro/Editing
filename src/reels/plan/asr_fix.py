@@ -31,6 +31,10 @@ LONG_ENDINGS = "ీూేైోౌ"         # English words that end in a vowel 
 VIRAMA = "్"
 # Native conditional / emphatic endings that also end in a long vowel: ఉంటే, ఇతే, ముందే, అప్పుడే.
 NATIVE_LONG = ("తే", "టే", "దే", "డే", "నే", "లే", "రే", "ండే")
+# Native question and address words open on a long ఏ with an anusvara (ఏంటి, ఏంట్రా, ఏండ్రా: "what, man"). English
+# loans open on a short ఎ (ఎంట్రీ, ఎంటర్), so a long-ఏం opening is never a loanword (first movie clip, 2026-12-20:
+# ఏండ్రై was turned into "entry").
+NATIVE_OPENINGS = ("ఏం",)
 CONTEXT_BONUS = 0.05             # a word this reel already uses correctly elsewhere is the likelier reading
 LOOSE = str.maketrans({"d": "t", "g": "k", "b": "p", "z": "s", "j": "C", "v": "f", "m": "n"})
 
@@ -63,7 +67,7 @@ def score(te_latin: str, en: str) -> float:
 
 def loanword_shaped(word: str) -> tuple[str, str] | None:
     """(stem, case ending) when the word looks like an English word in Telugu script, else None."""
-    if not is_telugu(word) or word in NATIVE:
+    if not is_telugu(word) or word in NATIVE or word.startswith(NATIVE_OPENINGS):
         return None
     stem, ending = word, ""
     for suf in SUFFIXES:
@@ -98,6 +102,26 @@ def near_miss(word: str, glossary: tuple[str, ...] = (), context: frozenset = fr
             "runner_up": second, "level": level}
 
 
+JOIN_GAP_S = 0.15       # the two halves of one hyphenated word touch: no pause between them
+
+
+def split_compound(prev, w) -> list[dict] | None:
+    """The recogniser split one hyphenated word ("plus" + "-size"): show it once ("plus-size"), hide the second
+    half. Sure when the second piece starts with a hyphen, follows straight on in the same line and take, and the first
+    ends in a letter. Two fixes (both `auto`), or None."""
+    t = (w.text or "").strip()
+    p = (prev.text or "").strip()
+    if not (len(t) > 1 and t[0] == "-" and t[1].isalpha() and p and p[-1].isalpha()):
+        return None
+    if prev.source != w.source or getattr(prev, "segment", None) != getattr(w, "segment", None) \
+            or w.start - prev.end > JOIN_GAP_S:
+        return None
+    joined = p + t
+    common = {"score": 1.0, "runner_up": "two words", "level": "auto", "kind": "join"}
+    return [{"id": prev.id, "text": joined, "was": prev.text, **common},
+            {"id": w.id, "text": "", "was": w.text, **common}]
+
+
 def propose(words: list, kept_ids: list[str], overrides: dict, glossary: tuple[str, ...] = ()) -> list[dict]:
     """Near misses among the kept words (each with its word ID), in reel order."""
     by_id = {w.id: w for w in words}
@@ -107,6 +131,14 @@ def propose(words: list, kept_ids: list[str], overrides: dict, glossary: tuple[s
     for wid in kept_ids:
         w = by_id.get(wid)
         if w is None or wid in overrides:
+            continue
+        k0 = kept_ids.index(wid)
+        prev = by_id.get(kept_ids[k0 - 1]) if k0 else None
+        join = split_compound(prev, w) if prev is not None and prev.id not in overrides else None
+        if join:
+            out = [f for f in out if f["id"] != prev.id]
+            out += [{**f, "source": by_id[f["id"]].source, "source_s": round(by_id[f["id"]].start, 2),
+                     "context": f"{prev.text} {w.text}"} for f in join]
             continue
         hit = near_miss(w.text, glossary, context)
         if hit:

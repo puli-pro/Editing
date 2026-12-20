@@ -53,6 +53,11 @@ def pack(slug: str, transcript: Transcript, probes: dict, faces: dict, settings:
             lines.append(f"Audio: music bed under the voice (floor {prof['noise_floor_db']} dB, "
                          f"{prof['silence_share']:.0%} silence). No pauses to trim; any cut also cuts the music, "
                          f"so prefer cuts at sentence ends and keep segments contiguous.")
+        cuts = prof.get("shot_cuts") or []
+        if cuts:
+            lines.append(f"Shots: {len(cuts)} cut(s) already in the footage (an edited source: a shot every "
+                         f"{probe['duration'] / (len(cuts) + 1):.1f} s). A plan cut that lands on a new shot reads as "
+                         f"natural; pacing and QA count these cuts as picture changes (analysis/shots.json).")
         for a, b in prof.get("untranscribed") or []:
             lines.append(f"Untranscribed speech {a:.1f}-{b:.1f} s: spoken but not in the transcript; its caption "
                          f"will be missing. Keep it inside a segment (audio is kept) or ask the user for the words.")

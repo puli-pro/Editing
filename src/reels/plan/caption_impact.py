@@ -69,7 +69,7 @@ def plan(words: list, segments: list, overrides: dict | None, glossary: tuple, s
 
     cands = []
     for k, w in enumerate(kept):
-        if slipped(w.id):
+        if slipped(w.id) or overrides.get(w.id) == "":     # a hidden word (or an uncaptioned segment) shows nothing
             continue
         sig = _signals(w, shown(w), node_emph, pros, gloss)
         if sig:

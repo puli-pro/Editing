@@ -183,3 +183,57 @@ def autoplace(project, fixes: dict) -> tuple[list[str], list[str]]:
         done.append(f"{ins['id']} -> " + ", ".join(f"{k} {v}" for k, v in fix.items()))
     path.write_text(json.dumps(plan, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return done, left
+
+
+def drop_without_room(project) -> list[str]:
+    """Before any graphic is rendered: an automatic overlay with no free spot on the planned frame is dropped from the
+    plan, and its idea stays on the face. The render's face guard is the same rule; checking here saves rendering
+    graphics that could never be placed (close-ups, two-shots, a face that fills the frame: drama test 2026-12-19).
+
+    Uses the planned crop, the faces and hands as they land on the output, the creator's fixed graphics and the
+    template's canvas size. Hand-written inserts are never touched. Returns one line per dropped insert."""
+    import json
+
+    from reels.paths import find_repo_root
+    from reels.plan.inserts import face_hits, painted_rect
+    from reels.plan.load import load_and_validate
+    from reels.plan.placement import place as compositor_place
+    from reels.render.captions_ass import caption_zone
+    from reels.render.run import faces_in_frame, fixed_rects, hands_in_frame
+
+    plan, result, platform, preset = load_and_validate(project)
+    auto = [i for i in result.inserts if getattr(i, "place", "") == "auto" and i.mode == "overlay"]
+    auto_ids = {i["id"] for i in plan.get("inserts") or [] if i.get("source") == "auto"}
+    auto = [i for i in auto if i.id in auto_ids]
+    if not auto:
+        return []
+    faces_out = faces_in_frame(project, result, preset)
+    if not faces_out:
+        return []
+    hands_out = hands_in_frame(project, result, preset)
+    templates = find_repo_root() / "hyperframes" / "templates"
+    for ins in auto:                                       # not rendered yet: the template's canvas gives the shape
+        if not ins.width and ins.template:
+            meta = templates / ins.template / "template.json"
+            if meta.is_file():
+                size = (json.loads(meta.read_text(encoding="utf-8")).get("size") or [0, 0])
+                ins.width, ins.height = int(size[0]), int(size[1])
+    cz = caption_zone(platform)
+    zone = {**(platform.get("safe_zone") or {"x": [65, 1015], "y": [270, 1250]}),
+            "band_top": cz["band_top"], "band_bottom": cz["y"][1]}
+    obstacles = fixed_rects(result.inserts)
+    dropped: list[str] = []
+    for ins in sorted(auto, key=lambda i: i.start):
+        if not ins.width:
+            continue                                       # unknown shape: the render decides, as before
+        spot = compositor_place(ins, faces_out, zone, obstacles, hands_out)
+        if spot:
+            ins.x, ins.y, ins.scale = spot[0], spot[1], spot[2]
+            obstacles.append((ins.start, ins.end, painted_rect(ins)))
+        elif face_hits([ins], faces_out):
+            dropped.append(ins.id)
+    if not dropped:
+        return []
+    plan["inserts"] = [i for i in plan.get("inserts") or [] if i.get("id") not in dropped]
+    project.plan_path.write_text(json.dumps(plan, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return [f"{d} dropped: no free spot beside the faces on its words (the face holds this idea)" for d in dropped]

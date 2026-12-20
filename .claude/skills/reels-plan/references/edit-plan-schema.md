@@ -35,6 +35,8 @@
 | `zoom` | 1.0 to the preset's `max_zoom_from_4k` (2.0). 1.10-1.20 is a normal punch-in |
 | `center` | optional `{"x": 0-1, "y": 0-1}` face position; default is the person talking in that segment |
 | `pad_ms` | optional `[before, after]`, 0-300 ms each; default `[60, 120]`. Padding never reaches into a neighbouring word |
+| `hold` | optional `["before"]`, `["after"]` or both: keep the scene before the first word / after the last (a reveal, a music button at the end of a movie clip), up to 150 ms short of the neighbouring word or to the take's edge. No seconds in the plan |
+| `segments[].captions` | optional `false`: the segment is heard, not read (a sung chant, a music button): its words get no captions and no graphics are built from them. An explicit `word_overrides` entry still wins. Not a text fix, so no confirmation is needed, but say why in the reason |
 | `reason` | required, plain words |
 | `captions.words_per_card` | 1-4 |
 | `captions.mode` | The video's one caption format: `tenglish` (default for any Telugu speech: Telugu in Latin letters, English words spelled as English), `te-mixed` (Mix: Telugu script, English words in English), `te-script` (all Telugu script), or `english` (English speech only). Plan beats the brief's `caption_mode`, which beats the default; leave it out unless the creator chose |

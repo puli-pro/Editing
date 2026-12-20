@@ -7,5 +7,77 @@
     "reels": [
       "video-2"
     ]
+  },
+  "caption-key-word-only": {
+    "observed": {},
+    "rated": {
+      "good": 1
+    },
+    "reels": [
+      "story-sample-18"
+    ]
+  },
+  "colour-theme-from-footage": {
+    "observed": {},
+    "rated": {
+      "good": 1
+    },
+    "reels": [
+      "nani"
+    ]
+  },
+  "composition-nothing-on-the-face": {
+    "observed": {},
+    "rated": {
+      "bad": 1
+    },
+    "reels": [
+      "story-sample-18"
+    ]
+  },
+  "hook-face-by-1-5s": {
+    "observed": {},
+    "rated": {
+      "good": 1
+    },
+    "reels": [
+      "story-sample-18"
+    ]
+  },
+  "hook-paper-card-pip": {
+    "observed": {},
+    "rated": {
+      "bad": 1
+    },
+    "reels": [
+      "nani"
+    ]
+  },
+  "motion-slow-push": {
+    "observed": {},
+    "rated": {
+      "good": 1
+    },
+    "reels": [
+      "nani"
+    ]
+  },
+  "pacing-change-every-hold-limit": {
+    "observed": {},
+    "rated": {
+      "bad": 1
+    },
+    "reels": [
+      "story-sample-18"
+    ]
+  },
+  "typography-spoken-word-large": {
+    "observed": {},
+    "rated": {
+      "good": 1
+    },
+    "reels": [
+      "nani"
+    ]
   }
 }

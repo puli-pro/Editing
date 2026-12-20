@@ -187,6 +187,13 @@ def framing_for(segments, probes, faces, zooms: list | None = None) -> tuple[lis
         crops.append(crop_for(p["width"], p["height"], zoom, center, eye))
         _aim_split_band(s, crops[-1], center, p)
     _match_neighbours(_ZoomView(segments, used), crops, how_list, probes, faces, centers)
+    from reels.render.graph import Crop
+
+    for k, s in enumerate(segments):                     # a framed card shows the whole source, never a 9:16 crop
+        if isinstance(getattr(s, "layout", None), dict) and s.layout.get("mode") == "framed":
+            p = probes[s.source]
+            crops[k] = Crop(int(p["width"]) // 2 * 2, int(p["height"]) // 2 * 2, 0, 0, (), None, True)
+            how_list[k] = "framed"
     return crops, how_list
 
 
@@ -507,8 +514,15 @@ def caption_conflicts(project, plan: dict, result, preset: dict, platform: dict,
     from reels.plan.caption_routing import cut_times
 
     routed = caption_routes(faces_out, zone, off, blocked=fixed_rects(result.inserts), hands=hands_in_frame(project, result, preset),
-                            cuts=cut_times(getattr(result, "segments", None) or []))
+                            cuts=cut_times(getattr(result, "segments", None) or [], _shots_of(project)))
     return routing_check(routed, faces_out, zone, off)
+
+
+def _shots_of(project) -> dict:
+    """Cuts already in the footage (analysis/shots.json); {} for a single-shot take or an older project."""
+    from reels.ingest import shots as shots_mod
+
+    return shots_mod.load(project) if project is not None else {}
 
 
 def faces_in_frame(project, result, preset: dict) -> list:
@@ -568,7 +582,7 @@ def caption_text_for(project, plan: dict, result, preset: dict, platform: dict, 
 
         routed = caption_routes(faces_in_frame(project, result, preset), caption_zone(platform), int(patch.get("caption_y_px", 0)),
                                 blocked=fixed_rects(result.inserts), hands=hands_in_frame(project, result, preset),
-                                cuts=cut_times(getattr(result, "segments", None) or []))
+                                cuts=cut_times(getattr(result, "segments", None) or [], _shots_of(project)))
     return build_ass(result.segments, load_words(project), overrides_for(plan, mode), preset, platform, mode=mode,
                      y_offset=int(patch.get("caption_y_px", 0)), glossary=_glossary(project),
                      backing=bool(patch.get("caption_backing")) or look_halo,
@@ -1041,8 +1055,11 @@ def card_clip_spec(slug: str, insert_id: str, total_s: float) -> dict:
     if samples:
         near = min(samples, key=lambda s: abs(s["t"] - src_t))
         f = max(near["faces"], key=lambda f: f["w"])
-        fx = (f["cx"] * p["width"] - crop.x) * 1080 / crop.w
-        fy = (f["cy"] * p["height"] - crop.y) * 1920 / crop.h
+        from reels.render.graph import picture_map
+
+        kx, ky, ox, oy = picture_map(crop)
+        fx = (f["cx"] * p["width"] - crop.x) * kx + ox
+        fy = (f["cy"] * p["height"] - crop.y) * ky + oy
     return {"source": Path(project.raw / seg.source), "win": win, "face": (round(fx, 1), round(fy, 1))}
 
 
