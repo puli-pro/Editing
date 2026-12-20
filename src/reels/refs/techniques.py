@@ -27,6 +27,8 @@ CATEGORIES = ("hook", "structure", "pacing", "caption", "typography", "transitio
               "graphics", "composition")
 STATUSES = ("proven", "built", "candidate")
 EVIDENCE_KINDS = ("observed", "measured", "user", "review", "research")
+from reels.render.transitions import IDS as TRANSITION_IDS  # noqa: E402
+
 APPLY_KEYS = ("insert_template", "insert_effect", "insert_pip", "moment", "transition", "preset", "plan", "auto",
               "or_plan")
 SECONDS_PER_UNIT = 6.0        # density budget: about one cost unit per 6 s of reel
@@ -110,8 +112,8 @@ def validate(items: list[dict], repo: Path | None = None) -> tuple[list[str], li
                 errors.append(f"{where}: effect {v!r} is not in devices_html.KINETIC_EFFECTS")
             elif k == "moment" and v not in moments:
                 errors.append(f"{where}: moment type {v!r} is not in library/moments.yaml")
-            elif k == "transition" and v not in ("ease", "cut", "flash"):
-                errors.append(f"{where}: transition must be ease, cut or flash")
+            elif k == "transition" and any(x not in TRANSITION_IDS for x in (v if isinstance(v, list) else [v])):
+                errors.append(f"{where}: transition must be one of {', '.join(TRANSITION_IDS)} (render/transitions.py)")
             elif k == "preset":
                 for key in v:
                     if not any(_dotted(pr, key) is not None for pr in presets):
@@ -527,7 +529,8 @@ def realised(t: dict, plan: dict, preset: dict) -> bool | None:
         elif k == "moment":
             checks.append(any(m.get("type") == v for m in plan.get("moments") or []))
         elif k == "transition":
-            checks.append(any(s.get("transition") == v for s in plan.get("segments") or []) or v == "ease")
+            names = v if isinstance(v, list) else [v]
+            checks.append(any(s.get("transition") in names for s in plan.get("segments") or []) or "ease" in names)
         elif k == "preset":
             for key, want in v.items():
                 have = _dotted(preset, key)

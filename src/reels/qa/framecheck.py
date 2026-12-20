@@ -29,7 +29,7 @@ FPS = 30
 SCALE_W, SCALE_H = 135, 240
 FLICKER_DIFF = 7.0            # mean absolute grey-level jump (of 255) that a viewer sees as a flash
 FLICKER_MATCH = 0.35          # neighbours must agree to within this share of the jump
-FLASH_PAD_S = 0.25            # slack around a planned flash window
+FLASH_PAD_S = 0.35            # slack around a planned transition window (the longest, colour bloom, is 0.3 s)
 SEEK_POINTS = 5
 SEEK_TOLERANCE = 2.5          # mean abs grey difference allowed between sequential decode and fast seek
 FRAME_SLACK = 1               # frames of difference tolerated between count and duration * fps
@@ -138,14 +138,17 @@ def check_flash_safety(gray, fps: float = FPS) -> Finding:
 
 
 def flash_windows(render_info: dict) -> list[tuple[float, float]]:
-    """Output-time windows of planned chapter flashes: the boundaries into or out of a `flash` segment."""
+    """Output-time windows of planned transitions that change the picture on purpose: the cut into or out of a
+    segment whose transition is `flash` or any other typed transition (render/transitions.py)."""
+    from reels.render.transitions import TYPED
+
     t, spans = 0.0, []
     segs = render_info.get("segments") or []
     for k, s in enumerate(segs):
         dur = s["end"] - s["start"]
-        if s.get("transition") == "flash":
+        if s.get("transition") in TYPED:
             spans.append((t, t))                              # the cut into this segment
-        if k + 1 < len(segs) and segs[k + 1].get("transition") == "flash":
+        if k + 1 < len(segs) and segs[k + 1].get("transition") in TYPED:
             spans.append((t + dur, t + dur))                  # the cut into the next
         t += dur
     return sorted(set((round(a, 3), round(b, 3)) for a, b in spans))

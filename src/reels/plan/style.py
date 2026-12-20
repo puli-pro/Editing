@@ -28,6 +28,8 @@ from pathlib import Path
 from reels.paths import find_repo_root
 
 CARD_ANIMATIONS = ("pop", "punch", "fade", "focus", "none")
+MOTIONS = ("static", "build", "karaoke", "stack", "dynamic")
+STORY_FORMATS = ("personal-story", "kinetic-quote", "podcast-interview-clip", "photo-led-story", "premium-editorial")
 EMPHASIS = ("auto", "colour", "serif")
 HIGHLIGHTS = ("keywords", "active")
 DISPLAYS = ("full", "hybrid", "key_phrases")
@@ -35,7 +37,7 @@ CASES = ("as-spoken", "upper", "lower")
 # The keys a style block may set: everything else stays the preset's. Validation rejects any other key.
 ALLOWED = {
     "captions": {"words_per_card", "animation", "emphasis_style", "highlight", "display", "case", "size_scale",
-                 "font_latin", "font_telugu", "bold", "accent", "halo"},
+                 "font_latin", "font_telugu", "bold", "accent", "halo", "fonts", "motion"},
     "pacing": {"cut_pauses_longer_than_ms", "visual_change_every_s", "allow_hold_up_to_s"},
     "punch_in": {"zoom", "push_in"},
     "sfx": {"kit", "level_db", "auto"},
@@ -108,8 +110,17 @@ def validate(style: dict | None, repo: Path | None = None) -> list[str]:
         vals = wpc if isinstance(wpc, list) else [wpc]
         if not all(isinstance(x, int) and 1 <= x <= 4 for x in vals):
             errors.append("style.captions.words_per_card: 1-4 words")
+    fonts = cap.get("fonts")
+    if fonts is not None:
+        if not isinstance(fonts, dict):
+            errors.append("style.captions.fonts: {script: {role: {file, family}}}")
+        else:
+            for script, roles in fonts.items():
+                for role, spec in (roles or {}).items() if isinstance(roles, dict) else []:
+                    if isinstance(spec, dict) and not (repo / "fonts" / str(spec.get("file", ""))).is_file():
+                        errors.append(f"style.captions.fonts.{script}.{role}: fonts/{spec.get('file')} is missing")
     for key, allowed in (("animation", CARD_ANIMATIONS), ("emphasis_style", EMPHASIS), ("highlight", HIGHLIGHTS),
-                         ("display", DISPLAYS), ("case", CASES)):
+                         ("display", DISPLAYS), ("case", CASES), ("motion", MOTIONS)):
         if key in cap and cap[key] not in allowed:
             errors.append(f"style.captions.{key}: {cap[key]!r} is not one of {', '.join(allowed)}")
     for key in ("font_latin", "font_telugu"):
@@ -220,6 +231,30 @@ def decide(signals: dict, pb: dict, presets: set[str], *, fmt: dict | None = Non
         why("captions.font_latin", VOICES[voice]["font_latin"]["family"],
             "heavy display type for a fast, punchy delivery" if voice == "display"
             else "a clean sans that sits on the picture for a measured delivery")
+
+        # The type system: running words in the voice's face, the words that matter in contrasting faces.
+        from reels.render.fonts import describe, type_system
+
+        story = lead.get("id") in STORY_FORMATS or "story" in signals
+        type_voice = ("display" if voice == "display" else "premium" if "tone_premium" in signals
+                      else "playful" if "tone_playful" in signals else "story" if story else "editorial")
+        pinned = {"latin": VOICES[voice]["font_latin"], "telugu": VOICES[voice]["font_telugu"]}
+        system = type_system(type_voice, body=pinned)
+        if system:
+            cap["fonts"] = system
+            why("captions.fonts", describe(system), f"{type_voice} voice: one quiet face for running words, a "
+                "contrasting face for key words, punches and the hook, so the captions never read as one flat font")
+
+        # How spoken words arrive: built word by word for a story, lit up as spoken for an explanation, and changing
+        # with the content (stacked key words, single-word pops) for energetic delivery.
+        if story or mode.get("id") in ("reflective-premium", "suspense-reveal"):
+            mot, m_why = "build", "a story or a reveal: each word appears as it is said, so the viewer listens"
+        elif mode.get("id") in ("fast-punchy", "beat-montage") or signals.keys() & {"tone_energetic", "tone_playful"}:
+            mot, m_why = "dynamic", "energetic delivery: key words stack large, phrases light up word by word"
+        else:
+            mot, m_why = "dynamic", "an explanation: phrases light up as spoken and the strongest key words stack"
+        cap["motion"] = mot
+        why("captions.motion", mot, m_why)
 
         emph = sc.get("emphasis_style", "auto")
         if emph == "serif" and not latin:

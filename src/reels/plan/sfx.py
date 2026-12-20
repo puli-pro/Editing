@@ -29,6 +29,10 @@ from reels.plan.schema import Resolved
 GAIN_RANGE = (-24.0, 6.0)
 AUTO_MIN_START_S = 0.15
 CARD_LEAD_S = 0.18          # whoosh peak this long before the card's first word     # no automatic sound for a graphic that opens the reel
+# The sound each typed transition (render/transitions.py) makes at its cut; absent = silent.
+TRANSITION_SOUND = {"whip-left": "whoosh.short", "whip-right": "whoosh.short", "whip-up": "whoosh.short",
+                    "zoom-blur": "whoosh.short", "crash-zoom": "hit", "shake": "hit", "flash-white": "hit",
+                    "glitch": "snap", "rgb-split": "tick.crisp", "exposure": "swell"}
 MIN_GAP_S = 0.12            # two cues closer than this collapse into the first: a machine-gun of ticks reads as a glitch
 RENDER_HINT = "earshot kit render sfx/kit.json --out sfx/{kit}"
 
@@ -183,6 +187,14 @@ def resolve(plan: dict, segments: list[Resolved], words: list, inserts: list, pr
         for a, b in zip(segments, segments[1:]):
             if a.zoom != b.zoom:
                 wanted.append((f"auto-cut-{b.id}", role, cut_times[b.id], level - 6, "auto: punch-in changes"))
+
+    if auto.get("transitions", True) is not False:
+        # A typed transition is a movement the eye sees, so the ear gets its sound (a whip whooshes, a crash zoom hits).
+        # Quiet ones (dip, focus pull, colour bloom, iris) stay silent: they are breaths, not events.
+        for b in segments[1:]:
+            role = TRANSITION_SOUND.get(getattr(b, "transition", "ease"))
+            if role and role in kit["roles"] and b.id in cut_times:
+                wanted.append((f"auto-tr-{b.id}", role, cut_times[b.id], level - 3, f"auto: {b.transition} transition"))
 
     cues: list[Cue] = []
     counts: dict[str, int] = {}

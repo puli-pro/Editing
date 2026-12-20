@@ -23,7 +23,7 @@ from reels.plan.fingerprints import render_inputs
 from reels.plan.load import load_and_validate, load_words
 from reels.plan.qa_patch import apply_to_plan, load_patch, patch_sha256
 from reels.project import Project, ProjectError
-from reels.plan.schema import caption_mode, overrides_map
+from reels.plan.schema import caption_mode, overrides_for, overrides_map
 from reels.plan.inserts import box, painted_rect
 from reels.render.captions_ass import build_ass, caption_zone
 from reels.render.graph import EYE_LINE, OUT_H, Crop, audio_only_graph, crop_for, encoder_args, filtergraph, segment_inputs
@@ -227,6 +227,28 @@ def plan_motion(segments, default_push: float, extra: dict | None = None) -> tup
         factors += (extra or {}).get(k, [])
         motions.append("*".join(f"({f})" for f in factors) if factors else None)
     return zooms, motions
+
+
+def caption_sidecars(project, plan: dict, result, preset: dict, out_path: Path) -> list[str]:
+    """Every caption format of this speech as a subtitle file beside the render (render/caption_formats.py): Telugu,
+    Mix and Tenglish for Telugu speech. Text only; the burned-in captions are the plan's one chosen format."""
+    from reels.render import caption_formats as cf
+
+    if not (plan.get("captions") or {}).get("enabled", True):
+        return []
+    try:
+        words = load_words(project)
+        modes = cf.formats_for(project.brief().get("speech_language"), words)
+        wpc = (plan.get("captions") or {}).get("words_per_card") or (preset.get("captions") or {}).get("words_per_card") or 3
+        per_card = int(wpc[-1] if isinstance(wpc, list) else wpc)
+        tracks = cf.tracks(result.segments, words, plan, modes, _glossary(project), per_card)
+        written = cf.write_sidecars(out_path, tracks)
+    except Exception as exc:                       # subtitles are a by-product: never fail a render over them
+        return [f"note: caption files not written ({exc})"]
+    notes = [f"captions: {', '.join(cf.NAMES.get(m, m) for m in tracks)} subtitle file(s) beside the render "
+             f"({', '.join(p.name for p in written)})"]
+    notes += [f"warning: caption formats: {p}" for p in cf.consistency(tracks)]
+    return notes
 
 
 def matte_insert(slug: str, insert_id: str, engine: str | None = None, log=print) -> dict:
@@ -491,7 +513,7 @@ def caption_text_for(project, plan: dict, result, preset: dict, platform: dict, 
     if caps.get("words_per_card"):
         preset = {**preset, "captions": {**(preset.get("captions") or {}), "words_per_card": caps["words_per_card"]}}
     # The plan may set how key words are picked out (Phase 16.5): highlight, emphasis_style, emphasis_scale.
-    style = {k: caps[k] for k in ("highlight", "emphasis_style", "emphasis_scale") if k in caps}
+    style = {k: caps[k] for k in ("highlight", "emphasis_style", "emphasis_scale", "motion") if k in caps}
     if style:
         preset = {**preset, "captions": {**(preset.get("captions") or {}), **style}}
     mode = caption_mode(plan, project.brief().get("speech_language"), project.brief().get("caption_mode"))
@@ -503,7 +525,7 @@ def caption_text_for(project, plan: dict, result, preset: dict, platform: dict, 
         routed = caption_routes(faces_in_frame(project, result, preset), caption_zone(platform), int(patch.get("caption_y_px", 0)),
                                 blocked=fixed_rects(result.inserts), hands=hands_in_frame(project, result, preset),
                                 cuts=cut_times(getattr(result, "segments", None) or []))
-    return build_ass(result.segments, load_words(project), overrides_map(plan), preset, platform, mode=mode,
+    return build_ass(result.segments, load_words(project), overrides_for(plan, mode), preset, platform, mode=mode,
                      y_offset=int(patch.get("caption_y_px", 0)), glossary=_glossary(project),
                      backing=bool(patch.get("caption_backing")) or look_halo,
                      quiet=_quiet_windows(caps, preset, result.inserts),
@@ -844,6 +866,8 @@ def run_render(slug: str, final: bool, log=print, segment_cache: bool | None = N
     }
     report["manifest"] = render_manifest(repo, plan, preset, platform, report)
     (out_dir / (out_path.stem + ".render.json")).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    for note in caption_sidecars(project, plan, result, preset, out_path):
+        log(note)
     log(f"rendered {out_path} ({result.duration:.1f} s, {report['encoder']}, {report['seconds']} s)")
     if not final:
         print("Draft only. Approve with `uv run reels approve "

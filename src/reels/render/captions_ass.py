@@ -165,8 +165,8 @@ def caption_text(raw: str, mode: str, glossary: tuple[str, ...] = ()) -> str:
     te-mixed keeps Telugu script but writes recognised English loanwords in English."""
     if mode == "tenglish":
         # How people type Tenglish: English words spelled as English ("mobile", not "mobail"),
-        # Telugu in Latin letters ("ledante").
-        text = to_english(raw, glossary) or to_tenglish(raw)
+        # Telugu in Latin letters ("ledante"), a Telugu ending on an English word too ("meeting ki").
+        text = to_tenglish(to_english(raw, glossary) or raw)
     elif mode == "te-mixed":
         text = to_english(raw, glossary) or raw
     else:
@@ -203,6 +203,41 @@ def key_word(card: list[TimedWord], glossary: tuple[str, ...]) -> TimedWord | No
             return max(hits, key=lambda w: len(w.text))
     long = [w for w in card if not is_telugu(w.text) and len(plain(w)) >= 7 and plain(w) not in WEAK_ENDINGS]
     return max(long, key=lambda w: len(w.text)) if long else None
+
+
+def key_words(card: list[TimedWord], glossary: tuple[str, ...], emphasis: set[str] | None = None) -> list[TimedWord]:
+    """The words of this card to pick out: the plan's emphasis words in it (all of them), else key_word(); a glossary
+    name of several words ("Gang Leader") is picked out whole, so a phrase reads as one highlight."""
+    if emphasis:
+        keys = [w for w in card if w.id in emphasis]
+    else:
+        k = key_word(card, glossary)
+        keys = [k] if k else []
+    if not keys:
+        return []
+    plain = [w.text.strip(EDGE_PUNCT + "?!").lower() for w in card]
+    for g in glossary:
+        parts = str(g).lower().split()
+        if len(parts) < 2:
+            continue
+        for i in range(len(card) - len(parts) + 1):
+            if plain[i:i + len(parts)] == parts and any(card[j] in keys for j in range(i, i + len(parts))):
+                keys = keys + [card[j] for j in range(i, i + len(parts)) if card[j] not in keys]
+    return [w for w in card if w in keys]
+
+
+# How spoken words arrive inside a card (captions.motion; `reels style` picks it from the delivery):
+#   static   the card arrives whole (CARD_IN), as before
+#   build    each word appears as it is spoken, out of a soft blur: stories, conversation
+#   karaoke  the card shows dimmed and each word lights up as it is spoken: tutorials, explainers
+#   stack    a card with a key word sets that word on its own line, large, in the punch face, the rest small
+#   dynamic  per card, from its content: stack for a strong key word (not twice in a row), karaoke for a phrase,
+#            a pop for a single word, so the presentation changes with what is said
+CAPTION_MOTIONS = ("static", "build", "karaoke", "stack", "dynamic")
+DIM_ALPHA = "&H8C&"          # not yet spoken (karaoke): about 45% opaque, still readable ahead of the voice
+STACK_GAP_S = 2.5            # a stacked key word needs air: never two within this
+STACK_SMALL = 0.72           # the words around a stacked key word
+STACK_KEY = 1.55             # the stacked key word (a long word is set smaller so it never wraps)
 
 
 FRAME_S = 1 / 30             # captions leave on the frame before a graphic enters
@@ -246,6 +281,19 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
     emph_scale = float(cap.get("emphasis_scale", 1.0))      # the picked word is set larger than its neighbours
     serif_font = ((cap.get("font_serif") or {}).get("family") if isinstance(cap.get("font_serif"), dict) else None) \
         or SERIF_FONT
+    from reels.render.fonts import role_font
+
+    def face(role: str, script: str) -> dict | None:
+        """A role's face (render/fonts.py type system) when it differs from the body face of that script."""
+        f = role_font(cap, role, script)
+        body = latin_font if script == "latin" else telugu_font
+        return f if f and f.get("family") != body else None
+
+    def font_tag(f: dict | None) -> str:
+        if not f:
+            return ""
+        return f"\\fn{f['family']}\\b{1 if f.get('bold') else 0}" + ("\\i1" if f.get("italic") else "")
+
     zone = caption_zone(platform)
     margin_l, margin_r = zone["x"][0], width - zone["x"][1]
     margin_v = height - zone["y"][1] - y_offset   # bottom on the caption band's lower edge; qa_patch may nudge
@@ -348,18 +396,105 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
             return None
         return None
 
+    def reset(style: str) -> str:
+        base_font, base_size = (telugu_font, telugu_size) if style == "Telugu" else (latin_font, latin_size)
+        b = 1 if (style == "Telugu" and bold == "-1") else 0
+        return f"{{\\fn{base_font}\\b{b}\\i0\\fs{base_size}\\c{white_tag}}}"
+
     def accented(w, text: str, style: str) -> str:
-        """The key word: italic serif for Latin script under "auto"/"serif", the accent colour otherwise."""
+        """The key word: italic serif for Latin script under "auto"/"serif", the accent colour otherwise. A Telugu key
+        word also changes face when the reel's type system has a contrasting Telugu `key` face (render/fonts.py)."""
         serif = emphasis_style == "serif" or (emphasis_style == "auto" and not is_telugu(w.text))
         base_font, base_size = (telugu_font, telugu_size) if style == "Telugu" else (latin_font, latin_size)
         if not serif:
+            tface = face("key", "telugu") if is_telugu(w.text) else None
+            if tface:
+                return (f"{{{font_tag(tface)}\\fs{round(base_size * max(emph_scale, 1.08))}\\c{accent_tag}}}{text}"
+                        + reset(style))
             if emph_scale > 1.0:
                 return (f"{{\\fs{round(base_size * emph_scale)}\\c{accent_tag}}}{text}"
                         f"{{\\fs{base_size}\\c{white_tag}}}")
             return f"{{\\c{accent_tag}}}{text}{{\\c{white_tag}}}"
+        lface = face("key", "latin")
+        if lface and not lface.get("italic"):
+            return f"{{{font_tag(lface)}\\fs{round(base_size * emph_scale)}\\c{accent_tag}}}{text}" + reset(style)
+        family = lface["family"] if lface else serif_font
         # The serif's small x-height needs ~18% more size to sit level with the sans beside it.
-        return (f"{{\\fn{serif_font}\\i1\\b0\\fs{round(base_size * 1.18 * emph_scale)}\\c{accent_tag}}}{text}"
+        return (f"{{\\fn{family}\\i1\\b0\\fs{round(base_size * 1.18 * emph_scale)}\\c{accent_tag}}}{text}"
                 f"{{\\fn{base_font}\\i0\\fs{base_size}\\c{white_tag}}}")
+
+    def script_of(style: str) -> str:
+        return "telugu" if style == "Telugu" else "latin"
+
+    def hook_tag(gi: int, style: str) -> str:
+        """The opening card speaks in the hook face, so the reel's character shows in its first second."""
+        f = face("hook", script_of(style)) if gi == 0 else None
+        return f"{{{font_tag(f)}}}" if f else ""
+
+    motion = str(cap.get("motion", "static"))
+    if motion not in CAPTION_MOTIONS:
+        motion = "static"
+    last_stack = [-99.0]
+
+    def word_run(w, text: str, style: str, lat: str | None = None, hook: dict | None = None) -> str:
+        """One plain word; a Latin word inside a Telugu card switches to the Latin face and back."""
+        if style == "Telugu" and not is_telugu(w.text):
+            back = hook["family"] if hook else telugu_font
+            return f"{{\\fn{lat or latin_font}}}{text}{{\\fn{back}}}"
+        return text
+
+    def strong(card, keys) -> bool:
+        """A key word worth its own line: a number, a name the creator listed, or a word the plan picked."""
+        gloss = {g.lower() for g in glossary}
+        return any(k.id in (emphasis or set()) or any(ch.isdigit() for ch in k.text)
+                   or k.text.strip(EDGE_PUNCT + "?!").lower() in gloss or k.text.lower() in NUMBER_WORDS for k in keys)
+
+    def card_motion(gi: int, card, keys, t0: float, t1: float) -> str:
+        if motion in ("build", "karaoke"):
+            return motion
+        stackable = (keys and len(card) > len(keys) and card[0].start - last_stack[0] >= STACK_GAP_S
+                     and not place(t0, t1) and t1 - t0 >= 0.6)
+        if motion == "stack":
+            return "stack" if stackable else "karaoke"
+        if stackable and strong(card, keys) and gi > 0:
+            return "stack"
+        return "pop" if len(card) == 1 else "karaoke"
+
+    def stacked(card, keys, style: str, t0: float, t1: float, fade: str) -> list[str]:
+        """A key word on its own line, large, in the punch face and the accent; the words before and after it small,
+        above and below, in reading order. Three events at fixed margins, so the key word's spring never moves the
+        small lines. Bottom-anchored on the caption band, like every running caption."""
+        script = script_of(style)
+        pf = face("punch", script) or face("hook", script)
+        base_size = telugu_size if style == "Telugu" else latin_size
+        key_text = " ".join(_escape(display_text(k.text, case, punct)) for k in keys)
+        long = len(key_text) > 10
+        key_size = round(base_size * (1.25 if long else STACK_KEY))
+        small_size = round(base_size * STACK_SMALL)
+        lh = 1.45 if style == "Telugu" else 1.2                       # Telugu stacks taller than Latin
+        first, last = card.index(keys[0]), card.index(keys[-1])
+        before, after = card[:first], card[last + 1:]
+
+        def small(words) -> str:
+            return " ".join(word_run(w, _escape(display_text(w.text, case, punct)), style) for w in words)
+
+        out = []
+        v = margin_v
+        ttxt = f"{_ass_time(t0)},{_ass_time(t1)}"
+        arrive = fade or "{\\fad(90,0)}"
+        if after:
+            out.append(f"Dialogue: 0,{ttxt},{style},,0,0,{v},,{blur}{arrive}{{\\fs{small_size}\\alpha&H18&}}{small(after)}")
+            v += round(small_size * lh)
+        spring = ("{\\fscx62\\fscy62\\t(0,120,\\fscx108\\fscy108)\\t(120,200,\\fscx100\\fscy100)}" if not fade
+                  else "")
+        lat = (face("punch", "latin") or {}).get("family")
+        kt = " ".join(word_run(k, _escape(display_text(k.text, case, punct)), style, lat, pf) for k in keys)
+        out.append(f"Dialogue: 1,{ttxt},{style},,0,0,{v},,{blur}{fade}{spring}"
+                   f"{{{font_tag(pf)}\\fs{key_size}\\c{accent_tag}}}{kt}")
+        v += round(key_size * lh * 0.92)
+        if before:
+            out.append(f"Dialogue: 0,{ttxt},{style},,0,0,{v},,{blur}{arrive}{{\\fs{small_size}\\alpha&H18&}}{small(before)}")
+        return out
 
     for gi, card in enumerate(groups):
         # The next card appears CAPTION_LEAD_S before its word; this card must be gone by then, or two cards draw
@@ -400,7 +535,8 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
                 # showed (found in frame review).
                 start = round(punch * 0.88)
                 size = f"{{\\fscx{start}\\fscy{start}\\t(0,110,\\fscx{punch}\\fscy{punch})}}"
-            lead = place(t0, t1) + blur + fade + size
+            pf = face("punch", script_of(style)) if moment_style == "punch" else None
+            lead = place(t0, t1) + blur + fade + size + (f"{{{font_tag(pf)}}}" if pf else "")
             events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{lead}{' '.join(parts)}")
             continue
         if display == "key_phrases":
@@ -430,6 +566,40 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
             size = (r"{\fscx106\fscy106\t(0,120,\fscx120\fscy120)}" if anim in ("pop", "punch") and not fade
                     else (pop if anim in ("fade", "focus") and not fade else "") + r"{\fscx120\fscy120}")
             events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{place(t0, t1)}{blur}{fade}{size}{' '.join(parts)}")
+            continue
+        if motion != "static":
+            t0, t1 = max(card[0].start - CAPTION_LEAD_S, 0.0), card_end
+            ho = handoff(t0, t1) if t1 > t0 else None
+            if ho is None:
+                continue
+            t0, t1, fade = ho
+            keys = key_words(card, glossary, emphasis) if (keywords or motion in ("stack", "dynamic")) else []
+            kind = card_motion(gi, card, keys, t0, t1)
+            if kind == "stack":
+                events += stacked(card, keys, style, t0, t1, fade)
+                last_stack[0] = card[0].start
+                continue
+            hook = face("hook", script_of(style)) if gi == 0 else None
+            lat = (face("hook", "latin") or {}).get("family") if hook else None
+            parts = []
+            for w in card:
+                off = max(0, round((w.start - t0) * 1000))
+                if kind == "build":
+                    pre = f"{{\\alpha&HFF&\\blur6\\t({off},{off + 110},\\alpha&H00&\\blur0)}}"
+                elif kind == "karaoke":
+                    pre = f"{{\\alpha{DIM_ALPHA}\\t({off},{off + 70},\\alpha&H00&)}}"
+                else:
+                    pre = ""
+                text = _escape(display_text(w.text, case, punct))
+                if w in keys:
+                    parts.append(pre + accented(w, text, style))
+                    continue
+                parts.append(pre + word_run(w, text, style, lat, hook))
+            arrive = "" if kind == "build" else (fade or pop)
+            if kind == "pop" and not fade:
+                arrive = CARD_IN["punch"]
+            lead = place(t0, t1) + blur + arrive + (f"{{{font_tag(hook)}}}" if hook else "")
+            events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{lead}{' '.join(parts)}")
             continue
         if keywords:
             # One event per card; only its key word carries the accent (plan emphasis, else key_word()).

@@ -67,7 +67,8 @@ class Resolved:
     frames: int = 0
     push: float | None = None    # slow push-in: zoom multiplier reached by the segment's last frame
     tight: bool = False          # a jump cut made by pause tightening: never re-joined to its neighbour
-    transition: str = "ease"     # into this segment: "ease" (zoom glides), "cut" (snap) or "flash" (theme colour: a chapter change)
+    transition: str = "ease"     # into this segment: "ease" (zoom glides), "cut" (snap), "flash" (theme colour) or a typed
+                                 # transition from render/transitions.py (whip-left, dip-black, zoom-blur, ...)
     ramp_ms: int = 0             # length of the zoom glide INTO this segment (pacing); 0 = the default 10 frames
     layout: dict | None = None   # compositor layout (render/layout.py): {"mode": "lower_stage", "speaker": {scale, x, y}}; None = full_bleed
     eye_line: float = 0.0        # plan `framing.eye_line` (0.25-0.45): where the eyes sit in the output; 0 = the default 35.5%
@@ -116,6 +117,26 @@ def overrides_map(plan: dict) -> dict[str, str]:
     return {k: override_text(v) for k, v in (plan.get("word_overrides") or {}).items()}
 
 
+def overrides_for(plan: dict, mode: str) -> dict[str, str]:
+    """word_overrides as one caption format should show them (render/caption_formats.py).
+
+    A fix may carry a spelling per format: {"text": "Gang", "te-script": "గ్యాంగ్"}. Without one, Telugu captions
+    (`te-script`, all Telugu script) show the original Telugu of a fix that only changed the script (asr-fix wrote
+    గ్యాంగ్ as "gang": `auto`, `was` in Telugu), so the creator's other fixes stay and no Latin word slips in."""
+    from reels.render.translit import is_telugu
+
+    out = {}
+    for k, v in (plan.get("word_overrides") or {}).items():
+        text = override_text(v)
+        if isinstance(v, dict) and isinstance(v.get(mode), str):
+            text = v[mode]
+        elif (mode == "te-script" and isinstance(v, dict) and v.get("auto") and is_telugu(str(v.get("was", "")))
+              and not is_telugu(text)):
+            text = str(v["was"])
+        out[k] = text
+    return out
+
+
 # What the running captions show (creator, 2026-12-10: "no need to caption every word"):
 #   full         every word, card by card (traditional subtitles; only when asked)
 #   hybrid       full captions on talking-head bridges, none while a visual beat or card is on screen (default)
@@ -127,7 +148,9 @@ def caption_mode(plan: dict, speech_language: str | None, brief_mode: str | None
     """Plan's captions.mode, else the brief's caption_mode, else the default for the language."""
     mode = (plan.get("captions") or {}).get("mode") or (brief_mode or "").strip()
     if mode:
-        return mode
+        from reels.render.caption_formats import canonical
+
+        return canonical(mode)          # "telugu", "mix", "tenglish" are the creator's names for the three formats
     lang = str(speech_language or "")
     if lang == "te-en":
         return "te-mixed"      # Telugu in Telugu script, English loanwords in English
@@ -309,8 +332,9 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
         zoom = float(seg.get("zoom", 1.0))
         if not 1.0 <= zoom <= max_zoom:
             v.errors.append(f"{label}: zoom {zoom} outside 1.0-{max_zoom}")
-        if seg.get("transition", "ease") not in ("ease", "cut", "flash"):
-            v.errors.append(f"{label}: transition must be ease, cut or flash")
+        from reels.render.transitions import IDS as TRANSITIONS
+        if seg.get("transition", "ease") not in TRANSITIONS:
+            v.errors.append(f"{label}: transition must be one of {', '.join(TRANSITIONS)} (render/transitions.py)")
         ramp = seg.get("ramp_ms")
         if ramp is not None and not (isinstance(ramp, int) and not isinstance(ramp, bool) and 150 <= ramp <= 1500):
             v.errors.append(f"{label}: ramp_ms must be a whole number of milliseconds, 150-1500 (the zoom glide into this segment)")
@@ -395,6 +419,8 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
         v.errors.append(f"captions.display must be one of {CAPTION_DISPLAYS}")
     if caps.get("highlight", "active") not in ("active", "keywords"):
         v.errors.append("captions.highlight must be active (the spoken word) or keywords (the picked words)")
+    if caps.get("motion", "static") not in ("static", "build", "karaoke", "stack", "dynamic"):
+        v.errors.append("captions.motion must be static, build, karaoke, stack or dynamic (render/captions_ass.py)")
     if caps.get("emphasis_style", "colour") not in ("colour", "serif", "auto"):
         v.errors.append("captions.emphasis_style must be colour, serif or auto")
     scale = caps.get("emphasis_scale", 1.0)

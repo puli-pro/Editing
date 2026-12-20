@@ -1,0 +1,28 @@
+# Every caption font the pipeline may reach for, and what it is for. render/fonts.py reads this.
+#
+# A reel never uses one face for everything: running captions take a quiet `body` face, and the words that matter
+# take a contrasting one (`key` for a picked word, `punch` for a payoff, `hook` for the opening card, `note` for an
+# aside). `mood` says which voice a face suits; the reel's tone and pacing pick among the faces present.
+#
+# `family` is read from the file itself when the file is here (fontTools), so a wrong name here cannot break libass.
+# Entries whose file is missing are skipped: add the file (and its LICENSES.csv row and OFL text) and it is used.
+# Planned faces are all SIL OFL 1.1 from Fontsource; they need the creator's OK to download.
+fonts:
+  # --- bundled ---------------------------------------------------------------------------------------------------
+  - {file: Inter-SemiBold.ttf, family: Inter SemiBold, script: latin, roles: [body], mood: [calm, clean, editorial, informational], bold: false}
+  - {file: Montserrat-ExtraBold.ttf, family: Montserrat Thin ExtraBold, script: latin, roles: [body, punch, hook], mood: [energetic, bold, playful, informational], bold: true}
+  - {file: InstrumentSerif-Italic.ttf, family: Instrument Serif, script: latin, roles: [key, note], mood: [premium, editorial, story, cinematic, calm], bold: false, italic: true}
+  - {file: NotoSansTelugu-SemiBold.ttf, family: Noto Sans Telugu SemiBold, script: telugu, roles: [body], mood: [calm, clean, editorial, informational], bold: false}
+  - {file: NotoSansTelugu-Bold.ttf, family: Noto Sans Telugu, script: telugu, roles: [body, key, punch, hook], mood: [energetic, bold, informational, playful], bold: true}
+  # --- planned (OFL, Fontsource; used once the file is in fonts/) --------------------------------------------------
+  - {file: Anton-Regular.ttf, family: Anton, script: latin, roles: [punch, hook], mood: [energetic, bold, cinematic], bold: false}
+  - {file: BebasNeue-Regular.ttf, family: Bebas Neue, script: latin, roles: [hook, punch], mood: [cinematic, bold, editorial], bold: false, case: upper}
+  - {file: Poppins-Black.ttf, family: Poppins Black, script: latin, roles: [punch, key, hook], mood: [playful, energetic, informational], bold: false}
+  - {file: PlayfairDisplay-Italic.ttf, family: Playfair Display, script: latin, roles: [key, note], mood: [premium, story, cinematic], bold: false, italic: true}
+  - {file: PermanentMarker-Regular.ttf, family: Permanent Marker, script: latin, roles: [note, key], mood: [playful, handmade], bold: false}
+  - {file: Ramabhadra-Regular.ttf, family: Ramabhadra, script: telugu, roles: [punch, hook, key], mood: [energetic, bold, cinematic, informational], bold: false}
+  - {file: NTR-Regular.ttf, family: NTR, script: telugu, roles: [punch, hook], mood: [energetic, bold, playful], bold: false}
+  - {file: Mandali-Regular.ttf, family: Mandali, script: telugu, roles: [body], mood: [calm, clean, informational, story], bold: false}
+  - {file: Suranna-Regular.ttf, family: Suranna, script: telugu, roles: [key, note], mood: [story, premium, calm, cinematic], bold: false}
+  - {file: Gidugu-Regular.ttf, family: Gidugu, script: telugu, roles: [note, key], mood: [playful, handmade], bold: false}
+  - {file: TenaliRamakrishna-Regular.ttf, family: Tenali Ramakrishna, script: telugu, roles: [key, note], mood: [playful, story], bold: false}

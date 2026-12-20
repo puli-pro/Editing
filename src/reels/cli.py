@@ -58,8 +58,11 @@ def _build_parser() -> argparse.ArgumentParser:
         p.add_argument("slug", help="Project folder name under projects/")
         return p
 
-    cap = sub.add_parser("captions", help="List every caption word with ID, confidence and flags (for fixes)")
+    cap = sub.add_parser("captions", help="List every caption word with ID, confidence and flags (for fixes); "
+                                          "--formats shows Telugu, Mix and Tenglish side by side")
     cap.add_argument("slug")
+    cap.add_argument("--formats", action="store_true",
+                     help="the reel's captions in every format of its speech (analysis/caption_formats.md)")
     cl = sub.add_parser("clean", help="Delete old drafts, work folders and QA test files")
     cl.add_argument("slug")
     cl.add_argument("--keep", type=int, default=2, help="Newest drafts to keep (default 2)")
@@ -413,7 +416,13 @@ def _maintain(args: argparse.Namespace) -> int:
     from reels.project import ProjectError
 
     try:
-        if args.command == "captions":
+        if args.command == "captions" and getattr(args, "formats", False):
+            from reels.plan.captions_review import formats_report
+
+            out = formats_report(args.slug)
+            print(out.read_text(encoding="utf-8"))
+            print(f"Written to {out}")
+        elif args.command == "captions":
             from reels.plan.captions_review import review
 
             out = review(args.slug)
@@ -864,8 +873,21 @@ def _pacing(args: argparse.Namespace) -> int:
                    punch_max=float(((preset.get("punch_in") or {}).get("zoom") or [1.0, 0])[-1]) or None,
                    dwell_scale=_qa_dwell(project))
     prop = pc.judged(prop, engine)
+    from reels.plan import transitions as ptr
+    from reels.refs.playbook import format_for
+    from reels.refs.profile import load as load_profile
+
+    prof = load_profile(project) or {}
+    try:
+        fmt_id = (format_for(prof, project) or {}).get("id")
+    except (OSError, ValueError):
+        fmt_id = None
+    prop = ptr.assign(prop, result.segments, words, signals=prof.get("signals") or {}, fmt=fmt_id,
+                      fits=engine.transition_fits)
     print(f"Pacing for {args.slug}: energy {prop['energy']} (0 calm .. 1 energetic), glide {prop['glide_ms']} ms, "
           f"hold 1.00, punch {prop['punch']}, dwell {prop['dwell_s']} s; {prop['changes']} framing change(s) in {prop['cuts']} cut(s)")
+    if prop.get("typed"):
+        print("Typed transitions on the cuts that mean something: " + ", ".join(f"{k} x{v}" for k, v in prop["typed"].items()))
     if story is None:
         print("note: no analysis/story.json: topic shifts cannot be told, so only jump cuts change the framing (run `reels story`)")
     print("")

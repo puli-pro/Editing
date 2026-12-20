@@ -69,3 +69,31 @@ def review(slug: str) -> Path:
     out = project.analysis / "caption_review.md"
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return out
+
+
+def formats_report(slug: str) -> Path:
+    """`reels captions <slug> --formats`: the planned reel's captions in every format of its speech, card by card,
+    with the one the render burns in marked. Writes analysis/caption_formats.md."""
+    from reels.learn.glossary import english_terms
+    from reels.render import caption_formats as cf
+
+    project = Project.open(slug)
+    plan, result, _, preset = load_and_validate(project)
+    words = load_words(project)
+    brief = project.brief()
+    burned = caption_mode(plan, brief.get("speech_language"), brief.get("caption_mode"))
+    glossary = tuple(dict.fromkeys([*(str(g) for g in brief.get("glossary") or []), *english_terms()]))
+    modes = cf.formats_for(brief.get("speech_language"), words)
+    wpc = (plan.get("captions") or {}).get("words_per_card") or (preset.get("captions") or {}).get("words_per_card") or 3
+    tracks = cf.tracks(result.segments, words, plan, modes, glossary, int(wpc[-1] if isinstance(wpc, list) else wpc))
+    lines = [f"# Caption formats: {slug}", "",
+             f"Burned into the video: **{cf.NAMES.get(burned, burned)}** (`{burned}`). Every render also writes "
+             + ", ".join(f"`<render>.{cf.FILE_TAG[m]}.srt`" for m in modes) + " beside the video.",
+             "Switch the burned-in format with `captions.mode` in edit_plan.json (`te-script`, `te-mixed`, `tenglish`) "
+             "or `caption_mode` in brief.yaml (`telugu`, `mix`, `tenglish`).", ""]
+    problems = cf.consistency(tracks)
+    lines += [f"- problem: {p}" for p in problems] or ["All formats have the same cards on the same frames.", ""]
+    lines += ["", cf.table(tracks)]
+    out = project.analysis / "caption_formats.md"
+    out.write_text("\n".join(lines), encoding="utf-8")
+    return out

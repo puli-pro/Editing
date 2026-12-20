@@ -133,7 +133,7 @@ class CaptionModeTests(unittest.TestCase):
 
     def test_tenglish_writes_telugu_in_latin_letters(self):
         ass = build_ass(self.segs(), self.TE, {}, PRESET, PLATFORM, mode="tenglish")
-        self.assertIn("NAMASKAARAM", ass)
+        self.assertIn("NAMASKARAM", ass)        # typed Tenglish: a long aa is short in a longer word
         self.assertNotIn("Style: Telugu", ass.split("[Events]")[1])   # all-Latin cards use the Latin style
 
     def test_te_script_keeps_telugu_and_mixes_fonts(self):

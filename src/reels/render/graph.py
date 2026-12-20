@@ -293,18 +293,12 @@ FLASH_S = 0.1                    # each side of a chapter flash: 3 frames into t
 
 
 def flash_chain(segments: list[Resolved], k: int, colour: str | None) -> str:
-    """A flash of the theme colour across a chapter change: the outgoing shot fades into the colour, the incoming
-    shot fades out of it. Same frame count, so timing and sync never move (a whip or xfade would overlap shots)."""
-    if not colour:
-        return ""
-    c = "0x" + colour.lstrip("#")
-    out = ""
-    if getattr(segments[k], "transition", "ease") == "flash" and k > 0:
-        out += f",fade=t=in:st=0:d={FLASH_S}:color={c}"
-    if k + 1 < len(segments) and getattr(segments[k + 1], "transition", "ease") == "flash":
-        d = segments[k].duration
-        out += f",fade=t=out:st={max(d - FLASH_S, 0):.4f}:d={FLASH_S}:color={c}"
-    return out
+    """Every typed transition on segment k's picture (render/transitions.py): the head of the cut into it and the tail
+    of the cut out of it. Same frame count, so timing and sync never move (a whip or xfade would overlap shots).
+    `colour` is the theme colour a `flash` fades through; without it a flash is a plain cut, as it always was."""
+    from reels.render.transitions import chain
+
+    return chain(segments, k, colour)
 
 
 def segment_video_chain(segments: list[Resolved], crops: list[Crop], k: int, src: str, dst: str,

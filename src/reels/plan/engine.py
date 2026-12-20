@@ -32,7 +32,9 @@ class Engine:
         return cls(tq.select(items, prof, fmt=format_for(prof, project)), items)
 
     def _bound(self, kind: str, name: str) -> list[str]:
-        return [t["id"] for t in self.items if (t.get("apply") or {}).get(kind) == name]
+        def binds(v) -> bool:
+            return name in v if isinstance(v, list) else v == name
+        return [t["id"] for t in self.items if binds((t.get("apply") or {}).get(kind))]
 
     def judge(self, kind: str, name: str) -> tuple[str, float, str]:
         """(verdict, score, why) for one thing a planner wants to use."""
@@ -62,3 +64,18 @@ class Engine:
 
     def transition(self, wanted: str) -> str:
         return wanted if self.allows("transition", wanted) else "ease"
+
+    # Stages at which a rejection means "this video is the wrong place for it" (its signals, its energy, its format).
+    # A rejection for density or a taken slot is about graphics competing for the screen; a transition lives on a cut,
+    # and plan/transitions.py keeps its own budget, so those do not block it.
+    FIT_STAGES = ("retrieve", "filter", "format", "complement")
+
+    def transition_fits(self, wanted: str) -> tuple[bool, str]:
+        """(usable, why) for a typed transition: blocked only when the video does not fit the technique behind it."""
+        verdict, _, why = self.judge("transition", wanted)
+        if verdict != "rejected":
+            return True, why
+        bound = set(self._bound("transition", wanted))
+        stages = {x["id"]: x.get("stage") for x in self.recipe.get("left_out") or []}
+        unfit = [i for i in bound if stages.get(i) in self.FIT_STAGES]
+        return (not unfit or len(unfit) < len(bound)), why

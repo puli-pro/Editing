@@ -103,6 +103,7 @@ def plan(segments: list, words: list, story: dict | None, prosody: dict | None =
         glide = _glide_ms(e)
         kind, why = "flow", "the same idea carries on: the framing holds"
         new_zoom = zoom
+        section = shift = False
         if k == 0:
             kind, why, new_zoom = "open", "the hook opens on the baseline framing", 1.0
         else:
@@ -170,7 +171,12 @@ def plan(segments: list, words: list, story: dict | None, prosody: dict | None =
         elif effect == "urgency":
             glide = min(glide, GLIDE_MS[1])          # the ask: quick moves
         out.append({"id": s.id, "zoom": round(zoom, 2), "transition": transition, "ramp_ms": glide, "kind": kind, "reason": why,
-                    "changed": changed})
+                    "changed": changed, "energy": round(e, 2),
+                    # What the cut means, for the typed-transition planner (plan/transitions.py).
+                    "role": node.get("role") if entering else None,
+                    "effect": viewer_effect_of(node) if entering else None,
+                    "shift": "section" if section else ("idea" if shift else None),
+                    "at": round(t, 3)})
         prev_node = node or prev_node
         t += s.duration
     changes = sum(1 for o in out[1:] if o["changed"])

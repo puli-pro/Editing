@@ -85,12 +85,12 @@ cuts:
   - {id: j-cut, intent: "next sound starts before its picture: anticipate the next thought", technique: transition-split-edit, reels: candidate}
   - {id: l-cut, intent: "the speaker's sound runs over the evidence picture", technique: transition-split-edit, reels: candidate}
   - {id: match-cut, intent: "cut on a matching movement so two shots feel continuous", technique: transition-match-cut, reels: candidate}
-  - {id: whip, intent: "fast directional energy on a topic turn; never between every sentence", technique: transition-whip-slide, reels: candidate}
-  - {id: zoom-blur, intent: "hide a jump or add energy on a punch-in", technique: transition-zoom-blur, reels: candidate}
+  - {id: whip, intent: "fast directional energy on a topic turn; never between every sentence", technique: transition-whip-slide, reels: built}
+  - {id: zoom-blur, intent: "hide a jump or add energy on a punch-in", technique: transition-zoom-blur, reels: built}
   - {id: dissolve, intent: "time passing, a gentle change", technique: transition-dissolve, reels: candidate}
-  - {id: dip-black, intent: "chapter or emotional punctuation", technique: transition-dip-to-black, reels: candidate}
+  - {id: dip-black, intent: "chapter or emotional punctuation", technique: transition-dip-to-black, reels: built}
   - {id: flash, intent: "one brief impact, not routine punctuation", technique: transition-flash-into-chapter, reels: built}
-  - {id: static-wipe, intent: "deliberate glitch on a hard topic shift or warning", technique: transition-glitch-static, reels: candidate}
+  - {id: static-wipe, intent: "deliberate glitch on a hard topic shift or warning", technique: transition-glitch-static, reels: built}
   - {id: speed-ramp, intent: "compress travel or accent a motion peak; never on speech", technique: motion-speed-ramp, reels: candidate}
 
 # Motion intensity (27.3) against the technique library's character.energy (0 neutral, 1 calm, 2 medium, 3 high):

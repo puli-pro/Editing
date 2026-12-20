@@ -166,10 +166,10 @@ class FlashTests(unittest.TestCase):
         self.assertEqual(flash_chain([a, b], 0, None), "")
 
     def test_schema_accepts_flash(self):
-        from reels.plan.schema import Validation  # noqa: F401  (import check)
+        from reels.render.transitions import IDS
 
-        src = (REPO / "src" / "reels" / "plan" / "schema.py").read_text(encoding="utf-8")
-        self.assertIn('("ease", "cut", "flash")', src)
+        for tid in ("ease", "cut", "flash"):
+            self.assertIn(tid, IDS)
 
 
 class SuggestTests(unittest.TestCase):

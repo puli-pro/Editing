@@ -41,10 +41,13 @@ wallpaper watch wifi window work youtube zoom
 vivo redmi oppo samsung realme oneplus iphone
 amount cashback complete convenience coupon credit debit details discount fee fees install instant interest
 loan percent process rent select store transfer tuition upi wallet zero situation situations
+meeting meetings cinema movie movies hero heroine director shooting song songs scene scenes fight dialogue
+interview fans theatre ticket tickets release trailer teaser
 """.split()
 
 SHORT_SKELETON = 2       # skeletons this short need a close spelling match
 MIN_RATIO_SHORT = 0.75
+GLOSSARY_RATIO = 0.5     # a glossary word with the same skeleton (3+ consonants)
 MIN_RATIO = 0.6          # 0.5 let "klig" (a misheard click) become "college"
 
 # Long final vowel signs: ీ ూ ే ై ో ౌ. English words spoken in Telugu that end in a vowel end in a
@@ -84,7 +87,9 @@ def skeleton(s: str) -> str:
 @lru_cache(maxsize=8)
 def _index(extra: tuple[str, ...]) -> dict[str, list[str]]:
     idx: dict[str, list[str]] = {}
-    for w in [*COMMON, *extra]:
+    # A glossary name of several words ("Gang Leader") also teaches each of its words, so లీడర్ alone is "Leader".
+    parts = [p for w in extra for p in str(w).split() if len(p) > 2]
+    for w in dict.fromkeys([*COMMON, *extra, *parts]):
         idx.setdefault(skeleton(w), []).append(w)
     return idx
 
@@ -111,6 +116,7 @@ def _similar(a: str, b: str) -> float:
 
 def to_english(word: str, glossary: tuple[str, ...] = ()) -> str | None:
     """English spelling for a Telugu-script loanword (keeping any Telugu ending), else None."""
+    word = word.replace("\u200c", "").replace("\u200d", "")      # joiners shape the script (మీటింగ్‌కి); no sound
     if not is_telugu(word) or word in NATIVE:
         return None
     hit = _match(word, glossary)
@@ -162,4 +168,10 @@ def _match(word: str, glossary: tuple[str, ...]) -> str | None:
     best = max(candidates, key=lambda c: _similar(latin, c))
     ratio = _similar(latin, best)
     short = len(key.replace("V", "")) <= SHORT_SKELETON
-    return best if ratio >= (MIN_RATIO_SHORT if short else MIN_RATIO) else None
+    need = MIN_RATIO_SHORT if short else MIN_RATIO
+    # A word of the creator's own glossary with the same consonant skeleton is strong evidence on its own: English
+    # vowel spellings ("ea" in Leader) are far from how Telugu writes the sound (లీడర్ leedar).
+    gloss = {p.lower() for g in glossary for p in str(g).split()}
+    if best.lower() in gloss and not short:
+        need = GLOSSARY_RATIO
+    return best if ratio >= need else None

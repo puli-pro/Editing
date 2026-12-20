@@ -273,7 +273,11 @@ class PaintTests(unittest.TestCase):
 
 class AsrFixTests(unittest.TestCase):
     def test_sure_fixes(self):
-        for te, en in (("సెలెట్", "select"), ("అమ్మోన్", "amount"), ("ఇంస్టంత్", "instant"), ("డిటైలర్స్", "details")):
+        from reels.render.loanwords import to_english
+
+        # ఇంస్టంత్ is now read as "instant" by the loanword pass itself (anusvara before s is "n"), so no fix is needed.
+        self.assertEqual(to_english("ఇంస్టంత్"), "instant")
+        for te, en in (("సెలెట్", "select"), ("అమ్మోన్", "amount"), ("డిటైలర్స్", "details")):
             hit = near_miss(te)
             self.assertEqual((hit["text"], hit["level"]), (en, "auto"), te)
 
