@@ -320,7 +320,7 @@
   character: {energy: 3, attention: secondary, register: [playful, informational]}
   name: White flash on an impact
   summary: Two frames into white and out on a reveal or a number that lands; one bright beat, not punctuation.
-  signals: {}
+  signals: {any: [energetic_voice, list_content, number_in_hook, secret_or_reveal, story_payoff]}
   avoid: [calm_speech, calm_footage]
   cost: 0.5
   apply: {transition: flash-white}
@@ -334,7 +334,7 @@
   character: {energy: 1, attention: ambient, register: [cinematic, editorial, informational]}
   name: Focus pull into the next thought
   summary: The outgoing shot softens and the next one comes into focus over six frames; a gentle change of subject.
-  signals: {}
+  signals: {any: [story, story_contrast, calm_speech, calm_footage, tutorial_steps, list_content, edited_source]}
   cost: 0
   apply: {transition: blur}
   verify: ["sharp again within 0.2 s", "the voice is untouched"]
@@ -347,7 +347,7 @@
   character: {energy: 2, attention: secondary, register: [playful, informational]}
   name: Crash zoom onto a payoff
   summary: The incoming shot arrives 18% too close and settles in five frames, so the line lands hard.
-  signals: {}
+  signals: {any: [energetic_voice, story_payoff, secret_or_reveal, number_in_hook, list_content]}
   avoid: [calm_footage]
   cost: 0.5
   apply: {transition: crash-zoom}
@@ -361,7 +361,7 @@
   character: {energy: 2, attention: secondary, register: [playful]}
   name: Channel split on a turn
   summary: Red and blue drift apart for three frames as the cut lands; a jolt for a twist or a correction, lighter than a glitch.
-  signals: {}
+  signals: {any: [story_contrast, warning, energetic_voice, secret_or_reveal]}
   avoid: [calm_footage, tone_premium]
   cost: 0.5
   apply: {transition: rgb-split}
@@ -375,7 +375,7 @@
   character: {energy: 2, attention: secondary, register: [cinematic, playful]}
   name: Light burn into a reveal
   summary: The picture overexposes over the cut and settles back, like light hitting the lens; a reveal or a memory.
-  signals: {}
+  signals: {any: [secret_or_reveal, story_payoff, story, edited_source]}
   cost: 0.5
   apply: {transition: exposure}
   verify: ["one bright beat, settles within 0.2 s", "flash safety passes"]
@@ -388,7 +388,7 @@
   character: {energy: 1, attention: ambient, register: [cinematic, editorial]}
   name: Colour blooms back after the cut
   summary: The incoming shot starts without colour and blooms to full colour in nine frames; then to now, problem to fix.
-  signals: {}
+  signals: {any: [story, story_contrast, story_payoff, edited_source]}
   cost: 0
   apply: {transition: colour-bloom}
   verify: ["full colour by 0.3 s", "skin tone is right once it settles"]
