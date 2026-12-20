@@ -67,6 +67,41 @@ moves:
     tracks:
       y: [{at: start, value: 0.03}, {at: "18%", value: 0.0, ease: ease-out-cubic}]
       opacity: [{at: start, value: 0.0}, {at: "15%", value: 1.0, ease: ease-out}]
+  # --- motion paths (2026-12-21): x and y keyed with DIFFERENT easings trace a curve, not a straight line. Text on
+  # a path for any graphic, kinetic word or lockup; `follow: face` on an insert rides the speaker's head instead.
+  - id: arc-in
+    for: insert
+    means: [reveal, emphasis, overlay]
+    summary: text arrives along a curve from lower left (x eases late, y snaps early) and lands; a reveal with a path
+    tracks:
+      x: [{at: start, value: -0.07}, {at: "30%", value: 0.0, ease: ease-out-cubic}]
+      y: [{at: start, value: 0.06}, {at: "30%", value: 0.0, ease: ease-out-expo}]
+      opacity: [{at: start, value: 0.0}, {at: "12%", value: 1.0, ease: ease-out}]
+  - id: swoop-up
+    for: insert
+    means: [energy, list, payoff]
+    summary: rises from below, overshoots up a little and swings into place along an S; playful, fast delivery
+    tracks:
+      x: [{at: start, value: 0.04}, {at: "28%", value: 0.0, ease: ease-in-out-cubic}]
+      y: [{at: start, value: 0.09}, {at: "28%", value: 0.0, ease: ease-out-back}]
+      opacity: [{at: start, value: 0.0}, {at: "10%", value: 1.0, ease: ease-out}]
+  - id: orbit-drift
+    for: insert
+    means: [calm, reflective, overlay]
+    summary: once placed, the text drifts round a small loop over its whole window; alive, never still, never busy
+    tracks:
+      x: [{at: start, value: 0.0}, {at: "25%", value: 0.012, ease: ease-out-sine}, {at: "50%", value: 0.0, ease: ease-in-out},
+          {at: "75%", value: -0.012, ease: ease-in-out}, {at: end, value: 0.0, ease: ease-in-sine}]
+      y: [{at: start, value: 0.0}, {at: "25%", value: -0.008, ease: ease-in-sine}, {at: "50%", value: -0.014, ease: ease-out-sine},
+          {at: "75%", value: -0.008, ease: ease-in-sine}, {at: end, value: 0.0, ease: ease-out-sine}]
+  - id: exit-arc
+    for: insert
+    means: [outro, transition]
+    summary: holds, then leaves along a curve up and right while fading; an exit with direction
+    tracks:
+      x: [{at: start, value: 0.0}, {at: "80%", value: 0.0}, {at: end, value: 0.06, ease: ease-in-cubic}]
+      y: [{at: start, value: 0.0}, {at: "80%", value: 0.0}, {at: end, value: -0.05, ease: ease-in}]
+      opacity: [{at: start, value: 1.0}, {at: "82%", value: 1.0}, {at: end, value: 0.0, ease: ease-in-sine}]
   - id: fade-through
     for: insert
     means: [overlay, quiet]

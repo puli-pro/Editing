@@ -4,7 +4,9 @@ Three registries hold everything creative the pipeline can reach for, and each i
 
     fonts/catalog.yaml                      caption faces: script, roles (body, key, punch, hook, note), mood
     library/creative/transitions.yaml       transitions: meaning, energy, sound, and a recipe of primitive moves
-    library/creative/caption_motions.yaml   how spoken words arrive (per-word ASS templates) and which reel gets which
+    library/creative/caption_motions.yaml   how spoken words arrive (per-word ASS templates), how cards leave (exits)
+                                          and which reel gets which
+    library/creative/text_treatments.yaml   stroke, shadow and background treatments for caption type
 
 A new find (a font, a transition, a caption reveal) is one entry in its file plus, for a transition, a technique in
 library/techniques/ that says which videos earn it. `check` proves every entry is usable: the font file, its licence
@@ -110,6 +112,25 @@ def check(ffmpeg: bool = False, repo: Path | None = None) -> list[str]:
 
             if spec["ease"] not in kf.library():
                 errs.append(f"caption motion {mid!r}: unknown ease {spec['ease']!r} (library/creative/easings.yaml)")
+    from reels.render.captions_ass import caption_exits, text_treatments
+
+    exits = caption_exits()
+    for mid, spec in lib.items():
+        if mid is not None and spec.get("exit", "none") not in exits:
+            errs.append(f"caption motion {mid!r}: unknown exit {spec.get('exit')!r} (caption_motions.yaml exits)")
+    for eid, spec in exits.items():
+        if eid is not None and not (isinstance(spec.get("ms"), int) and 0 <= spec["ms"] <= 600):
+            errs.append(f"caption exit {eid!r}: ms must be 0-600")
+    treats = text_treatments()
+    for tid, spec in treats.items():
+        if spec.get("border") not in (1, 3, 4):
+            errs.append(f"text treatment {tid!r}: border must be 1 (stroke and shadow), 3 or 4 (a box)")
+        if spec.get("low_contrast") not in treats:
+            errs.append(f"text treatment {tid!r}: low_contrast must name a treatment")
+        for f in ("back", "outline"):
+            v = spec.get(f)
+            if v is not None and v != "accent" and not (isinstance(v, str) and v.startswith("&H") and len(v) == 10):
+                errs.append(f"text treatment {tid!r}: {f} must be &HAABBGGRR or accent")
     from reels.enhance.color import validate_looks
     from reels.render.keyframes import validate_moves
 
@@ -199,6 +220,15 @@ def listing() -> str:
     for mid, spec in motion_library().items():
         if mid is not None:
             lines.append(f"  {mid:9} {'built-in' if spec.get('builtin') else spec.get('kind', '')}  {spec.get('summary', '')}")
+    from reels.render.captions_ass import caption_exits, text_treatments
+
+    lines.append("\nCaption exits (caption_motions.yaml exits)")
+    for eid, spec in caption_exits().items():
+        if eid is not None:
+            lines.append(f"  {eid:9} {spec.get('ms', 0):>3} ms  {spec.get('summary', '')}")
+    lines.append("\nText treatments (library/creative/text_treatments.yaml)")
+    for tid, spec in text_treatments().items():
+        lines.append(f"  {tid:9} {spec.get('use', '')}")
     return "\n".join(lines)
 
 

@@ -73,6 +73,9 @@ class Insert:
     # Keyframed motion on the output timeline (render/keyframes.py): {"x"|"y"|"opacity"|"speed": Track}, keys in
     # seconds from the insert's start. From the entry's `keyframes` or a named `move` (library/creative/motion_moves.yaml).
     motion: dict | None = None
+    # Text attached to a tracked object (2026-12-21): "face" = the graphic rides with the speaker's head through its
+    # window (offsets from the face track on the output frame, smoothed, held across a cut). render/run.py adds it.
+    follow: str = ""
     # Who made it: "auto" (the planners), "speech" (Speech Design, plan/speech_design.py), "" (the creator).
     source: str = ""
 
@@ -279,7 +282,58 @@ def resolve(plan: dict, segments: list[Resolved], words: list[Word], total: floa
             i.motion = insert_motion(entries.get(i.id) or {}, times, i.start, i.end, i.mode)
         except ValueError as exc:
             errors.append(f"insert {i.id}: {exc}")
+        fol = (entries.get(i.id) or {}).get("follow")
+        if fol not in (None, "", "none"):
+            if fol not in FOLLOW:
+                errors.append(f"insert {i.id}: follow must be one of {', '.join(FOLLOW)}")
+            elif i.mode != "overlay":
+                errors.append(f"insert {i.id}: only an overlay can follow the {fol} (a {i.mode} does not move)")
+            else:
+                i.follow = str(fol)
     return inserts, errors, warnings
+
+
+FOLLOW = ("face",)
+FOLLOW_MAX = 0.15        # the furthest a following graphic travels from where it was placed (share of the frame)
+FOLLOW_KEYS = 14         # keys per window: enough to ride a head turn, few enough for a short FFmpeg expression
+
+
+def follow_track(start: float, end: float, faces_out: list, strength: float = 1.0, jump: float = 0.08) -> dict | None:
+    """x/y offset tracks (shares of the frame, seconds from `start`) that move a graphic with the speaker's face.
+
+    The face centre is averaged per step (FOLLOW_KEYS steps over the window), smoothed over its neighbours, measured
+    from where it was at the start, and clamped to FOLLOW_MAX. A step that jumps more than `jump` is a cut, not a
+    head move: the graphic holds there instead of flying across the frame. None when there is no face to follow."""
+    from reels.render.keyframes import Key, Track
+
+    span = end - start
+    pts = [(t, (b[0] + b[2] / 2) / 1080, (b[1] + b[3] / 2) / 1920) for t, b in faces_out if start <= t <= end]
+    if span <= 0 or len(pts) < 2:
+        return None
+    n = max(2, min(FOLLOW_KEYS, int(span / 0.25) + 1))
+    step = span / (n - 1)
+    buckets = []
+    for k in range(n):
+        near = [(x, y) for t, x, y in pts if abs(t - (start + k * step)) <= step / 2 + 1e-6]
+        buckets.append((sum(x for x, _ in near) / len(near), sum(y for _, y in near) / len(near)) if near else None)
+    last = next(b for b in buckets if b is not None)
+    filled, held = [], False
+    for b in buckets:
+        if b is None or held or abs(b[0] - last[0]) > jump or abs(b[1] - last[1]) > jump:
+            held = held or (b is not None)            # a cut: hold from here on
+            filled.append(last)
+            continue
+        filled.append(b)
+        last = b
+    sm = [tuple(sum(q[d] for q in filled[max(0, k - 1):k + 2]) / len(filled[max(0, k - 1):k + 2]) for d in (0, 1))
+          for k in range(n)]
+    x0, y0 = sm[0]
+    clamp = lambda v: max(-FOLLOW_MAX, min(FOLLOW_MAX, v * strength))
+    xs = [Key(round(k * step, 3), round(clamp(x - x0), 4), "ease-in-out") for k, (x, _) in enumerate(sm)]
+    ys = [Key(round(k * step, 3), round(clamp(y - y0), 4), "ease-in-out") for k, (_, y) in enumerate(sm)]
+    if max(abs(k.v) for k in xs + ys) < 0.004:
+        return None                                    # the head kept still: nothing to follow
+    return {"x": Track(xs), "y": Track(ys)}
 
 
 def insert_motion(entry: dict, times: dict, start: float, end: float, mode: str) -> dict | None:

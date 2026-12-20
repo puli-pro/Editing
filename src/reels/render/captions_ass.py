@@ -7,6 +7,8 @@ Telugu cards use Noto Sans Telugu; libass shapes them with HarfBuzz (`shaping=co
 
 from __future__ import annotations
 
+import re
+
 from dataclasses import dataclass
 from functools import lru_cache
 
@@ -250,6 +252,63 @@ def motion_library() -> dict:
     return out
 
 
+TREATMENTS_FILE = "library/creative/text_treatments.yaml"
+
+
+def text_treatments() -> dict:
+    """{id: spec} from library/creative/text_treatments.yaml (stroke, shadow and background treatments)."""
+    from reels.paths import find_repo_root
+    from reels.project import load_yaml
+
+    data = load_yaml(find_repo_root() / TREATMENTS_FILE) or {}
+    return {str(t["id"]): dict(t) for t in data.get("treatments") or [] if t.get("id")}
+
+
+def caption_exits() -> dict:
+    """{id: spec} of the card exits in library/creative/caption_motions.yaml, plus `exit_gap_s` under the key None."""
+    from reels.paths import find_repo_root
+    from reels.project import load_yaml
+
+    data = load_yaml(find_repo_root() / MOTIONS_FILE) or {}
+    out: dict = {str(e["id"]): dict(e) for e in data.get("exits") or [] if e.get("id")}
+    out[None] = float(data.get("exit_gap_s", 0.15))
+    return out
+
+
+def _secs(stamp: str) -> float:
+    h, m, s = stamp.split(":")
+    return int(h) * 3600 + int(m) * 60 + float(s)
+
+
+def with_exits(events: list[str], spec: dict, gap_s: float = 0.15) -> list[str]:
+    """Caption cards that are followed by a pause leave with `spec` (a fade over its last `ms`, plus its `tags` as a
+    transform); a card that hands straight to the next one, and every label (Tag style), keeps its hard cut."""
+    ms = int(spec.get("ms") or 0)
+    rows = []
+    for k, e in enumerate(events):
+        parts = e.split(",", 9)
+        if not e.startswith("Dialogue:") or len(parts) < 10 or parts[3] not in ("Latin", "Telugu"):
+            continue
+        rows.append((k, _secs(parts[1]), _secs(parts[2])))
+    starts = sorted(t0 for _, t0, _ in rows)
+    out = list(events)
+    for k, t0, t1 in rows:
+        nxt = next((s for s in starts if s >= t1 - 0.01 and s > t0), None)
+        if nxt is not None and nxt - t1 < gap_s:
+            continue
+        dur = int(round((t1 - t0) * 1000))
+        if dur < 3 * ms:
+            continue                                     # a flash of a card: an exit would eat what little it shows
+        parts = out[k].split(",", 9)
+        text = parts[9]
+        m = re.search(r"\\fad\((\d+),0\)", text)
+        text = (text[:m.start()] + f"\\fad({m.group(1)},{ms})" + text[m.end():]) if m else f"{{\\fad(0,{ms})}}" + text
+        if spec.get("tags"):
+            text = f"{{\\t({dur - ms},{dur},{spec['tags']})}}" + text
+        out[k] = ",".join(parts[:9] + [text])
+    return out
+
+
 def caption_motions() -> tuple[str, ...]:
     return tuple(k for k in motion_library() if k is not None)
 
@@ -334,28 +393,25 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
     margin_l, margin_r = zone["x"][0], width - zone["x"][1]
     margin_v = height - zone["y"][1] - y_offset   # bottom on the caption band's lower edge; qa_patch may nudge
 
-    # Backing (qa_patch caption_backing, set when QA finds low contrast): libass BorderStyle 4 draws
-    # ONE translucent box (BackColour) behind the whole line and keeps a crisp 4 px black outline.
-    # BorderStyle 3 was tried first: it boxes each run of text separately, and every colour/font
-    # change starts a run, so cards got stepped boxes with dark seams between words.
-    # "outline": the classic 7 px black stroke. "shadow": no stroke, a soft offset shadow, the current
-    # editorial look (clean type that sits on the picture instead of a sticker outline).
-    # Shadow-style looks get a soft blurred halo for low contrast instead of the hard box: the box's edges fought
-    # the editorial paper language (Phase 6 review). The halo is a wide, half-transparent outline, blurred.
-    halo = backing and cap.get("style") == "shadow"
-    blur = r"{\blur10}" if halo else ""
-    if halo:
-        border, edge, shadow, back = "1", "14", "0", "&H00000000"
-        outline = "&H40000000"            # 0x40 = 75% opaque: firmer, so the tinted word stands off the shirt (review)
-    elif backing:
-        border, edge, shadow, back = "4", "4", "0", "&H66000000"
-    elif cap.get("style") == "shadow":
-        border, edge, shadow, back = "1", "1.5", "4", "&H80000000"
-    else:
-        border, edge, shadow, back = "1", "7", "0", "&H00000000"
+    # Backing (qa_patch caption_backing, set when QA finds low contrast): libass BorderStyle 4 draws ONE translucent box
+    # (BackColour) behind the whole line; BorderStyle 3 boxes each run of text separately, so cards got stepped boxes.
+    # Stroke, shadow and background treatments are data (library/creative/text_treatments.yaml): `captions.style`
+    # names one; QA's low-contrast fix (`backing`) switches to that treatment's `low_contrast` partner (a box for the
+    # outline look, a soft blurred halo for the shadow looks: the box's edges fought the editorial paper language).
+    treatments = text_treatments()
+    treat = treatments.get(str(cap.get("style", "outline"))) or treatments.get("outline") or {}
+    if backing:
+        treat = treatments.get(str(treat.get("low_contrast", "backing"))) or treat
+    blur = f"{{\\blur{treat['blur']:g}}}" if treat.get("blur") is not None else ""
+    border, edge, shadow = str(treat.get("border", 1)), f"{float(treat.get('edge', 7)):g}", f"{float(treat.get('shadow', 0)):g}"
+    back = str(treat.get("back", "&H00000000"))
+    if treat.get("outline") == "accent":
+        outline = "&H" + str(treat.get("outline_alpha", "80")) + _ass_colour(cap.get("accent") or "#FFD400")[4:]
+    elif treat.get("outline"):
+        outline = str(treat["outline"])
     bold = "-1" if cap.get("bold", True) else "0"
     spacing = str(cap.get("tracking_px", 0))
-    if backing:
+    if treat.get("pad"):
         # Keep the box, not just the text, inside the safe zone (the first version's box sat
         # 13 px below it on every card).
         # 20 px: the box's 4 px padding plus 16 px of air; at +8 it sat on the zone's edge (frame review).
@@ -684,4 +740,8 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
             t0, t1, fade = ho
             lead = place(t0, t1) + blur + (fade or (pop if wi == 0 else ""))
             events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{lead}{' '.join(parts)}")
+    exits = caption_exits()
+    ex = exits.get(str(cap.get("exit") or "none")) or {}
+    if int(ex.get("ms") or 0) > 0:
+        events = with_exits(events, ex, float(exits.get(None) or 0.15))
     return "\n".join(head + events) + "\n"

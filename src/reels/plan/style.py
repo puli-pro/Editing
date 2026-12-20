@@ -59,7 +59,8 @@ CASES = ("as-spoken", "upper", "lower")
 # The keys a style block may set: everything else stays the preset's. Validation rejects any other key.
 ALLOWED = {
     "captions": {"words_per_card", "animation", "emphasis_style", "highlight", "display", "case", "size_scale",
-                 "font_latin", "font_telugu", "bold", "accent", "halo", "fonts", "motion"},
+                 "font_latin", "font_telugu", "bold", "accent", "halo", "fonts", "motion", "exit",
+                 "style", "tracking_px"},
     "pacing": {"cut_pauses_longer_than_ms", "visual_change_every_s", "allow_hold_up_to_s"},
     "punch_in": {"zoom", "push_in"},
     "sfx": {"kit", "level_db", "auto"},
@@ -273,6 +274,12 @@ def decide(signals: dict, pb: dict, presets: set[str], *, fmt: dict | None = Non
         mot, m_why = choose_motion(story, mode.get("id"), signals)
         cap["motion"] = mot
         why("captions.motion", mot, m_why)
+        from reels.render.captions_ass import motion_library
+
+        ext = str((motion_library().get(mot) or {}).get("exit") or "none")
+        cap["exit"] = ext
+        why("captions.exit", cap["exit"], "how a card leaves when a pause follows it, matched to how its words arrive "
+            "(a card that hands straight to the next one always cuts)")
 
         emph = sc.get("emphasis_style", "auto")
         if emph == "serif" and not latin:

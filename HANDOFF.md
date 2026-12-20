@@ -156,6 +156,10 @@ for any video, with the creator approving every final. Telugu, English and Tengl
 | Story Understanding (12-19) | Story Graph links (contradicts, proves, answers, explains, exemplifies, results_from, delivers, restates, corrects, refines, qualifies) read in context (`plan/story_reading.py`), importance (core / supporting / trimmable), viewer effect (steers pacing), drafted sections, uncertainty, corrected slips kept off screen (`story.superseded`; QA `slip shown`), QA `story judgment`, `reels learn` records what the story review changed (`analysis/story.draft.json`) (`docs/story-understanding-2026-12-19.md`, `docs/story-refinement-2026-12-19.md`, `docs/story-validation-2026-12-19.md`) |
 | visual selection (12-19) | Objective 2 inside the Visual Plan: concept from meaning (`sources.concept`), ranked library and stock candidates with runner-ups and reasons (`assets.rank`, `fetch.rank_stock`), once per reel, crop refusal, Story Graph gate (`visuals.story_gate`), overrides `use` / `reject` / `accept` / `from_word`, visual QA in `visuals.check` (`docs/visual-selection-2026-12-19.md`) |
 
+- 2026-12-21: `claude/project-thread-3nbo19` (speech drives the edit, steps 1 to 5 and the creator's refinements A to
+  D: `docs/speech-design-2026-12-20.md`; the typography audit and its four additions: caption exits, text treatments
+  as a library, motion paths, text that follows the face: `docs/typography-2026-12-21.md`). Merged into `main` at the
+  creator's request. No video rendered with it yet.
 - 2026-12-20: `claude/project-thread-vnanuz` (caption formats, the creative library, typed transitions, type system,
   caption motions; see "Captions and the creative library" below). Merged into `main` at the creator's request.
   The film-clip work (`claude/project-thread-keocwd`, built on `claude/project-thread-cnws4i`) is still NOT in main.

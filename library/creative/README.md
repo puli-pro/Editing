@@ -7,7 +7,8 @@ changing code. The registries:
 |---|---|---|---|
 | Caption faces | `fonts/catalog.yaml` (files and licences in `fonts/`) | `render/fonts.py` | `reels style`: a type system per reel (body, key, punch, hook, note per script) from the reel's voice |
 | Transitions | `library/creative/transitions.yaml` | `render/transitions.py` (build), `plan/transitions.py` (planner), `plan/sfx.py` (sound) | `reels pacing`: the cuts that mean something (warning, surprise, section, time, reveal, contrast, idea) |
-| Caption motions | `library/creative/caption_motions.yaml` | `render/captions_ass.py` | `reels style`: the `choose` rules in the same file |
+| Caption motions and exits | `library/creative/caption_motions.yaml` | `render/captions_ass.py` | `reels style`: the `choose` rules in the same file; each motion names its exit |
+| Text treatments | `library/creative/text_treatments.yaml` | `render/captions_ass.py` | `captions.style` in a preset or the plan; QA's low-contrast fix switches to each one's `low_contrast` partner |
 | Grading looks | `library/creative/grades.yaml` | `enhance/color.py` | `reels enhance`: fits/avoid against the format, profile signals and the footage's tone; strength from the footage |
 | Easing curves | `library/creative/easings.yaml` | `render/keyframes.py` (every keyframe, caption `ease`) | named in a key, a move or a caption motion |
 | Moves | `library/creative/motion_moves.yaml` | `render/keyframes.py`, `render/run.keyframe_motion`, `plan/inserts.insert_motion` | a segment's or an insert's `move` in edit_plan.json |
@@ -29,6 +30,12 @@ the profile signals that earn it), so the Compatibility Engine can choose or vet
 - **9 caption motions.** static, build, karaoke, stack, dynamic, two defined in the file alone (rise, burst), and two
   eased ones (glide: ease-out-cubic, snap: ease-out-expo; the `ease` field names a curve in `easings.yaml`).
 
+- **6 caption exits** (2026-12-21): none, fade, quick, blur-out, shrink, sink. Only a card followed by a pause
+  leaves with one; a card that hands straight to the next always cuts.
+- **8 text treatments** (2026-12-21): outline, shadow, thin, none, glow, box, and QA's fixes backing and halo.
+- **Motion paths** (2026-12-21): insert moves arc-in, swoop-up, orbit-drift and exit-arc trace curves (x and y on
+  different easings); `"follow": "face"` on an overlay rides the speaker's head. Audit: `docs/typography-2026-12-21.md`.
+
 `uv run reels creative list` prints all of it with its state.
 
 ## Adding something
@@ -48,6 +55,10 @@ saturation, vignette, shake), the meanings it serves (`means: {section: [high]}`
 **A caption motion.** Add a `per_word` entry to `caption_motions.yaml`: `word` is the ASS override block put before
 each word (`$off` = ms from the card's start to the word, `$end` = `$off + ms`). To have `reels style` choose it, add
 a `choose` rule (story, pacing modes, signals).
+
+**A caption exit or a text treatment.** An entry under `exits` in `caption_motions.yaml` (`ms`, and ASS `tags` run
+over the card's last `ms`), or in `text_treatments.yaml` (border style, stroke, shadow, colours, blur, padding, its
+low-contrast partner, and where it reads well and where it does not).
 
 **A grading look.** An entry in `grades.yaml`: `params` at full strength (warmth, tint, shadows/midtones/highlights
 colour balance, contrast, saturation, vibrance, a master curve), `fits` and `avoid` (formats, profile signals, tones)

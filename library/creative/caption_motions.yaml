@@ -12,24 +12,29 @@ motions:
   - id: static
     builtin: true
     summary: the card arrives whole (the preset's card animation), as before
+    exit: none
   - id: build
     kind: per_word
     word: '{\alpha&HFF&\blur6\t($off,$end,\alpha&H00&\blur0)}'
     ms: 110
     card_in: none
     summary: each word appears out of a soft blur as it is spoken; stories, conversation
+    exit: fade
   - id: karaoke
     kind: per_word
     word: '{\alpha&H8C&\t($off,$end,\alpha&H00&)}'
     ms: 70
     card_in: pop
     summary: the card shows dimmed and each word lights up as it is spoken; tutorials, explainers
+    exit: none
   - id: stack
     builtin: true
     summary: a card with a key word sets that word on its own large line in the punch face, the rest small
+    exit: quick
   - id: dynamic
     builtin: true
     summary: per card, from its content; a stack for a strong key word, karaoke for a phrase, a pop for one word
+    exit: quick
   # --- data-only motions ---------------------------------------------------------------------------------------
   - id: rise
     kind: per_word
@@ -37,12 +42,14 @@ motions:
     ms: 130
     card_in: none
     summary: each word stands up into place as it is spoken; calm, considered delivery
+    exit: fade
   - id: burst
     kind: per_word
     word: '{\alpha&HFF&\fscx135\fscy135\t($off,$end,\alpha&H00&\fscx100\fscy100)}'
     ms: 90
     card_in: none
     summary: each word pops in from large as it is spoken; playful, fast delivery
+    exit: quick
   # --- eased motions (`ease`: an id from library/creative/easings.yaml, applied as libass's \t acceleration) -----
   - id: glide
     kind: per_word
@@ -51,6 +58,7 @@ motions:
     ease: ease-out-cubic
     card_in: none
     summary: each word tips up into place fast and settles slowly; considered, premium delivery
+    exit: blur-out
   - id: snap
     kind: per_word
     word: '{\alpha&HFF&\fscx120\fscy120\blur3\t($off,$end,\alpha&H00&\fscx100\fscy100\blur0)}'
@@ -58,6 +66,21 @@ motions:
     ease: ease-out-expo
     card_in: none
     summary: each word snaps in from slightly large and lands crisp; punchy explainers
+    exit: quick
+
+# How a card LEAVES (2026-12-21): a card that hands straight to the next one cuts (an exit there would dim the words
+# between two cards); a card followed by a pause of at least `exit_gap_s` leaves with its motion's `exit`. `reels
+# style` writes the motion's exit into `captions.exit`; a creator's own `captions.exit` wins. `ms` is the exit's
+# length; `tags` is an ASS transform run over the last `ms` of the card (it moves every run without its own value of
+# that tag, so per-word motions keep their own); every exit also fades the whole line out with \fad.
+exit_gap_s: 0.15
+exits:
+  - {id: none, ms: 0, tags: "", summary: "the card cuts away; for cards that hand over word by word"}
+  - {id: fade, ms: 140, tags: "", summary: "a soft fade; stories and calm delivery"}
+  - {id: quick, ms: 80, tags: "", summary: "a fast fade that never lingers; punchy explainers"}
+  - {id: blur-out, ms: 160, tags: '\blur6', summary: "the words soften as they go; premium, considered delivery"}
+  - {id: shrink, ms: 140, tags: '\fscx88\fscy88', summary: "the card steps back as it leaves; playful lists"}
+  - {id: sink, ms: 160, tags: '\frx30', summary: "the card tips back and away; a line that closes a thought"}
 
 # Which motion a reel gets (`reels style`): the first rule whose `when` holds. `when` keys (all must hold):
 #   story: true          the format is a story or the profile says story

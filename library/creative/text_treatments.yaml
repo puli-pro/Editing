@@ -1,0 +1,88 @@
+# How caption type separates from the picture: stroke, shadow and background treatments (captions.style).
+#
+# Read by render/captions_ass.py (the ASS style line) and validated by `reels creative check`. A preset or a plan's
+# `style.captions.style` names one by id; a new treatment is one entry here, no code change.
+# Fields (libass terms):
+#   border        BorderStyle: 1 = stroke and drop shadow, 4 = one box behind the whole line (BackColour)
+#   edge          stroke width in px (with border 4: the box's padding)
+#   shadow        drop shadow distance in px
+#   back          shadow / box colour, &HAABBGGRR (AA: 00 = solid, FF = clear)
+#   outline       optional stroke colour (&HAABBGGRR, or `accent` for the reel's accent colour at `outline_alpha`)
+#   blur          optional \blur on every card (a soft stroke becomes a halo)
+#   pad           true: the box needs air inside the safe zone (margins grow by 8 px, 20 px at the bottom)
+#   low_contrast  which treatment QA's low-contrast fix (qa_patch caption_backing) switches this one to
+# `use` says where it reads well, `avoid` where it does not: `reels style` and the creator read it, the render does not.
+
+treatments:
+  - id: outline
+    border: 1
+    edge: 7
+    shadow: 0
+    back: "&H00000000"
+    low_contrast: backing
+    use: busy, bright or patterned backgrounds; the classic sticker caption
+    avoid: premium or editorial looks, where the heavy stroke reads cheap
+  - id: shadow
+    border: 1
+    edge: 1.5
+    shadow: 4
+    back: "&H80000000"
+    low_contrast: halo
+    use: the editorial default; clean type that sits on the picture
+    avoid: white walls and bright skies (it needs a darker picture behind it)
+  - id: thin
+    border: 1
+    edge: 3
+    shadow: 2
+    back: "&H99000000"
+    low_contrast: halo
+    use: a fine stroke and a close shadow; crisp on mid-tone footage without the sticker look
+    avoid: very small type, where a 3 px stroke fills the counters
+  - id: none
+    border: 1
+    edge: 0
+    shadow: 0
+    back: "&H00000000"
+    low_contrast: halo
+    use: flat, dark or out-of-focus backgrounds only; the purest type
+    avoid: any footage with bright patches behind the caption band
+  - id: glow
+    border: 1
+    edge: 10
+    shadow: 0
+    back: "&H00000000"
+    outline: accent
+    outline_alpha: "A0"
+    blur: 8
+    low_contrast: halo
+    use: night, neon and music footage; the reel's accent colour as a soft glow around the type
+    avoid: daylight talking heads, where a coloured glow looks like an error
+  - id: box
+    border: 4
+    edge: 12
+    shadow: 0
+    back: "&H33101010"
+    pad: true
+    low_contrast: box
+    use: a soft dark panel behind every card; tutorials over screens and busy UI, and accessibility
+    avoid: stories and premium looks, where a panel turns the caption into a subtitle
+  # --- the low-contrast fixes (QA switches to these; a preset may name them too) --------------------------------
+  - id: backing
+    border: 4
+    edge: 4
+    shadow: 0
+    back: "&H66000000"
+    pad: true
+    low_contrast: backing
+    use: QA's fix for an outline caption on a low-contrast picture; one translucent box behind the line
+    avoid: editorial looks (the box's edges fight the paper language, Phase 6 review)
+  - id: halo
+    border: 1
+    edge: 14
+    shadow: 0
+    back: "&H00000000"
+    outline: "&H40000000"
+    blur: 10
+    low_contrast: halo
+    use: QA's fix for shadow-style captions on a low-contrast picture; a wide, half-transparent blurred stroke
+    avoid: nothing in particular; it is the quiet fix

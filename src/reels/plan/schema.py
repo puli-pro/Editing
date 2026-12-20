@@ -462,6 +462,14 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
     if caps.get("motion", "static") not in caption_motions():
         v.errors.append(f"captions.motion must be one of {', '.join(caption_motions())} "
                         "(library/creative/caption_motions.yaml)")
+    from reels.render.captions_ass import caption_exits, text_treatments
+
+    if caps.get("exit", "none") not in [k for k in caption_exits() if k is not None]:
+        v.errors.append(f"captions.exit must be one of {', '.join(k for k in caption_exits() if k is not None)} "
+                        "(library/creative/caption_motions.yaml exits)")
+    if "style" in caps and caps["style"] not in text_treatments():
+        v.errors.append(f"captions.style must be one of {', '.join(text_treatments())} "
+                        "(library/creative/text_treatments.yaml)")
     if caps.get("emphasis_style", "colour") not in ("colour", "serif", "auto"):
         v.errors.append("captions.emphasis_style must be colour, serif or auto")
     scale = caps.get("emphasis_scale", 1.0)

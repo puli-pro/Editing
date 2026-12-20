@@ -557,7 +557,7 @@ def caption_text_for(project, plan: dict, result, preset: dict, platform: dict, 
     if caps.get("words_per_card"):
         preset = {**preset, "captions": {**(preset.get("captions") or {}), "words_per_card": caps["words_per_card"]}}
     # The plan may set how key words are picked out (Phase 16.5): highlight, emphasis_style, emphasis_scale.
-    style = {k: caps[k] for k in ("highlight", "emphasis_style", "emphasis_scale", "motion") if k in caps}
+    style = {k: caps[k] for k in ("highlight", "emphasis_style", "emphasis_scale", "motion", "exit", "style") if k in caps}
     if style:
         preset = {**preset, "captions": {**(preset.get("captions") or {}), **style}}
     mode = caption_mode(plan, project.brief().get("speech_language"), project.brief().get("caption_mode"))
@@ -780,6 +780,18 @@ def run_render(slug: str, final: bool, log=print, segment_cache: bool | None = N
                 f"{slug}` adds the hands (CPU, cached).")
         for note in _refuse_inserts_on_faces(result.inserts, segments, crops, faces, probes, platform, hands) or []:
             log(note)
+        followers = [i for i in result.inserts if getattr(i, "follow", "")]
+        if followers:
+            # Text attached to a tracked object: after placement (it keeps its place relative to the head), the graphic
+            # rides with the face; its own x/y keys, if any, win.
+            from reels.plan.inserts import follow_track
+
+            out_faces = faces_in_frame(project, result, preset)
+            for i in followers:
+                tr = follow_track(i.start, i.end, out_faces)
+                if tr:
+                    i.motion = {**tr, **(i.motion or {})}
+                    log(f"{i.id}: follows the face ({len(tr['x'].keys)} keys)")
 
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     out_dir = project.renders / ("final" if final else "draft")

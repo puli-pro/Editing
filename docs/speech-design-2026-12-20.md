@@ -161,6 +161,15 @@ Written by `reels speech --apply` after the lockups, through existing engines on
 - A fix found on the way: the Phrase Map's order check rejected a reel cut from two takes; it now checks overlaps only.
 - No video was rendered.
 
+## Typography around the speech (2026-12-21)
+
+The caption band that carries every undesigned phrase gained what the creator's typography checklist found missing:
+card exits (a card followed by a pause leaves with its motion's exit), stroke, shadow and background treatments as a
+library (`library/creative/text_treatments.yaml`), text on motion paths (insert moves `arc-in`, `swoop-up`,
+`orbit-drift`, `exit-arc`) and text attached to the speaker's head (`"follow": "face"`). Speech lockups keep their own
+builder (`render/lockup_html.py`); behind-the-head text never moves or follows, because its matte is frame-exact.
+Full audit of the 13 features: `docs/typography-2026-12-21.md`.
+
 ## Not built yet (later steps)
 
 - Reaction shots from another take, and OCR of a reference's on-screen words (`reels refs analyze` v2).
