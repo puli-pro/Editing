@@ -10,11 +10,16 @@ What an engineer does to a voice, and when this stage does it:
   `reels separate` is the tool for that)
 - mud and presence: a cut around 300 Hz when the low mids crowd the voice, a lift around 3.5 kHz when the speech is dull
   (never above the recording's own bandwidth: a phone codec has nothing up there to lift)
-- de-ess: harder when the sibilance band is hot, off when there is none
+- de-ess: only when the sibilance band is hotter than a clear voice's (a de-esser on a dull voice dulls it further),
+  harder the hotter it is
 - compression: ratio from how unevenly the voice moves (p90-p10 of the speech level), threshold from the speech level
   itself, so a dynamic speaker is evened out and an already-compressed voice is left alone
-- mix: music ducks under speech by a depth chosen from how dense the speech is; the release follows the speaker's
-  pauses; the reel fades in before its first word and out after its last
+- take balance: takes recorded at different levels (a second day, a different mic distance) are brought to the level
+  of the take the reel uses most, before the chain, so one chain fits all of them (only when the preset does not
+  already level takes from the prosody)
+- mix: music ducks under speech by a depth chosen from how dense the speech is, keyed on the voice as it leaves the
+  chain (its level after the gain staging, not the raw recording); the release follows the speaker's pauses; the reel
+  fades in before its first word and out after its last
 Every decision carries its reason (analysis/enhance.md and `reels enhance`).
 """
 
@@ -28,6 +33,9 @@ SNR_DENOISE = 38.0           # speech this far above the floor needs no noise re
 QUIET_SPEECH_DB = -32.0      # median speech level under this: bring it up before the chain
 HOT_SPEECH_DB = -12.0        # ... over this: bring it down
 FADE_IN_MAX, FADE_OUT_MAX = 0.25, 0.8
+BALANCE_MIN_DB = 1.5         # takes closer than this in speech level are left as they are
+BALANCE_MAX_DB = 9.0         # ... and none is moved further than this
+DUCK_BELOW_DB = 18.0         # the music starts ducking this far under the voice's median level
 
 
 def take_chain(a: dict, cfg: dict) -> tuple[dict, list[str]]:
@@ -84,10 +92,9 @@ def take_chain(a: dict, cfg: dict) -> tuple[dict, list[str]]:
     de = sw("deess")
     if de != "off":
         sib = bands.get("sibilance", REF_BANDS["sibilance"]) - REF_BANDS["sibilance"]
-        if de == "on" or sib > -6:
-            p["deess"] = round(min(0.6, max(0.25, 0.4 + sib * 0.05)), 2)
-            if sib > 2:
-                notes.append(f"hot sibilance ({sib:+.1f} dB): de-ess {p['deess']}")
+        if de == "on" or sib > 0:
+            p["deess"] = round(min(0.6, max(0.25, 0.3 + sib * 0.05)), 2)
+            notes.append(f"sibilance {sib:+.1f} dB over a clear voice: de-ess {p['deess']}")
     cp = sw("compress")
     spread = float(a.get("speech_p90_db", sp + 6)) - float(a.get("speech_p10_db", sp - 6))
     if cp != "off" and (cp == "on" or spread > 8):
@@ -121,18 +128,50 @@ def voice_filter(p: dict) -> str:
     return ",".join(out)
 
 
-def reel_chain(doc: dict, segments, cfg: dict) -> tuple[str, list[str]]:
-    """One voice chain for the reel: the takes it uses, weighted by how long each plays (per-take level differences are
-    already evened by take leveling before the chain; one chain keeps the voice one voice)."""
-    takes = doc.get("takes") or {}
+def _main_take(segments) -> str | None:
     dur: dict[str, float] = {}
     for s in segments:
         dur[s.source] = dur.get(s.source, 0.0) + s.duration
-    if not dur:
-        return "", []
-    main = max(dur, key=dur.get)
-    a = dict((takes.get(main) or {}).get("audio") or {})
-    others = [((takes.get(t) or {}).get("audio") or {}) for t in dur if t != main]
+    return max(dur, key=dur.get) if dur else None
+
+
+def _audio(doc: dict, name: str) -> dict:
+    t = (doc.get("takes") or {}).get(name) or {}
+    return {} if t.get("error") else (t.get("audio") or {})
+
+
+def take_balance(doc: dict, segments) -> tuple[list[float], list[str]]:
+    """A gain (dB) per segment that brings every take's measured speech level to the main take's (the one the reel
+    plays longest). All zeros when the reel uses one take, or the takes already match within BALANCE_MIN_DB."""
+    gains = [0.0] * len(segments)
+    main = _main_take(segments)
+    ref = _audio(doc, main).get("speech_db") if main else None
+    if ref is None or len({s.source for s in segments}) < 2:
+        return gains, []
+    notes, done = [], set()
+    for k, s in enumerate(segments):
+        lv = _audio(doc, s.source).get("speech_db")
+        if s.source == main or lv is None:
+            continue
+        diff = float(ref) - float(lv)
+        if abs(diff) < BALANCE_MIN_DB:
+            continue
+        g = max(-BALANCE_MAX_DB, min(BALANCE_MAX_DB, round(diff * 2) / 2))
+        gains[k] = g
+        if s.source not in done:
+            done.add(s.source)
+            notes.append(f"{s.source} speaks at {lv:.1f} dBFS against {main}'s {ref:.1f}: {g:+.1f} dB")
+    return gains, notes
+
+
+def reel_params(doc: dict, segments, cfg: dict) -> tuple[str | None, dict, list[str]]:
+    """(main take, voice chain parameters, notes) for the reel (reel_chain without the filter string)."""
+    main = _main_take(segments)
+    if main is None:
+        return None, {}, []
+    dur = {s.source for s in segments}
+    a = dict(_audio(doc, main))
+    others = [_audio(doc, t) for t in dur if t != main]
     if others:
         # The noisiest and dullest take sets the cleaning (a chain for the clean one would leave the other dirty).
         for o in others:
@@ -142,14 +181,30 @@ def reel_chain(doc: dict, segments, cfg: dict) -> tuple[str, list[str]]:
                 a["clipped_per_min"], a["clipped_runs"] = o["clipped_per_min"], o.get("clipped_runs", 0)
             a["music_bed"] = a.get("music_bed") or o.get("music_bed")
     p, notes = take_chain(a, cfg)
-    return voice_filter(p), [f"voice chain from {main}" + (f" (+{len(others)} other take(s))" if others else ""), *notes]
+    return main, p, [f"voice chain from {main}" + (f" (+{len(others)} other take(s))" if others else ""), *notes]
 
 
-def duck_params(doc: dict, segments, words_by_id: dict | None = None) -> tuple[dict, str]:
-    """Music ducking from the speech: depth from how much of the reel is speech, release from the speaker's pauses."""
-    takes = doc.get("takes") or {}
-    levels = [float(((takes.get(s.source) or {}).get("audio") or {}).get("speech_db", -24)) for s in segments]
-    sp = statistics.median(levels) if levels else -24.0
+def reel_chain(doc: dict, segments, cfg: dict) -> tuple[str, list[str]]:
+    """One voice chain for the reel, from the take it plays longest (the others are balanced to it first by
+    take_balance; the noisiest take sets the cleaning). One chain keeps the voice one voice."""
+    main, p, notes = reel_params(doc, segments, cfg)
+    if main is None:
+        return "", []
+    return voice_filter(p), notes
+
+
+def duck_params(doc: dict, segments, words_by_id: dict | None = None, cfg: dict | None = None,
+                balanced: bool = True) -> tuple[dict, str]:
+    """Music ducking from the speech: keyed on the voice as it leaves the chain (the main take's level plus the chain's
+    gain staging; the other takes are balanced to it), depth from how much of the reel is speech, release from the
+    speaker's pauses."""
+    main, p, _ = reel_params(doc, segments, cfg or {})
+    if balanced and main is not None and _audio(doc, main).get("speech_db") is not None:
+        sp = float(_audio(doc, main)["speech_db"])
+    else:
+        levels = [float(_audio(doc, s.source).get("speech_db", -24)) for s in segments]
+        sp = statistics.median(levels) if levels else -24.0
+    sp += float(p.get("pre_gain_db", 0.0))
     pauses = []
     if words_by_id:
         for s in segments:
@@ -163,10 +218,10 @@ def duck_params(doc: dict, segments, words_by_id: dict | None = None) -> tuple[d
     depth = 10.0 if talk > 0.8 else 8.0
     ratio = round(min(8.0, max(3.0, depth / 2.5)), 1)
     release = int(min(600, max(200, gap * 1000 * 1.2)))
-    threshold = round(10 ** ((sp - 18) / 20), 4)
+    threshold = round(10 ** ((sp - DUCK_BELOW_DB) / 20), 4)
     return ({"threshold": max(0.005, min(0.1, threshold)), "ratio": ratio, "attack": 15, "release": release},
-            f"music ducks about {depth:.0f} dB under speech ({talk:.0%} of the reel talks), releases in {release} ms "
-            f"(median pause {gap * 1000:.0f} ms)")
+            f"music ducks about {depth:.0f} dB under speech ({talk:.0%} of the reel talks), keyed {DUCK_BELOW_DB:.0f} dB "
+            f"under the cleaned voice ({sp:.1f} dBFS), releases in {release} ms (median pause {gap * 1000:.0f} ms)")
 
 
 def master_fades(first_word: float | None, last_word_end: float | None, duration: float, loop: bool) -> tuple[str, str]:

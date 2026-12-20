@@ -38,6 +38,8 @@ def decide(project, plan: dict, preset: dict, segments: list | None, doc: dict) 
     prior = plan.get("enhance") if isinstance(plan.get("enhance"), dict) else {}
     signals, fmt, tone = _signals(project), _format(project), _tone(project)
     lines: list[str] = []
+    if prior and "source" not in prior:                 # written by hand: the creator's, kept whole
+        return {"block": prior, "lines": ["enhance: kept the plan's hand-written block (no `source`: treated as manual)"]}
     block: dict = {"source": "auto"}
 
     # colour
@@ -46,7 +48,6 @@ def decide(project, plan: dict, preset: dict, segments: list | None, doc: dict) 
         block["color"] = prior["color"]
         lines.append("colour: kept the creator's choice (source: manual)")
     elif c["mode"] == "off":
-        block["color"] = {"mode": "off"}
         lines.append("colour: off")
     else:
         if c.get("look", "auto") == "auto":
@@ -63,30 +64,35 @@ def decide(project, plan: dict, preset: dict, segments: list | None, doc: dict) 
             strength, swhy = co.choose_strength(look, footage, signals)
         else:
             strength, swhy = float(c["strength"]), "set in the brief or preset"
-        block["color"] = {"mode": c["mode"], "look": look, "strength": strength,
-                          "match_scenes": bool(c.get("match_scenes", True)),
-                          "white_balance": bool(c.get("white_balance", True)),
+        # Only what was decided goes into the plan: the switches stay in the preset and brief (enhance/config.py).
+        block["color"] = {"look": look, "strength": strength,
                           "reason": f"look {look}: {why}; strength {strength:g}: {swhy}"}
         lines.append(f"colour: look {look} at {strength:g} ({why}; {swhy})")
         if segments:
-            _, notes = co.segment_grades(doc, segments, block["color"])
+            _, notes = co.segment_grades(doc, segments, {**c, "look": look, "strength": strength})
             lines += [f"  {n}" for n in notes]
 
     # sound
     a = cfg["audio"]
-    block["audio"] = {k: a[k] for k in ("mode", "denoise", "declip", "eq", "compress", "deess", "duck", "fades") if k in a}
     if a["mode"] == "off":
         lines.append("sound: off (the preset's voice polish, if any, applies as before)")
     elif segments:
         chain, notes = au.reel_chain(doc, segments, a)
         lines.append(f"sound: {chain}")
         lines += [f"  {n}" for n in notes]
+        _, bal = au.take_balance(doc, segments)
+        lines += [f"  balance {n}" for n in bal]
+        if cf.switch(cfg, "audio", "duck") != "off":
+            _, why = au.duck_params(doc, segments, None, a)
+            lines.append(f"  {why}")
+    bad = sorted(n for n, t in (doc.get("takes") or {}).items() if t.get("error"))
+    for n in bad:
+        lines.append(f"not measured {n}: {doc['takes'][n]['error']} (left untreated)")
 
     # stabilisation
     s = cfg["stabilize"]
     dec = stab.decide(doc, s)
     used = {sg.source for sg in segments} if segments else set(dec)
-    block["stabilize"] = {"mode": s["mode"]}
     for name in sorted(used):
         if name in dec:
             lines.append(f"steadiness {name}: {dec[name]['why']}"

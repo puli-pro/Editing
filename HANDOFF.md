@@ -197,6 +197,12 @@ The creator's suggestions (My_suggestions.md lines 1215-1310), built as pipeline
 - `reels reframe <slug> --aspect 1:1|4:5|16:9` plans subject-keeping windows with a still sheet (rendering other
   aspects end to end is a follow-up).
 - A plan without the `enhance` block renders exactly as before; `analysis/enhance.json` is covered by approvals.
+- Second pass (same branch): flash-proof scene cuts, strip agreement for shake, face-weighted exposure, a self-
+  invalidating cache and per-take errors; a change budget, natural skin keeping the room's colour, one correction per
+  continuous stretch; de-ess only when hot, take balance, ducking keyed on the cleaned voice; keyframe motion
+  warnings; soft-limited steadying; dead-zone reframing with `fit: pad` suggestions; an auto plan block carries only
+  the look and strength (brief switches always win); a QA "grade seams" row. Details: the second-pass section of
+  `docs/enhance-2026-12-20.md`.
 - Found while checking: `reels plan build` on a copy of two-tutorials left insert `n09-stage` without a stage layout
   (a layouts-round issue that predates this work); and a cutout matte would have broken on keyframed motion (fixed).
 

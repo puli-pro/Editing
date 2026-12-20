@@ -11,20 +11,50 @@ from reels.enhance import stability as stab
 from reels.enhance.measure import load as load_measure
 
 
+class EnhanceError(RuntimeError):
+    """The plan asks for enhancement the render cannot honour as written (a clear message, never a broken graph)."""
+
+
 def for_render(project, plan: dict, preset: dict, segments: list, words_by_id: dict, log=print) -> dict | None:
     block = plan.get("enhance")
-    if not isinstance(block, dict):
+    if block is None:
         return None
+    if not isinstance(block, dict):
+        if cf.norm(block) == "off":
+            return None
+        block = {}
     doc = load_measure(project)
     if not doc:
         log("note: the plan has an enhance block but analysis/enhance.json is missing: run `uv run reels enhance "
             f"{project.slug}`; rendering without it")
         return None
-    cfg = cf.settings(preset, project.brief(), plan)
-    out: dict = {"looks": None, "margins": {}, "shake": {}, "voice": None, "duck": None, "fades": "", "notes": []}
-    color = {**cfg["color"], **(block.get("color") or {})}
+    from reels.enhance.measure import VERSION
+
+    out: dict = {"looks": None, "margins": {}, "shake": {}, "voice": None, "duck": None, "fades": "", "balance": None,
+                 "notes": []}
+    if doc.get("version") != VERSION:
+        out["notes"].append(f"measured by an older version ({doc.get('version')} < {VERSION}): `uv run reels enhance "
+                            f"{project.slug}` measures again (rendering with the numbers on disk)")
+    brief = project.brief()
+    cfg = cf.settings(preset, brief, plan)
+    out["notes"] += cf.stale(preset, brief, plan)
+    errs = cf.validate(plan.get("enhance"))
+    if errs:
+        raise EnhanceError("; ".join(errs))
+    used = {s.source for s in segments}
+    takes = doc.get("takes") or {}
+    missing = sorted(n for n in used if n not in takes or takes[n].get("error"))
+    for n in missing:
+        out["notes"].append(f"{n}: not measured ({(takes.get(n) or {}).get('error', 'missing from analysis/enhance.json')}):"
+                            f" no correction, no steadying, no balance for it")
+    color = cfg["color"]
     if cf.norm(color.get("mode", "auto")) != "off":
-        grades, notes = co.segment_grades(doc, segments, color)
+        if color.get("look", "auto") == "auto":
+            out["notes"].append("colour: no look decided yet (`reels enhance --apply`): the correction alone")
+        try:
+            grades, notes = co.segment_grades(doc, segments, color)
+        except ValueError as exc:                      # an unknown look id: say which, never a half-built graph
+            raise EnhanceError(f"colour: {exc} (library/creative/grades.yaml)") from exc
         out["looks"] = [{"grade": g} for g in grades]
         out["notes"] += [f"colour {n}" for n in notes]
     if cf.active(cfg, "stabilize"):
@@ -33,14 +63,17 @@ def for_render(project, plan: dict, preset: dict, segments: list, words_by_id: d
             d = dec.get(s.source)
             if d and d["apply"]:
                 out["margins"][k] = d["margin"]
-        out["notes"] += [f"steadiness {name}: {d['why']}" for name, d in dec.items()
-                         if name in {s.source for s in segments}]
+        out["notes"] += [f"steadiness {name}: {d['why']}" for name, d in dec.items() if name in used]
     if cf.active(cfg, "audio"):
         chain, notes = au.reel_chain(doc, segments, cfg["audio"])
         out["voice"] = chain or None
         out["notes"] += [f"sound {n}" for n in notes]
+        gains, bal = au.take_balance(doc, segments)
+        if any(gains):
+            out["balance"] = gains
+            out["notes"] += [f"sound balance {n}" for n in bal]
         if cf.switch(cfg, "audio", "duck") != "off":
-            out["duck"], why = au.duck_params(doc, segments, words_by_id)
+            out["duck"], why = au.duck_params(doc, segments, words_by_id, cfg["audio"])
             out["notes"].append(f"sound {why}")
         if cf.switch(cfg, "audio", "fades") != "off" and segments:
             first = segments[0]
@@ -62,4 +95,6 @@ def steady(crops: list, segments: list, enh: dict | None, doc_takes: dict, probe
     for k in enh["margins"]:
         s = segments[k]
         p = probes[s.source]
-        crops[k].shake = stab.segment_shake(doc_takes.get(s.source), s.start, s.duration, int(p["width"]), int(p["height"]))
+        w, h = int(p["width"]), int(p["height"])
+        crops[k].shake = stab.limit_to_crop(stab.segment_shake(doc_takes.get(s.source), s.start, s.duration, w, h),
+                                            crops[k], w, h)

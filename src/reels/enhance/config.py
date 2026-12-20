@@ -10,6 +10,13 @@ clean take gets nothing), `on` applies the measured treatment even when it is sm
 `look` is a grade id from library/creative/grades.yaml or `auto` (chosen from the content); `strength` 0-1 or `auto`.
 A preset sets the house default, the brief the creator's wish for this video, and the plan what `reels enhance
 --apply` decided (a block marked `source: manual` is the creator's and is never overwritten).
+
+Precedence, exactly (second pass, 2026-12-20):
+- the plan's block written by `reels enhance --apply` (`source: auto`) carries only what was *decided* from the
+  footage and the content (DECIDED: the look and its strength). It fills what the preset and brief left at `auto`,
+  and nothing else: switching a feature off in the brief takes effect at once, never overridden by a stale plan copy
+- a plan feature block marked `source: manual` is the creator's: every key in it wins over preset and brief
+- a plan block with no `source` (written by hand) is treated as manual
 """
 
 from __future__ import annotations
@@ -23,6 +30,7 @@ DEFAULTS: dict = {
     "stabilize": {"mode": "auto"},
 }
 MODES = ("auto", "on", "off")
+DECIDED = {"color": ("look", "strength")}          # what an auto plan block may carry
 FEATURES = tuple(DEFAULTS)
 
 
@@ -49,8 +57,12 @@ def _merge(base: dict, over) -> dict:
 
 def settings(preset: dict | None = None, brief: dict | None = None, plan: dict | None = None) -> dict:
     out = copy.deepcopy(DEFAULTS)
-    for layer in ((preset or {}).get("enhance"), (brief or {}).get("enhance"), (plan or {}).get("enhance")):
+    plan_layer = (plan or {}).get("enhance")
+    for layer in ((preset or {}).get("enhance"), (brief or {}).get("enhance"), plan_layer):
         if layer is None:
+            continue
+        if layer is plan_layer and isinstance(layer, dict) and layer.get("source") == "auto":
+            _fill_decided(out, layer)
             continue
         if not isinstance(layer, dict):               # `enhance: off` (or on / auto) switches every feature at once
             for f in FEATURES:
@@ -61,6 +73,43 @@ def settings(preset: dict | None = None, brief: dict | None = None, plan: dict |
                 out[f] = _merge(out[f], layer[f])
     for f in FEATURES:
         out[f]["mode"] = norm(out[f].get("mode", "auto"))
+    return out
+
+
+def _fill_decided(out: dict, layer: dict) -> None:
+    """Apply an auto plan block: a feature block the creator marked manual wins whole; otherwise only the decided keys
+    fill what is still `auto` (a preset or brief value is never overridden by a decision made from it earlier)."""
+    for f in FEATURES:
+        blk = layer.get(f)
+        if not isinstance(blk, dict):
+            continue
+        if blk.get("source") == "manual":
+            out[f] = _merge(out[f], blk)
+            continue
+        for k in DECIDED.get(f, ()):
+            if k in blk and norm(out[f].get(k, "auto")) == "auto":
+                out[f][k] = blk[k]
+
+
+def stale(preset: dict | None, brief: dict | None, plan: dict | None) -> list[str]:
+    """Where an auto plan block disagrees with what the preset or brief now say (it was decided before they changed):
+    the render follows the preset/brief; `reels enhance --apply` refreshes the plan."""
+    blk = (plan or {}).get("enhance")
+    if not isinstance(blk, dict) or blk.get("source") != "auto":
+        return []
+    base = settings(preset, brief, None)
+    out = []
+    for f, keys in DECIDED.items():
+        fb = blk.get(f)
+        if not isinstance(fb, dict) or fb.get("source") == "manual":
+            continue
+        for k in keys:
+            want = base[f].get(k, "auto")
+            if k in fb and norm(want) != "auto" and want != fb[k]:
+                out.append(f"enhance.{f}.{k}: the plan says {fb[k]!r}, the brief or preset now {want!r} "
+                           f"(the render follows {want!r}; `reels enhance --apply` updates the plan)")
+        if norm(base[f].get("mode", "auto")) == "off" and any(k in fb for k in keys):
+            out.append(f"enhance.{f}: off in the brief or preset; the plan's decision is not used")
     return out
 
 

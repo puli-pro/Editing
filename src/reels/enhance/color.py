@@ -18,6 +18,15 @@ Two layers, in this order, each a short FFmpeg chain on the talking-head picture
 
 Scene-by-scene consistency comes from the shared reference: every scene is corrected toward the same mid and the same
 white, then the same look goes over all of them.
+
+Restraint (second pass, 2026-12-20): the footage's own look is the starting point, not a problem to solve.
+- exposure follows the face when the face was measured (a speaker against a bright window is judged by the face, and
+  every scene's face lands at the reel's own face brightness), the frame's midtones otherwise
+- a face whose skin already reads natural keeps most of the room's colour (the warm lamp was probably the point)
+- a change budget: a correction that would move the midtones or the colour further than MAX_MID_SHIFT / MAX_CAST_SHIFT
+  is scaled back as a whole, so a strong scene is nudged toward the reel, never repainted
+- segments cut from one continuous stretch of a take (picture-only cuts) share one correction, so the grade never
+  steps at a cut the viewer cannot see
 """
 
 from __future__ import annotations
@@ -33,6 +42,11 @@ WB_TOL = 0.015                  # channel gains this close to 1 are left alone
 WB_MAX = 0.10                   # a white balance gain never moves a channel more than 10%
 GAMMA_RANGE = (0.8, 1.25)
 SKIN_HUE = (0.0, 50.0)          # degrees: where real skin sits under any sane light
+SKIN_NATURAL = (8.0, 38.0)      # degrees: skin that already reads natural (the room's cast is kept more)
+SKIN_KEEP = 0.5                 # ... and the white balance goes on at this share there
+REF_FACE = (0.42, 0.62)         # the reel's reference face brightness stays in this band
+MAX_MID_SHIFT = 0.08            # a correction never moves the midtones (or the face) further than this
+MAX_CAST_SHIFT = 0.08           # ... nor any colour channel further than this
 
 
 @lru_cache(maxsize=1)
@@ -62,8 +76,12 @@ def reference(scene_stats: list[dict]) -> dict:
     mid = mids[len(mids) // 2] if mids else 0.45
     casts = [c for c in (_cast(s.get("neutral_rgb")) for s in scene_stats) if c]
     cast = [sorted(c[i] for c in casts)[len(casts) // 2] for i in range(3)] if casts else [1.0, 1.0, 1.0]
-    return {"mid": round(min(max(mid, REF_MID[0]), REF_MID[1]), 3),
-            "cast": [round(1 + (c - 1) * KEEP_CAST, 4) for c in cast]}
+    faces = sorted(s["face_luma"] for s in scene_stats if s.get("face_luma") is not None)
+    out = {"mid": round(min(max(mid, REF_MID[0]), REF_MID[1]), 3),
+           "cast": [round(1 + (c - 1) * KEEP_CAST, 4) for c in cast]}
+    if faces:
+        out["face"] = round(min(max(faces[len(faces) // 2], REF_FACE[0]), REF_FACE[1]), 3)
+    return out
 
 
 # ---- correction ----------------------------------------------------------------------------------------------------
@@ -91,14 +109,18 @@ def correction(st: dict, ref: dict, mode: str = "auto", white_balance: bool = Tr
     if white < 1.0:
         out["white"] = white
         notes.append(f"whites stop at {w:.2f}: white point {white:.3f}")
-    m2 = min(max((m - black) / max(white - black, 0.1), 0.02), 0.98)
-    target = ref.get("mid", 0.45)
+    face = st.get("face_luma")
+    on_face = face is not None and ref.get("face") is not None
+    probe = float(face) if on_face else m
+    m2 = min(max((probe - black) / max(white - black, 0.1), 0.02), 0.98)
+    target = float(ref["face"]) if on_face else ref.get("mid", 0.45)
+    what = "the face" if on_face else "midtones"
     if abs(m2 - target) > (MID_TOL if strict else 0.015):
         g = math.log(m2) / math.log(target)
         g = round(min(max(g, GAMMA_RANGE[0]), GAMMA_RANGE[1]), 3)
         if abs(g - 1) >= 0.02:
             out["gamma"] = g
-            notes.append(f"midtones {m2:.2f} against the reel's {target:.2f}: gamma {g:.2f}")
+            notes.append(f"{what} {m2:.2f} against the reel's {target:.2f}: gamma {g:.2f}")
     if white_balance and st.get("neutral_rgb") and st.get("neutral_share", 0) >= 0.02:
         cast = _cast(st["neutral_rgb"])
         want = ref.get("cast") or [1.0, 1.0, 1.0]
@@ -108,10 +130,14 @@ def correction(st: dict, ref: dict, mode: str = "auto", white_balance: bool = Tr
         lum = 0.2126 * gains[0] + 0.7152 * gains[1] + 0.0722 * gains[2]
         gains = [min(max(g / lum, 1 - WB_MAX), 1 + WB_MAX) for g in gains]
         if st.get("skin_rgb"):
+            before = _hue(st["skin_rgb"])
             hue = _hue([st["skin_rgb"][i] * gains[i] for i in range(3)])
             if not (SKIN_HUE[0] <= hue <= SKIN_HUE[1] or hue >= 345):
                 gains = [1 + (g - 1) * 0.5 for g in gains]
                 notes.append("white balance halved: the full move would push skin out of its hue range")
+            elif SKIN_NATURAL[0] <= before <= SKIN_NATURAL[1] and mode != "on":
+                gains = [1 + (g - 1) * SKIN_KEEP for g in gains]
+                notes.append(f"skin already reads natural (hue {before:.0f}): the room's colour mostly kept")
         if max(abs(g - 1) for g in gains) > (WB_TOL if strict else 0.004):
             out["gains"] = [round(g, 4) for g in gains]
             notes.append("white balance: " + ", ".join(f"{c} {g - 1:+.1%}" for c, g in zip("RGB", gains)))
@@ -135,7 +161,46 @@ def correction(st: dict, ref: dict, mode: str = "auto", white_balance: bool = Tr
         notes.append(f"{st['clip_hi']:.0%} of the picture clipped white: a soft highlight shoulder")
     if lift or shoulder:
         out["curve"] = " ".join(["0/0.025" if lift else "0/0", *(["0.8/0.78", "1/0.97"] if shoulder else ["1/1"])])
+    if strict:
+        out, k = limit(out, probe)
+        if k < 1:
+            notes.append(f"held to {k:.0%}: the full correction would repaint the footage (budget "
+                         f"{MAX_MID_SHIFT:g} in brightness, {MAX_CAST_SHIFT:g} in colour)")
     return out, notes
+
+
+def predicted(p: dict, v: float) -> float:
+    """Where a luma value v lands after the correction's levels and gamma (what eq does to the midtones)."""
+    black, white = p.get("black", 0.0), p.get("white", 1.0)
+    u = min(max((v - black) / max(white - black, 0.05), 0.0), 1.0)
+    return u ** (1 / p["gamma"]) if p.get("gamma") else u
+
+
+def limit(p: dict, probe: float) -> tuple[dict, float]:
+    """Scale a correction back toward nothing when it would move the probe (the face or the midtones) by more than
+    MAX_MID_SHIFT or any channel by more than MAX_CAST_SHIFT. Returns (correction, share kept)."""
+    if not p:
+        return p, 1.0
+    shift = abs(predicted(p, probe) - probe)
+    cast = max((abs(g - 1) for g in p.get("gains") or []), default=0.0)
+    k = min(1.0, MAX_MID_SHIFT / shift if shift > 1e-6 else 1.0, MAX_CAST_SHIFT / cast if cast > 1e-6 else 1.0)
+    if k >= 0.999:
+        return p, 1.0
+    out = dict(p)
+    if "black" in out:
+        out["black"] = round(out["black"] * k, 4)
+    if "white" in out:
+        out["white"] = round(1 - (1 - out["white"]) * k, 4)
+    if "gamma" in out:
+        out["gamma"] = round(1 + (out["gamma"] - 1) * k, 3)
+    if "gains" in out:
+        out["gains"] = [round(1 + (g - 1) * k, 4) for g in out["gains"]]
+    for key in ("contrast", "saturation"):
+        if key in out:
+            out[key] = round(1 + (out[key] - 1) * k, 3)
+    if "vibrance" in out:
+        out["vibrance"] = round(out["vibrance"] * k, 3)
+    return out, round(k, 3)
 
 
 def correction_filter(p: dict) -> str:
@@ -290,6 +355,36 @@ def scene_at(take: dict, t: float) -> dict | None:
     return scenes[-1] if scenes else None
 
 
+def runs(segments) -> list[list[int]]:
+    """Segments grouped into stretches of one take with only picture-only cuts between them (same source, each starting
+    where the last ended): the viewer sees one continuous shot, so it gets one correction."""
+    out: list[list[int]] = []
+    for k, s in enumerate(segments):
+        if out and segments[out[-1][-1]].source == s.source and abs(s.start - segments[out[-1][-1]].end) < 0.05:
+            out[-1].append(k)
+        else:
+            out.append([k])
+    return out
+
+
+def _run_stats(take: dict, segs: list) -> tuple[dict, str]:
+    """The colour numbers of a run: those of the scene it spends longest in (a run that crosses a lighting change is
+    corrected for the light it mostly shows, never stepped at an invisible cut)."""
+    weight: dict = {}
+    for s in segs:
+        for sc in ((take or {}).get("video") or {}).get("scenes") or []:
+            ov = min(s.end, sc["end"]) - max(s.start, sc["start"])
+            if ov > 0:
+                weight[sc["start"]] = weight.get(sc["start"], 0.0) + ov
+    if not weight:
+        sc = scene_at(take, (segs[0].start + segs[-1].end) / 2)
+        return ((sc or {}).get("colour") or {}), (f"{sc['start']:.1f}-{sc['end']:.1f} s" if sc else "")
+    best = max(weight, key=weight.get)
+    sc = next(x for x in take["video"]["scenes"] if x["start"] == best)
+    span = f"{sc['start']:.1f}-{sc['end']:.1f} s" + (f" (of {len(weight)} lighting sections)" if len(weight) > 1 else "")
+    return (sc.get("colour") or {}), span
+
+
 def used_scenes(doc: dict, segments) -> list[dict]:
     seen, out = set(), []
     for s in segments:
@@ -301,28 +396,35 @@ def used_scenes(doc: dict, segments) -> list[dict]:
 
 
 def segment_grades(doc: dict, segments, decided: dict) -> tuple[list[str], list[str]]:
-    """One filter string per segment (correction of its scene toward the reel's reference, then the look) and the
+    """One filter string per segment (the correction of its run toward the reel's reference, then the look) and the
     notes that explain them. `decided` is the plan's enhance.color block (look, strength, mode, white_balance)."""
     mode = str(decided.get("mode", "auto"))
     if mode == "off":
         return [""] * len(segments), ["colour: off"]
+    takes = doc.get("takes") or {}
     scenes = used_scenes(doc, segments)
     stats = [s.get("colour") or {} for s in scenes]
     ref = reference(stats) if decided.get("match_scenes", True) else None
     look = decided.get("look") or "natural"
+    if look == "auto":
+        look = "natural"
     strength = float(decided.get("strength") or 0) if decided.get("strength") not in (None, "auto") else 0.0
     grade = look_filter(look, strength)
-    out, notes, done = [], [], {}
-    for s in segments:
-        take = (doc.get("takes") or {}).get(s.source)
-        sc = scene_at(take, (s.start + s.end) / 2)
-        key = (s.source, sc["start"] if sc else None)
-        if key not in done:
-            st = (sc or {}).get("colour") or {}
-            r = ref or reference([st])
-            p, why = correction(st, r, mode, decided.get("white_balance", True) is not False)
-            done[key] = correction_filter(p) + grade
-            label = f"{s.source} {sc['start']:.1f}-{sc['end']:.1f} s" if sc else s.source
-            notes.append(f"{label}: " + ("; ".join(why) if why else "already right, no correction"))
-        out.append(done[key])
+    out, notes = [""] * len(segments), []
+    for run in runs(segments):
+        segs = [segments[k] for k in run]
+        take = takes.get(segs[0].source)
+        if not take or take.get("error") or not (take.get("video") or {}).get("scenes"):
+            why = (take or {}).get("error") or "not measured"
+            notes.append(f"{segs[0].source}: no correction ({why}); the look only")
+            for k in run:
+                out[k] = grade
+            continue
+        st, span = _run_stats(take, segs)
+        r = ref or reference([st])
+        p, why = correction(st, r, mode, decided.get("white_balance", True) is not False)
+        ids = segs[0].id if len(segs) == 1 else f"{segs[0].id}..{segs[-1].id}"
+        notes.append(f"{segs[0].source} {span} [{ids}]: " + ("; ".join(why) if why else "already right, no correction"))
+        for k in run:
+            out[k] = correction_filter(p) + grade
     return out, notes

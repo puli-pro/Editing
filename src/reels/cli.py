@@ -890,6 +890,9 @@ def _reframe(args: argparse.Namespace) -> int:
     print(f"Wrote projects/{args.slug}/analysis/reframe_{name}.json" + (f" and {shot}" if shot else ""))
     if doc.get("subject_kept_min") is not None and doc["subject_kept_min"] < 0.8:
         print(f"note: in the tightest segment only {doc['subject_kept_min']:.0%} of the head and shoulders fit {args.aspect}")
+    if doc.get("pad_suggested"):
+        print(f"suggest: fit: pad (the whole picture on a blurred fill) for {', '.join(doc['pad_suggested'])}: "
+              f"a crop to {args.aspect} would cut the person")
     return 0
 
 

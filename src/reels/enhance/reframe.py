@@ -7,9 +7,13 @@ module does the same job for any output shape (9:16, 4:5, 1:1, 16:9) from the sa
   in frame), widened to head-and-shoulders (a face is a third of what a viewer needs to see of a person)
 - the window is the largest one of that shape the source holds, placed so the subject's eyes sit on the shape's own
   eye-line (higher in a tall frame, nearer the middle in a wide one) and centred across the subject, then clamped
-- when the subject moves within a segment, the window follows on a smoothed path with an eased glide (no jitter), and
-  the move is dropped when it is too small to matter (a locked frame beats a nervous one)
-- each window is scored: the share of the subject inside it (1.0 = all of the head and shoulders)
+- when the subject moves within a segment, the window follows like an operator would: it holds still while the subject
+  stays inside a dead zone around the framing, and only when the subject leaves it glides (an eased key, never a
+  linear crawl) just far enough to bring them back; a move too small to matter is dropped (a locked frame beats a
+  nervous one)
+- each window is scored: the share of the subject inside it (1.0 = all of the head and shoulders); when a shape
+  cannot hold the subject (16:9 from a portrait take keeps the face and loses the shoulders) the segment says so and
+  suggests `fit: pad` (the whole picture on a soft, blurred fill of itself) instead of a crop that cuts the person
 
 `reels reframe <slug> --aspect 1:1` writes analysis/reframe_1x1.json and a contact sheet of the framed stills
 (analysis/reframe_1x1.jpg) to judge before any render. The 9:16 reel itself keeps render/graph.py's framing.
@@ -23,6 +27,9 @@ ASPECTS = {"9:16": (9, 16), "4:5": (4, 5), "1:1": (1, 1), "16:9": (16, 9)}
 EYE_LINE = {"9:16": 0.355, "4:5": 0.38, "1:1": 0.4, "16:9": 0.42}   # where the eyes sit, by shape (rule of thirds-ish)
 BODY_W, BODY_H = 2.6, 3.2      # head-and-shoulders from a face box: this many face widths across, heights down
 MIN_MOVE = 0.03                 # a path that moves less than this share of the window is held still
+DEAD_ZONE = 0.06                # the subject may wander this share of the window before the window follows
+FOLLOW_EASE = "ease-in-out"     # how a follow move starts and lands (library/creative/easings.yaml)
+KEPT_MIN = 0.8                  # a window keeping less of the head-and-shoulders than this suggests padding instead
 
 
 def parse_aspect(text: str) -> tuple[int, int]:
@@ -101,7 +108,7 @@ def plan_segment(src_w: int, src_h: int, face_info: dict, start: float, end: flo
     samples = _faces_at(face_info or {}, start, end)
     if not samples:
         res = place(src_w, src_h, None, aspect)
-        return {**res, "path": [], "how": "no face: centred"}
+        return {**res, "path": [], "how": "no face: centred", "fit": "crop"}
     # The biggest face is the subject; a second face near its size is in the shot too (an interview).
     boxes = []
     for t, fs in samples:
@@ -113,20 +120,51 @@ def plan_segment(src_w: int, src_h: int, face_info: dict, start: float, end: flo
     span_x = max(p["x"] for _, p in pts) - min(p["x"] for _, p in pts)
     span_y = max(p["y"] for _, p in pts) - min(p["y"] for _, p in pts)
     if max(span_x / still["w"], span_y / still["h"]) < MIN_MOVE or len(pts) < 3:
-        return {**still, "path": [], "how": "subject holds still: locked window"}
-    # Smooth (median of 3, then average of 3) and keep a key every ~0.5 s: an eased glide, never jitter.
+        return _fit({**still, "path": [], "how": "subject holds still: locked window"}, src_w, src_h)
+    path = follow_path(pts, still, start)
+    kept = min(p["kept"] or 0 for _, p in pts)
+    out = {**still, "path": path, "kept": round(kept, 3),
+           "how": "subject moves: the window follows on eased keys, holding inside a dead zone"}
+    if not path:
+        out["how"] = "subject stays inside the dead zone: locked window"
+    return _fit(out, src_w, src_h)
+
+
+def follow_path(pts: list, still: dict, start: float = 0.0) -> list:
+    """[[t, x, y, ease], ...]: the window holds while the subject's ideal window stays within DEAD_ZONE of where the
+    window is, and glides (eased) to bring it back to the edge of the zone when it leaves. Samples are median-filtered
+    first, so one bad face detection never moves the frame."""
     xs = [p["x"] for _, p in pts]
     ys = [p["y"] for _, p in pts]
     med = lambda v, i: statistics.median(v[max(0, i - 1):i + 2])                       # noqa: E731
     xs = [med(xs, i) for i in range(len(xs))]
     ys = [med(ys, i) for i in range(len(ys))]
-    path, last_t = [], -1.0
-    for (t, _), x, y in zip(pts, xs, ys):
-        if t - last_t >= 0.5:
-            path.append([round(t, 3), int(x) // 2 * 2, int(y) // 2 * 2])
-            last_t = t
-    kept = min(p["kept"] or 0 for _, p in pts)
-    return {**still, "path": path, "kept": round(kept, 3), "how": "subject moves: the window follows on an eased path"}
+    dz_x, dz_y = DEAD_ZONE * still["w"], DEAD_ZONE * still["h"]
+    cx, cy = xs[0], ys[0]
+    keys = [[round(pts[0][0], 3), int(cx) // 2 * 2, int(cy) // 2 * 2, FOLLOW_EASE]]
+    for (t, _), x, y in zip(pts[1:], xs[1:], ys[1:]):
+        nx = cx if abs(x - cx) <= dz_x else x - dz_x * (1 if x > cx else -1)
+        ny = cy if abs(y - cy) <= dz_y else y - dz_y * (1 if y > cy else -1)
+        if (nx, ny) != (cx, cy) and t - keys[-1][0] >= 0.5:
+            keys.append([round(t, 3), int(nx) // 2 * 2, int(ny) // 2 * 2, FOLLOW_EASE])
+            cx, cy = nx, ny
+    span_x = max(k[1] for k in keys) - min(k[1] for k in keys)
+    span_y = max(k[2] for k in keys) - min(k[2] for k in keys)
+    if len(keys) < 2 or max(span_x / still["w"], span_y / still["h"]) < MIN_MOVE:
+        return []
+    return keys
+
+
+def _fit(seg: dict, src_w: int, src_h: int) -> dict:
+    """Suggest padding when the crop cannot hold the subject: the whole source fills one side of the window already."""
+    kept = seg.get("kept")
+    if kept is not None and kept < KEPT_MIN:
+        seg["fit"] = "pad"
+        seg["fit_why"] = (f"this shape keeps {kept:.0%} of the head and shoulders: show the whole picture on a blurred "
+                          f"fill of itself (fit: pad) instead of cutting the person")
+    else:
+        seg["fit"] = "crop"
+    return seg
 
 
 def plan(project, aspect: str) -> dict:
@@ -144,7 +182,8 @@ def plan(project, aspect: str) -> dict:
         r = plan_segment(int(p["width"]), int(p["height"]), faces.get(s.source) or {}, s.start, s.end, aspect)
         segs.append({"id": s.id, "source": s.source, "start": s.start, "end": s.end, **r})
     kept = [s["kept"] for s in segs if s.get("kept") is not None]
-    doc = {"aspect": aspect, "segments": segs, "subject_kept_min": min(kept) if kept else None}
+    pads = [s["id"] for s in segs if s.get("fit") == "pad"]
+    doc = {"aspect": aspect, "segments": segs, "subject_kept_min": min(kept) if kept else None, "pad_suggested": pads}
     name = aspect.replace(":", "x")
     project.write_json(project.analysis / f"reframe_{name}.json", doc)
     return doc

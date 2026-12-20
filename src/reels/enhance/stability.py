@@ -9,6 +9,9 @@ needs nothing. A shaky take gets:
 - the correction added to the crop window's position for every frame of every segment cut from it (render/graph.py
   `Crop.shake`), clamped inside the source
 
+Near the edge of the source the correction is eased into the room that is left (soft_limit: a tanh knee), never
+cut off at the border: a hard clamp stops the steadying dead for a few frames and reads as a jolt.
+
 Seek-safe by construction: the correction is indexed by the take's own clock, so a segment cut from anywhere in the
 take gets exactly its own frames' correction (a two-pass stabiliser run per segment would restart at every cut).
 """
@@ -58,4 +61,24 @@ def segment_shake(take: dict, start: float, duration: float, src_w: int, src_h: 
         t = i / fps
         k = min(len(dx) - 1, max(0, int(round((start + t) * fps))))
         out.append((round(t, 4), round(dx[k] * src_w, 2), round(dy[k] * src_h, 2)))
+    return tuple(out)
+
+
+def soft_limit(v: float, low_room: float, high_room: float) -> float:
+    """v eased into [-low_room, high_room] with a tanh knee: slope 1 at 0 (small corrections pass untouched), never
+    past the room, never a hard stop."""
+    room = high_room if v >= 0 else low_room
+    if room <= 0:
+        return 0.0
+    return float(room * np.tanh(v / room))
+
+
+def limit_to_crop(shake: tuple, crop, src_w: int, src_h: int) -> tuple:
+    """The per-frame shifts eased into the room the crop window has inside the source at that moment."""
+    from reels.render.graph import crop_at
+
+    out = []
+    for t, dx, dy in shake:
+        x, y = crop_at(crop, t)
+        out.append((t, round(soft_limit(dx, x, src_w - crop.w - x), 2), round(soft_limit(dy, y, src_h - crop.h - y), 2)))
     return tuple(out)

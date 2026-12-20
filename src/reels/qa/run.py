@@ -103,6 +103,12 @@ def run_checks(slug: str, render: Path | None = None, drift: bool = True) -> dic
         findings += check_opening_frame(render)
         findings += check_overlay_clipping(info, project.root)
         findings += check_frames(render, info)
+        from reels.qa.framecheck import check_grade_seams
+
+        try:
+            findings += check_grade_seams(render, info)
+        except (OSError, ValueError) as exc:               # a polish check: never fail a QA run on it
+            findings.append(Finding("grade seams", "warn", f"grade seams not measured ({exc})"))
         findings += story_findings(project, plan, result, preset, info, render, faces, probes)
         if info.get("captions_ass") and Path(info["captions_ass"]).exists():
             from reels.render.run import resolve_look

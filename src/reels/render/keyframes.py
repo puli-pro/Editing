@@ -494,3 +494,71 @@ def ff_eval(expr: str, **env: float) -> float:
           "pow": lambda a, b: float(a) ** float(b), "sin": math.sin, "cos": math.cos, "PI": math.pi,
           "min": min, "max": max, "abs": abs, **env}
     return float(eval(py, {"__builtins__": {}}, ns))           # noqa: S307 (our own generated text, never user input)
+
+
+# ---- motion checks (warnings: the plan still renders) ----------------------------------------------------------------
+
+PAN_MAX_RATE = 0.15        # share of the frame per second: a faster pan on a talking head reads as a whip
+ROTATE_MAX_RATE = 6.0      # degrees per second
+MIN_MOVE_S = 0.1           # a change faster than this is a jump, not a move
+SEAM_STEP = (0.015, 0.12)  # a framing step at a picture-only cut in this range is neither invisible nor a punch
+
+
+def peak_rate(track: Track, step: float = 1 / 30) -> float:
+    """The fastest the track moves, per second (sampled at frame rate; overshoot and easing included)."""
+    ks = track.keys
+    if len(ks) < 2 or track.constant:
+        return 0.0
+    t0, t1 = ks[0].t, ks[-1].t
+    n = max(2, int((t1 - t0) / step) + 1)
+    vals = [track.value(t0 + (t1 - t0) * i / (n - 1)) for i in range(n)]
+    dt = (t1 - t0) / (n - 1) if n > 1 else 1.0
+    return max(abs(b - a) for a, b in zip(vals, vals[1:])) / max(dt, 1e-6)
+
+
+def _tracks(s, word_times) -> dict:
+    out = {}
+    for prop, keys in (getattr(s, "keyframes", None) or {}).items():
+        try:
+            out[prop] = track_from_plan(keys, s.start, s.end, word_times, prop)
+        except (ValueError, KeyError, TypeError):
+            continue
+    return out
+
+
+def motion_warnings(segments, word_times: dict | None = None) -> list[str]:
+    """Keyframed motion that will read as a mistake: a pan or tilt fast enough to whip, a change too quick to be a
+    move, and a framing step at a cut the viewer cannot see (the end of one segment's motion against the start of the
+    next one from the same continuous take, push-ins included)."""
+    out = []
+    tracks = [_tracks(s, word_times) for s in segments]
+    for s, tr in zip(segments, tracks):
+        for a in ("x", "y"):
+            if a in tr and (r := peak_rate(tr[a])) > PAN_MAX_RATE:
+                out.append(f"motion {s.id}: {a} moves {r:.2f} of the frame a second at its fastest (over "
+                           f"{PAN_MAX_RATE:g} reads as a whip on a talking head): spread the keys or soften the ease")
+        if "rotate" in tr and (r := peak_rate(tr["rotate"])) > ROTATE_MAX_RATE:
+            out.append(f"motion {s.id}: rotation {r:.1f} deg/s at its fastest (over {ROTATE_MAX_RATE:g} feels like a "
+                       f"stumble): spread the keys")
+        for prop, t in tr.items():
+            for a, b in zip(t.keys, t.keys[1:]):
+                if 0 < b.t - a.t < MIN_MOVE_S and abs(b.v - a.v) > 0.01:
+                    out.append(f"motion {s.id}: {prop} changes {a.v:g} -> {b.v:g} in {(b.t - a.t) * 1000:.0f} ms, a "
+                               f"jump rather than a move (a move needs {MIN_MOVE_S * 1000:.0f} ms or more)")
+    for k in range(1, len(segments)):
+        a, b = segments[k - 1], segments[k]
+        if not (a.source == b.source and abs(b.start - a.end) < 0.002):
+            continue
+        za = (a.zoom or 1.0) * float(getattr(a, "push", None) or 1.0)
+        if "zoom" in tracks[k - 1]:
+            za *= tracks[k - 1]["zoom"].value(a.end - a.start)
+        eases = getattr(b, "transition", "ease") == "ease"
+        zb = (a.zoom if eases and a.zoom != b.zoom else b.zoom) or 1.0
+        if "zoom" in tracks[k]:
+            zb *= tracks[k]["zoom"].value(0.0)
+        step = abs(zb / max(za, 1e-6) - 1)
+        if SEAM_STEP[0] < step < SEAM_STEP[1]:
+            out.append(f"motion {a.id}->{b.id}: the framing steps {step:.0%} at a picture-only cut ({za:.3f} -> "
+                       f"{zb:.3f}): too big to pass unseen, too small to read as a punch; start {b.id} where "
+                       f"{a.id} ends, or make it a clean punch")
+    return out

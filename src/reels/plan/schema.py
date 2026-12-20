@@ -424,6 +424,9 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
         first = by_id[v.segments[0].word_ids[0]]
         v.warnings += pacing_warnings(v.segments, max_hold, first.start - v.segments[0].start)
         v.warnings += zoom_warnings(v.segments)
+        from reels.render.keyframes import motion_warnings
+
+        v.warnings += motion_warnings(v.segments, {w: (x.start, x.end) for w, x in by_id.items()})
 
     for wid, value in (plan.get("word_overrides") or {}).items():
         if wid not in by_id:

@@ -483,3 +483,209 @@ class FFmpegBuildTests(unittest.TestCase):
         speed = kf.track_from_plan(kf.move_keys("slowmo-middle")["speed"], 0, 1, None, "speed")
         fade = kf.track_from_plan(kf.move_keys("fade-through")["opacity"], 0, 1, None, "opacity")
         self._ok(f"[0:v]{speed_chain(speed, 1.0)}format=yuva420p{opacity_chain(fade, 0.0)}")
+
+
+# ---- second pass (2026-12-20): reliability, restraint, precedence -------------------------------------------------
+
+from types import SimpleNamespace  # noqa: E402
+
+
+def _seg(sid, source, start, end, **kw):
+    base = dict(id=sid, source=source, start=start, end=end, duration=end - start, zoom=1.0, push=None,
+                transition="ease", keyframes=None, word_ids=[])
+    base.update(kw)
+    return SimpleNamespace(**base)
+
+
+class SceneReliabilityTests(unittest.TestCase):
+    def test_a_flash_is_not_a_cut(self):
+        n = 120
+        lumas = [0.4] * n
+        diffs = [0.0] * n
+        for i in (60, 61):
+            lumas[i] = 0.9                               # two bright frames, then the same picture again
+        diffs[60], diffs[62] = 0.8, 0.8
+        self.assertEqual([s["kind"] for s in me.scenes_from(diffs, lumas)], ["start"])
+
+    def test_a_real_cut_stays(self):
+        n = 120
+        lumas = [0.4] * 60 + [0.7] * 60
+        diffs = [0.0] * n
+        diffs[60] = 0.8
+        kinds = [s["kind"] for s in me.scenes_from(diffs, lumas)]
+        self.assertEqual(kinds, ["start", "cut"])
+
+    def test_two_close_cuts_keep_the_stronger(self):
+        d = [0.0] * 100
+        d[40], d[45] = 0.5, 0.9
+        self.assertEqual(me.clean_cuts([40, 45], d, [0.1] * 40 + [0.5] * 5 + [0.9] * 55, 0.32), [45])
+
+    def test_one_strip_alone_is_not_camera_shake(self):
+        self.assertEqual(me.camera_shift([(5.0, 0.0, 9.0), (0.1, 0.0, 2.0), (0.0, 0.0, 1.0)])[2], 0.0)
+        dx, dy, conf = me.camera_shift([(2.0, 1.0, 9.0), (2.2, 1.1, 8.0), (-6.0, 0.0, 7.0)])
+        self.assertAlmostEqual(dx, 2.1, places=3)
+        self.assertGreater(conf, 0)
+
+    def test_face_luma(self):
+        f = np.zeros((100, 100, 3), np.float32)
+        f[40:60, 40:60] = 0.8
+        self.assertAlmostEqual(me.face_luma(f, (0.5, 0.5, 0.2, 0.2)), 0.8, places=3)
+        self.assertIsNone(me.face_luma(f, None))
+
+    def test_settings_key_is_stable(self):
+        self.assertEqual(me.settings_key(), me.settings_key())
+        self.assertEqual(me.VERSION, 2)
+
+
+class ColourRestraintTests(unittest.TestCase):
+    def test_exposure_follows_the_face(self):
+        window = {**GOOD, "p50": 0.62, "face_luma": 0.36}       # bright window behind a dim face
+        ref = {"mid": 0.45, "face": 0.5, "cast": [1, 1, 1]}
+        p, notes = co.correction(window, ref)
+        self.assertGreater(p["gamma"], 1.0)                      # brightened for the face, not darkened for the window
+        self.assertTrue(any("face" in n for n in notes))
+
+    def test_change_budget_holds_a_big_correction(self):
+        blue = {**GOOD, "neutral_rgb": [0.4, 0.5, 0.66], "skin_rgb": None}      # a strong cast
+        p, notes = co.correction(blue, {"mid": 0.46, "cast": [1, 1, 1]})
+        self.assertLessEqual(max(abs(g - 1) for g in p["gains"]), co.MAX_CAST_SHIFT + 1e-4)
+        self.assertTrue(any("held to" in n for n in notes))
+        dark = {**GOOD, "p1": 0.0, "p50": 0.2, "p99": 0.95}
+        p, _ = co.correction(dark, {"mid": 0.5, "cast": [1, 1, 1]})
+        self.assertLessEqual(abs(co.predicted(p, 0.2) - 0.2), co.MAX_MID_SHIFT + 0.005)
+        p_on, _ = co.correction(blue, {"mid": 0.46, "cast": [1, 1, 1]}, mode="on")
+        self.assertGreater(max(abs(g - 1) for g in p_on["gains"]), co.MAX_CAST_SHIFT)   # `on` is not budgeted
+
+    def test_natural_skin_keeps_the_rooms_colour(self):
+        warm = {**GOOD, "neutral_rgb": [0.58, 0.5, 0.4]}
+        plain, _ = co.correction({**warm, "skin_rgb": None}, {"mid": 0.46, "cast": [1, 1, 1]})
+        skin, notes = co.correction({**warm, "skin_rgb": [0.75, 0.55, 0.45]}, {"mid": 0.46, "cast": [1, 1, 1]})
+        self.assertLess(abs(skin["gains"][0] - 1), abs(plain["gains"][0] - 1))
+        self.assertTrue(any("natural" in n for n in notes))
+
+    def test_one_correction_per_continuous_stretch(self):
+        scenes = [{"start": 0.0, "end": 4.0, "kind": "start", "colour": {**GOOD, "p50": 0.30}},
+                  {"start": 4.0, "end": 10.0, "kind": "light", "colour": {**GOOD, "p50": 0.55}}]
+        doc = {"takes": {"a.mp4": {"video": {"scenes": scenes}}}}
+        segs = [_seg("s1", "a.mp4", 2.0, 4.5), _seg("s2", "a.mp4", 4.5, 9.0)]
+        grades, _ = co.segment_grades(doc, segs, {"mode": "auto", "look": "natural", "strength": 0})
+        self.assertEqual(grades[0], grades[1])
+        other = [_seg("s1", "a.mp4", 1.0, 3.0), _seg("s2", "a.mp4", 6.0, 9.0)]   # a real jump: each its own
+        g2, _ = co.segment_grades(doc, other, {"mode": "auto", "look": "natural", "strength": 0})
+        self.assertNotEqual(g2[0], g2[1])
+
+    def test_unmeasured_take_gets_the_look_only(self):
+        doc = {"takes": {"a.mp4": {"error": "RuntimeError: broken"}}}
+        g, notes = co.segment_grades(doc, [_seg("s1", "a.mp4", 0, 2)], {"mode": "auto", "look": "warm-film", "strength": 0.5})
+        self.assertEqual(g[0], co.look_filter("warm-film", 0.5))
+        self.assertIn("broken", notes[0])
+
+
+class SoundBalanceTests(unittest.TestCase):
+    def test_deess_only_on_hot_sibilance(self):
+        p, _ = au.take_chain(CLEAN, cf.DEFAULTS["audio"])
+        self.assertNotIn("deess", p)
+        p, _ = au.take_chain({**CLEAN, "bands_db": {**CLEAN["bands_db"], "sibilance": -15}}, cf.DEFAULTS["audio"])
+        self.assertIn("deess", p)
+
+    def test_takes_are_balanced_to_the_main_take(self):
+        doc = {"takes": {"a.mp4": {"audio": {**CLEAN, "speech_db": -20.0}},
+                         "b.mp4": {"audio": {**CLEAN, "speech_db": -26.0}}}}
+        segs = [_seg("s1", "a.mp4", 0, 10), _seg("s2", "b.mp4", 0, 3)]
+        gains, notes = au.take_balance(doc, segs)
+        self.assertEqual(gains, [0.0, 6.0])
+        self.assertEqual(au.take_balance(doc, [segs[0]])[0], [0.0])
+
+    def test_duck_keys_on_the_cleaned_voice(self):
+        quiet = {"takes": {"a.mp4": {"audio": {**CLEAN, "speech_db": -38.0}}}}
+        segs = [_seg("s1", "a.mp4", 0, 10)]
+        d, why = au.duck_params(quiet, segs, None, cf.DEFAULTS["audio"])
+        # -38 dBFS raw, +14 dB pre-gain: keyed 18 dB under -24 dBFS
+        self.assertAlmostEqual(d["threshold"], round(10 ** ((-24 - 18) / 20), 4), places=4)
+
+
+class MotionCheckTests(unittest.TestCase):
+    def test_whip_pan_warns(self):
+        s = _seg("s1", "a.mp4", 0, 1, keyframes={"x": [{"at": "start", "value": -0.2}, {"at": "end", "value": 0.2}]})
+        self.assertTrue(any("whip" in w for w in kf.motion_warnings([s])))
+        slow = _seg("s1", "a.mp4", 0, 6, keyframes={"x": [{"at": "start", "value": -0.02}, {"at": "end", "value": 0.02}]})
+        self.assertEqual(kf.motion_warnings([slow]), [])
+
+    def test_push_reset_at_an_invisible_cut_warns(self):
+        a = _seg("s1", "a.mp4", 0, 3, push=1.06)
+        b = _seg("s2", "a.mp4", 3, 6)
+        self.assertTrue(any("picture-only cut" in w for w in kf.motion_warnings([a, b])))
+        c = _seg("s2", "a.mp4", 4, 6)                                # a real jump cut: no warning
+        self.assertEqual(kf.motion_warnings([a, c]), [])
+
+
+class SteadyLimitTests(unittest.TestCase):
+    def test_soft_limit_is_gentle_and_bounded(self):
+        self.assertAlmostEqual(st.soft_limit(0.5, 20, 20), 0.5, places=2)
+        self.assertLess(st.soft_limit(100, 20, 20), 20)
+        self.assertEqual(st.soft_limit(5, 10, 0), 0.0)
+        self.assertGreater(st.soft_limit(-5, 10, 0), -10)
+
+    def test_limit_to_crop(self):
+        from reels.render.graph import Crop
+
+        c = Crop(900, 1600, 10, 100, (), None)
+        out = st.limit_to_crop(((0.0, -40.0, 0.0), (0.033, 40.0, 0.0)), c, 1080, 1920)
+        self.assertGreater(out[0][1], -10)                         # only 10 px of room on the left
+        self.assertLess(out[1][1], 40)
+
+
+class ReframeFollowTests(unittest.TestCase):
+    def test_small_wander_holds_the_window(self):
+        still = {"w": 1000, "h": 1000}
+        pts = [(t * 0.5, {"x": 100 + (10 if t % 2 else 0), "y": 0}) for t in range(10)]
+        self.assertEqual(rf.follow_path(pts, still), [])
+
+    def test_a_real_move_is_followed_with_eased_keys(self):
+        still = {"w": 1000, "h": 1000}
+        pts = [(t * 0.5, {"x": 100 + t * 40, "y": 0}) for t in range(10)]
+        path = rf.follow_path(pts, still)
+        self.assertGreater(len(path), 1)
+        self.assertEqual(path[-1][3], rf.FOLLOW_EASE)
+        self.assertLess(path[-1][1], 100 + 9 * 40)                 # lands at the dead zone's edge, not dead centre
+
+    def test_pad_is_suggested_when_the_crop_cuts_the_person(self):
+        self.assertEqual(rf._fit({"kept": 0.55}, 1080, 1920)["fit"], "pad")
+        self.assertEqual(rf._fit({"kept": 0.95}, 1080, 1920)["fit"], "crop")
+
+
+class PrecedenceTests(unittest.TestCase):
+    def test_an_auto_plan_block_only_fills_what_is_auto(self):
+        plan = {"enhance": {"source": "auto", "color": {"look": "warm-film", "strength": 0.5, "mode": "on"},
+                            "audio": {"mode": "on", "denoise": "on"}}}
+        c = cf.settings(None, {"enhance": {"audio": "off", "color": {"look": "moody"}}}, plan)
+        self.assertEqual(c["audio"]["mode"], "off")                # the brief's off wins over a stale copy
+        self.assertEqual(c["color"]["look"], "moody")              # an explicit brief look wins
+        self.assertEqual(c["color"]["strength"], 0.5)              # the decision fills what was auto
+        self.assertEqual(c["color"]["mode"], "auto")
+        self.assertTrue(cf.stale(None, {"enhance": {"color": {"look": "moody"}}}, plan))
+
+    def test_manual_and_hand_written_blocks_win(self):
+        manual = {"enhance": {"source": "auto", "color": {"source": "manual", "look": "moody", "mode": "on"}}}
+        self.assertEqual(cf.settings(None, {"enhance": {"color": {"look": "crisp-cool"}}}, manual)["color"]["look"], "moody")
+        hand = {"enhance": {"audio": {"denoise": "off"}}}
+        self.assertEqual(cf.settings(None, {"enhance": {"audio": {"denoise": "on"}}}, hand)["audio"]["denoise"], "off")
+
+
+class GradeSeamTests(unittest.TestCase):
+    def test_seam_cuts_only_at_picture_only_cuts(self):
+        info = {"segments": [{"id": "a", "source": "x", "start": 0, "end": 2, "zoom": 1},
+                             {"id": "b", "source": "x", "start": 2, "end": 4, "zoom": 1},
+                             {"id": "c", "source": "x", "start": 6, "end": 8, "zoom": 1},
+                             {"id": "d", "source": "x", "start": 8, "end": 9, "zoom": 1.2}]}
+        from reels.qa.framecheck import seam_cuts
+
+        self.assertEqual(seam_cuts(info), [(60, "a->b")])
+
+    def test_a_colour_step_is_found(self):
+        from reels.qa.framecheck import grade_seams
+
+        means = np.full((120, 3), 100.0)
+        means[60:] = [100, 100, 115]
+        self.assertEqual(len(grade_seams(means, [(60, "a->b")])), 1)
+        self.assertEqual(grade_seams(np.full((120, 3), 100.0), [(60, "a->b")]), [])

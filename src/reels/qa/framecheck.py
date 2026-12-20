@@ -15,6 +15,12 @@ Two deterministic checks on the rendered reel, no tokens (ffmpeg + numpy):
    is under 0.80, over an area of at least a quarter of the frame. Measured on overlapping quarter-frame blocks, so a
    flashing corner graphic counts only when it is large. Red flashes are not measured separately.
 
+4. Grade seams (2026-12-20, enhancement stage). At a picture-only cut (the next segment starts where the last one
+   ended in the same take, same zoom and layout) the viewer sees one continuous shot, so the colour must not step.
+   The mean colour of the two frames either side of the cut is compared with the clip's own frame-to-frame motion;
+   a step well above it is a grade seam (a per-scene correction that changed at an invisible cut). A warning, never a
+   failure: a real light change can land on a cut.
+
 Frames are compared at 1/8 size in grey, so a 50 s reel is about 1500 small frames.
 """
 
@@ -33,6 +39,8 @@ FLASH_PAD_S = 0.35            # slack around a planned transition window (the lo
 SEEK_POINTS = 5
 SEEK_TOLERANCE = 2.5          # mean abs grey difference allowed between sequential decode and fast seek
 FRAME_SLACK = 1               # frames of difference tolerated between count and duration * fps
+SEAM_MIN = 6.0                # levels (of 255) of mean colour step at a picture-only cut that a viewer can see
+SEAM_K = 3.0                  # ... and this many times the clip's own 95th-percentile frame-to-frame step
 
 
 def read_gray(render: Path, w: int = SCALE_W, h: int = SCALE_H):
@@ -222,3 +230,63 @@ def check_frames(render: Path, render_info: dict | None) -> list[Finding]:
             found.append(Finding("seek determinism", "pass", f"{len(gray)} frames match {duration:.2f} s; "
                                  f"{SEEK_POINTS} sampled frames identical by decode and seek"))
     return found
+
+
+def read_rgb_means(render: Path, w: int = 32, h: int = 56):
+    """The mean R, G, B of every frame (n, 3), from a tiny decode."""
+    import numpy as np
+
+    from reels.ff import tool
+
+    proc = subprocess.run([tool("ffmpeg"), "-v", "error", "-i", str(render), "-vf", f"scale={w}:{h}:flags=area,format=rgb24",
+                           "-fps_mode", "passthrough", "-f", "rawvideo", "-"], capture_output=True)
+    size = w * h * 3
+    n = len(proc.stdout) // size
+    return np.frombuffer(proc.stdout[:n * size], dtype=np.uint8).reshape(n, h * w, 3).mean(1)
+
+
+def seam_cuts(render_info: dict, fps: float = FPS) -> list[tuple[int, str]]:
+    """(frame index of the first frame after the cut, "a->b") for every picture-only cut with no framing change."""
+    segs = (render_info or {}).get("segments") or []
+    out, t = [], 0.0
+    for a, b in zip(segs, segs[1:]):
+        t += float(a["end"]) - float(a["start"])
+        same_take = a.get("source") == b.get("source") and abs(float(b["start"]) - float(a["end"])) < 0.002
+        same_frame = abs(float(a.get("zoom") or 1) - float(b.get("zoom") or 1)) < 1e-3 and \
+            (a.get("layout") or {}).get("mode") == (b.get("layout") or {}).get("mode")
+        if same_take and same_frame:
+            out.append((int(round(t * fps)), f"{a.get('id')}->{b.get('id')}"))
+    return out
+
+
+def grade_seams(means, cuts: list[tuple[int, str]]) -> list[dict]:
+    """The cuts where the mean colour steps well above the clip's own frame-to-frame change."""
+    import numpy as np
+
+    if len(means) < 8 or not cuts:
+        return []
+    steps = np.abs(np.diff(means, axis=0)).max(1)
+    base = float(np.percentile(steps, 95))
+    out = []
+    for i, label in cuts:
+        if not 2 <= i <= len(means) - 2:
+            continue
+        before, after = means[i - 2:i].mean(0), means[i:i + 2].mean(0)
+        step = float(np.abs(after - before).max())
+        if step > max(SEAM_MIN, SEAM_K * base):
+            out.append({"cut": label, "frame": i, "step": round(step, 1), "baseline": round(base, 1)})
+    return out
+
+
+def check_grade_seams(render: Path, render_info: dict | None) -> list[Finding]:
+    cuts = seam_cuts(render_info or {})
+    if not cuts:
+        return []
+    seams = grade_seams(read_rgb_means(render), cuts)
+    if seams:
+        worst = max(seams, key=lambda s: s["step"])
+        return [Finding("grade seams", "warn", f"the colour steps at {len(seams)} picture-only cut(s), worst "
+                        f"{worst['cut']} ({worst['step']:.0f} levels against the clip's own {worst['baseline']:.0f}): "
+                        "the viewer sees one shot change colour; check enhance.color (one correction per stretch)",
+                        {"seams": seams})]
+    return [Finding("grade seams", "pass", f"no colour step at {len(cuts)} picture-only cut(s)")]
