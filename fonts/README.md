@@ -21,3 +21,7 @@ instead (`qa/glyphs.safe_text`); a face with ₹ needs an OFL download (ask firs
 `catalog.yaml` lists every face with its script, roles (body, key, punch, hook, note) and mood; `render/fonts.py` builds each reel's type system from the faces present, so a new OFL file (with its LICENSES.csv row and licence text) is used as soon as it is here. The family name is read from the file.
 
 Sixteen faces are bundled (2026-12-20): six Telugu display faces (Ramabhadra, NTR, Mandali, Suranna, Gidugu, Tenali Ramakrishna) and five Latin ones (Anton, Bebas Neue, Poppins Black, Playfair Display Italic, Permanent Marker) beside the original five. libass sizes a face by its whole line span, and the Telugu display faces have tall spans, so `render/fonts.py` measures each Telugu face's consonant height and stores a `scale` that makes it stand as tall as Noto Sans Telugu; the caption writer applies it whenever it switches to that face.
+
+To add a face: `uv run reels creative add-font <fontsource-id> --subset latin|telugu --roles key,punch --mood bold`
+(downloads the file and its licence text, adds the LICENSES.csv row and the catalogue entry; ask the creator first),
+then `uv run reels lock` and `uv run reels creative check`. See `library/creative/README.md`.

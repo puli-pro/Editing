@@ -13,7 +13,7 @@ Always the smallest change. Afterwards validate, then draft. Any change voids ap
 | "More / less zoom on this line" | segment `zoom` 1.0-2.0 (1.10-1.20 is normal). Soft on 1080p sources; say so | Same-zoom neighbours merge into one hold (pacing) |
 | "Wrong person framed" | segment `center: {"x":..,"y":..}` | frame-qa verdict |
 | "Too many words on screen" | `captions.words_per_card` 1-4 | |
-| "English / Tenglish captions" | `captions.mode` (te-mixed, tenglish, te-script, english; english only for English speech) | caption review |
+| "Telugu / Mix / Tenglish captions" | `captions.mode` (tenglish is the default; te-mixed, te-script, english; english only for English speech). One format per video; `reels captions <slug> --formats` previews the three | caption review |
 | "Louder / quieter" | Not a plan change: `reels qa --fix` sets gain within ±3 dB; larger is the user's decision | Loudness in the report |
 | "Use the other take" | Replace the word range with the alternative named in plan.md | `plan validate` text |
 | "Remove that graphic" / "move the chip" | a hand-written entry: delete or edit it; for overlays change `x`, `y`, `scale` (the render prints a free spot if it lands on a face). An entry with `"source": "auto"` comes back on the next `plan build`: record it in `visual_overrides.json`: `use: face` to drop it, `use: asset:<id>` to swap a clip (the runner-ups are in `analysis/visuals.md`), `reject: [ids]` to rule a clip out (and, if it is a general mistake, fix the planner) | rebuild with `reels insert <slug> <id>`; `techniques check` |

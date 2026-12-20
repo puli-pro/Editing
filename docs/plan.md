@@ -626,3 +626,22 @@ Phase 20. Objective 2 (visual selection) is built and merged; next: the creator'
 The new evidence changes where the plan's risk sits. The creative layer is not the hard part: tenfoldmarc's results come mostly from careful SKILL.md rules on top of faster-whisper, ffmpeg and HyperFrames, and those rules can be re-implemented. The hard parts are the Windows plumbing (the cublas crash, Smart App Control and `sharp`, HarfBuzz shaping) and licences that change without warning, as claude-video-effects showed one day before this research. So the CLI's `doctor`, `tools.lock.yaml` and licence logs are core features, not chores.
 
 The decision that most changes the build order is not the style, the renderer or the cutout. It is which language you speak on camera. If it is English or Hinglish, the plain FFmpeg reel is about two weeks away. If it is Telugu or a Telugu-English mix, the transcription bake-off becomes the first real test, and no published benchmark yet says which tool wins it. Revision 1 assumes Telugu and puts that bake-off, including the word-timestamp check, in Phase 0.
+
+## Revision 11: caption formats and the creative library (2026-12-20)
+
+What the creator asked for, and what was built (branch `claude/project-thread-vnanuz`, merged into `main`):
+
+- **One caption format per video, Tenglish by default.** Telugu (`te-script`), Mix (`te-mixed`: Telugu script with
+  English words in English) and Tenglish (all Latin letters) are the three formats; any Telugu speech gets Tenglish
+  unless the brief or plan chooses. The Tenglish writer is a letter-by-letter transliterator with the conventions a
+  Telugu speaker types (`render/translit.py`). Only the chosen format is burned in and written as `.srt`.
+- **Font variety.** A type system per reel: body, key, punch, hook and note faces per script, chosen by the reel's
+  voice from `fonts/catalog.yaml` (16 faces). Telugu display faces are scaled by measured letter height.
+- **Transitions.** The "about 20 transitions" the creator remembered were a reference list, never built; three
+  (cut, ease, flash) existed. Now 20 in-place transitions, each with a meaning, picked per cut by `reels pacing`.
+- **Spoken text.** Caption motions (build, karaoke, stack, dynamic, rise, burst), key words and glossary phrases
+  in contrasting faces and the accent colour.
+- **Extensible, not hard-coded.** Fonts, transitions (with a primitive recipe language) and caption motions are
+  data in the library; `reels creative check|add-font` keeps them usable. Creative finds are added to the library
+  as they are found (CLAUDE.md rule).
+

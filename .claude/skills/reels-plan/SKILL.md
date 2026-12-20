@@ -128,14 +128,17 @@ from this footage: theme from `reels look`, techniques from `reels techniques se
     re-renders and the final. Only the user approves: `uv run reels approve <slug>` in their own terminal.
 
 ## Captions and Telugu
-- `captions.mode`: `te-mixed` (default for `te-en`: Telugu script, English loanwords in English), `tenglish`
-  (all Latin letters), `te-script` (everything as spoken), `english` (English speech only; no translation).
-  The plan's mode wins, then the brief's `caption_mode`, then the language default.
+- One caption format per video (creator, 2026-12-20). `captions.mode`: `tenglish` (**the default for any Telugu
+  speech**: "Nenu meeting ki velthunna"), `te-mixed` ("Mix": Telugu script, English words in English, "నేను meeting కి
+  వెళ్తున్నా"), `te-script` ("Telugu": everything in Telugu script), `english` (English speech only; no translation).
+  The plan's mode wins, then the brief's `caption_mode` (`tenglish`, `mix`, `telugu` also accepted), then the default.
+  Don't write a mode into the plan unless the creator chose one. `reels captions <slug> --formats` previews the three
+  for choosing; the render burns in and writes (`<render>.<format>.srt`) only the chosen one.
 - Loanwords (card, bank, store, app, transfer...) are recovered from Telugu script automatically; near misses
   (సెలెట్ for select) are fixed by `reels asr-fix --apply` when sure, asked when ambiguous (క్లీడ్: click or code?).
 - `captions.display` (what shows) is separate from `captions.mode` (which script). Captions sit in the platform's
   `caption_band` (~73% of the height, below hands and chest); graphics stay above it.
-- Add names and brand words to the brief's `glossary`: they help transcription and te-mixed recognition.
+- Add names and brand words to the brief's `glossary`: they help transcription and loanword recognition.
 - Framing follows the person talking in each segment; set `center` only to override it.
 - For real accuracy numbers: `uv run reels reference init <slug>`, the user corrects `reference.txt`, then
   `uv run reels reference score <slug>`.

@@ -546,6 +546,9 @@ flowchart LR
 | Asset library | `plan/assets.py`, `assets/`, `projects/<slug>/assets/` | sidecar + licence row; `assets.rank` gates each clip (licence clean, not rejected, not already in this reel, long enough, names the idea's `sources.concept`, survives the stage crop: stock under 35 % kept is refused, own footage only warned) and orders the rest by relevance, crop, no upscale, own footage, series author; a clip plays only in the `lower_stage` window, placed by the Phase 17 compositor (`docs/visual-selection-2026-12-19.md`) |
 | UI demo paint | `render/devices_html.py` `SURFACES`, `pick_surface` | speaker blurred behind by default; `ribbed` opt-in |
 | Caption display | `captions.display` (plan, else preset) | `hybrid` default, `key_phrases`, `full` |
+| Caption format (2026-12-20) | `plan/schema.caption_mode`, `render/caption_formats.py` | one per video: `tenglish` by default for Telugu speech, `te-mixed` (Mix) or `te-script` (Telugu) when the brief or plan chooses; burned in and written as `<render>.<format>.srt`; `reels captions --formats` previews the three on the same cards |
+| Caption type and motion (2026-12-20) | `render/fonts.py` + `fonts/catalog.yaml`; `render/captions_ass.py` + `library/creative/caption_motions.yaml` | `reels style` picks a type system (body, key, punch, hook, note faces per script) from the reel's voice and a caption motion by the library's `choose` rules; Telugu display faces are scaled by their measured letter height; per-word motions are ASS templates in the library |
+| Creative library (2026-12-20) | `src/reels/creative.py`, `library/creative/README.md` | fonts, transitions and caption motions are data; `reels creative check --ffmpeg` proves every entry usable, `add-font` brings a licensed face in |
 | Caption handoff | `captions_ass.handoff` | leave one frame before a graphic enters; resume on its exit frame with a 100 ms fade |
 | Speaker during a full card | `devices_html.speaker_window` | sharp, in a shaped window under the panel (rounded default); face from faces.json |
 | Contrast in motion | `tests/test_storytelling.py` MotionContrastTests | every surface holds text over pure white and black (overlays have no backdrop blur) |
@@ -602,7 +605,8 @@ flowchart TD
 | Hands | `ingest/hands.py`, `reels hands`, `reels setup --hands` | Pinned, sha-checked Hugging Face model, CPU, 3 fps over the kept ranges only, cached on model hash + source size + ranges |
 | Pacing | `plan/pacing.py`, `reels pacing` | Glide length and framing changes from the clip's own energy; the preset hold limit measures the longest stretch with no change of picture, and a graphic's entry or exit counts as one (Phase 19 audit: framing changed at 11 of 11 cuts before, 6 of 11 after) |
 | Eye height across cuts | `render/run._match_neighbours` | A window that can slide takes the eye height of an adjacent pinned cut when they differ by more than 60 px, as far as the frame edge allows (196 px to 37 px on video-2); a creator's `eye_line`, layouts and other sources are never touched |
-| Open | typed transitions, hand-safe zoom, the matte's table edge | see `docs/phases.md` Phase 17 |
+| Typed transitions (2026-12-20) | `render/transitions.py`, `plan/transitions.py`, `library/creative/transitions.yaml` | 20 in the library (cut, ease, 15 hand-built, 3 composed from primitives): in-place effects on the tail and head of a cut, never an overlap, so timing and audio stay put. `reels pacing` gives them to cuts that mean something (warning, surprise, section, time, reveal, contrast, idea), within a budget (one per ~7 s, loud ones at most twice, never the same twice in a row), vetoed by the engine through each transition's technique; the cut's sound comes from the same entry |
+| Open | hand-safe zoom, the matte's table edge | see `docs/phases.md` Phase 17 |
 
 ## One build, one selector, nothing silent (Phase 19.5, 2026-12-13)
 
@@ -718,7 +722,7 @@ flowchart TD
     lib[/"primitive library: beat primitives, registry blocks,<br/>user assets, icons"/]:::file
     pre{"pre-compose validator<br/>slideshow risk, assets, durations"}
     plan["Claude: edit_plan.json + plan.md<br/>layout_mode per segment"]:::claude
-    comp("render: layout modes, matte layer, glide, placement and<br/>hands (all built); typed transitions: planned"):::render
+    comp("render: layout modes, matte layer, glide, placement and<br/>hands, typed transitions (all built)"):::render
     qa("QA (built): existing checks + story coverage,<br/>variety, density, hook payoff, motion, flicker,<br/>text clipping, reading time"):::code
     fq["frame-qa + rubric<br/>hook, coherence, emotion, value, payoff"]:::claude
     ledger("NEW notes ledger<br/>every creator note typed, linked to its destination"):::code

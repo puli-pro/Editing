@@ -9,7 +9,10 @@ said). Claude reviews what each idea is for and what it means, `reels plan build
 **You approve the plan.** Then FFmpeg renders it, the program checks its own work, and Claude reviews a single
 contact sheet before you see the result.
 
-> **Status (2026-12-19):** Phases 0-19.5 and the later passes are on `main`. What it does: Telugu/English captions,
+> **Status (2026-12-20):** Phases 0-19.5 and the later passes are on `main`. What it does: captions in one of three
+> formats per video (Tenglish by default for Telugu speech, or Telugu script, or Mix), animated in a type system of
+> contrasting faces, typed transitions chosen by what each cut means, a creative library that grows as data
+> (`reels creative`; `library/creative/README.md`),
 > approval gate, render and QA, presets, word-timed graphics and devices, sound design, text behind the head, adaptive
 > theme, a learning loop, a technique library with a compatibility engine, a Story Graph (what each idea is for, how
 > it links to earlier ideas, how important it is, what the viewer should feel, how it was said), a meaning layer
@@ -68,7 +71,8 @@ uv run reels render morning-routine --final
 | What each idea is for, how it was said | `reels story` + `reels prosody`: hook, claim, step, proof, turn, cta; links to earlier ideas (proves, answers, corrects...), importance, viewer effect, sections; stressed words; Claude reviews the draft. A corrected slip never goes on screen |
 | Which picture each idea gets | `reels visuals`: the need found in the content, matched to what the pipeline can show (`library/capabilities.yaml`); library clips and web stock are ranked against the idea's meaning (runner-up and reason recorded, each clip once per reel, crops that lose the picture refused) and the Story Graph keeps the face on slips, restatements, trimmable ideas, payoffs and surprises (`docs/visual-selection-2026-12-19.md`); your `visual_overrides.json` wins (`use`, `reject`, `accept`, `from_word`) |
 | Look: preset, caption words, motion, type and size, cut rhythm, zoom cap, sound level | `reels style`: from the format and pacing the content earns, the speaker's pace, the source resolution, a music bed and the brief's tone and audience |
-| Pace of cuts, glides and zoom | `reels pacing`: from the clip's own energy, within the style's punch cap |
+| Pace of cuts, glides and zoom | `reels pacing`: from the clip's own energy, within the style's punch cap; the cuts that mean something (a warning, a surprise, a new section, a reveal, a turn) get a transition from `library/creative/transitions.yaml` |
+| Caption format | one per video: Tenglish by default for Telugu speech; `caption_mode: telugu` or `mix` in the brief to choose; `reels captions --formats` previews the three |
 | Layout, framing and placement | `reels layouts`: speaker compositions (`library/compositions.yaml`) chosen by the Compatibility Engine and placed by eye-line; with `reels hands`, faces and hands decide where captions and graphics go |
 | Beats and devices (secret, reveal, chapter cards, props...) | `reels moments` and `reels devices` are reports of what the words earn; the Visual Plan inside `plan build` decides what is used |
 | Sound | `reels sound`: cues by graphic, take leveling, room tone, music dip; `reels separate` (optional) splits voice and music when music sits under the voice |

@@ -45,6 +45,11 @@ This repo turns raw 9:16 talking-head takes into finished Reels/Shorts.
 - **Content-aware, never fixed** (creator, 2026-12-12): eyes, crop, captions and graphics are placed from what is detected in each frame (faces, eyes, free space), not from fixed positions; a default (eye-line 35.5%, speaker window 0.56) is a configurable starting point, never an assumption about the footage. Audit: `docs/phase-17-compositor-audit.md`.
 - Full rules and the device grammar: `docs/creative-direction.md`. Data model (references, recipe atoms,
   techniques, relations, evaluations, decisions): `docs/creative-intelligence-schema.md`.
+- **Grow the creative library, never hard-code it** (creator, 2026-12-20): a good font, caption style, transition, text
+  animation or reference found while researching or building goes into the library (`fonts/catalog.yaml`,
+  `library/creative/*.yaml`, a technique in `library/techniques/`, a reference via `reels refs`), with its source and
+  licence, so every future reel can reach for it. `reels creative check --ffmpeg` keeps it usable. Downloads still need
+  the creator's OK.
 - Creative knowledge accumulates in `library/techniques/` (one structured, evidenced entry per technique). Plan from
   the recipe `reels techniques select` gives for this video, not from memory; check the result with
   `reels techniques check`. New references add evidence (`reels refs extract`), never free-form notes alone.
@@ -76,7 +81,8 @@ Run everything through uv: `uv run reels <command>`. Tests: `uv run python -m un
 | `reels style <slug> [--apply]` | The look of this reel from its content: preset, caption words/motion/type/size, cut rhythm, punch cap from source resolution, sound level; each with a reason (`analysis/style.md`); `--apply` writes the plan's `style` block. A brief `preset` other than `auto` or `style_source: manual` keeps the creator's taste | content pass |
 | `reels approve <slug>` | User only. Hashes the plan into approved.json | 1 |
 | `reels render <slug> --draft / --final [--autoplace]` | One-pass FFmpeg render; `--autoplace` moves `source:auto` inserts off faces | 1 |
-| `reels captions <slug> [--formats]` | Every caption word with ID, confidence and flags, for proposing fixes / `--formats`: the reel in Telugu, Mix and Tenglish side by side (every render also writes all three as .srt beside the video; `render/caption_formats.py`) | 3+ |
+| `reels captions <slug> [--formats]` | Every caption word with ID, confidence and flags, for proposing fixes / `--formats`: a preview of the reel in Telugu, Mix and Tenglish side by side, for choosing (a video uses one format, burned in and written as `<render>.<format>.srt`; `render/caption_formats.py`) | 3+ |
+| `reels creative list\|check [--ffmpeg]\|add-font <fontsource-id>` | The creative library: every font, transition and caption motion with its state / prove each is usable (font file, licence row and text; each transition built through FFmpeg and applied by a technique; each motion template) / bring a Fontsource face in with its licence and catalogue entry (a download: the creator OKs it) | creative |
 | `reels clean <slug> [--cache]` / `reels reference init\|score <slug>` / `reels sheet <slug>` | Remove old drafts (`--cache`: also the insert cache) / score the transcript against a corrected one / rebuild `qa/sheet.jpg` for the latest render | 3+ / 14.5 |
 | `reels qa <slug> [--fix] [--no-drift]` | Writes `analysis/qa_constraints.json` (story and motion findings the next `plan build` acts on: `plan/qa_feedback.py`). Spec, loudness, safe zone, captions/inserts on faces, contrast, SFX timing, behind-text, retention, flicker, seek, reading time, opening frame, overlay clipping, caption sync; sheet.jpg; --fix patches and re-drafts | 3+ |
 | `reels refs analyze\|sheet\|extract\|atomize\|aggregate\|promote` | Reference Intelligence: measure (hard cuts, soft changes, cutaways), one sheet, evidence + relations, recipe atoms, patterns, draft preset | 5-12 |
@@ -114,7 +120,7 @@ A command from a later phase prints which phase builds it and exits with code 2.
 - Plan of record: `docs/plan.md` (later revisions win on conflicts; Revision 10 is the newest: what 2026-12-14 to 2026-12-19 built (content pass, meaning layer, autonomy, voice/music separation, Story Understanding); Revision 9: Phase 19.5; Revision 8: what Phases 14.5-19 built (all merged); Revision 7 holds the Phase 20 roadmap, planned not built). Test-run records: `docs/test-runs/` (prove each phase on an unseen real clip). Phase status: `docs/phases.md`. Architecture: `docs/architecture.md`.
 - Per video: `projects/<slug>/` (brief.yaml, raw/, analysis/, plan.md, edit_plan.json, approved.json, qa_patch.json, inserts/, renders/, qa/, covers/, history/). One project per video: every file in raw/ is a take.
 - Current state, numbers and pending work: `HANDOFF.md` §3 and §7.
-- Captions and cuts (2026-12-20): `captions.motion` (build, karaoke, stack, dynamic) and a per-reel type system from `fonts/catalog.yaml` (`render/fonts.py`) are chosen by `reels style`; 17 in-place transitions (`render/transitions.py`) are picked per cut from what it means by `plan/transitions.py` inside `reels pacing`.
+- Captions and cuts (2026-12-20): one caption format per video, **Tenglish by default** for Telugu speech (`telugu` / `mix` in the brief's `caption_mode` to choose otherwise; `plan/schema.py caption_mode`). The creative library is data: faces in `fonts/catalog.yaml` (16, a type system per reel by `render/fonts.py`), caption motions in `library/creative/caption_motions.yaml` (7, chosen by `reels style`), transitions in `library/creative/transitions.yaml` (20 incl. cut and ease, picked per cut from what it means by `plan/transitions.py` inside `reels pacing`). `library/creative/README.md` says how to add to each.
 - Looks: `presets/`. Platform specs and safe zones: `platforms/`. Lessons: `learnings/LESSONS.md` (read before planning) and `learnings/glossary.yaml`. Security and pins: `docs/security.md`, `tools.lock.yaml`.
 
 ## Working style

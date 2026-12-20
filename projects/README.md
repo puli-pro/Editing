@@ -5,7 +5,7 @@ take of this video, so never mix videos in one project. Everything except `_temp
 
 ```
 projects/<slug>/
-  brief.yaml          goal, audience, tone, length, speech_language, caption mode, preset (auto), glossary, handle,
+  brief.yaml          goal, audience, tone, length, speech_language, caption mode (one per video; blank = Tenglish for Telugu speech), preset (auto), glossary, handle,
                       brand_colors, must_keep, call_to_action, visuals (web stock opt-in, budget)
   raw/                your takes, untouched
   analysis/           measured: words.json (immutable), takes_packed.md, probe.json, faces.json, hands.json,

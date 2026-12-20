@@ -11,7 +11,7 @@
     {"id": "step-1", "from_word": "w_0019", "to_word": "w_0040", "zoom": 1.06, "transition": "flash",
      "reason": "First setting starts: a new chapter"}
   ],
-  "captions": {"enabled": true, "words_per_card": 2, "mode": "te-mixed"},
+  "captions": {"enabled": true, "words_per_card": 2},
   "moments": [{"id": "r1", "type": "reveal", "from_word": "w_0031", "to_word": "w_0034", "reason": "the payoff"}],
   "inserts": [
     {"id": "header", "template": "title-header", "file": "inserts/header.mov", "from_word": "w_0011",
@@ -37,7 +37,8 @@
 | `pad_ms` | optional `[before, after]`, 0-300 ms each; default `[60, 120]`. Padding never reaches into a neighbouring word |
 | `reason` | required, plain words |
 | `captions.words_per_card` | 1-4 |
-| `captions.mode` | `te-mixed` (te-en default), `tenglish` (tenglish default: Telugu in Latin letters, English words spelled as English), `te-script`, or `english` (English speech only). Plan beats the brief's `caption_mode`, which beats the language default |
+| `captions.mode` | The video's one caption format: `tenglish` (default for any Telugu speech: Telugu in Latin letters, English words spelled as English), `te-mixed` (Mix: Telugu script, English words in English), `te-script` (all Telugu script), or `english` (English speech only). Plan beats the brief's `caption_mode`, which beats the default; leave it out unless the creator chose |
+| `captions.motion` | How spoken words arrive, from `library/creative/caption_motions.yaml`: `static`, `build`, `karaoke`, `stack`, `dynamic`, `rise`, `burst` (any id the library adds). `reels style` picks it |
 | `inserts` | optional list of animated overlays: `{"id", "file": "inserts/<name>.mov", "from_word", "to_word", "x", "y", "scale", "reason"}`. Words must be kept in the reel; the insert plays from the first word's start to the last word's end. `x`, `y` = centre as a share of the frame (0-1); `scale` = width as a share of the frame (0.1-1.0). The file needs an alpha channel (ProRes 4444 .mov). Inserts sit under the captions |
 | `inserts[].mode` | `behind` (big text behind the speaker's head: a person matte puts them in front; 1-6 s inside one shot, ideally a 1.0x shot; optional `"engine": "rvm" \| "mediapipe"`; QA needs 70% of the text visible), `overlay` (default: a graphic over the video, never on a face) or `card` (a full-frame cutaway such as the hook card; x/y/scale ignored; keep it ≤ 2.5 s). Captions are hidden during cards while `captions.suppress_during_inserts` is on (editorial default) |
 | `inserts[].template` / `.data` / `.text` | the device that renders this insert: a folder in hyperframes/templates (including `kinetic-text` with `data.effect` and optional `emph`/`words`) and its data (`library/devices.yaml` lists each shape; `library/techniques/text_animations.yaml` governs kinetic style selection and `latin_only` safety). Word IDs in `at` fields time each move inside the window; `reels insert <slug> <id>` reads all three from here |

@@ -1,0 +1,52 @@
+# The creative library
+
+Everything creative a reel can reach for lives in data files, so the pipeline grows by adding entries, not by
+changing code. Three registries:
+
+| What | File | Read by | Chosen by |
+|---|---|---|---|
+| Caption faces | `fonts/catalog.yaml` (files and licences in `fonts/`) | `render/fonts.py` | `reels style`: a type system per reel (body, key, punch, hook, note per script) from the reel's voice |
+| Transitions | `library/creative/transitions.yaml` | `render/transitions.py` (build), `plan/transitions.py` (planner), `plan/sfx.py` (sound) | `reels pacing`: the cuts that mean something (warning, surprise, section, time, reveal, contrast, idea) |
+| Caption motions | `library/creative/caption_motions.yaml` | `render/captions_ass.py` | `reels style`: the `choose` rules in the same file |
+
+Each transition and caption technique also has an entry in `library/techniques/` (`apply: {transition: <id>}`, with
+the profile signals that earn it), so the Compatibility Engine can choose or veto it per video and learn from ratings
+(`reels techniques rate`).
+
+## What is in it today (2026-12-20)
+
+- **16 faces.** Latin: Inter SemiBold, Montserrat ExtraBold, Instrument Serif Italic, Anton, Bebas Neue, Poppins
+  Black, Playfair Display Italic, Permanent Marker. Telugu: Noto Sans Telugu SemiBold and Bold, Ramabhadra, NTR,
+  Mandali, Suranna, Gidugu, Tenali Ramakrishna. All OFL except Permanent Marker (Apache 2.0). Voices: display,
+  editorial, premium, story, playful.
+- **20 transitions.** `cut` and `ease`, then 15 hand-built effects (flash, flash-white, dip-black, blur, zoom-blur,
+  crash-zoom, whip-left, whip-right, whip-up, glitch, rgb-split, exposure, colour-bloom, iris, shake) and 3 composed in
+  the file alone (spin, dream, pulse). Every one is an in-place effect on whole frames: the cut point, the frame count
+  and the voice never move.
+- **7 caption motions.** static, build, karaoke, stack, dynamic, and two defined in the file alone (rise, burst).
+
+`uv run reels creative list` prints all of it with its state.
+
+## Adding something
+
+**A font.** `uv run reels creative add-font <fontsource-id> --subset latin|telugu --weight 400 --roles key,punch
+--mood bold,energetic` downloads the file and its licence text, adds the `fonts/LICENSES.csv` row and the catalogue
+entry (`--dry-run` shows what it would do first). Downloads need the creator's OK. Then `uv run reels lock` pins its
+hash. The family name is read from the file; a Telugu face is measured and scaled to stand as tall as Noto Sans
+Telugu, because libass sizes a face by its whole line span and display faces carry tall ones. Only free licences
+(OFL, Apache, UFL) are taken.
+
+**A transition.** Add an entry to `transitions.yaml` with `recipe: {head: [...], tail: [...]}` built from the
+primitives listed at the top of that file (fade, blur, dblur, zoom, slide, rotate, rgbshift, noise, brightness,
+saturation, vignette, shake), the meanings it serves (`means: {section: [high]}`), its sound, and a technique in
+`library/techniques/` that applies it. A new meaning's words go under `cues` (any language).
+
+**A caption motion.** Add a `per_word` entry to `caption_motions.yaml`: `word` is the ASS override block put before
+each word (`$off` = ms from the card's start to the word, `$end` = `$off + ms`). To have `reels style` choose it, add
+a `choose` rule (story, pacing modes, signals).
+
+**A reference or a look.** Use the reference pipeline (`reels refs analyze|extract|atomize`): evidence and techniques,
+never free-form notes alone.
+
+Then run `uv run reels creative check --ffmpeg` (and the unit tests). It fails on a font without its licence row or
+text, a transition that FFmpeg refuses or that no technique applies, and a motion without a usable template.

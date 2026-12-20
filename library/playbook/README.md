@@ -40,7 +40,7 @@ What the knowledge base itself says is missing (KB 22, 32), and what this repo s
 | Colour swatches (HEX/OKLCH) and contrast pairs | grades are named; `contrast` checks the render | measure swatches from references; add to presets as tokens |
 | Licence re-check before adoption | `reels resources show` lists the licence at research time | re-read the LICENSE at the commit adopted (rule `licence-before-reuse`) |
 | Render manifest (renderer, fonts, LUT, seeds, fallbacks) | built: `manifest` in each `.render.json` | add the LUT name, source and mix once a film look ships |
-| Frame-snapped junctions and one time helper | built: `schema.frame_snap` / `frame_window` for overlay windows | use the same helper when typed transitions (whip, zoom blur) are ported |
+| Frame-snapped junctions and one time helper | built: `schema.frame_snap` / `frame_window` for overlay windows | typed transitions (whip, zoom blur and the rest, 2026-12-20) use whole-frame windows from frame 0 / F-n |
 | Per-effect purpose and fallback in `plan.json` | built for inserts (validated; auto inserts always carry them) | segments' camera moves and moments could carry a purpose too |
 | J-cuts and L-cuts | not in the render | an audio offset per segment join in `render/graph.py` |
 | Opening-line lint (10-15 words, no weak openers) | `qa/story.py check_opening_line` warns (English and Tenglish openers) | add Telugu-script weak openers as the creator spots them |

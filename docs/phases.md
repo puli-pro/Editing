@@ -61,7 +61,7 @@ flowchart TB
 | 16.5 | Primitive set 2 (counter-stack, recap-pills, device-screen, waveform), caption impact, series title | **Done** (2026-12-12) |
 | 16.6 | Creative auto-discovery: needs from content, capability registry, autofill, sources ladder, `--apply` | **Done** (2026-12-12) |
 | 16.7 | Picture tiers, `visual_need`, requests not downloads, `brief.yaml` `visuals:` opt-ins; end-to-end run on three real clips | **Done** (2026-12-12; `docs/test-runs/2026-12-12-phase-16-7-e2e.md`) |
-| 17 | Compositor: layouts, stage clips, pacing, matte layer and glide, caption routing, content-aware placement, eye-line grid with a following window, planner layouts, silhouette, before/after, voice-over opt-in, J/L offsets, hands | **Done** (2026-12-12; typed transitions, hand-safe zoom and the creator's review are open) |
+| 17 | Compositor: layouts, stage clips, pacing, matte layer and glide, caption routing, content-aware placement, eye-line grid with a following window, planner layouts, silhouette, before/after, voice-over opt-in, J/L offsets, hands | **Done** (2026-12-12; typed transitions built 2026-12-20; hand-safe zoom and the creator's review are open) |
 | 18 | Sound: beat cues by graphic family, take leveling, room tone, music dip, `reels sound` | **Done** (merged 2026-12-12); audio measured, not yet listened to by the creator (`docs/test-runs/phase-18-audio-acceptance.md`); the wyzowl kit is about 24 dB quieter than crisp |
 | 19 | Story and motion QA (`qa/story.py`), draft segment cache (`--segment-cache`) | **Done** (merged 2026-12-12), audited (`docs/test-runs/phase-19-audit.md`); not yet seen by the creator on a watched reel |
 | Content pass | `reels style` (style from the content and brief, taste vs fit), brief signals and must_keep check, wider story roles, five caption entry motions, punch cap from source resolution, completed presets, stock fetcher, rupee fallback (`docs/content-aware-pass-2026-12-14.md`) | **Built** (2026-12-14); unit tests only, no video rendered |
@@ -181,7 +181,8 @@ Audit report and real-footage evidence: [phase-17-compositor-audit.md](phase-17-
 - [x] **J/L-cut offsets, picture side** (slice 5): `video_in_ms` / `video_out_ms` (0-300 ms) on any insert; a stage clip stays inside its shot. The audio side (a sound bridge) waits for the voice-over card in real use (Phase 18 note)
 - [x] **Audit fixes** (`phase-17-compositor-audit.md`): window follows the speaker, configurable eye-line, headroom guard, `split_50_50` aimed at the face (`band_y`), captions, fixed graphics, stage clips and automatic graphics placed against one shared obstacle list (faces first), unsolved caption moments warned at render
 - [x] **Hands**: `ingest/hands.py`, `reels hands`, `reels setup --hands`: MediaPipe Hand Landmarker from Hugging Face `litert-community/MediaPipe-HandLandmarker-Full` pinned to one revision (Apache-2.0, 7.8 MB, sha256 checked, same bytes as Google's file, no token), CPU, 3 fps over the kept ranges only, cached in `analysis/hands.json`, gesturing vs resting; placement and caption routing keep clear of hands. Rendered and inspected on video-2-e2e
-- [ ] open: typed transitions with frame-snapped junctions; zoom that protects gesturing hands; the matte's table edge; creator ratings of the Phase 15-17 clips (`reels techniques rate`); a watched render of real-nasa and my-first-reel with the grid and hands on; peak memory of the hand pass not measured
+- [x] typed transitions with frame-snapped junctions (2026-12-20: 20 in `library/creative/transitions.yaml`, in-place, no overlap)
+- [ ] open: zoom that protects gesturing hands; the matte's table edge; creator ratings of the Phase 15-17 clips (`reels techniques rate`); a watched render of real-nasa and my-first-reel with the grid and hands on; peak memory of the hand pass not measured
 - Exit: golden fingerprints of existing projects unchanged when no layout, grid or hands data is present (met: `reels golden check video-2` graph unchanged); 593 tests pass; real-footage stills and a rendered draft inspected
 
 ### Phase 18: Sound (built 2026-12-12, merged into `main`)
@@ -738,3 +739,29 @@ built as adaptive rules, not copies. No video rendered while building (CLAUDE.md
 - A condensed display face for headers (Montserrat ExtraBold stands in; an OFL condensed face needs a download).
 - Whip/slide transitions (need overlapping shots; flash keeps timing exact), lock-screen and phone-frame demos.
 - No test video: render one only when the creator asks.
+
+## Captions, fonts, transitions and the creative library (2026-12-20)
+
+Asked by the creator: three caption formats (one per video, Tenglish by default), font variety, the transitions
+integrated and used, more engaging spoken text, and a library that grows instead of a fixed set.
+
+### Built
+- Caption formats: `render/caption_formats.py`, `render/translit.py` (Tenglish writer), `plan/schema.caption_mode`
+  (Tenglish default), per-format word overrides (`overrides_for`), one `.srt` per render, `reels captions --formats`.
+- Type system: `fonts/catalog.yaml` (16 faces), `render/fonts.py` (roles per voice, Telugu optical scale).
+- Caption motions: `library/creative/caption_motions.yaml` (7), drawn by `render/captions_ass.py`, chosen by
+  `reels style`.
+- Transitions: `library/creative/transitions.yaml` (20), `render/transitions.py` (hand-built effects plus a
+  primitive recipe language), `plan/transitions.py` (meaning, budget, variety, engine veto), sounds per transition.
+- `reels creative list|check [--ffmpeg]|add-font` (`src/reels/creative.py`).
+
+### Verified
+- 1047 unit tests on the branch (1080 merged with the film-clip work); `reels creative check --ffmpeg` builds all 20
+  transitions; still sheets of every transition and every caption motion and format.
+- Nani draft (2026-12-20, Tenglish, story type system, build motion, focus pull and light burn): QA PASS with the
+  footage's two pacing warnings.
+
+### Not done
+- The creator's rating of the new transitions and motions (`reels techniques rate`).
+- A two-tutorials re-render: its approved final used Mix under the old default.
+

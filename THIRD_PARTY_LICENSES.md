@@ -13,7 +13,8 @@ Check here **before** adding any tool, model, font, sound or track. Sources: [do
 | MediaPipe | Apache-2.0 | pip dependency, face detection on CPU (Phase 1) |
 | HyperFrames | Apache-2.0 | Node package, overlays only (Phase 5) |
 | Earshot | MIT; its rendered sounds are free for any use | Run once to render an SFX kit (Phase 6) |
-| Noto Sans Telugu, Ramabhadra, Montserrat, Anton | SIL OFL 1.1 | Fonts in `fonts/` with their licence text |
+| Noto Sans Telugu, Ramabhadra, NTR, Mandali, Suranna, Gidugu, Tenali Ramakrishna, Inter, Montserrat, Instrument Serif, Anton, Bebas Neue, Poppins, Playfair Display | SIL OFL 1.1 | Fonts in `fonts/` with their licence text (rows in `fonts/LICENSES.csv`) |
+| Permanent Marker | Apache 2.0 | Font in `fonts/` with `PermanentMarker-LICENSE.txt` |
 
 ## Optional, with conditions
 

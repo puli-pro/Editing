@@ -7,7 +7,7 @@ Never assume the creator's usual setup (4K, Telugu, one take, a face in frame). 
 | Speech | `speech_language` | Engine and captions | Watch for |
 |---|---|---|---|
 | English | `en` | faster-whisper turbo; `english` captions | none special |
-| Telugu + English words | `te-en` | IndicWhisper windows; `te-mixed` (or `tenglish`, `te-script`) | misheard English words: run `reels captions` |
+| Telugu + English words | `te-en` | IndicWhisper windows; `tenglish` by default (or `te-mixed`, `te-script`) | misheard English words: run `reels captions` |
 | Telugu in Latin letters | `tenglish` | same engine; `tenglish` captions | transliteration is approximate |
 | Telugu only | `te` | same engine; `te-script` | |
 | Hindi / Hinglish | `hi-en` | turbo with language `hi` (Whisper writes Devanagari) | **Captions are not supported yet.** The bundled fonts cover Latin and Telugu only (QA `glyph coverage` fails on Devanagari), and there is no Hindi transliteration. Tell the user before ingesting; options: plan and cut with `captions.enabled: false`, or ask them to add a licensed Devanagari font (its licence text, a `LICENSES.csv` row, a preset font entry and a shaping test) |

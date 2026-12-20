@@ -156,6 +156,24 @@ for any video, with the creator approving every final. Telugu, English and Tengl
 | Story Understanding (12-19) | Story Graph links (contradicts, proves, answers, explains, exemplifies, results_from, delivers, restates, corrects, refines, qualifies) read in context (`plan/story_reading.py`), importance (core / supporting / trimmable), viewer effect (steers pacing), drafted sections, uncertainty, corrected slips kept off screen (`story.superseded`; QA `slip shown`), QA `story judgment`, `reels learn` records what the story review changed (`analysis/story.draft.json`) (`docs/story-understanding-2026-12-19.md`, `docs/story-refinement-2026-12-19.md`, `docs/story-validation-2026-12-19.md`) |
 | visual selection (12-19) | Objective 2 inside the Visual Plan: concept from meaning (`sources.concept`), ranked library and stock candidates with runner-ups and reasons (`assets.rank`, `fetch.rank_stock`), once per reel, crop refusal, Story Graph gate (`visuals.story_gate`), overrides `use` / `reject` / `accept` / `from_word`, visual QA in `visuals.check` (`docs/visual-selection-2026-12-19.md`) |
 
+- 2026-12-20: `claude/project-thread-vnanuz` (caption formats, the creative library, typed transitions, type system,
+  caption motions; see "Captions and the creative library" below). Merged into `main` at the creator's request.
+  The film-clip work (`claude/project-thread-keocwd`, built on `claude/project-thread-cnws4i`) is still NOT in main.
+
+### Captions and the creative library (2026-12-20)
+- **One caption format per video.** Tenglish is the default for any Telugu speech ("Nenu meeting ki velthunna");
+  Mix (`te-mixed`, "నేను meeting కి వెళ్తున్నా") and Telugu (`te-script`) are chosen with the brief's `caption_mode`
+  (`mix`, `telugu`) or the plan's `captions.mode`. The render burns in and writes (`<render>.<format>.srt`) only that
+  one; `reels captions <slug> --formats` previews all three. two-tutorials' final was made with Mix under the old
+  default: a re-render would switch it to Tenglish unless its brief names `mix` (changing the brief needs re-approval).
+- **The creative library is data** (`library/creative/README.md`): 16 faces in `fonts/catalog.yaml`, 20 transitions
+  in `library/creative/transitions.yaml` (15 hand-built effects plus cut and ease, and spin, dream, pulse composed from
+  primitives), 7 caption motions in `library/creative/caption_motions.yaml` (static, build, karaoke, stack, dynamic,
+  and rise, burst as templates). `reels creative list|check [--ffmpeg]|add-font`. The creator's rule: good finds go
+  into the library, never hard-coded (CLAUDE.md).
+- **Telugu display faces are scaled** by their measured letter height (libass sizes by line span; Ramabhadra 1.6,
+  Suranna 1.73), so a key or punch word is never smaller than the text around it. NTR is light: key/note only.
+
 ### Library numbers (2026-12-19)
 - **Techniques:** 173 (25 proven, 79 built, 69 candidate).
 - **Recipe atoms:** 43, from 5 references: `creator-edit`, `santosh-after`, `santosh-chips`, `santosh-claude`, `wajid-before-after`.
@@ -410,7 +428,8 @@ Known limits of step 4: only templates, effects, moments and transitions a techn
 2. (Done: full drafts with HyperFrames 0.10.34 graphics were rendered on two-tutorials, 2026-12-14 to 2026-12-18.)
 3. Phases 14.5-19.5 and the later passes are built and merged. Next: the creator rates two-tutorials
    (`reels techniques rate`), listens to the Phase 18 sound, then the Phase 20 go-ahead (Objective 2, visual
-   selection, is merged). Open inside Phase 17: typed transitions, hand-safe zoom, the matte's table edge.
+   selection, is merged). Open inside Phase 17: hand-safe zoom, the matte's table edge (typed transitions: built
+   2026-12-20).
 4. **Claude, for two-tutorials:** `reels qa two-tutorials --no-drift` on the newest render, then `reels learn
    two-tutorials` and `/reels-learn` (see `reels status`).
 5. Not built: let measured stems correct ingest's `music_bed`; the sparse vision pass; tier-4 generated inserts.
