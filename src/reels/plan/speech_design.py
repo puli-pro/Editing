@@ -153,7 +153,7 @@ def _wrap(words: list[dict], face: dict, px: float, limit: float, fallback: str)
 
 
 def typeset(phrase: dict, voice: dict, fonts: dict, hero_px: float, room_w: float, g: dict,
-            arrangement: str = "stack") -> dict | None:
+            arrangement: str = "stack", hero_pad_em: float = 0.0) -> dict | None:
     """The lockup at one hero size: every line with its face, size and box (x, y, w) inside the lockup, and the
     lockup's width and height. None when it cannot fit `room_w`.
 
@@ -180,8 +180,9 @@ def typeset(phrase: dict, voice: dict, fonts: dict, hero_px: float, room_w: floa
     def make(words: list[dict], face: dict, fb: str, px: float, role: str, is_hero: bool, align: str) -> dict:
         text = " ".join(w["text"] for w in words)
         lh = line_height(text, is_hero)
+        pad = 2 * hero_pad_em * px * len(words) if is_hero else 0.0       # a chip's padding is part of its width
         return {"role": role, "face": face, "fallback": fb, "px": round(px), "align": align, "words": words,
-                "hero": is_hero, "width": text_width(face["file"], text, px, fb), "lh": lh, "height": px * lh}
+                "hero": is_hero, "width": text_width(face["file"], text, px, fb) + pad, "lh": lh, "height": px * lh}
 
     small_case = "as-spoken" if voice["small"] in ("key", "note") else voice["case"]
 
@@ -255,6 +256,44 @@ def typeset(phrase: dict, voice: dict, fonts: dict, hero_px: float, room_w: floa
 
 
 # --- voice -----------------------------------------------------------------------------------------------------------
+
+def _matches(when: dict, have: dict) -> bool:
+    for key, want in (when or {}).items():
+        want = want if isinstance(want, list) else [want]
+        if not set(want) & set(have.get(key) or []):
+            return False
+    return True
+
+
+def _facts(phrase: dict, **more) -> dict:
+    return {"tag": phrase.get("tags") or [], "feeling": [phrase.get("feeling")], "job": [phrase.get("job")],
+            "form": phrase.get("form") or [], **{k: [v] for k, v in more.items()}}
+
+
+KINETIC = ("count", "chip", "write", "echo", "shake")    # render/lockup_html.py draws each
+
+
+def kinetic_for(phrase: dict, g: dict) -> tuple[str | None, str]:
+    """(kinetic form, why) for the hero, or (None, "") when it simply arrives."""
+    from reels.render.lockup_html import _count_parts
+
+    hero = " ".join(r["text"] for r in phrase.get("words") or [] if r["id"] in (phrase.get("hero_words") or [phrase.get("hero")]))
+    for rule in g.get("kinetic") or []:
+        if not _matches(rule.get("when") or {}, _facts(phrase)):
+            continue
+        if rule.get("needs") == "countable" and not _count_parts(hero):
+            continue
+        return rule.get("kinetic"), rule.get("why", "")
+    return None, ""
+
+
+def sound_for(phrase: dict, kinetic: str | None, place: str, g: dict) -> str | None:
+    """The action sound the hero earns (the first matching rule), or None."""
+    for rule in (g.get("sound") or {}).get("rules") or []:
+        if _matches(rule.get("when") or {}, _facts(phrase, kinetic=kinetic, place=place)):
+            return rule.get("kind")
+    return None
+
 
 def voice_for(phrase: dict, g: dict) -> dict:
     """The first voice rule whose `when` matches (tag, feeling, job, form)."""
@@ -341,13 +380,13 @@ def position(place: str, r: tuple, w: float, h: float, head: tuple | None, eye_y
 
 
 def fit(phrase: dict, voice: dict, fonts: dict, place: str, r: tuple, ideal: float, g: dict,
-        blocked: list[tuple], head: tuple | None, eye_y: float | None) -> dict | None:
+        blocked: list[tuple], head: tuple | None, eye_y: float | None, pad_em: float = 0.0) -> dict | None:
     """The largest lockup (hero from `ideal` down to the minimum) that fits the room clear of hands and graphics."""
     lo = float((g.get("sizes") or {}).get("hero_min_px", 96))
     px = ideal
     while px >= lo:
         for arrangement in ("stack", "side"):
-            t = typeset(phrase, voice, fonts, px, r[2] - r[0], g, arrangement)
+            t = typeset(phrase, voice, fonts, px, r[2] - r[0], g, arrangement, pad_em)
             if t and t["w"] <= r[2] - r[0] and t["h"] <= r[3] - r[1]:
                 x, y = position(place, r, t["w"], t["h"], head, eye_y)
                 rect = (x, y, x + t["w"], y + t["h"])
@@ -357,12 +396,174 @@ def fit(phrase: dict, voice: dict, fonts: dict, place: str, r: tuple, ideal: flo
     return None
 
 
-# --- the plan --------------------------------------------------------------------------------------------------------
+# --- depth: behind the head, and a word split around it ------------------------------------------------------------
+
+def matte_engine(g: dict, repo: Path | None = None) -> str | None:
+    """The first person-matte engine whose model is on disk (cutout/setup.py paths), or None."""
+    root = repo or find_repo_root()
+    have = {"mediapipe": (root / "models" / "mediapipe" / "selfie_multiclass_256x256.tflite").is_file(),
+            "rvm": (root / "models" / "rvm" / "rvm_mobilenetv3_fp16.onnx").is_file()}
+    return next((e for e in ((g.get("depth") or {}).get("engine") or ["mediapipe", "rvm"]) if have.get(e)), None)
+
+
+def depth_on(block: dict | None, g: dict, engine: str | None) -> bool:
+    """Behind-the-head text: the plan's `speech_design.depth` (true / false), else the grammar's (auto = a model exists)."""
+    want = block.get("depth") if isinstance(block, dict) else None
+    if want is None or want == "auto":
+        want = (g.get("depth") or {}).get("enabled", "auto")
+    return want is not False and engine is not None
+
+
+def person(face: tuple) -> list[tuple]:
+    """What the matte keeps in front of behind-text, from the measured face box: the head with its hair, the neck, and
+    the shoulders to the frame floor. Tighter than the placement zone (which keeps type a margin off the face): here
+    the person really covers the words, so the estimate is the silhouette, not a safety margin."""
+    w, h = face[2] - face[0], face[3] - face[1]
+    # hair rises ~0.6 of the face box above it and spreads ~0.15 either side (measured against the MediaPipe matte
+    # on two-tutorials: 0.45 / 0.1 left the estimate 8-15 points more optimistic than the real matte)
+    return [(face[0] - 0.15 * w, face[1] - 0.6 * h, face[2] + 0.15 * w, face[3]),
+            (face[0] + 0.15 * w, face[3], face[2] - 0.15 * w, face[3] + 0.35 * h),
+            (face[0] - 0.55 * w, face[3] + 0.35 * h, face[2] + 0.55 * w, OUT_H)]
+
+
+def _inter(a: tuple, b: tuple) -> float:
+    return max(0.0, min(a[2], b[2]) - max(a[0], b[0])) * max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+
+
+def ink(ln: dict, x0: float, y0: float) -> tuple:
+    """The painted part of a line on the frame: its text width and letter band, not the line box's air."""
+    lx = x0 + ln["x"] + {"left": 0.0, "right": ln["w"] - ln["width"], "center": (ln["w"] - ln["width"]) / 2}.get(ln["align"], 0.0)
+    top = y0 + ln["y"] + ln["px"] * (0.1 if ln.get("hero") else 0.2)
+    return (lx, top, lx + ln["width"], top + ln["px"] * (0.78 if ln.get("hero") else 0.72))
+
+
+def visible(lines: list[dict], x0: float, y0: float, occluders: list[tuple], cell: float = 8.0) -> tuple[float, float]:
+    """(share of the hero's ink left visible, the least visible share of any small line) with the person in front.
+    Counted on a coarse grid, so silhouettes that overlap (a face measured at several moments, two people) are never
+    counted twice."""
+    def share(ls: list[dict]) -> float:
+        total = hidden = 0
+        for ln in ls:
+            r = ink(ln, x0, y0)
+            ys = [r[1] + cell * (k + 0.5) for k in range(max(int((r[3] - r[1]) // cell), 1))]
+            xs = [r[0] + cell * (k + 0.5) for k in range(max(int((r[2] - r[0]) // cell), 1))]
+            hit = [o for o in occluders if _inter(r, o) > 0]
+            for y in ys:
+                row = [o for o in hit if o[1] <= y <= o[3]]
+                total += len(xs)
+                if row:
+                    hidden += sum(1 for x in xs if any(o[0] <= x <= o[2] for o in row))
+        return 1.0 - hidden / total if total else 1.0
+    small = [share([ln]) for ln in lines if not ln.get("hero")]
+    return share([ln for ln in lines if ln.get("hero")]), min(small, default=1.0)
+
+
+def fit_behind(phrase: dict, voice: dict, fonts: dict, zone: dict, faces: list[tuple], g: dict, pad_em: float = 0.0) -> dict | None:
+    """The largest lockup set across the upper frame BEHIND the head: the head cuts into the hero a little (the
+    grammar's `target_overlap`, so it reads as depth, not a sticker) and leaves at least `min_visible` of its ink
+    readable. Positions are on the full frame."""
+    d = g.get("depth") or {}
+    lo = float(d.get("hero_min_px", 150))
+    min_vis, target = float(d.get("min_visible", 0.78)), float(d.get("target_overlap", 0.16))
+    small_vis = float(d.get("small_visible", 0.97))
+    occ = [r for f in faces for r in person(f)]          # every face measured while it is said, each its own person
+    head = (min(o[0] for o in occ[::3]), min(o[1] for o in occ[::3]), max(o[2] for o in occ[::3]), max(o[3] for o in occ[::3]))
+    room_w = zone["x"][1] - zone["x"][0]
+    px = float(d.get("hero_max_px", 330))
+    cx = (head[0] + head[2]) / 2
+    # Only the hero goes behind the head: the band keeps the sentence under it (the reference look, "LOOK THE
+    # SAME."); a small word half hidden behind hair is a word lost (still-page review on two-tutorials).
+    keep = set(phrase.get("hero_words") or [phrase.get("hero")])
+    alone = {**phrase, "words": [r for r in phrase.get("words") or [] if r["id"] in keep]}
+    while px >= lo:
+        t = typeset(alone, voice, fonts, px, room_w, g, "stack", pad_em)
+        if t:
+            x0 = min(max(cx - t["w"] / 2, zone["x"][0]), zone["x"][1] - t["w"])
+            best = None
+            y = float(zone["y"][0])
+            while y + t["h"] <= min(head[3], zone["y"][1]):
+                hv, sv = visible(t["lines"], x0, y, occ)
+                # only the hero may pass behind the head: a small word half hidden is a word lost (still-page review:
+                # "interest rate" set under "5%" vanished behind the face)
+                if hv >= min_vis and sv >= small_vis:
+                    score = abs((1 - hv) - target)
+                    if best is None or score < best[0] - 1e-9:
+                        best = (score, y, hv)
+                y += 12
+            if best:
+                return {**t, "rect": (round(x0), round(best[1]), round(x0 + t["w"]), round(best[1] + t["h"])),
+                        "place": "behind", "visible": round(best[2], 2)}
+        px -= 8
+    return None
+
+
+def _graphemes(text: str) -> list[str]:
+    """Letters with their combining marks kept on them (a Telugu vowel sign never splits from its consonant)."""
+    import unicodedata
+
+    out: list[str] = []
+    for ch in text:
+        if out and (unicodedata.category(ch).startswith("M") or ch == "\u200d" or out[-1].endswith("\u0c4d")):
+            out[-1] += ch
+        else:
+            out.append(ch)
+    return out
+
+
+def fit_split(phrase: dict, voice: dict, fonts: dict, zone: dict, head: tuple | None, eye_y: float | None,
+              ideal: float, g: dict, blocked: list[tuple]) -> dict | None:
+    """A drawn-out word split either side of the head at eye level: two halves, each its own graphic, so neither ever
+    touches the face. Only a one-word hero whose other words are grammar (a sentence cut in two would not read)."""
+    if head is None or len(phrase.get("hero_words") or [phrase.get("hero")]) != 1:
+        return None
+    if any(r["tier"] == "support" for r in phrase["words"]):
+        return None
+    hero = next(r for r in phrase["words"] if r["id"] == phrase["hero"])
+    face, fb = face_pair(fonts, voice["hero"], hero["text"])
+    text = _cased(hero["text"], voice["case"], face)
+    gs = _graphemes(text)
+    if len(gs) < 3:
+        return None
+    k = (len(gs) + 1) // 2
+    halves = ["".join(gs[:k]), "".join(gs[k:])]
+    cy = eye_y if eye_y is not None else (head[1] + head[3]) / 2
+    rooms = [(zone["x"][0], head[0] - GAP_FROM_HEAD), (head[2] + GAP_FROM_HEAD, zone["x"][1])]
+    lo = float((g.get("split") or {}).get("min_half_px", 96))
+    scale = float(face.get("scale") or 1.0)
+    lh = line_height(text, True)
+    px = ideal
+    while px >= lo:
+        widths = [text_width(face["file"], hv, px * scale, fb) for hv in halves]
+        hgt = px * scale * lh + 2 * PAD
+        if all(w + 2 * PAD <= r[1] - r[0] for w, r in zip(widths, rooms)):
+            y0 = min(max(cy - hgt / 2, zone["y"][0]), zone["y"][1] - hgt)
+            parts = []
+            for side, (hv, w, r) in enumerate(zip(halves, widths, rooms)):
+                x0 = r[1] - w - 2 * PAD if side == 0 else r[0]           # each half hugs the head it parts around
+                rect = (x0, y0, x0 + w + 2 * PAD, y0 + hgt)
+                if any(_hits(rect, b) for b in blocked):
+                    break
+                line = {"role": voice["hero"], "face": face, "fallback": fb, "px": round(px * scale),
+                        "align": "right" if side == 0 else "left", "words": [{"id": hero["id"], "text": hv}], "hero": True,
+                        "width": w, "lh": lh, "height": px * scale * lh, "x": PAD, "y": PAD, "w": w}
+                parts.append({"lines": [line], "w": w + 2 * PAD, "h": hgt, "rect": tuple(round(v) for v in rect),
+                              "side": "left" if side == 0 else "right"})
+            else:
+                return {"parts": parts, "place": "around_head", "lockup": "split", "hero_px": round(px),
+                        "rect": (parts[0]["rect"][0], parts[0]["rect"][1], parts[1]["rect"][2], parts[1]["rect"][3])}
+        px -= 6
+    return None
+
+
+# --- the plan ---------------------------------------------------------------------------------------------------------
 
 def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platform: dict, others_t: list[tuple],
-           layout_spans: list[tuple], times: dict, plan_block: dict | None = None, repo: Path | None = None) -> dict:
+           layout_spans: list[tuple], times: dict, plan_block: dict | None = None, repo: Path | None = None,
+           shots: list[tuple] | None = None, engine: str | None = None) -> dict:
     """{phrases: [decision], inserts: [plan entries]}. `others_t` = (start, end, rect or None) of every other graphic
-    on the output clock (None = a full-frame picture); `layout_spans` = (start, end) of shots in a composed layout."""
+    on the output clock (None = a full-frame picture); `layout_spans` = (start, end) of shots in a composed layout;
+    `shots` = (start, end, zoom) of every shot (behind-the-head text stays in one shot); `engine` = the person matte
+    on disk (None: no text behind the head)."""
     from reels.render.captions_ass import caption_zone
 
     g = grammar(repo)
@@ -374,6 +575,9 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
     hold = float(budgets.get("hold_s", 0.35))
     min_win = float(budgets.get("min_window_s", 0.7))
     recent: list[str] = []
+    dcfg = g.get("depth") or {}
+    deep = depth_on(plan_block, g, engine)
+    last_behind = last_sound = -1e9
     for p in phrases.get("phrases") or []:
         a, b = p["from_word"], p["to_word"]
         if a not in times or b not in times:
@@ -405,6 +609,8 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
             band("the shot is in a composed layout: its graphic owns the free space")
             continue
         voice = voice_for(p, g)
+        kinetic, k_why = kinetic_for(p, g)
+        pad_em = float(g.get("chip_pad_em", 0.22)) if kinetic == "chip" else 0.0
         ideal = hero_max * JOB_SIZE.get(p.get("job") or "", 0.78)
         if "payoff" in (p.get("form") or []):
             ideal = hero_max
@@ -415,6 +621,7 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
             band("no face measured while it is said: not set large where a person may be")
             continue
         head = head_box(near)
+        raw_face = (min(f[0] for f in near), min(f[1] for f in near), max(f[2] for f in near), max(f[3] for f in near)) if near else None
         eye_y = (sum((f[1] + f[3]) / 2 for f in near) / len(near) - 0.1 * (near[0][3] - near[0][1])) if near else None
         # a gesturing hand is part of the delivery: type never covers it (a resting hand may sit under small words)
         blocked = [h for t, h, *rest in hands_out if t0 - 0.2 <= t <= t1 + 0.2 and (not rest or rest[0])]
@@ -424,16 +631,29 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
         if tired:                                         # never three running in one place: the position moves
             order = [x for x in order if x != tired]
         best = None
-        for place in order:
+        if "around_head" in order and set((g.get("split") or {}).get("forms") or []) & set(p.get("form") or []):
+            best = fit_split(p, voice, fonts, zone, head, eye_y, ideal, g, blocked)
+        shot = next(((s0, s1, z) for s0, s1, z in shots or [] if s0 - 1e-6 <= t0 and t1 <= s1 + 1e-6), None)
+        span = t1 + tail - t0
+        win = dcfg.get("window_s") or [1.0, 6.0]
+        can_behind = (deep and raw_face is not None and shot is not None and shot[2] <= float(dcfg.get("max_zoom", 1.05))
+                      and win[0] <= span + 0.3 and span <= win[1] and t0 - last_behind >= float(dcfg.get("every_s", 8.0))
+                      and not any(s < t1 + tail and t0 < e for s, e, _ in others_t))
+        strong = p.get("job") in (dcfg.get("jobs") or []) or "payoff" in (p.get("form") or [])
+        if best is None and can_behind and strong:
+            best = fit_behind(p, voice, fonts, zone, near, g, pad_em)
+        for place in ([] if best else order):
             r = room(place, head, eye_y, zone)
             if r is None:
                 continue
-            got = fit(p, voice, fonts, place, r, ideal, g, blocked, head, eye_y)
+            got = fit(p, voice, fonts, place, r, ideal, g, blocked, head, eye_y, pad_em)
             if got and got["hero_px"] >= ACCEPT * ideal:
                 best = got
                 break
             if got and (best is None or got["hero_px"] > best["hero_px"]):
                 best = got
+        if best is None and can_behind and dcfg.get("rescue", True) and p.get("job") not in ("setup", "aside"):
+            best = fit_behind(p, voice, fonts, zone, near, g, pad_em)      # a close-up with no room off the face
         if best is None:
             band(f"only {tired.replace('_', ' ')} is free and the last {run} phrases sat there: the band takes this one so "
                  "the position keeps moving" if tired and fit(p, voice, fonts, tired, room(tired, head, eye_y, zone) or (0, 0, 0, 0),
@@ -444,12 +664,39 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
         iid = f"say-{p['id']}"
         x0, y0, x1, y1 = best["rect"]
         w, h = (x1 - x0) // 2 * 2, (y1 - y0) // 2 * 2
+        where = {"behind": f"behind the head ({round(100 * best.get('visible', 0))}% of the hero stays visible)",
+                 "around_head": "split around the head"}.get(best["place"], f"{best['place'].replace('_', ' ')} is free")
         dec.update({"place": best["place"], "lockup": best["lockup"], "hero_px": best["hero_px"],
                     "voice": {k: voice[k] for k in ("hero", "small", "case", "accent")}, "rect": [x0, y0, x0 + w, y0 + h],
-                    "insert": iid,
-                    "why": f"{voice['why']}; {best['place'].replace('_', ' ')} is free ({best['lockup']}, hero {best['hero_px']} px)"})
+                    "insert": iid, "why": f"{voice['why']}; {where} ({best['lockup']}, hero {best['hero_px']} px)"})
+        if best["place"] == "around_head":
+            kinetic, k_why = "spread", "a drawn-out word parts around the head"
+        if kinetic:
+            dec.update({"kinetic": kinetic, "why": dec["why"] + f"; {k_why}"})
+        kind = sound_for(p, kinetic, best["place"], g)
+        hero_t = times.get(p["hero"], (t0, t1))[0]
+        if kind and hero_t - last_sound >= float((g.get("sound") or {}).get("gap_s", 4.0)):
+            last_sound = hero_t
+            dec["sound"] = kind
         out.append(dec)
-        inserts.append(_entry(iid, p, best, voice, w, h, tail))
+        n_before = len(inserts)
+        if best["place"] == "behind":
+            last_behind = t0
+            inserts.append(_behind_entry(iid, p, best, voice, tail, engine, span, float(dcfg.get("drift", 1.04))))
+        elif best["place"] == "around_head":
+            for part in best["parts"]:
+                px0, py0, px1, py1 = part["rect"]
+                pw, ph = (px1 - px0) // 2 * 2, (py1 - py0) // 2 * 2
+                e = _entry(f"{iid}-{part['side'][0]}", p, {**best, **part, "lockup": "split"}, voice, pw, ph, tail)
+                e["data"]["split"] = part["side"]
+                inserts.append(e)
+        else:
+            inserts.append(_entry(iid, p, best, voice, w, h, tail))
+        for e in inserts[n_before:]:
+            if kinetic and kinetic != "spread":
+                e["data"]["kinetic"] = kinetic
+            if dec.get("sound") and e is inserts[n_before]:          # one sound per phrase, on the hero's word
+                e["data"]["sound"] = {"at": p["hero"], "kind": dec["sound"]}
     return {"phrases": out, "inserts": inserts}
 
 
@@ -473,6 +720,20 @@ def _entry(iid: str, p: dict, best: dict, voice: dict, w: int, h: int, tail: flo
             "data": {"size": [w, h], "fonts": sorted(set(files)), "lines": lines, "accent": voice["accent"],
                      "slam": "payoff" in (p.get("form") or []) or p.get("job") in ("payoff", "turn"),
                      "spread": "drawn_out" in (p.get("form") or []), "place": best["place"]}}
+
+
+def _behind_entry(iid: str, p: dict, best: dict, voice: dict, tail: float, engine: str, span: float, drift: float) -> dict:
+    """A full-frame canvas (mode behind) with the lockup at its frame position; the matte puts the speaker in front."""
+    x0, y0 = best["rect"][0], best["rect"][1]
+    shifted = [{**ln, "x": ln["x"] + x0, "y": ln["y"] + y0} for ln in best["lines"]]
+    e = _entry(iid, p, {**best, "rect": (0, 0, OUT_W, OUT_H), "lines": shifted}, voice, OUT_W, OUT_H, tail)
+    e.update({"mode": "behind", "engine": engine, "x": 0.5, "y": 0.5, "scale": 1.0,
+              "reason": f"Speech design: '{p.get('text', '')}' is the line this stretch builds to; its hero behind the "
+                        "head, the band keeps the sentence"})
+    if span < 1.0:                                   # behind text needs a second on screen: arrive a touch early
+        e["video_in_ms"] = min(300, int((1.0 - span) * 1000) + 20)
+    e["data"].update({"depth": True, "drift": drift, "origin": [round(x0 + best["w"] / 2), round(y0 + best["h"] / 2)]})
+    return e
 
 
 def apply(plan: dict, result: dict) -> tuple[dict, dict]:
@@ -522,7 +783,12 @@ def plan_for(project, plan: dict, result, platform: dict, preset: dict, words: l
                             for p in doc.get("phrases") or []], "inserts": []}
     if not faces_out and (project.analysis / "faces.json").exists() is False:
         faces_out = []
-    return design(doc, fonts, faces_out, hands_out, platform, others_t, spans, times, plan.get("speech_design"))
+    shots, t = [], 0.0
+    for s in result.segments:
+        shots.append((t, t + s.duration, max(float(s.zoom or 1.0), float(getattr(s, "push", None) or s.zoom or 1.0))))
+        t += s.duration
+    return design(doc, fonts, faces_out, hands_out, platform, others_t, spans, times, plan.get("speech_design"),
+                  shots=shots, engine=matte_engine(PH.grammar()))
 
 
 def markdown(slug: str, res: dict) -> str:
@@ -545,6 +811,8 @@ def check(plan: dict) -> list[str]:
         return ["speech_design must be an object (or false)"]
     if block.get("enabled") not in (None, "auto", True, False):
         errs.append("speech_design.enabled must be auto, true or false")
+    if block.get("depth") not in (None, "auto", True, False):
+        errs.append("speech_design.depth must be auto, true or false")
     if block.get("source") not in (None, "auto", "manual"):
         errs.append("speech_design.source must be auto or manual")
     for e in plan.get("inserts") or []:
@@ -552,8 +820,14 @@ def check(plan: dict) -> list[str]:
             if e.get("template") != TEMPLATE:
                 errs.append(f"insert {e.get('id')}: a speech insert uses the {TEMPLATE} template")
             size = (e.get("data") or {}).get("size")
-            if not (isinstance(size, list) and len(size) == 2 and all(isinstance(v, int) and 40 <= v <= OUT_W for v in size)):
+            if not (isinstance(size, list) and len(size) == 2 and all(isinstance(v, int) for v in size)
+                    and 40 <= size[0] <= OUT_W and 40 <= size[1] <= OUT_H):
                 errs.append(f"insert {e.get('id')}: data.size must be [w, h] in px inside the frame")
+            elif e.get("mode") == "behind" and size != [OUT_W, OUT_H]:
+                errs.append(f"insert {e.get('id')}: text behind the head is drawn on a full {OUT_W}x{OUT_H} canvas")
+            k = (e.get("data") or {}).get("kinetic")
+            if k not in (None, *KINETIC):
+                errs.append(f"insert {e.get('id')}: data.kinetic must be one of {', '.join(KINETIC)}")
     return errs
 
 

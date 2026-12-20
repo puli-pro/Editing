@@ -261,7 +261,10 @@ def resolve(plan: dict, segments: list[Resolved], words: list[Word], total: floa
         inserts.append(Insert(iid, f, round(start, 3), round(min(end, total), 3), float(x), float(y),
                               float(scale), ins.get("reason", ""), band=bool(ins.get("band", False)),
                               place=ins.get("place") or ""))
+    pair = {str(e.get("id")): str((e.get("data") or {}).get("split") and e.get("from_word")) for e in raw if isinstance(e, dict)}
     for p, q in zip(sorted(inserts, key=lambda k: k.start), sorted(inserts, key=lambda k: k.start)[1:]):
+        if pair.get(p.id) not in (None, "", "None") and pair.get(p.id) == pair.get(q.id):
+            continue                  # the two halves of a word split around the head: one design, side by side
         if q.start < p.end:
             warnings.append(f"inserts {p.id} and {q.id} overlap in time; one covers the other")
     by_id = {str(e.get("id")): str(e.get("template") or "") for e in raw if isinstance(e, dict)}
@@ -329,6 +332,10 @@ def actions_of(entry: dict, times: dict, start: float, end: float) -> tuple:
     elif tpl == "search-pill" and data.get("kind") == "code":
         t = at(data.get("at"))
         out.append((t if t is not None else start + 0.2, "type"))
+    elif tpl == "speech-lockup" and isinstance(data.get("sound"), dict):
+        t = at(data["sound"].get("at"))            # Speech Design: one sound on the hero word, when the phrase earns it
+        if t is not None:
+            out.append((t, str(data["sound"].get("kind") or "land")))
     elif tpl == "follow-cta":
         t = at(data.get("at"))                    # pressed on the ask word (render/insert.py TAP_AT), else 45% in
         dur = end - start

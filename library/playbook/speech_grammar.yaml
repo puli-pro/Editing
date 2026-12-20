@@ -107,9 +107,9 @@ places:                 # where a phrase may go; the Compose step turns a place 
   above_head: "between the safe zone's top and the hair"
   beside_face: "the side the speaker looks into, level with the eyes"
   chest: "under the chin, clear of gesturing hands"
-  around_head: "a drawn-out word split either side of the head, at eye level"
+  around_head: "a drawn-out word split either side of the head, at eye level (two graphics, one each side)"
   band: "the caption band: the fallback when no designed place fits"
-  behind: "behind the head (needs a person matte): only when the plan sets speech_design.depth"
+  behind: "behind the head (a person matte puts the speaker in front): the strongest line of a stretch, or a close-up with no room off the face"
 place_rules:            # preference order per phrase; the first rule whose `when` matches gives the order to try
   - {when: {form: [drawn_out]}, prefer: [around_head, above_head, beside_face]}
   - {when: {job: [hook]}, prefer: [above_head, chest, beside_face]}
@@ -118,11 +118,47 @@ place_rules:            # preference order per phrase; the first rule whose `whe
   - {when: {form: [list, number, pair]}, prefer: [beside_face, chest, above_head]}
   - {when: {}, prefer: [chest, above_head, beside_face]}
 
+depth:                  # text behind the speaker (render: mode behind, a person matte per window; `reels cutout`)
+  enabled: auto         # auto = on when a matte model is on disk (models/mediapipe selfie, else models/rvm); false = never
+  engine: [mediapipe, rvm]   # first one on disk wins: MediaPipe runs on the CPU, so the GPU stays free for other steps
+  jobs: [hook, payoff, turn] # the lines that earn depth over a free place: the strongest of a stretch
+  rescue: true          # a close-up with no room off the face may still put a strong hero behind the head
+  every_s: 8.0          # at most one behind-the-head moment in this long: depth that repeats is wallpaper
+  max_zoom: 1.05        # on a tighter shot the head fills the top of the frame (inserts.BEHIND_MAX_ZOOM)
+  window_s: [1.0, 6.0]  # inserts.BEHIND_S: long enough to read, short enough for the matte
+  hero_max_px: 330
+  hero_min_px: 150       # smaller than this, a word behind the head reads as a sticker someone hid: set it elsewhere
+  min_visible: 0.78     # share of the hero's ink the head leaves visible (QA fails under 0.70)
+  small_visible: 0.97   # the small words never pass behind the head: only the hero does
+  target_overlap: 0.16  # the head should cut into the word a little: no overlap reads as a sticker, not depth
+  drift: 1.04           # the word grows this much over its window: depth, not a sticker
+
+split:                  # a drawn-out word split either side of the head ("Sooo" around the head, talk-conversation 5.5s)
+  forms: [drawn_out]
+  min_half_px: 96       # each half at least this tall, or the word is set another way (the halves keep off the face zone)
+
 budgets:
   same_place_run: 2     # never the same place three phrases running: position changes with the speech
   behind_every_s: 8.0   # at most one word behind the head in this long (only with speech_design.depth)
   hold_s: 0.35          # a lockup stays this long after its last word when the next phrase does not start sooner
   min_window_s: 0.7     # on screen at least this long
+
+kinetic:                # how the hero moves, from what the phrase IS; the first rule whose `when` matches wins
+  - {when: {form: [number]}, kinetic: count, needs: countable, why: "a number climbs to its value as it is said"}
+  - {when: {tag: [writing]}, kinetic: write, why: "words about writing are written on, then underlined"}
+  - {when: {form: [list]}, kinetic: chip, why: "a list item lands as a tab in the reel's colour, like a step on a page"}
+  - {when: {form: [repetition]}, kinetic: echo, why: "a word said again keeps outlined echoes of itself"}
+  - {when: {form: [sound_word]}, kinetic: shake, why: "a sound word lands with a jolt"}
+chip_pad_em: 0.22       # the tab's side padding (render/lockup_html.py .chip), counted when the lockup is typeset
+
+sound:                  # a sound on the hero, never on every lockup: a string of pops reads as a glitch
+  gap_s: 4.0            # at least this long between two speech sounds
+  rules:                # first match wins; `kind` is an action sound (plan/sound.py ACTION_SOUND)
+    - {when: {form: [sound_word]}, kind: hit}
+    - {when: {kinetic: [count]}, kind: tick}
+    - {when: {kinetic: [write]}, kind: write}
+    - {when: {place: [behind]}, kind: swell}
+    - {when: {job: [payoff, turn]}, kind: land}
 
 motion:                 # timings the lockup builder uses (render/lockup_html.py)
   word_in_s: 0.22       # each word: ghosted to solid, out of a slight blur, on its own onset

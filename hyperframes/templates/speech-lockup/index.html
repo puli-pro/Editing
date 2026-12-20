@@ -25,6 +25,30 @@
   @keyframes wd-in { to { opacity: 1; transform: none; filter: none; } }
   @keyframes hero-in { to { opacity: 1; transform: none; filter: none; } }
   @keyframes spread { from { letter-spacing: -.015em; } to { letter-spacing: .09em; } }
+  .drift { position: absolute; inset: 0; }
+  .wd.count { position: relative; }
+  .wd.count .ghost { visibility: hidden; }                       /* holds the final width while the number climbs */
+  .wd.count::after { position: absolute; left: 0; right: 0; top: 0; text-align: center; }
+  .wd.chip { padding: .02em .22em .04em; border-radius: .14em; text-shadow: none;
+             box-shadow: 0 .06em .3em rgba(0, 0, 0, .28); }
+  .wd.write { position: relative; }
+  .wd.write::after { content: ""; position: absolute; left: .02em; right: .02em; bottom: .04em; height: .055em;
+                     border-radius: .03em; transform: scaleX(0); transform-origin: 0 50%; }
+  .wd.echo { position: relative; }
+  .wd.echo::before, .wd.echo::after { content: attr(data-t); position: absolute; left: 0; right: 0; top: 0; z-index: -1;
+                     color: transparent; -webkit-text-stroke: .018em rgba(255, 255, 255, .55); opacity: 0; text-shadow: none; }
+  /* the echoes stack behind the word itself, never into the line above it (still-page review: they ran into the lead) */
+  .wd.echo::before { transform: translate(.06em, .06em); }
+  .wd.echo::after { transform: translate(.12em, .12em); -webkit-text-stroke-color: rgba(255, 255, 255, .3); }
+  @keyframes split-l { from { opacity: 0; transform: translateX(.28em); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+  @keyframes split-r { from { opacity: 0; transform: translateX(-.28em); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+  @keyframes write-on { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% 0 -20% 0); } }
+  @keyframes settle-in { to { visibility: visible; } }
+  @keyframes settle-out { to { opacity: 0; } }
+  @keyframes underline { to { transform: scaleX(1); } }
+  @keyframes echo { to { opacity: 1; } }
+  @keyframes shake { 0%, 100% { transform: none; } 20% { transform: translateX(-.03em) rotate(-1.2deg); }
+                     45% { transform: translateX(.03em) rotate(1deg); } 70% { transform: translateX(-.015em); } }
   @keyframes lockup-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-12px); } }
 {{DEVICE_CSS}}
 </style>

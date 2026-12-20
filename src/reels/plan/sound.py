@@ -39,6 +39,9 @@ BEAT_GRAMMAR: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "mark": (("snap", "tick.crisp"), ()),
     # lines, bars and meters build rather than land
     "build": (("tick", "tick.crisp"), ()),
+    # a spoken phrase set as a design: silent on entry, runs of them must never become a string of pops; the hero
+    # word sounds only when Speech Design gives it a sound (an action, below)
+    "speech": ((), ()),
     # anything else that appears over the speaker
     "overlay": (("pop",), ()),
     # a clip or before/after in the stage
@@ -47,14 +50,18 @@ BEAT_GRAMMAR: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
 
 # What an action inside a graphic sounds like (kit roles, first the kit has wins) and how far above the level it sits.
 ACTION_SOUND = {"tap": ("text", "click"), "type": ("key", "tick"), "press": ("click.confirm", "click"),
-                "toggle": ("snap", "click")}
-ACTION_DB = {"tap": -2.0, "type": -3.0, "press": 0.0, "toggle": -2.0}
+                "toggle": ("snap", "click"),
+                # Speech Design's hero sounds (library/playbook/speech_grammar.yaml `sound`): one per phrase that earns it
+                "land": ("land.light", "tick"), "hit": ("snap", "pop"), "tick": ("tick.crisp", "tick"),
+                "write": ("key", "tick"), "swell": ("whoosh.short", "land.light")}
+ACTION_DB = {"tap": -2.0, "type": -3.0, "press": 0.0, "toggle": -2.0,
+             "land": -3.0, "hit": -1.0, "tick": -5.0, "write": -7.0, "swell": -6.0}
 
 TEMPLATE_FAMILY = {
     "stat-split": "number", "counter-stack": "number", "chart-story": "build", "prop-meter": "build",
     "waveform": "build", "timeline": "build", "comparison-strike": "mark", "annotation": "mark",
     "notification": "notice", "chapter-card": "card", "section-card": "card", "hook-card": "card",
-    "ui-steps": "card", "word-swap": "words", "kinetic-text": "words", "device-screen": "card", "definition-card": "card", "before-after": "stage",
+    "ui-steps": "card", "word-swap": "words", "kinetic-text": "words", "speech-lockup": "speech", "device-screen": "card", "definition-card": "card", "before-after": "stage",
 }
 CARD_FAMILIES = {"card", "stage"}
 

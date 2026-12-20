@@ -1,4 +1,4 @@
-# Speech drives the edit: steps 1 and 2 (2026-12-20)
+# Speech drives the edit: steps 1 to 4 (2026-12-20)
 
 The creator asked for spoken words to be a creative asset, not a transcript that becomes captions: their size, place
 and use should change with what is said, as in the four reference reels they chose (`projects/videos`, studied in
@@ -66,11 +66,51 @@ downstream (Hindi has no caption format of its own and the ASR on the Hindi refe
   forehead where no face had been measured (a missing measurement is now never treated as free space).
 - No video was rendered.
 
+## Step 3: depth (text behind the head, a word split around it)
+
+The grammar's `depth` and `split` blocks (`library/playbook/speech_grammar.yaml`) say when; `plan/speech_design.py` decides.
+
+- **Behind the head** (`place: behind`, `mode: behind`, full 1080x1920 canvas, the render's person matte puts the
+  speaker in front). Only the hero goes behind; the caption band keeps the sentence running under it (the references'
+  "LOOK THE SAME." look), because a small word half hidden by hair is a word lost. It is used for the strongest line of
+  a stretch (`jobs: hook, payoff, turn`) or to rescue a strong hero on a close-up with no room off the face, and only
+  when: a matte model is on disk (`engine`: MediaPipe on the CPU first, so the GPU stays free, else RVM), the plan's
+  `speech_design.depth` is not false, the phrase sits in one shot at 1.05x or wider, nothing else is on screen, and the
+  last behind moment was at least `every_s` (8 s) earlier. The fit looks for the largest hero whose base the head cuts
+  into by about `target_overlap` (16%) while `min_visible` (78%) of its ink stays readable; visibility is counted on a
+  grid against a silhouette built from each measured face (head and hair, neck, shoulders). The word drifts 4% larger
+  over its window, so it reads as a layer of the room.
+- **Split around the head** (`place: around_head`, lockup `split`): a drawn-out one-word hero ("Sooo") is cut at a
+  grapheme boundary (a Telugu conjunct never splits) and set as two graphics either side of the head at eye level,
+  each parting outward from it; both halves stay off the face zone. A phrase with support words is never split.
+
+## Step 4: kinetic forms and sound on the hero
+
+- `kinetic` rules in the grammar, first match wins: a whole number **counts up** to its value as it is said, then the
+  number as written ("₹4,900", grouping and all) takes over; a list item lands as a **chip** in the reel's colour (the
+  tab's padding is counted when the lockup is typeset); words about writing are **written on** left to right, then
+  underlined; a word said again keeps two **echoes** stacked behind it; a sound word lands with a **jolt**. A form the
+  phrase does not earn is never used (`1.5x` is not counted).
+- `sound` rules: one action sound on the hero's word (`land` for a payoff or turn, `hit` for a sound word, `tick` for a
+  count, `write` for a written word, `swell` for depth), never two within `gap_s` (4 s). The lockup itself makes no
+  entry pop (`plan/sound.py` family `speech`), so a run of designed phrases never becomes a string of pops; the kit
+  roles each kind maps to are in `ACTION_SOUND`.
+
+## Checked (steps 3 and 4)
+
+- 27 unit tests in `tests/test_speech_design.py` (6 new: behind placement and its budgets, the split, kinetic choice,
+  sound spacing and wiring, each form on the page); the whole suite passes (1164).
+- Still pages over real frames with a real MediaPipe matte of each frame (two-tutorials): "5%" and "SETTINGS" behind
+  the head, 86% and 79% of each word visible by the real matte (QA fails under 70%). That review changed the design
+  twice: the first silhouette was 8-15 points too optimistic (hair now rises 0.6 of the face height), and small words
+  set under the hero vanished behind the face (only the hero goes behind now).
+- Each kinetic form drawn mid-entrance and settled by the real builder. The review moved the echoes from above the word
+  (they ran into the lead line) to behind it, and let the written number replace the counter when it lands.
+- On story-sample-18 nothing goes behind: its close-ups fill the frame (face boxes ~1000 px wide), so there is no
+  headroom. That is the honest answer; the band carries those phrases.
+- No video was rendered.
+
 ## Not built yet (later steps)
 
-- Text behind the head as a speech place (`behind`, needs the person matte at render; the yaml lists it, the composer
-  does not use it yet) and a split lockup around the head for a drawn-out word.
-- Kinetic forms per phrase form (count-up for numbers, chips for a list, a written-on stroke for writing), sound on the
-  hero, cut and punch decisions driven by the Phrase Map, reaction shots, and OCR of a reference's on-screen words.
-- On tight close-ups most phrases stay in the band: there is no free room off the face. The references are mostly
-  medium shots; behind-the-head text is the answer for close-ups.
+- Cut and punch decisions driven by the Phrase Map, reaction shots, and OCR of a reference's on-screen words.
+- The matte at render time is still per window; a lockup behind the head has not been rendered through it yet.

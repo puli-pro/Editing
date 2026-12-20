@@ -280,3 +280,109 @@ class WiringTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DepthAndKineticTests(unittest.TestCase):
+    """Stage 3 (behind the head, a word split around it) and stage 4 (kinetic forms, a sound on the hero)."""
+
+    def setUp(self):
+        self.ws = words_of([(f"w{k}", k * 0.5, k * 0.5 + 0.45) for k in range(40)])
+        self.times = {w.id: (w.start, w.end) for w in self.ws}
+        self.shots = [(0.0, 30.0, 1.0)]
+
+    def run_design(self, phrases, face=TIGHT, engine="mediapipe", shots=None, block=None, others=()):
+        faces = [(t / 10, face) for t in range(0, 300)]
+        return SD.design({"phrases": phrases}, {}, faces, [], PLATFORM, list(others), [], self.times, block,
+                         shots=self.shots if shots is None else shots, engine=engine)
+
+    def strong(self, pid="p001", a=1, job="payoff", form=None, hero_text="FREEDOM"):
+        rows = [(f"w_{a:04d}", "this", "whisper"), (f"w_{a + 1:04d}", "is", "whisper"), (f"w_{a + 2:04d}", hero_text, "hero")]
+        return phrase(pid, f"w_{a:04d}", f"w_{a + 2:04d}", rows, f"w_{a + 2:04d}", job=job, form=form, start=(a - 1) * 0.5)
+
+    def test_a_payoff_goes_behind_the_head_and_reads(self):
+        res = self.run_design([self.strong()])
+        d = res["phrases"][0]
+        self.assertEqual(d["place"], "behind", d)
+        e = res["inserts"][0]
+        self.assertEqual((e["mode"], e["engine"], e["data"]["size"]), ("behind", "mediapipe", [1080, 1920]))
+        self.assertTrue(e["data"]["depth"])
+        hero = next(ln for ln in e["data"]["lines"] if ln["hero"])
+        hv, _ = SD.visible([{**hero, "width": hero["w"] - 2}], 0, 0, SD.person(TIGHT))
+        self.assertGreaterEqual(hv, 0.78)                  # the head cuts in, but the word still reads
+        self.assertLess(hv, 1.0)                           # and it does cut in: depth, not a sticker
+        self.assertEqual(SD.check({"inserts": res["inserts"], "speech_design": {"source": "auto"}}), [])
+
+    def test_behind_needs_a_model_one_shot_a_wide_frame_and_a_budget(self):
+        self.assertNotEqual(self.run_design([self.strong()], engine=None)["phrases"][0]["place"], "behind")
+        self.assertNotEqual(self.run_design([self.strong()], block={"depth": False})["phrases"][0]["place"], "behind")
+        self.assertNotEqual(self.run_design([self.strong()], shots=[(0.0, 30.0, 1.2)])["phrases"][0]["place"], "behind")
+        self.assertNotEqual(self.run_design([self.strong()], shots=[(0.0, 0.9, 1.0), (0.9, 30, 1.0)])["phrases"][0]["place"], "behind")
+        two = self.run_design([self.strong(), self.strong("p002", a=5)])     # 2 s apart: depth that repeats is wallpaper
+        self.assertEqual([d["place"] == "behind" for d in two["phrases"]], [True, False])
+        far = self.run_design([self.strong(), self.strong("p002", a=21)])    # 10 s apart: both may go deep
+        self.assertEqual([d["place"] for d in far["phrases"]], ["behind", "behind"])
+
+    def test_a_drawn_out_word_parts_around_the_head(self):
+        rows = [("w_0001", "and", "whisper"), ("w_0002", "Sooooo", "hero")]
+        p = phrase("p001", "w_0001", "w_0002", rows, "w_0002", job="claim", form=["drawn_out"])
+        wide = (430, 880, 650, 1100)                       # a wider shot: room either side of the head
+        res = self.run_design([p], face=wide, engine=None)
+        d = res["phrases"][0]
+        self.assertEqual((d["place"], d["lockup"], d["kinetic"]), ("around_head", "split", "spread"))
+        left, right = res["inserts"]
+        self.assertEqual((left["data"]["split"], right["data"]["split"]), ("left", "right"))
+        zone = face_zone(wide)
+        for e in (left, right):
+            w, h = e["data"]["size"]
+            cx, cy = e["x"] * 1080, e["y"] * 1920
+            self.assertFalse(cx - w / 2 < zone[2] and cx + w / 2 > zone[0] and cy - h / 2 < zone[3] and cy + h / 2 > zone[1])
+        joined = "".join(ln["words"][0]["text"] for e in (left, right) for ln in e["data"]["lines"])
+        self.assertEqual(joined.lower(), "sooooo")
+        self.assertEqual(SD._graphemes("ప్రేమ"), ["ప్రే", "మ"])          # a Telugu conjunct never splits
+
+    def test_kinetic_forms_follow_what_the_phrase_is(self):
+        g = PH.grammar()
+        num = {"words": [{"id": "w1", "text": "₹4,900", "tier": "hero"}], "hero": "w1", "form": ["number"], "tags": []}
+        self.assertEqual(SD.kinetic_for(num, g)[0], "count")
+        odd = {**num, "words": [{"id": "w1", "text": "1.5x", "tier": "hero"}]}
+        self.assertIsNone(SD.kinetic_for(odd, g)[0])         # not a whole number: it simply arrives
+        self.assertEqual(SD.kinetic_for({"words": [], "hero": None, "form": ["list"], "tags": []}, g)[0], "chip")
+        self.assertEqual(SD.kinetic_for({"words": [], "hero": None, "form": [], "tags": ["writing"]}, g)[0], "write")
+        self.assertEqual(SD.kinetic_for({"words": [], "hero": None, "form": ["sound_word"], "tags": []}, g)[0], "shake")
+        self.assertEqual(SD.sound_for({"form": [], "job": "payoff"}, None, "chest", g), "land")
+        self.assertEqual(SD.sound_for({"form": [], "job": "claim"}, "count", "chest", g), "tick")
+        self.assertIsNone(SD.sound_for({"form": [], "job": "claim"}, None, "chest", g))
+
+    def test_sounds_sit_on_the_hero_and_keep_apart(self):
+        ps = [self.strong("p001", a=1, job="payoff"), self.strong("p002", a=5, job="payoff"), self.strong("p003", a=17, job="payoff")]
+        res = self.run_design(ps, face=FACE, engine=None)
+        sounds = [(e["id"], e["data"].get("sound")) for e in res["inserts"]]
+        self.assertEqual(sounds[0][1], {"at": "w_0003", "kind": "land"})
+        self.assertIsNone(sounds[1][1])                      # 2 s after the last: a string of sounds reads as a glitch
+        self.assertEqual(sounds[2][1]["at"], "w_0019")
+        from reels.plan.inserts import actions_of
+        acts = actions_of(res["inserts"][0], self.times, 0.0, 2.0)
+        self.assertEqual(acts, ((1.0, "land"),))
+        from reels.plan import sound as S
+        self.assertEqual(S.family("speech-lockup"), "speech")
+        cues, _ = S.beat_cues([Insert("say-p001", "x", 0.0, 2.0, 0.5, 0.5, 0.5, "", actions=acts, template="speech-lockup")],
+                              {"land.light", "pop"}, -20.0, {}, [])
+        self.assertEqual([c.role for c in cues], ["land.light"])   # the hero lands; the lockup itself makes no pop
+
+    def test_the_page_draws_each_kinetic_form(self):
+        from reels.render.devices_html import BUILDERS, make_resolver
+
+        base = {"size": [600, 300], "lines": [{"file": "Anton-Regular.ttf", "px": 160, "y": 10, "x": 10, "w": 560, "hero": True,
+                                               "align": "center", "words": [{"text": "₹4,900", "at": "w_0001"}]}]}
+        at = make_resolver({"w_0001": 0.5}, 2.0)
+        count = BUILDERS["speech-lockup"]({**base, "kinetic": "count"}, at, 2.0, {})
+        self.assertIn("--n0: 4900", count["DEVICE_CSS"])
+        self.assertIn("'₹' counter(n0)", count["DEVICE_CSS"])
+        self.assertIn('class="ghost"', count["BODY_HTML"])
+        for form, mark in (("chip", "chip"), ("write", "write-on"), ("echo", "echo"), ("shake", "shake")):
+            out = BUILDERS["speech-lockup"]({**base, "kinetic": form}, at, 2.0, {})
+            self.assertIn(mark, out["BODY_HTML"] + out["DEVICE_CSS"], form)
+        deep = BUILDERS["speech-lockup"]({**base, "depth": True, "origin": [300, 150], "drift": 1.04}, at, 2.0, {})
+        self.assertIn("scale(1.040)", deep["DEVICE_CSS"])
+        split = BUILDERS["speech-lockup"]({**base, "split": "left"}, at, 2.0, {})
+        self.assertIn("split-l", split["DEVICE_CSS"])
