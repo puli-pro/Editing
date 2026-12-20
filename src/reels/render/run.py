@@ -230,22 +230,24 @@ def plan_motion(segments, default_push: float, extra: dict | None = None) -> tup
 
 
 def caption_sidecars(project, plan: dict, result, preset: dict, out_path: Path) -> list[str]:
-    """Every caption format of this speech as a subtitle file beside the render (render/caption_formats.py): Telugu,
-    Mix and Tenglish for Telugu speech. Text only; the burned-in captions are the plan's one chosen format."""
+    """The reel's one caption format as a subtitle file beside the render (render/caption_formats.py), the same words
+    and timing as the burned-in captions. One format per video (creator, 2026-12-20): `reels captions <slug> --formats`
+    previews the other two for choosing, it never ships them."""
     from reels.render import caption_formats as cf
 
     if not (plan.get("captions") or {}).get("enabled", True):
         return []
     try:
         words = load_words(project)
-        modes = cf.formats_for(project.brief().get("speech_language"), words)
+        brief = project.brief()
+        modes = [caption_mode(plan, brief.get("speech_language"), brief.get("caption_mode"))]
         wpc = (plan.get("captions") or {}).get("words_per_card") or (preset.get("captions") or {}).get("words_per_card") or 3
         per_card = int(wpc[-1] if isinstance(wpc, list) else wpc)
         tracks = cf.tracks(result.segments, words, plan, modes, _glossary(project), per_card)
         written = cf.write_sidecars(out_path, tracks)
     except Exception as exc:                       # subtitles are a by-product: never fail a render over them
         return [f"note: caption files not written ({exc})"]
-    notes = [f"captions: {', '.join(cf.NAMES.get(m, m) for m in tracks)} subtitle file(s) beside the render "
+    notes = [f"captions: {', '.join(cf.NAMES.get(m, m) for m in tracks)} subtitle file beside the render "
              f"({', '.join(p.name for p in written)})"]
     notes += [f"warning: caption formats: {p}" for p in cf.consistency(tracks)]
     return notes

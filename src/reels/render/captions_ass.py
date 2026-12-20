@@ -8,6 +8,7 @@ Telugu cards use Noto Sans Telugu; libass shapes them with HarfBuzz (`shaping=co
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 
 from reels.asr.base import Word
 from reels.plan.schema import Resolved
@@ -233,7 +234,32 @@ def key_words(card: list[TimedWord], glossary: tuple[str, ...], emphasis: set[st
 #   stack    a card with a key word sets that word on its own line, large, in the punch face, the rest small
 #   dynamic  per card, from its content: stack for a strong key word (not twice in a row), karaoke for a phrase,
 #            a pop for a single word, so the presentation changes with what is said
-CAPTION_MOTIONS = ("static", "build", "karaoke", "stack", "dynamic")
+# The motions themselves (and any new per-word reveal) are declared in library/creative/caption_motions.yaml.
+MOTIONS_FILE = "library/creative/caption_motions.yaml"
+
+
+@lru_cache(maxsize=1)
+def motion_library() -> dict:
+    """{id: spec} from library/creative/caption_motions.yaml, plus its `choose` rules under the key None."""
+    from reels.paths import find_repo_root
+    from reels.project import load_yaml
+
+    data = load_yaml(find_repo_root() / MOTIONS_FILE) or {}
+    out: dict = {str(m["id"]): dict(m) for m in data.get("motions") or [] if m.get("id")}
+    out[None] = list(data.get("choose") or [])
+    return out
+
+
+def caption_motions() -> tuple[str, ...]:
+    return tuple(k for k in motion_library() if k is not None)
+
+
+def word_in(spec: dict, off: int) -> str:
+    """A per-word motion's override block for a word that starts `off` ms into the card."""
+    return str(spec.get("word", "")).replace("$off", str(off)).replace("$end", str(off + int(spec.get("ms", 100))))
+
+
+CAPTION_MOTIONS = ("static", "build", "karaoke", "stack", "dynamic")    # the built-in ones; the library adds more
 DIM_ALPHA = "&H8C&"          # not yet spoken (karaoke): about 45% opaque, still readable ahead of the voice
 STACK_GAP_S = 2.5            # a stacked key word needs air: never two within this
 STACK_SMALL = 0.72           # the words around a stacked key word
@@ -438,8 +464,10 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
         return f"{{{font_tag(f, base_of(style))}}}" if f else ""
 
     motion = str(cap.get("motion", "static"))
-    if motion not in CAPTION_MOTIONS:
+    motions = motion_library()
+    if motion not in motions:
         motion = "static"
+    per_word = {k: v for k, v in motions.items() if k is not None and v.get("kind") == "per_word"}
     last_stack = [-99.0]
 
     def word_run(w, text: str, style: str, lat: str | None = None, hook: dict | None = None,
@@ -462,7 +490,7 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
                    or k.text.strip(EDGE_PUNCT + "?!").lower() in gloss or k.text.lower() in NUMBER_WORDS for k in keys)
 
     def card_motion(gi: int, card, keys, t0: float, t1: float) -> str:
-        if motion in ("build", "karaoke"):
+        if motion in per_word:
             return motion
         stackable = (keys and len(card) > len(keys) and card[0].start - last_stack[0] >= STACK_GAP_S
                      and not place(t0, t1) and t1 - t0 >= 0.6)
@@ -594,19 +622,16 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
             parts = []
             for w in card:
                 off = max(0, round((w.start - t0) * 1000))
-                if kind == "build":
-                    pre = f"{{\\alpha&HFF&\\blur6\\t({off},{off + 110},\\alpha&H00&\\blur0)}}"
-                elif kind == "karaoke":
-                    pre = f"{{\\alpha{DIM_ALPHA}\\t({off},{off + 70},\\alpha&H00&)}}"
-                else:
-                    pre = ""
+                spec = per_word.get(kind) or (per_word.get("karaoke") if kind == "karaoke" else None)
+                pre = word_in(spec, off) if spec else (
+                    f"{{\\alpha{DIM_ALPHA}\\t({off},{off + 70},\\alpha&H00&)}}" if kind == "karaoke" else "")
                 text = _escape(display_text(w.text, case, punct))
                 if w in keys:
                     # accented() resets to the body face; the opening card goes back to its hook face after it.
                     parts.append(pre + accented(w, text, style) + (f"{{{font_tag(hook, base_of(style))}}}" if hook else ""))
                     continue
                 parts.append(pre + word_run(w, text, style, lat, hook))
-            arrive = "" if kind == "build" else (fade or pop)
+            arrive = "" if (per_word.get(kind) or {}).get("card_in") == "none" else (fade or pop)
             if kind == "pop" and not fade:
                 arrive = CARD_IN["punch"]
             lead = place(t0, t1) + blur + arrive + (f"{{{font_tag(hook, base_of(style))}}}" if hook else "")

@@ -65,8 +65,8 @@ class DeviceTests(unittest.TestCase):
 
         words, seg = _seg(["type", "the", "prompt", "and", "search"])
         brief = {"speech_language": "te-en"}
-        te = {d["device"] for d in suggest(words, seg, library(), {}, (), brief)}
-        latin = {d["device"] for d in suggest(words, seg, library(), {}, (), brief, {"captions": {"mode": "tenglish"}})}
+        te = {d["device"] for d in suggest(words, seg, library(), {}, (), brief, {"captions": {"mode": "te-mixed"}})}
+        latin = {d["device"] for d in suggest(words, seg, library(), {}, (), brief)}       # default: Tenglish
         self.assertNotIn("kinetic_typewriter", te)
         self.assertIn("kinetic_typewriter", latin)
 

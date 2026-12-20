@@ -14,9 +14,12 @@ overlay on top never meets a half-treated frame.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+import math
+from dataclasses import dataclass, field
+from functools import lru_cache
 
 FPS = 30
+CATALOG_FILE = "library/creative/transitions.yaml"
 
 
 @dataclass(frozen=True)
@@ -30,43 +33,34 @@ class Transition:
     intent: str            # what it says to the viewer (the reason it may be used)
     technique: str         # the library technique it builds (library/techniques/*.yaml)
     loud: bool = False     # counts against the per-reel budget of loud moments
+    sound: str | None = None             # sfx role the cut gets (plan/sfx.py)
+    builtin: bool = False                # built by hand below; otherwise from `recipe`
+    recipe: dict = field(default_factory=dict, hash=False, compare=False)   # {head: [steps], tail: [steps]}
+    means: dict = field(default_factory=dict, hash=False, compare=False)    # {meaning: [energy bands]}
 
 
-CATALOG: dict[str, Transition] = {t.id: t for t in (
-    Transition("cut", "Hard cut", "none", 0, 0, 0, "the default: nothing to say about the change", "transition-snap-on-punchline"),
-    Transition("ease", "Eased framing glide", "glide", 0, 0, 0, "the same thought carries on; the framing glides",
-               "transition-eased-zoom-glide"),
-    Transition("flash", "Theme-colour flash", "colour", 3, 3, 3, "a chapter turn or a surprise, in the reel's own colour",
-               "transition-flash-into-chapter", loud=True),
-    Transition("flash-white", "White flash", "colour", 3, 2, 2, "one bright impact: a reveal, a number that lands",
-               "transition-flash-white", loud=True),
-    Transition("dip-black", "Dip to black", "colour", 1, 6, 6, "time or place changes in a story; a breath between chapters",
-               "transition-dip-to-black"),
-    Transition("blur", "Focus pull", "blur", 1, 6, 3, "a soft change of subject; the next thought comes into focus",
-               "transition-focus-pull"),
-    Transition("zoom-blur", "Zoom blur", "motion", 3, 6, 4, "energy into the next idea on a topic turn",
-               "transition-zoom-blur"),
-    Transition("crash-zoom", "Crash zoom", "motion", 2, 5, 0, "the next line lands hard: a payoff, a punchline",
-               "transition-crash-zoom"),
-    Transition("whip-left", "Whip left", "motion", 3, 5, 4, "moving on: the next step or the next item in a list",
-               "transition-whip-slide"),
-    Transition("whip-right", "Whip right", "motion", 3, 5, 4, "moving back or across: a comparison, the other side",
-               "transition-whip-slide"),
-    Transition("whip-up", "Whip up", "motion", 3, 5, 4, "rising: a result, a level up, a bigger claim",
-               "transition-whip-slide"),
-    Transition("glitch", "Static glitch", "texture", 3, 4, 2, "a warning, a mistake, something broken",
-               "transition-glitch-static", loud=True),
-    Transition("rgb-split", "Channel split", "texture", 2, 3, 2, "a quick jolt: a twist, a correction, a hard fact",
-               "transition-rgb-split"),
-    Transition("exposure", "Light burn", "light", 2, 6, 4, "a reveal or a memory: the picture overexposes and settles",
-               "transition-light-burn", loud=True),
-    Transition("colour-bloom", "Colour bloom", "light", 1, 9, 0, "from then to now, from the problem to the fix: colour returns",
-               "transition-colour-bloom"),
-    Transition("iris", "Iris", "light", 1, 8, 6, "a reveal or an ending, framed like a lens closing and opening",
-               "transition-iris-reveal"),
-    Transition("shake", "Impact shake", "motion", 3, 8, 0, "a hit: a shocking number, a strong statement",
-               "motion-camera-shake-impact", loud=True),
-)}
+@lru_cache(maxsize=1)
+def library() -> dict:
+    """library/creative/transitions.yaml: {transitions, menu, cues}. The one place transitions are declared."""
+    from reels.paths import find_repo_root
+    from reels.project import load_yaml
+
+    return load_yaml(find_repo_root() / CATALOG_FILE) or {}
+
+
+def _load() -> dict[str, Transition]:
+    out: dict[str, Transition] = {}
+    for e in library().get("transitions") or []:
+        out[str(e["id"])] = Transition(
+            id=str(e["id"]), name=str(e.get("name", e["id"])), family=str(e.get("family", "motion")),
+            energy=int(e.get("energy", 1)), head=int(e.get("head", 0)), tail=int(e.get("tail", 0)),
+            intent=str(e.get("intent", "")), technique=str(e.get("technique", "")), loud=bool(e.get("loud", False)),
+            sound=e.get("sound"), builtin=bool(e.get("builtin", False)), recipe=dict(e.get("recipe") or {}),
+            means=dict(e.get("means") or {}))
+    return out
+
+
+CATALOG: dict[str, Transition] = _load()
 
 # Direction of travel as the share of the frame the sampling window moves per unit (x right, y down), and the blur angle.
 # Sampling further right shows the picture moving left.
@@ -156,7 +150,7 @@ def head_chain(tid: str, colour: str | None = None) -> str:
         decay = _ramp(n, 0, False, "in")          # the zoom margin (0.12) shrinks with the shake, so no edge shows
         amp = f"0.05*{decay}"
         return _perspective(f"0.12*{decay}", dx=f"{amp}*sin(in*2.6)", dy=f"{amp}*0.6*cos(in*3.3)", a=0, b=n)
-    return ""
+    return recipe_chain(t, "head", n, 0, n, colour)
 
 
 def tail_chain(tid: str, frames: int, colour: str | None = None) -> str:
@@ -192,7 +186,114 @@ def tail_chain(tid: str, frames: int, colour: str | None = None) -> str:
     if tid == "iris":
         return (f",vignette=angle='PI/2.2*min(1,max(0,(t-{st:.4f})/{n / FPS:.4f}))':eval=frame:{_window(a, frames)}"
                 f",fade=t=out:st={(frames - 3) / FPS:.4f}:d={3 / FPS:.4f}:color=black")
-    return ""
+    return recipe_chain(t, "tail", n, a, frames, colour)
+
+
+# The worst frame aspect a rotation must cover (9:16 portrait): a turn of a degrees needs a zoom of
+# cos(a) + sin(a) * 16/9 - 1 so no black corner ever shows.
+ASPECT = 16 / 9
+PRIMITIVES = ("fade", "blur", "dblur", "zoom", "slide", "rotate", "rgbshift", "noise", "brightness", "saturation",
+              "vignette", "shake")
+
+
+def _t_progress(n: int, a: int, side: str, ease: str | None) -> str:
+    """Strength 0..1 of a time-based effect (eq, vignette, rotate): falls to rest on the head, builds on the tail."""
+    q = f"min(1,max(0,(t-{a / FPS:.4f})/{max(n - 1, 1) / FPS:.4f}))"
+    if side == "head":
+        return f"pow(1-{q},3)" if (ease or "out") == "out" else f"(1-pow({q},3))"
+    return f"pow({q},3)" if (ease or "in") == "in" else f"(1-pow(1-{q},3))"
+
+
+def _step(kind: str, o: dict, side: str, n: int, a: int, b: int, colour: str | None) -> str:
+    """One primitive move over frames a..b-1 of the segment (see library/creative/transitions.yaml)."""
+    head = side == "head"
+    ramp = _ramp(n, a, not head, str(o.get("ease") or ("out" if head else "in")))
+    if kind == "fade":
+        c = {"black": "black", "white": "white"}.get(str(o.get("colour", "black")))
+        c = c or (_c(colour) if colour else None)
+        if not c:
+            return ""
+        return f",fade=t={'in' if head else 'out'}:st={a / FPS:.4f}:d={n / FPS:.4f}:color={c}"
+    if kind in ("blur", "dblur", "rgbshift"):
+        vals = [v for v in (o.get("sigma") or o.get("radius") or o.get("values") or [])]
+        vals = vals[:n] if head else vals[-n:]
+        start = a if head else b - len(vals)
+        if kind == "blur":
+            return _steps("gblur=sigma={v}", vals, start)
+        if kind == "dblur":
+            return _steps(f"dblur=angle={int(o.get('angle', 0))}:radius={{v}}", vals, start)
+        return _steps("rgbashift=rh={v}:bh=-{v}", vals, start)
+    if kind == "zoom":
+        return _perspective(f"{float(o.get('amount', 0.15))}*{ramp}", a=a, b=b)
+    if kind == "slide":
+        sign = -1 if head else 1       # the head arrives from the far side; the tail leaves toward the direction
+        sh = float(o.get("shift", 0.11))
+        dx, dy = float(o.get("dx", 1)) * sh * sign, float(o.get("dy", 0)) * sh * sign
+        return _perspective(f"{float(o.get('zoom', 0.3))}*{ramp}", dx=f"{dx}*{ramp}", dy=f"{dy}*{ramp}", a=a, b=b)
+    if kind == "rotate":
+        deg = float(o.get("degrees", 8))
+        rad = math.radians(abs(deg))
+        cover = max(float(o.get("zoom", 0)), math.cos(rad) + math.sin(rad) * ASPECT - 1)
+        p = _t_progress(n, a, side, o.get("ease"))
+        return (f",rotate=a='{math.radians(deg):.5f}*{p}':c=black:ow=iw:oh=ih:{_window(a, b)}"
+                + _perspective(f"{cover:.4f}*{ramp}", a=a, b=b))
+    if kind == "noise":
+        return f",noise=alls={int(o.get('strength', 30))}:allf=t:{_window(a, b)}"
+    if kind == "brightness":
+        p = _t_progress(n, a, side, o.get("ease"))
+        return f",eq=brightness='{float(o.get('peak', 0.3))}*{p}':eval=frame:{_window(a, b)}"
+    if kind == "saturation":
+        if not head:
+            return ""
+        p = f"min(1,(t-{a / FPS:.4f})/{n / FPS:.4f})"
+        return f",eq=saturation='{p}*{p}':eval=frame:{_window(a, b)}"
+    if kind == "vignette":
+        p = _t_progress(n, a, side, o.get("ease"))
+        return f",vignette=angle='{float(o.get('angle', 1.4))}*{p}':eval=frame:{_window(a, b)}"
+    if kind == "shake":
+        amp, z = float(o.get("amp", 0.05)), float(o.get("zoom", 0.12))
+        return _perspective(f"{z}*{ramp}", dx=f"{amp}*{ramp}*sin(in*2.6)", dy=f"{amp}*0.6*{ramp}*cos(in*3.3)", a=a, b=b)
+    raise ValueError(f"unknown transition primitive {kind!r} (one of {', '.join(PRIMITIVES)})")
+
+
+def recipe_chain(t: Transition, side: str, n: int, a: int, b: int, colour: str | None = None) -> str:
+    """Filters for a library transition composed from primitives (`recipe: {head: [...], tail: [...]}`)."""
+    if n <= 0:
+        return ""
+    out = ""
+    for st in (t.recipe or {}).get(side) or []:
+        for kind, opts in (st or {}).items():
+            out += _step(str(kind), dict(opts or {}), side, n, a, b, colour)
+    return out
+
+
+def validate_library() -> list[str]:
+    """Problems in library/creative/transitions.yaml (`reels creative check`, tests)."""
+    errs = []
+    lib = library()
+    ids = set(CATALOG)
+    for e in lib.get("transitions") or []:
+        tid = e.get("id")
+        if not tid or not e.get("technique") or not e.get("intent"):
+            errs.append(f"transition {tid!r}: needs id, intent and technique")
+        if not e.get("builtin") and not e.get("recipe"):
+            errs.append(f"transition {tid!r}: not builtin, so it needs a recipe")
+        for side, steps in (e.get("recipe") or {}).items():
+            if side not in ("head", "tail"):
+                errs.append(f"transition {tid!r}: recipe side {side!r} is not head or tail")
+            for st in steps or []:
+                for kind in (st or {}):
+                    if kind not in PRIMITIVES:
+                        errs.append(f"transition {tid!r}: unknown primitive {kind!r}")
+        for m, bands in (e.get("means") or {}).items():
+            if m not in (lib.get("menu") or {}):
+                errs.append(f"transition {tid!r}: means {m!r} is not a meaning in the menu")
+            if any(bd not in ("high", "mid", "low") for bd in bands or []):
+                errs.append(f"transition {tid!r}: bands must be high, mid or low")
+    for m, bands in (lib.get("menu") or {}).items():
+        for bd, opts in (bands or {}).items():
+            errs += [f"menu {m}.{bd}: unknown transition {o!r}" for o in opts or [] if o not in ids]
+    return errs
 
 
 def _c(colour: str | None) -> str:

@@ -92,7 +92,7 @@ def srt(cards: list[tuple[float, float, str]]) -> str:
 
 
 def write_sidecars(out_path, tracks_by_mode: dict[str, list]) -> list:
-    """<render>.<format>.srt for every format; returns the paths written."""
+    """<render>.<format>.srt for each track given (a render passes only its one format); returns the paths written."""
     written = []
     for mode, cards in tracks_by_mode.items():
         p = out_path.with_name(f"{out_path.stem}.{FILE_TAG.get(mode, mode)}.srt")

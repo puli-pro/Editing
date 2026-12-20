@@ -1,0 +1,128 @@
+# Every transition the pipeline can put on a cut, what each one means, and when the planner reaches for it.
+#
+# Read by render/transitions.py (the catalogue and how each is built) and plan/transitions.py (which cut earns which).
+# Every transition is an in-place effect on whole frames: the tail of the outgoing shot and the head of the incoming
+# shot are treated, nothing overlaps, so the cut point, the frame count and the voice never move.
+#
+# ADDING A TRANSITION needs no code: give it an id, its metadata and a `recipe` of primitive moves (below) for the
+# head (first frames of the incoming shot) and/or the tail (last frames of the outgoing shot), say what it `means`,
+# and add a technique for it in library/techniques/ (apply: {transition: <id>}, with the signals that earn it) so the
+# Compatibility Engine can choose or veto it. `reels creative check` validates this file; the unit tests build every
+# entry through FFmpeg's filter grammar. The 17 `builtin` ones have hand-tuned builders in render/transitions.py.
+#
+# Recipe primitives (each runs over the side's frames; `ease: out` settles into rest, `in` accelerates away):
+#   fade       {colour: black | white | theme}
+#   blur       {sigma: [per-frame values]}
+#   dblur      {angle: degrees, radius: [per-frame values]}          directional (motion) blur
+#   zoom       {amount: 0.18, ease: out | in}                        head starts zoomed and settles; tail zooms in
+#   slide      {dx: -1..1, dy: -1..1, zoom: 0.3, shift: 0.11, ease}   travel with a covering zoom (never shows an edge)
+#   rotate     {degrees: 10, zoom: 0.2, ease}                        a turn with a covering zoom
+#   rgbshift   {values: [per-frame pixel offsets]}
+#   noise      {strength: 30}
+#   brightness {peak: 0.4}                                           a light burn that fades out (head) or in (tail)
+#   saturation {}                                                    head only: colour blooms back from grey
+#   vignette   {angle: 1.4}                                          a lens closing (tail) or opening (head)
+#   shake      {amp: 0.05, zoom: 0.12}                               decaying impact shake
+#
+# Fields: name, family (none | glide | colour | light | blur | motion | texture), energy (0 invisible .. 3 loud),
+# head / tail (frames treated), intent (what it says to the viewer), technique (library/techniques id), loud (counts
+# against the per-reel budget of loud moments), sound (sfx role the cut gets, plan/sfx.py), means (meaning: [energy
+# bands] the planner may use it for; order in `menu` below wins for the built-ins).
+
+# Words that say what a cut means. English, Telugu script and the Tenglish spelling of the same words. Add words here
+# (any language) and every future reel reads its cuts with them.
+cues:
+  warning: [careful, warning, never, "don't", dont, avoid, mistake, danger, stop, scam, wrong, beware,
+            జాగ్రత్త, వద్దు, తప్పు, ప్రమాదం, మోసం, ఆగండి, jagratha, jaagratha, vaddu, tappu, pramadam, mosam]
+  reveal: [result, finally, secret, trick, answer, actually, "here's", reveal, అసలు, రహస్యం, చివరికి, ఫలితం, asalu,
+           rahasyam, chivariki]
+  time: [then, later, after, years, one day, next day, back then, yesterday, తర్వాత, అప్పుడు, ఒకరోజు, ఆ రోజు,
+         సంవత్సరాలు, tarvatha, appudu, okaroju]
+  contrast: [but, however, instead, versus, vs, otherwise, కానీ, కాని, బదులు, kani, kaani]
+
+# What each meaning reaches for, most fitting first, by the cut's energy (low < 0.4 <= mid < 0.62 <= high).
+# A transition with `means` is appended to the bands it names, after these.
+menu:
+  warning: {high: [glitch, shake, rgb-split], mid: [rgb-split, glitch], low: [rgb-split, dip-black]}
+  surprise: {high: [flash, shake, flash-white, exposure], mid: [flash, exposure, crash-zoom], low: [exposure, iris, flash]}
+  section: {high: [whip-left, zoom-blur, flash, whip-up], mid: [zoom-blur, blur, dip-black], low: [dip-black, blur, colour-bloom, iris]}
+  time: {high: [dip-black, colour-bloom], mid: [dip-black, colour-bloom, blur], low: [dip-black, colour-bloom, blur]}
+  reveal: {high: [crash-zoom, whip-up, exposure, flash-white], mid: [crash-zoom, exposure, iris], low: [exposure, iris, blur]}
+  contrast: {high: [rgb-split, whip-right, crash-zoom], mid: [whip-right, rgb-split, blur], low: [blur, colour-bloom]}
+  idea: {high: [whip-left, zoom-blur, crash-zoom, whip-up], mid: [crash-zoom, whip-left, blur], low: [blur]}
+  jump: {high: [], mid: [], low: [blur]}
+
+transitions:
+  - {id: cut, name: Hard cut, family: none, energy: 0, head: 0, tail: 0, builtin: true,
+     intent: "the default: nothing to say about the change", technique: transition-snap-on-punchline}
+  - {id: ease, name: Eased framing glide, family: glide, energy: 0, head: 0, tail: 0, builtin: true,
+     intent: "the same thought carries on; the framing glides", technique: transition-eased-zoom-glide}
+  - {id: flash, name: Theme-colour flash, family: colour, energy: 3, head: 3, tail: 3, loud: true, builtin: true,
+     intent: "a chapter turn or a surprise, in the reel's own colour", technique: transition-flash-into-chapter}
+  - {id: flash-white, name: White flash, family: colour, energy: 3, head: 2, tail: 2, loud: true, builtin: true, sound: hit,
+     intent: "one bright impact: a reveal, a number that lands", technique: transition-flash-white}
+  - {id: dip-black, name: Dip to black, family: colour, energy: 1, head: 6, tail: 6, builtin: true,
+     intent: "time or place changes in a story; a breath between chapters", technique: transition-dip-to-black}
+  - {id: blur, name: Focus pull, family: blur, energy: 1, head: 6, tail: 3, builtin: true,
+     intent: "a soft change of subject; the next thought comes into focus", technique: transition-focus-pull}
+  - {id: zoom-blur, name: Zoom blur, family: motion, energy: 3, head: 6, tail: 4, builtin: true, sound: whoosh.short,
+     intent: "energy into the next idea on a topic turn", technique: transition-zoom-blur}
+  - {id: crash-zoom, name: Crash zoom, family: motion, energy: 2, head: 5, tail: 0, builtin: true, sound: hit,
+     intent: "the next line lands hard: a payoff, a punchline", technique: transition-crash-zoom}
+  - {id: whip-left, name: Whip left, family: motion, energy: 3, head: 5, tail: 4, builtin: true, sound: whoosh.short,
+     intent: "moving on: the next step or the next item in a list", technique: transition-whip-slide}
+  - {id: whip-right, name: Whip right, family: motion, energy: 3, head: 5, tail: 4, builtin: true, sound: whoosh.short,
+     intent: "moving back or across: a comparison, the other side", technique: transition-whip-slide}
+  - {id: whip-up, name: Whip up, family: motion, energy: 3, head: 5, tail: 4, builtin: true, sound: whoosh.short,
+     intent: "rising: a result, a level up, a bigger claim", technique: transition-whip-slide}
+  - {id: glitch, name: Static glitch, family: texture, energy: 3, head: 4, tail: 2, loud: true, builtin: true, sound: snap,
+     intent: "a warning, a mistake, something broken", technique: transition-glitch-static}
+  - {id: rgb-split, name: Channel split, family: texture, energy: 2, head: 3, tail: 2, builtin: true, sound: tick.crisp,
+     intent: "a quick jolt: a twist, a correction, a hard fact", technique: transition-rgb-split}
+  - {id: exposure, name: Light burn, family: light, energy: 2, head: 6, tail: 4, loud: true, builtin: true, sound: swell,
+     intent: "a reveal or a memory: the picture overexposes and settles", technique: transition-light-burn}
+  - {id: colour-bloom, name: Colour bloom, family: light, energy: 1, head: 9, tail: 0, builtin: true,
+     intent: "from then to now, from the problem to the fix: colour returns", technique: transition-colour-bloom}
+  - {id: iris, name: Iris, family: light, energy: 1, head: 8, tail: 6, builtin: true,
+     intent: "a reveal or an ending, framed like a lens closing and opening", technique: transition-iris-reveal}
+  - {id: shake, name: Impact shake, family: motion, energy: 3, head: 8, tail: 0, loud: true, builtin: true, sound: hit,
+     intent: "a hit: a shocking number, a strong statement", technique: motion-camera-shake-impact}
+
+  # --- composed from primitives (no code) ------------------------------------------------------------------------
+  - id: spin
+    name: Spin blur
+    family: motion
+    energy: 3
+    head: 6
+    tail: 4
+    sound: whoosh.short
+    intent: "a twist into the next section: the picture turns over the cut"
+    technique: transition-spin-blur
+    means: {section: [high], contrast: [high]}
+    recipe:
+      tail: [{rotate: {degrees: -8, zoom: 0.22, ease: in}}, {blur: {sigma: [4, 10, 18, 26]}}]
+      head: [{rotate: {degrees: 8, zoom: 0.22, ease: out}}, {blur: {sigma: [26, 18, 10, 5, 2]}}]
+  - id: dream
+    name: Dream glow
+    family: light
+    energy: 1
+    head: 8
+    tail: 5
+    intent: "a memory or a daydream: the picture softens into light and back"
+    technique: transition-dream-glow
+    means: {time: [low, mid], reveal: [low]}
+    recipe:
+      tail: [{blur: {sigma: [3, 7, 12, 18, 24]}}, {brightness: {peak: 0.22}}]
+      head: [{blur: {sigma: [24, 18, 12, 8, 5, 3, 1]}}, {brightness: {peak: 0.25}}]
+  - id: pulse
+    name: Punch pulse
+    family: motion
+    energy: 2
+    head: 4
+    tail: 0
+    sound: tick.crisp
+    intent: "a beat lands: the incoming shot punches in a touch and settles"
+    technique: transition-punch-pulse
+    means: {idea: [mid], reveal: [mid]}
+    recipe:
+      head: [{zoom: {amount: 0.07, ease: out}}, {brightness: {peak: 0.08}}]

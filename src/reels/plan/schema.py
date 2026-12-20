@@ -144,19 +144,22 @@ def overrides_for(plan: dict, mode: str) -> dict[str, str]:
 CAPTION_DISPLAYS = ("full", "hybrid", "key_phrases")
 
 
+# The one caption format a Telugu reel gets when nobody chose: Tenglish, "Nenu meeting ki velthunna" (creator,
+# 2026-12-20). Telugu ("నేను మీటింగ్‌కి వెళ్తున్నా") and Mix ("నేను meeting కి వెళ్తున్నా") stay one setting away:
+# brief caption_mode or the plan's captions.mode. A video always burns exactly one format.
+DEFAULT_TELUGU_CAPTIONS = "tenglish"
+
+
 def caption_mode(plan: dict, speech_language: str | None, brief_mode: str | None = None) -> str:
-    """Plan's captions.mode, else the brief's caption_mode, else the default for the language."""
+    """The reel's one caption format: plan's captions.mode, else the brief's caption_mode, else the default for the
+    language (Tenglish for any Telugu speech, English otherwise)."""
     mode = (plan.get("captions") or {}).get("mode") or (brief_mode or "").strip()
     if mode:
         from reels.render.caption_formats import canonical
 
         return canonical(mode)          # "telugu", "mix", "tenglish" are the creator's names for the three formats
     lang = str(speech_language or "")
-    if lang == "te-en":
-        return "te-mixed"      # Telugu in Telugu script, English loanwords in English
-    if lang == "tenglish":
-        return "tenglish"      # all Latin letters: Telugu transliterated, English loanwords spelled normally
-    return "te-script" if lang.startswith("te") else "english"
+    return DEFAULT_TELUGU_CAPTIONS if lang.startswith("te") else "english"
 
 
 TIGHT_KEEP_MS = 90               # silence kept around a tightened pause: enough breath to stay natural
@@ -419,8 +422,11 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
         v.errors.append(f"captions.display must be one of {CAPTION_DISPLAYS}")
     if caps.get("highlight", "active") not in ("active", "keywords"):
         v.errors.append("captions.highlight must be active (the spoken word) or keywords (the picked words)")
-    if caps.get("motion", "static") not in ("static", "build", "karaoke", "stack", "dynamic"):
-        v.errors.append("captions.motion must be static, build, karaoke, stack or dynamic (render/captions_ass.py)")
+    from reels.render.captions_ass import caption_motions
+
+    if caps.get("motion", "static") not in caption_motions():
+        v.errors.append(f"captions.motion must be one of {', '.join(caption_motions())} "
+                        "(library/creative/caption_motions.yaml)")
     if caps.get("emphasis_style", "colour") not in ("colour", "serif", "auto"):
         v.errors.append("captions.emphasis_style must be colour, serif or auto")
     scale = caps.get("emphasis_scale", 1.0)
