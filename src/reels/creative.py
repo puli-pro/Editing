@@ -104,6 +104,17 @@ def check(ffmpeg: bool = False, repo: Path | None = None) -> list[str]:
         elif not spec.get("builtin"):
             errs.append(f"caption motion {mid!r}: needs kind: per_word (or is a builtin)")
     errs += [f"caption motion rule: unknown motion {r.get('motion')!r}" for r in lib.get(None) or [] if r.get("motion") not in lib]
+    for mid, spec in lib.items():
+        if mid is not None and spec.get("ease") is not None:
+            from reels.render import keyframes as kf
+
+            if spec["ease"] not in kf.library():
+                errs.append(f"caption motion {mid!r}: unknown ease {spec['ease']!r} (library/creative/easings.yaml)")
+    from reels.enhance.color import validate_looks
+    from reels.render.keyframes import validate_moves
+
+    errs += validate_looks()
+    errs += validate_moves()
     if ffmpeg:
         errs += ffmpeg_check()
     return errs
@@ -124,6 +135,40 @@ def ffmpeg_check() -> list[str]:
             r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
             if r.returncode != 0:
                 errs.append(f"transition {tid} ({side}): FFmpeg refused it: {r.stderr.strip()[-300:]}")
+    errs += enhance_ffmpeg_check()
+    return errs
+
+
+def enhance_ffmpeg_check() -> list[str]:
+    """Build every grade look and every camera move through FFmpeg on a one-second test clip (null muxer)."""
+    from reels.enhance.color import look_filter, looks
+    from reels.ff import tool
+    from reels.render import keyframes as kf
+
+    errs = []
+
+    def runs(vf: str) -> str | None:
+        cmd = [tool("ffmpeg"), "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=270x480:r=30:d=1", "-vf", vf, "-f", "null", "-"]
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        return None if r.returncode == 0 else r.stderr.strip()[-300:]
+
+    for lid in looks():
+        chain = look_filter(lid, 1.0).lstrip(",")
+        if chain and (bad := runs(chain)):
+            errs.append(f"grade {lid}: FFmpeg refused it: {bad}")
+    from reels.plan.schema import Resolved
+    from reels.render.graph import motion_chain
+    from reels.render.run import keyframe_motion
+
+    for mid, m in kf.moves().items():
+        if m.get("for") != "segment":
+            continue
+        seg = Resolved("t", "t.mp4", 0.0, 1.0, 1.0, None, [], "", "", 30)
+        seg.keyframes = kf.move_keys(mid)
+        mo = keyframe_motion(seg, 30, {})
+        chain = "scale=1080:1920" + motion_chain(mo.get("z") or "1", 0.4, mo)
+        if bad := runs(chain):
+            errs.append(f"move {mid}: FFmpeg refused it: {bad}")
     return errs
 
 
@@ -140,6 +185,16 @@ def listing() -> str:
     for t in tr.CATALOG.values():
         how = "built-in" if t.builtin else "recipe"
         lines.append(f"  {t.id:13} {t.family:8} energy {t.energy}  {how:8} {t.intent}")
+    from reels.enhance.color import looks
+    from reels.render import keyframes as kf
+
+    lines.append("\nGrading looks (library/creative/grades.yaml)")
+    for lid, lk in looks().items():
+        lines.append(f"  {lid:13} {lk.get('summary', '')}")
+    lines.append("\nCamera and graphic moves (library/creative/motion_moves.yaml)")
+    for mid, m in kf.moves().items():
+        lines.append(f"  {mid:17} {m.get('for', ''):8} {m.get('summary', '')}")
+    lines.append(f"\nEasing curves (library/creative/easings.yaml): {', '.join(kf.ids())}")
     lines.append("\nCaption motions (library/creative/caption_motions.yaml)")
     for mid, spec in motion_library().items():
         if mid is not None:

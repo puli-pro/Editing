@@ -42,6 +42,7 @@ class Crop:
     y: int
     path: tuple = ()           # ((seconds into the segment, x, y), ...): the window follows the speaker (grid "eyes")
     eye_y: float | None = None  # where the eyes land in the output (0-1 down); punch-ins pivot here
+    shake: tuple = ()          # ((seconds into the segment, dx, dy), ...) source px: the steadying shift (enhance/stability.py)
 
 
 def crop_at(c, t: float) -> tuple[float, float]:
@@ -60,7 +61,16 @@ def crop_at(c, t: float) -> tuple[float, float]:
 
 def crop_filter(c: Crop) -> str:
     """The FFmpeg crop for a segment: a fixed window, or one that follows the speaker (x and y as functions of time).
-    Without a path the string is exactly what it always was."""
+    Without a path the string is exactly what it always was. A steadied window (`shake`) adds the measured correction to
+    the window frame by frame, clamped inside the source, compiled as a balanced tree (render/keyframes.piecewise_expr)."""
+    if c.shake:
+        from reels.render.keyframes import piecewise_expr
+
+        pts = [(t, *crop_at(c, t)) for t, _, _ in c.shake]
+        xs = [(t, x + dx) for (t, x, _), (_, dx, _) in zip(pts, c.shake)]
+        ys = [(t, y + dy) for (t, _, y), (_, _, dy) in zip(pts, c.shake)]
+        return (f"crop={c.w}:{c.h}:'clip({piecewise_expr(xs, 't')},0,in_w-out_w)':"
+                f"'clip({piecewise_expr(ys, 't')},0,in_h-out_h)'")
     if not c.path:
         return f"crop={c.w}:{c.h}:{c.x}:{c.y}"
 
@@ -156,20 +166,60 @@ def insert_chains(inserts: list, first_input: int, base: str = "vcat",
         a, _, on = frame_window(ins.start, ins.end)     # junctions on whole frames, window half-open [in, out)
         if getattr(ins, "mode", "overlay") == "stage":
             x, y, w, h = ins.stage_box                       # opaque clip, cover-cropped to the free stage
-            chains.append(f"[{first_input + k}:v]scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,"
-                          f"crop={w}:{h},{stage_corners(w, h)},setpts=PTS-STARTPTS+{a:.4f}/TB[ins{k}]")
+            mv = getattr(ins, "motion", None) or {}
+            chains.append(f"[{first_input + k}:v]{speed_chain(mv.get('speed'), ins.end - ins.start)}"
+                          f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,"
+                          f"crop={w}:{h},{stage_corners(w, h)},setpts=PTS-STARTPTS+{a:.4f}/TB"
+                          f"{opacity_chain(mv.get('opacity'), ins.start)}[ins{k}]")
             chains.append(f"[{label}][ins{k}]overlay=x={x}:y={y}:eof_action=pass:format=auto:"
                           f"enable='{on}'[{out}]")
             label = out
             continue
         if getattr(ins, "mode", "overlay") == "card":
             x, y, w, h = 0, 0, OUT_W, OUT_H
+        mv = getattr(ins, "motion", None) or {}
+        fade = opacity_chain(mv.get("opacity"), ins.start)
         chains.append(f"[{first_input + k}:v]format=yuva420p,scale={w}:{h}:flags=lanczos,"
-                      f"setpts=PTS-STARTPTS+{a:.4f}/TB[ins{k}]")
-        chains.append(f"[{label}][ins{k}]overlay=x={x}:y={y}:eof_action=pass:"
+                      f"setpts=PTS-STARTPTS+{a:.4f}/TB{fade}[ins{k}]")
+        ox, oy = overlay_xy(x, y, mv, ins.start)
+        chains.append(f"[{label}][ins{k}]overlay=x={ox}:y={oy}:eof_action=pass:"
                       f"enable='{on}'[{out}]")
         label = out
     return chains, label
+
+
+def _shift(track, by: float):
+    from reels.render.keyframes import Key, Track
+
+    return Track([Key(k.t + by, k.v, k.ease) for k in track.keys])
+
+
+def overlay_xy(x, y, motion: dict, start: float) -> tuple[str, str]:
+    """An overlay's position: fixed, or drifting by keyframed offsets (shares of the frame) on the output clock `t`."""
+    def moved(base, track, size: int) -> str:
+        if track is None or not track.keys or (track.constant and abs(track.keys[0].v) < 1e-9):
+            return str(base)
+        return f"'{base}+{_shift(track, start).expr('t', size)}'"
+
+    return moved(x, motion.get("x"), OUT_W), moved(y, motion.get("y"), OUT_H)
+
+
+def opacity_chain(track, start: float) -> str:
+    """Keyframed opacity on a graphic's alpha (geq over the output clock T); nothing when it stays solid."""
+    if track is None or (track.constant and track.keys[0].v >= 1.0):
+        return ""
+    e = _shift(track, start).expr("T")
+    return f",format=yuva420p,geq=lum='lum(X,Y)':cb='cb(X,Y)':cr='cr(X,Y)':a='alpha(X,Y)*clip({e},0,1)'"
+
+
+def speed_chain(track, duration: float) -> str:
+    """A speed ramp on a stage clip: its own timestamps remapped (render/keyframes.remap_expr), then back to 30 fps."""
+    if track is None or (track.constant and abs(track.keys[0].v - 1.0) < 1e-6):
+        return ""
+    from reels.render.keyframes import remap_expr
+
+    expr, _ = remap_expr(track, duration)
+    return f"setpts='({expr})/TB',fps={FPS},"
 
 
 STAGE_RADIUS = 32
@@ -205,18 +255,25 @@ def voice_chain(noisy: bool = False) -> str:
 def mix_chain(duration: float, sfx_idx: int | None = None, music: dict | None = None,
               voice_target_lufs: float = -14.0, polish: bool = False, noisy: bool = False,
               music_env: str | None = None, room_tone_db: float | None = None,
-              music_dip: tuple[float, float] | None = None) -> tuple[list[str], str]:
+              music_dip: tuple[float, float] | None = None, voice: str | None = None,
+              duck: dict | None = None) -> tuple[list[str], str]:
     """Voice ([acat]) + music bed + SFX stem -> one label, ready for the two-pass loudnorm.
 
     Voice first: the voice is polished (polish), the SFX stem dips under speech (sidechain on the voice) so a sound
     never masks a word, and the bed sits `gain_db` under the voice target, ducks under speech and follows the
     moments' envelope (music_env: a volume expression over t). amix normalize=0 keeps each level as set.
+    `voice` (enhance/audio.py): a chain measured from this reel's takes, used instead of the fixed polish; `duck`:
+    the music's sidechain settings measured from the speech (threshold, ratio, attack, release).
     """
-    if sfx_idx is None and not music and not polish and room_tone_db is None:
+    if sfx_idx is None and not music and not polish and room_tone_db is None and not voice:
         return [], "acat"
     chains, mixed = [], []
+    chain = voice
     voice = "acat"
-    if polish:
+    if chain:
+        chains.append(f"[acat]{chain}[vpol]")
+        voice = "vpol"
+    elif polish:
         chains.append(f"[acat]{voice_chain(noisy)}[vpol]")
         voice = "vpol"
     keys = (1 if music and music.get("duck", True) else 0) + (1 if sfx_idx is not None else 0)
@@ -235,7 +292,9 @@ def mix_chain(duration: float, sfx_idx: int | None = None, music: dict | None = 
                       f"asetpts=PTS-STARTPTS,loudnorm=I={target:.1f}:TP=-2:LRA=11,"   # TP must be -9..0 (was -20: any music render failed)
                       f"aresample=48000{dip}{env},afade=t=in:d=0.6,afade=t=out:st={max(duration - 1.2, 0):.4f}:d=1.2[mus]")
         if music.get("duck", True):
-            chains.append(f"[mus][key{k}]sidechaincompress=threshold=0.03:ratio=4:attack=20:release=350[musd]")
+            d = duck or {"threshold": 0.03, "ratio": 4, "attack": 20, "release": 350}
+            chains.append(f"[mus][key{k}]sidechaincompress=threshold={d['threshold']}:ratio={d['ratio']}:"
+                          f"attack={d['attack']}:release={d['release']}[musd]")
             k += 1
             mixed.append("[musd]")
         else:
@@ -282,11 +341,35 @@ def motion_expr(keys: list[tuple[int, float]], frames: int) -> str:
     return expr
 
 
-def motion_chain(z_expr: str, pivot: float = FACE_TARGET_Y) -> str:
-    """Keyframed zoom on a 2x canvas (zoompan steps in whole pixels; 2x halves each step), faces held 40% down."""
-    return (f",scale={OUT_W * 2}:{OUT_H * 2}:flags=bicubic,"
-            f"zoompan=z='{z_expr}':d=1:x='iw/2-(iw/zoom/2)':"
-            f"y='ih*{pivot}-(ih/zoom*{pivot})':s={OUT_W}x{OUT_H}:fps={FPS}")
+def motion_chain(z_expr: str, pivot: float = FACE_TARGET_Y, pan: dict | None = None) -> str:
+    """Keyframed zoom on a 2x canvas (zoompan steps in whole pixels; 2x halves each step), faces held 40% down.
+
+    `pan` (render/keyframes.py, from a segment's `keyframes` or `move`): {"x": expr, "y": expr} are offsets as shares of
+    the frame over zoompan's frame counter `on`, clamped so the picture never leaves an edge uncovered; "rot" is a
+    rotation in degrees over `t`, and "cover" the scale that keeps the corners filled at the widest angle. Without
+    `pan` the string is exactly what it always was."""
+    x = "iw/2-(iw/zoom/2)"
+    y = f"ih*{pivot}-(ih/zoom*{pivot})"
+    if pan and (pan.get("x") or pan.get("y")):
+        x = f"clip({x}+({pan.get('x') or '0'})*iw,0,iw-iw/zoom)"
+        y = f"clip({y}+({pan.get('y') or '0'})*ih,0,ih-ih/zoom)"
+    out = (f",scale={OUT_W * 2}:{OUT_H * 2}:flags=bicubic,"
+           f"zoompan=z='{z_expr}':d=1:x='{x}':"
+           f"y='{y}':s={OUT_W}x{OUT_H}:fps={FPS}")
+    if pan and pan.get("rot"):
+        cover = float(pan.get("cover") or 1.0)
+        w, h = _even(OUT_W * cover + 1), _even(OUT_H * cover + 1)
+        out += (f",scale={w}:{h}:flags=bicubic,rotate=a='({pan['rot']})*PI/180':ow={OUT_W}:oh={OUT_H}:"
+                f"c=black:bilinear=1")
+    return out
+
+
+def rotation_cover(max_deg: float, w: int = OUT_W, h: int = OUT_H) -> float:
+    """How much a w x h picture must grow so that, turned by up to `max_deg`, it still covers the whole frame."""
+    import math
+
+    a = math.radians(abs(max_deg))
+    return round(math.cos(a) + max(w / h, h / w) * math.sin(a) + 0.002, 4)
 
 
 FLASH_S = 0.1                    # each side of a chapter flash: 3 frames into the theme colour, 3 frames out
@@ -302,20 +385,32 @@ def flash_chain(segments: list[Resolved], k: int, colour: str | None) -> str:
 
 
 def segment_video_chain(segments: list[Resolved], crops: list[Crop], k: int, src: str, dst: str,
-                        pushes: list[float] | None = None, motions: list | None = None, grade: str = "",
-                        finish: str = "", flash: str | None = None) -> str:
+                        pushes: list[float] | None = None, motions: list | None = None, grade: str | list = "",
+                        finish: str = "", flash: str | None = None, looks: list | None = None) -> str:
     """One talking-head segment's picture: crop, scale, grade, zoom motion, finish, chapter flash. The same string is
-    the heavy part of the one-pass graph and the content of a cached segment clip (render/segment_cache.py)."""
+    the heavy part of the one-pass graph and the content of a cached segment clip (render/segment_cache.py).
+
+    `motions[k]` is a zoom expression, or {"z": ..., "x": ..., "y": ..., "rot": ..., "cover": ...} when the segment also
+    pans or turns (render/keyframes.py). `looks[k]` (enhance/, `reels enhance`): {"pre": filters on the source before the
+    crop (a steadying shift), "grade": this segment's scene-matched correction and grade, which replaces `grade`}."""
     s, c = segments[k], crops[k]
     d = s.duration
     push = (pushes or [1.0] * len(segments))[k]
     m = (motions or [None] * len(segments))[k]
+    look = (looks or [None] * len(segments))[k] if looks and k < len(looks) else None
+    if look is not None:
+        grade = look.get("grade", "")
+    elif isinstance(grade, list):
+        grade = grade[k] if k < len(grade) else ""
+    pre = (look or {}).get("pre", "")
     pivot = c.eye_y if getattr(c, "eye_y", None) else FACE_TARGET_Y       # the eyes where they really land (grid), else 40%
-    if m:
+    if isinstance(m, dict):
+        motion = motion_chain(m.get("z") or "1", pivot, m)                # zoom, pan and rotation from keyframes
+    elif m:
         motion = motion_chain(m, pivot)        # keyframed: zoom ramp from the previous framing, push, beats
     else:
         motion = push_chain(push, s.frames or round(d * FPS), pivot) if push and push > 1.0 else ""
-    return (f"[{src}]fps={FPS},tpad=stop_mode=clone:stop_duration=0.5,trim=duration={d:.4f},setpts=PTS-STARTPTS,"
+    return (f"[{src}]fps={FPS},tpad=stop_mode=clone:stop_duration=0.5,trim=duration={d:.4f},setpts=PTS-STARTPTS{pre},"
             f"{crop_filter(c)},scale={OUT_W}:{OUT_H}:flags=lanczos{grade}{motion}{finish}"
             f"{flash_chain(segments, k, flash)},setsar=1,format=yuv420p[{dst}]")
 
@@ -331,7 +426,8 @@ def filtergraph(segments: list[Resolved], crops: list[Crop], ass_name: str | Non
                 mix: dict | None = None, mattes: dict | None = None, motions: list | None = None,
                 grade: str = "", finish: str = "", flash: str | None = None, layout_mattes: dict | None = None,
                 gains: list[float] | None = None, cached: set[int] | None = None,
-                audio_idx: list[int] | None = None) -> str:
+                audio_idx: list[int] | None = None, looks: list | None = None,
+                master_fades: str = "") -> str:
     """`audio_idx`: the input each segment's sound comes from when it is not the segment's own input (the separated
     and remixed take, reels.audio.separate); None keeps the take's own audio."""
     chains = []
@@ -351,7 +447,8 @@ def filtergraph(segments: list[Resolved], crops: list[Crop], ass_name: str | Non
             chains.append(f"[{k}:v]fps={FPS},tpad=stop_mode=clone:stop_duration=0.5,trim=duration={d:.4f},"
                           f"setpts=PTS-STARTPTS,setsar=1,format=yuv420p[{pic}]")
         else:
-            chains.append(segment_video_chain(segments, crops, k, f"{k}:v", pic, pushes, motions, grade, finish, flash))
+            chains.append(segment_video_chain(segments, crops, k, f"{k}:v", pic, pushes, motions, grade, finish, flash,
+                                              looks))
         if not lay.identity or glide:
             chains += layout_chains(k, lay, d, pic, f"v{k}", (layout_mattes or {}).get(k), glide)
         chains.append(
@@ -369,7 +466,8 @@ def filtergraph(segments: list[Resolved], crops: list[Crop], ass_name: str | Non
         chains.append(f"[{video}]null[vout]")
     audio_chains, audio = mix_chain(**(mix or {"duration": 0}))
     chains += audio_chains
-    chains.append(f"[{audio}]{loudnorm},aresample=48000[aout]")
+    # master_fades (enhance/audio.py): a fade-in that ends before the first word and a fade-out after the last one
+    chains.append(f"[{audio}]{loudnorm},aresample=48000{master_fades}[aout]")
     return ";\n".join(chains) + "\n"
 
 

@@ -174,6 +174,32 @@ for any video, with the creator approving every final. Telugu, English and Tengl
 - **Telugu display faces are scaled** by their measured letter height (libass sizes by line span; Ramabhadra 1.6,
   Suranna 1.73), so a key or punch word is never smaller than the text around it. NTR is light: key/note only.
 
+### Enhancement stage and keyframes (2026-12-20, branch `claude/project-thread-rhqk3g`, not merged)
+
+The creator's suggestions (My_suggestions.md lines 1215-1310), built as pipeline stages, not one-off fixes. Full page:
+`docs/enhance-2026-12-20.md`.
+- `reels enhance <slug> [--apply] [--stills]` is the last step of `reels plan build`. It measures every take once
+  (`enhance/measure.py`, cached: scenes and lighting sections, colour per scene, camera shake by phase correlation on
+  the backdrop, speech level/floor/peaks/clipping/spectrum), decides with reasons (`analysis/enhance.md`) and writes
+  the plan's `enhance` block. Settings: preset < brief < plan, `auto`/`on`/`off` per feature and sub-switch.
+- Colour: per-scene correction toward one reference mid and white (levels, exposure, white balance keeping 40% of the
+  room's cast and protecting skin, contrast, vibrance, highlight shoulder, shadow lift), then one look from
+  `library/creative/grades.yaml` (8 looks) at a strength measured from the footage. Supersedes `reels look`'s bounded
+  grade for plans with the block (vignette stays).
+- Sound: the fixed voice polish becomes a measured chain (gain staging, declip, high-pass, noise reduction by SNR and
+  never on a music bed, mud cut, presence lift within the recording's bandwidth, de-ess, compression from the voice's
+  spread), music ducking from speech density and pauses, fades that never touch a word.
+- Steadying: shaky takes (over ~2.5 px RMS at 1080) get the correction added to the crop window every frame plus the
+  least extra zoom (max 1.08); steady takes are left alone.
+- Keyframes: `render/keyframes.py`, 17 easing curves as data (`easings.yaml`), exact FFmpeg expressions, 12 named moves
+  (`motion_moves.yaml`); segment `keyframes`/`move` (zoom, pan, rotate), insert drift/opacity, stage-clip speed ramps,
+  eased caption reveals (`glide`, `snap`).
+- `reels reframe <slug> --aspect 1:1|4:5|16:9` plans subject-keeping windows with a still sheet (rendering other
+  aspects end to end is a follow-up).
+- A plan without the `enhance` block renders exactly as before; `analysis/enhance.json` is covered by approvals.
+- Found while checking: `reels plan build` on a copy of two-tutorials left insert `n09-stage` without a stage layout
+  (a layouts-round issue that predates this work); and a cutout matte would have broken on keyframed motion (fixed).
+
 ### Library numbers (2026-12-19)
 - **Techniques:** 173 (25 proven, 79 built, 69 candidate).
 - **Recipe atoms:** 43, from 5 references: `creator-edit`, `santosh-after`, `santosh-chips`, `santosh-claude`, `wajid-before-after`.

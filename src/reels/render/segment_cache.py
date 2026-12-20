@@ -85,7 +85,7 @@ def clear(project_root: Path) -> tuple[int, int]:
 
 
 def prepare(project_root: Path, segments, crops, sources: dict[str, str], pushes, motions, grade: str, finish: str,
-            flash: str | None, log=print, run=subprocess.run) -> tuple[dict[int, str], dict]:
+            flash: str | None, log=print, run=subprocess.run, looks: list | None = None) -> tuple[dict[int, str], dict]:
     """Return ({segment index: clip path}, {"hits", "built", "skipped"}). Builds what is missing.
     `sources` maps a source name to its path; `run` is injectable for tests."""
     d = cache_dir(project_root)
@@ -98,7 +98,7 @@ def prepare(project_root: Path, segments, crops, sources: dict[str, str], pushes
             stats["skipped"] += 1
             continue
         src = Path(sources[s.source])
-        chain = segment_video_chain(segments, crops, k, "0:v", "v", pushes, motions, grade, finish, flash)
+        chain = segment_video_chain(segments, crops, k, "0:v", "v", pushes, motions, grade, finish, flash, looks)
         key, inputs = key_for(segments, crops, k, src, chain, ffmpeg)
         clip = d / f"{key}.mkv"
         if clip.exists() and clip.stat().st_size > 0:

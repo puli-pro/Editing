@@ -1,0 +1,68 @@
+# Grading looks: the creative layer that sits on top of the measured correction (enhance/color.py). The correction
+# makes every scene neutral and consistent (exposure, white balance, contrast, highlights, shadows); a look then gives
+# the reel its character, the same on every scene, so the whole video reads as one piece.
+#
+# A look is data: add an entry and `reels enhance` can choose it, no code change. Every number is the look at full
+# strength; the stage scales it (`strength`, 0-1, chosen from the footage and the content, or set in the brief), so
+# the same look is a whisper on a well-lit room and a statement on flat light.
+#   warmth       colour temperature shift in kelvin: + warmer, - cooler (FFmpeg colortemperature, lightness kept)
+#   tint         - green, + magenta (colorbalance on the midtones' green, -0.1..0.1)
+#   shadows / midtones / highlights   [r, g, b] colour balance, -0.3..0.3 (colorbalance; small numbers go far)
+#   contrast     1 = as corrected; above adds snap
+#   saturation   1 = as corrected
+#   vibrance     0 = none; lifts the quiet colours and leaves skin and already-strong colours alone
+#   curve        master tone curve "x/y x/y ..." (lifted blacks read as film; a soft shoulder keeps highlights calm)
+#   skin_safe    true when the look keeps faces natural at full strength (checked by tests on a skin swatch)
+# `fits` and `avoid` are what the chooser reads: formats (library/playbook/formats.yaml ids), profile signals
+# (analysis/profile.json), tones of the footage (warm, cool, neutral), and the preset. The first look that fits best
+# wins; `natural` (no look) when nothing asks for one: the measured correction alone is often all a reel needs.
+# `uv run reels creative check` validates every entry and `--ffmpeg` builds each through FFmpeg.
+
+looks:
+  - id: natural
+    summary: no look; the measured correction only. True to the room
+    params: {}
+    skin_safe: true
+    fits: {signals: [tone_direct], formats: [clean-talking-head]}
+  - id: clean-bright
+    summary: airy and clear, a touch of lift and vibrance; tutorials, tech, lifestyle explainers
+    params: {contrast: 1.04, saturation: 1.0, vibrance: 0.18, curve: "0/0 0.25/0.27 0.75/0.79 1/1", warmth: 150}
+    skin_safe: true
+    fits: {formats: [screen-tutorial, talking-head-explainer, high-energy-list, product-demo], signals: [tutorial_steps, list_content, flat_light], tones: [cool, neutral]}
+    avoid: {signals: [story_contrast]}
+  - id: warm-film
+    summary: gentle warmth, lifted blacks, a soft highlight shoulder; stories, personal moments, calm talks
+    params: {warmth: 450, contrast: 1.02, saturation: 0.94, shadows: [0.02, 0.0, -0.03], highlights: [0.03, 0.01, -0.03],
+             curve: "0/0.04 0.25/0.26 0.75/0.75 1/0.96"}
+    skin_safe: true
+    fits: {formats: [personal-story, photo-led-story, podcast-interview-clip], signals: [tone_calm, story_payoff], tones: [warm, neutral]}
+  - id: teal-orange
+    summary: cool shadows and warm highlights, faces glow against the room; energetic, cinematic, ambitious
+    params: {shadows: [-0.06, 0.0, 0.07], midtones: [0.02, 0.0, -0.02], highlights: [0.05, 0.01, -0.05], contrast: 1.07,
+             saturation: 1.04, curve: "0/0 0.25/0.23 0.75/0.78 1/1"}
+    skin_safe: true
+    fits: {formats: [before-after, broll-montage], signals: [tone_energetic, energetic_voice, story_contrast, cool_backdrop], tones: [cool]}
+    avoid: {signals: [tone_calm]}
+  - id: crisp-cool
+    summary: neutral-cool and precise with a clean contrast; tech reviews, finance, data
+    params: {warmth: -300, contrast: 1.06, saturation: 0.96, highlights: [-0.01, 0.0, 0.02], curve: "0/0 0.25/0.24 0.75/0.77 1/1"}
+    skin_safe: true
+    fits: {formats: [data-claim, screen-tutorial], signals: [spoken_levels, spoken_metric, number_in_hook], tones: [cool, neutral]}
+  - id: moody
+    summary: darker midtones, quieter colour, deep shadows; confessions, warnings, dramatic reveals
+    params: {contrast: 1.08, saturation: 0.82, shadows: [-0.02, 0.0, 0.03], curve: "0/0 0.3/0.25 0.7/0.68 1/0.95", warmth: -150}
+    skin_safe: true
+    fits: {formats: [premium-editorial, kinetic-quote], signals: [tone_premium, secret_or_reveal, dark_footage], tones: [cool, neutral]}
+    avoid: {signals: [tutorial_steps, tone_playful]}
+  - id: golden-hour
+    summary: a late-sun warmth through the highlights; travel, food, outdoor and hopeful endings
+    params: {warmth: 700, highlights: [0.05, 0.02, -0.06], midtones: [0.02, 0.0, -0.02], saturation: 1.05, contrast: 1.03,
+             curve: "0/0.02 0.25/0.26 0.75/0.77 1/0.98"}
+    skin_safe: true
+    fits: {formats: [photo-led-story], signals: [warm_backdrop, visual_led], tones: [warm]}
+  - id: punchy-pop
+    summary: saturated and contrasty, colour that jumps on a phone; high-energy hooks, comedy, product launches
+    params: {contrast: 1.1, saturation: 1.1, vibrance: 0.2, curve: "0/0 0.25/0.22 0.75/0.8 1/1"}
+    skin_safe: false
+    fits: {formats: [high-energy-list, kinetic-quote], signals: [tone_playful, tone_energetic], tones: [neutral, warm]}
+    avoid: {signals: [tone_calm, flat_voice]}

@@ -43,6 +43,21 @@ motions:
     ms: 90
     card_in: none
     summary: each word pops in from large as it is spoken; playful, fast delivery
+  # --- eased motions (`ease`: an id from library/creative/easings.yaml, applied as libass's \t acceleration) -----
+  - id: glide
+    kind: per_word
+    word: '{\alpha&HFF&\fscy70\frx25\t($off,$end,\alpha&H00&\fscy100\frx0)}'
+    ms: 160
+    ease: ease-out-cubic
+    card_in: none
+    summary: each word tips up into place fast and settles slowly; considered, premium delivery
+  - id: snap
+    kind: per_word
+    word: '{\alpha&HFF&\fscx120\fscy120\blur3\t($off,$end,\alpha&H00&\fscx100\fscy100\blur0)}'
+    ms: 120
+    ease: ease-out-expo
+    card_in: none
+    summary: each word snaps in from slightly large and lands crisp; punchy explainers
 
 # Which motion a reel gets (`reels style`): the first rule whose `when` holds. `when` keys (all must hold):
 #   story: true          the format is a story or the profile says story

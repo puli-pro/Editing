@@ -28,3 +28,18 @@ Switching preset changes the look only. The cut rhythm comes from the plan, so a
 re-plan (validation shows pacing warnings against the new hold limit).
 
 `reels approve` records the preset file's hash; `render --final` refuses if the preset changed after approval.
+
+## `enhance:` (2026-12-20)
+
+A preset may set the house default of the enhancement stage (`docs/enhance-2026-12-20.md`); the brief and the plan
+override it per video:
+
+```yaml
+enhance:
+  color:     {mode: auto, look: auto, strength: auto}   # look: an id from library/creative/grades.yaml
+  audio:     {mode: auto, denoise: auto, eq: auto, compress: auto, duck: auto, fades: auto}
+  stabilize: {mode: auto}
+```
+
+None of the shipped presets sets it yet (the defaults are `auto`), so editing a preset is never needed to use it;
+remember that a preset edit changes the approval hash of every plan that uses it.

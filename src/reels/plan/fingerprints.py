@@ -58,7 +58,8 @@ def glossary_terms(project: Project) -> list[str]:
 
 # Measurements the render reads besides the plan (audit 2026-12-18): re-running `reels look`, `reels eyes`,
 # `reels hands` or `reels prosody` after approval changes colours, crops, placement or levels of the final.
-ANALYSIS_INPUTS = ("look.json", "faces.json", "hands.json", "prosody.json", "probe.json", "diagnostics.json")
+ANALYSIS_INPUTS = ("look.json", "faces.json", "hands.json", "prosody.json", "probe.json", "diagnostics.json",
+                   "enhance.json")
 # Labels added in inputs version 2. An approval made before them did not cover them: the final says so, never refuses.
 INPUTS_VERSION = 2
 V2_PREFIXES = ("analysis ", "file ")

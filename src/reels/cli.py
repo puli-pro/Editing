@@ -199,6 +199,18 @@ def _build_parser() -> argparse.ArgumentParser:
                     help="Also write analysis/stems/<take>/compare.wav: the same seconds original, then separated")
     sn = sub.add_parser("sound", help="What the render will do with the sound: take leveling, room tone, music dip, and every sound cue with its reason")
     sn.add_argument("slug")
+    en = sub.add_parser("enhance", help="Measure scenes, colour, camera shake and sound per take; decide the colour correction "
+                                        "and grade, the voice chain and mix, and stabilisation (analysis/enhance.md)")
+    en.add_argument("slug")
+    en.add_argument("--apply", action="store_true", help="Write the decisions into edit_plan.json's `enhance` block "
+                                                         "(a block marked source: manual is kept; the plan needs re-approval)")
+    en.add_argument("--force", action="store_true", help="Measure every take again even if its file has not changed")
+    en.add_argument("--stills", action="store_true", help="Also write analysis/enhance_preview.jpg: before and after "
+                                                          "stills of every scene the reel uses (no video is rendered)")
+    rf = sub.add_parser("reframe", help="Plan the subject-keeping window of every segment for another aspect ratio "
+                                        "(16:9, 1:1, 4:5, 9:16) with a still contact sheet; renders nothing")
+    rf.add_argument("slug")
+    rf.add_argument("--aspect", default="1:1", help="9:16, 4:5, 1:1 or 16:9 (any W:H)")
     lp = sub.add_parser("layouts", help="Planner-chosen layouts: where a large graphic makes the speaker step into a window, and the graphic fitted to the stage")
     lp.add_argument("slug")
     lp.add_argument("--apply", action="store_true", help="Write the layouts (source: auto) and fitted graphic slots into edit_plan.json (a creator's layout is kept; the plan needs re-approval)")
@@ -841,6 +853,44 @@ def _separate(args: argparse.Namespace) -> int:
           f"\"audio\": {{\"separation\": {{\"use\": true}}}} (re-approval), or for a draft: "
           f"`uv run reels render {args.slug} --draft --audio separated`.")
     return 1 if failed else 0
+
+
+def _enhance(args: argparse.Namespace) -> int:
+    from reels.enhance.run import run as run_enhance
+    from reels.project import ProjectError
+
+    try:
+        out = run_enhance(args.slug, apply=args.apply, force=args.force, stills=args.stills)
+    except (ProjectError, FileNotFoundError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    for line in out["lines"]:
+        print(line)
+    print(f"Wrote projects/{args.slug}/analysis/enhance.md" + (f" and {out['preview']}" if out.get("preview") else ""))
+    if args.apply:
+        print("edit_plan.json enhance block " + ("updated (re-approval needed)" if out.get("changed") else "unchanged"))
+    return 0
+
+
+def _reframe(args: argparse.Namespace) -> int:
+    from reels.enhance import reframe
+    from reels.project import Project, ProjectError
+
+    try:
+        project = Project.open(args.slug)
+        doc = reframe.plan(project, args.aspect)
+    except (ProjectError, FileNotFoundError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    for s in doc["segments"]:
+        kept = f"{s['kept']:.0%} of the subject" if s.get("kept") is not None else "no subject"
+        print(f"{s['id']:12} {s['w']}x{s['h']} at {s['x']},{s['y']}  {kept}  {s['how']}")
+    shot = reframe.sheet(project, doc)
+    name = args.aspect.replace(":", "x")
+    print(f"Wrote projects/{args.slug}/analysis/reframe_{name}.json" + (f" and {shot}" if shot else ""))
+    if doc.get("subject_kept_min") is not None and doc["subject_kept_min"] < 0.8:
+        print(f"note: in the tightest segment only {doc['subject_kept_min']:.0%} of the head and shoulders fit {args.aspect}")
+    return 0
 
 
 def _sound(args: argparse.Namespace) -> int:
@@ -2033,6 +2083,10 @@ def _dispatch(args: argparse.Namespace) -> int:
         return _pacing(args)
     if args.command == "sound":
         return _sound(args)
+    if args.command == "enhance":
+        return _enhance(args)
+    if args.command == "reframe":
+        return _reframe(args)
     if args.command == "separate":
         return _separate(args)
     if args.command == "hands":

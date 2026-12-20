@@ -66,18 +66,33 @@ def build_clip(source: Path, win: dict, out: Path) -> Path:
     """The pre-roll + window, framed exactly like the render (fps, crop, scale, and the same push-in ramp)."""
     from reels.render.graph import OUT_H, OUT_W
 
+    import re
+
     c = win["crop"]
     total = win["pre_frames"] + win["frames"]
-    vf = (f"fps={FPS},crop={c['w']}:{c['h']}:{c['x']}:{c['y']},scale={OUT_W}:{OUT_H}:flags=lanczos")
+    k0 = win.get("seg_offset_frames", 0)
+    crop = f"crop={c['w']}:{c['h']}:{c['x']}:{c['y']}"
+    if c.get("shake"):
+        # A steadied take (enhance/stability.py): the same moving window as the render, on this clip's clock.
+        from reels.render.graph import Crop, crop_filter
+
+        crop = re.sub(r"\bt\b", f"(t+{k0 / FPS:.4f})", crop_filter(Crop(**{**c, "path": tuple(c.get("path") or ()),
+                                                                             "shake": tuple(c["shake"])})))
+    vf = f"fps={FPS},{crop},scale={OUT_W}:{OUT_H}:flags=lanczos"
     if win.get("motion"):
         # The render's own keyframed zoom (ramp, push, moments), shifted to this clip's first frame so the matte
-        # lines up with the moving picture frame by frame.
-        import re
-
+        # lines up with the moving picture frame by frame. A dict also pans and turns (render/keyframes.py).
         from reels.render.graph import motion_chain
 
-        k0 = win["seg_offset_frames"]
-        vf += motion_chain(re.sub(r"\bon\b", f"(on+{k0})", win["motion"]))
+        m = win["motion"]
+        if isinstance(m, dict):
+            m = {k: (re.sub(r"\bon\b", f"(on+{k0})", v) if k in ("z", "x", "y") and isinstance(v, str) else v)
+                 for k, v in m.items()}
+            if m.get("rot"):
+                m["rot"] = re.sub(r"\bt\b", f"(t+{k0 / FPS:.4f})", m["rot"])
+            vf += motion_chain(m.get("z") or "1", pan=m)
+        else:
+            vf += motion_chain(re.sub(r"\bon\b", f"(on+{k0})", m))
     # A segment that ends on the take's last word can run a frame or two past the file's last frame (draft 8, "ask":
     # 104 of 106): hold the last frame for up to END_PAD frames, as the render's own trim does. A bigger gap still fails.
     vf += f",tpad=stop_mode=clone:stop={END_PAD}"

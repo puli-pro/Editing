@@ -765,3 +765,21 @@ integrated and used, more engaging spoken text, and a library that grows instead
 - The creator's rating of the new transitions and motions (`reels techniques rate`).
 - A two-tutorials re-render: its approved final used Mix under the old default.
 
+
+## Enhancement stage and keyframes (2026-12-20)
+
+Page: [enhance-2026-12-20.md](enhance-2026-12-20.md).
+
+### Built
+- `reels enhance` (measure, decide, explain, `--apply`, `--stills`) as the last step of `reels plan build`
+- colour correction per scene toward one reference and 8 grading looks as data; measured voice chain, ducking, fades;
+  steadying through the crop; scene and lighting-section detection
+- `render/keyframes.py`: 17 easing curves, 12 moves, segment and insert keyframes, speed ramps, eased caption reveals
+- `reels reframe` for 1:1, 4:5, 16:9 and 9:16 windows with a still sheet
+
+### Verified
+- all unit tests (55 new); `reels creative check --ffmpeg` builds every look and move; the full render graph of a copy
+  of two-tutorials accepted by FFmpeg to the null muxer (no video written); before/after stills
+
+### Not done
+- a draft render with the stage on (needs the creator's ask); other aspect ratios end to end; caption exits

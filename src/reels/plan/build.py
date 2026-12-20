@@ -1,4 +1,5 @@
-"""`reels plan build <slug>`: the planners in one fixed order, repeated until the plan stops changing.
+"""`reels plan build <slug>`: the planners in one fixed order, repeated until the plan stops changing, then the
+enhancement stage (`reels enhance --apply`: colour, sound, steadying).
 
 Audit 2026-12-13: `visuals`, `pacing` and `layouts` read what the others wrote, so running them once by hand gave a
 different plan from running them twice. Here they run until a round changes nothing, so a second build is identical.
@@ -61,6 +62,9 @@ def build(project: Project, run: Callable[[list[str]], int], log=print) -> dict:
     if got:
         res = _rounds(step, project)
         res["fetched"] = got
+    # The enhancement stage last (it reads the profile and the format the rounds settled, and nothing reads it back):
+    # colour correction and grade, the voice chain and mix, steadying, from measurements cached per take.
+    step(("enhance", "--apply"))
     return res
 
 

@@ -1,0 +1,33 @@
+# Easing curves for every keyframe the pipeline writes (render/keyframes.py): zoom, pan, rotation, opacity, crop paths,
+# speed ramps, and caption reveals (as libass's \t accel). A curve shapes the move INTO a keyframe.
+#
+# A curve is data: a family and its parameters, so a new feel is one entry here and is chosen by name, no code change.
+#   linear                       constant speed: machines, counters, never a camera
+#   power   mode in|out|in-out p   u^p: p 2 = quad, 3 = cubic, 4 = quart, 5 = quint
+#   sine    mode in|out|in-out     the gentlest; in-out is the classic eased glide (the render's default)
+#   expo    mode in|out|in-out     a fast start that settles hard; snappy UI and punch-ins
+#   back    mode in|out|in-out overshoot   goes past the value and comes back; playful, used sparingly
+#   elastic mode in|out|in-out     a springy wobble; stickers and pops only, never a talking head
+#   hold                           stays, then jumps on the key (a hard cut in value)
+#   bezier  points [x1, y1, x2, y2]  any CSS cubic-bezier (sampled into 12 straight pieces for FFmpeg)
+# `feel` and `use` are read by people and by the planners that pick a curve for a move (`reels pacing`, moves below).
+# `uv run reels creative check` validates this file; tests/test_enhance_keyframes.py proves Python and FFmpeg agree.
+
+easings:
+  - {id: linear, family: linear, feel: mechanical, use: counters and progress bars}
+  - {id: ease-in, family: power, mode: in, p: 2, feel: gathers speed, use: something leaving the frame}
+  - {id: ease-out, family: power, mode: out, p: 2, feel: arrives and settles, use: something entering the frame}
+  - {id: ease-in-out, family: sine, mode: in-out, feel: a smooth glide, use: camera moves between framings}
+  - {id: ease-in-cubic, family: power, mode: in, p: 3, feel: a slow wind-up, use: a pull back before a cut}
+  - {id: ease-out-cubic, family: power, mode: out, p: 3, feel: a confident landing, use: punch-ins and text arriving}
+  - {id: ease-in-out-cubic, family: power, mode: in-out, p: 3, feel: a deliberate move, use: pans and reframes}
+  - {id: ease-out-quart, family: power, mode: out, p: 4, feel: a quick arrival with a long settle, use: titles}
+  - {id: ease-out-expo, family: expo, mode: out, feel: a snap that settles, use: crash zooms and UI pops}
+  - {id: ease-in-out-expo, family: expo, mode: in-out, feel: a whip between two holds, use: speed ramps}
+  - {id: ease-out-sine, family: sine, mode: out, feel: barely eased, use: slow drifts and pushes}
+  - {id: ease-in-sine, family: sine, mode: in, feel: a soft start, use: fades out}
+  - {id: ease-out-back, family: back, mode: out, overshoot: 1.4, feel: a playful overshoot, use: stickers and chips}
+  - {id: ease-out-elastic, family: elastic, mode: out, feel: a spring, use: an emoji or a badge, never the speaker}
+  - {id: hold, family: hold, feel: a hard change, use: a value that must jump on a word}
+  - {id: css-ease, family: bezier, points: [0.25, 0.1, 0.25, 1.0], feel: the web's default, use: UI demos that mimic a browser}
+  - {id: material-standard, family: bezier, points: [0.4, 0.0, 0.2, 1.0], feel: a phone's own motion, use: phone mock-ups and app demos}

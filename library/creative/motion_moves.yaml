@@ -1,0 +1,87 @@
+# Named camera and graphic moves built from keyframes (render/keyframes.py). A segment or an insert in edit_plan.json
+# takes one by name: {"move": "drift-right"} (optional "move_strength", 0.2-1.5, scales every delta around rest).
+# Times are shares of the window ("start", "end", "40%"), never seconds and never word IDs, so a move fits any length.
+# Properties: zoom (1 = as framed), x and y (share of the frame; positive = right / down), rotate (degrees),
+# opacity (overlays), speed (stage clips). `for`: segment (the talking head) or insert (a graphic or a stage clip).
+# `means` is what the move says, read by the planners (plan/keyframes_plan.py) that choose one from the content.
+# Add a move here and it is usable at once; `uv run reels creative check` validates every entry.
+
+moves:
+  - id: push-slow
+    for: segment
+    means: [secret, emphasis, reflective]
+    summary: a slow push towards the eyes across the whole shot; intimacy without a cut
+    tracks:
+      zoom: [{at: start, value: 1.0}, {at: end, value: 1.08, ease: ease-in-out}]
+  - id: pull-reveal
+    for: segment
+    means: [reveal, context, outro]
+    summary: starts close and pulls back, as if stepping back to show more
+    tracks:
+      zoom: [{at: start, value: 1.14}, {at: end, value: 1.0, ease: ease-out-cubic}]
+  - id: punch-settle
+    for: segment
+    means: [surprise, warning, number]
+    summary: lands slightly too close and settles back on the word; a punch with a landing
+    tracks:
+      zoom: [{at: start, value: 1.0}, {at: "12%", value: 1.2, ease: ease-out-expo}, {at: "45%", value: 1.15, ease: ease-in-out}]
+  - id: drift-right
+    for: segment
+    means: [list, steps, calm]
+    summary: a slow lateral drift, the feel of a slider shot; keeps a long take alive
+    tracks:
+      zoom: [{at: start, value: 1.08}, {at: end, value: 1.08}]
+      x: [{at: start, value: -0.025}, {at: end, value: 0.025, ease: ease-in-out}]
+  - id: drift-left
+    for: segment
+    means: [list, steps, calm]
+    summary: the mirror of drift-right, for the next long take so drifts alternate
+    tracks:
+      zoom: [{at: start, value: 1.08}, {at: end, value: 1.08}]
+      x: [{at: start, value: 0.025}, {at: end, value: -0.025, ease: ease-in-out}]
+  - id: rise
+    for: segment
+    means: [payoff, hope, cta]
+    summary: a gentle crane up while pushing in; lifts the ending
+    tracks:
+      zoom: [{at: start, value: 1.04}, {at: end, value: 1.1, ease: ease-in-out}]
+      y: [{at: start, value: 0.02}, {at: end, value: -0.015, ease: ease-in-out}]
+  - id: dutch-tilt
+    for: segment
+    means: [tension, contradiction, warning]
+    summary: the frame leans a few degrees as the tension builds; use once per reel at most
+    tracks:
+      rotate: [{at: start, value: 0.0}, {at: "60%", value: 3.0, ease: ease-in-out-cubic}, {at: end, value: 3.0}]
+  - id: handheld-breathe
+    for: segment
+    means: [story, confession]
+    summary: a slow organic sway, as if the camera breathed with the speaker
+    tracks:
+      zoom: [{at: start, value: 1.05}, {at: end, value: 1.05}]
+      x: [{at: start, value: 0.0}, {at: "33%", value: 0.008, ease: ease-in-out-cubic}, {at: "66%", value: -0.006, ease: ease-in-out-cubic}, {at: end, value: 0.0, ease: ease-in-out-cubic}]
+      rotate: [{at: start, value: 0.0}, {at: "50%", value: 0.4, ease: ease-in-out}, {at: end, value: 0.0, ease: ease-in-out}]
+  - id: float-in
+    for: insert
+    means: [overlay, calm]
+    summary: a graphic rises a little as it fades in, then stays put
+    tracks:
+      y: [{at: start, value: 0.03}, {at: "18%", value: 0.0, ease: ease-out-cubic}]
+      opacity: [{at: start, value: 0.0}, {at: "15%", value: 1.0, ease: ease-out}]
+  - id: fade-through
+    for: insert
+    means: [overlay, quiet]
+    summary: fades in and out softly; for a graphic that should not announce itself
+    tracks:
+      opacity: [{at: start, value: 0.0}, {at: "12%", value: 1.0, ease: ease-out-sine}, {at: "88%", value: 1.0}, {at: end, value: 0.0, ease: ease-in-sine}]
+  - id: slowmo-middle
+    for: insert
+    means: [proof, reveal, beauty]
+    summary: a B-roll clip runs, slows to half speed for the moment that matters, and speeds back up
+    tracks:
+      speed: [{at: start, value: 1.0}, {at: "35%", value: 0.5, ease: ease-in-out-expo}, {at: "70%", value: 0.5}, {at: end, value: 1.0, ease: ease-in-out-expo}]
+  - id: speed-ramp-in
+    for: insert
+    means: [energy, montage]
+    summary: a clip enters fast and eases into real time; energy into a demo
+    tracks:
+      speed: [{at: start, value: 2.0}, {at: "40%", value: 1.0, ease: ease-out-cubic}]

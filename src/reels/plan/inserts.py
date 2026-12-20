@@ -70,6 +70,9 @@ class Insert:
     # What happens inside the graphic, on the output timeline: ((seconds, "tap" | "type" | "press" | "toggle"), ...).
     # The sound grammar gives each its own sound (a phone tap, a key, a confirm), so a demo is heard, not only seen.
     actions: tuple = ()
+    # Keyframed motion on the output timeline (render/keyframes.py): {"x"|"y"|"opacity"|"speed": Track}, keys in
+    # seconds from the insert's start. From the entry's `keyframes` or a named `move` (library/creative/motion_moves.yaml).
+    motion: dict | None = None
 
 
 DOCK_Y_DEFAULT = 430          # docked captions: top of the safe zone plus room for a breadcrumb above
@@ -266,7 +269,37 @@ def resolve(plan: dict, segments: list[Resolved], words: list[Word], total: floa
         i.template = by_id.get(i.id, "")
         i.purpose = purposes.get(i.id, "")
         i.actions = actions_of(entries.get(i.id) or {}, times, i.start, i.end)
+        try:
+            i.motion = insert_motion(entries.get(i.id) or {}, times, i.start, i.end, i.mode)
+        except ValueError as exc:
+            errors.append(f"insert {i.id}: {exc}")
     return inserts, errors, warnings
+
+
+def insert_motion(entry: dict, times: dict, start: float, end: float, mode: str) -> dict | None:
+    """An insert's keyframes (or named move) as tracks on its own clock (seconds from its start). Speed ramps only on a
+    stage clip (an opaque clip with no speech of its own); behind-the-head text keeps still (its matte is frame-exact)."""
+    from reels.render import keyframes as kf
+
+    spec = dict(entry.get("keyframes") or {})
+    if entry.get("move"):
+        strength = float(entry.get("move_strength", 1.0))
+        if not 0.2 <= strength <= 1.5:
+            raise ValueError("move_strength must be 0.2-1.5")
+        mv = kf.moves().get(str(entry["move"])) or {}
+        if mv and mv.get("for") != "insert":
+            raise ValueError(f"move {entry['move']!r} is a camera move for segments, not for a graphic")
+        spec = {**kf.move_keys(str(entry["move"]), strength), **spec}      # explicit keys win over the move's
+    if not spec:
+        return None
+    problems = kf.check_keyframes(spec, kf.INSERT_PROPS, "keyframes")
+    if problems:
+        raise ValueError("; ".join(problems))
+    if "speed" in spec and mode != "stage":
+        raise ValueError("keyframes.speed (a speed ramp) is for stage clips only")
+    if mode == "behind":
+        raise ValueError("behind-the-head text cannot move: its matte is cut frame by frame")
+    return {prop: kf.track_from_plan(keys, start, end, times, prop) for prop, keys in spec.items()}
 
 
 TOGGLE = ("scanning", "wi-fi", "wifi", "bluetooth", "location", "mode", "toggle", "switch")

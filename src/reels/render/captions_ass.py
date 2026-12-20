@@ -255,8 +255,15 @@ def caption_motions() -> tuple[str, ...]:
 
 
 def word_in(spec: dict, off: int) -> str:
-    """A per-word motion's override block for a word that starts `off` ms into the card."""
-    return str(spec.get("word", "")).replace("$off", str(off)).replace("$end", str(off + int(spec.get("ms", 100))))
+    """A per-word motion's override block for a word that starts `off` ms into the card. A motion with `ease` (an id
+    from library/creative/easings.yaml) gets libass's acceleration on its \\t, so a word can land and settle instead of
+    arriving at constant speed; without `ease` the block is exactly as written."""
+    word = str(spec.get("word", ""))
+    if spec.get("ease"):
+        from reels.render.keyframes import ass_accel
+
+        word = word.replace("\\t($off,$end,", f"\\t($off,$end,{ass_accel(spec['ease']):g},")
+    return word.replace("$off", str(off)).replace("$end", str(off + int(spec.get("ms", 100))))
 
 
 CAPTION_MOTIONS = ("static", "build", "karaoke", "stack", "dynamic")    # the built-in ones; the library adds more

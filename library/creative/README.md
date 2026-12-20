@@ -1,13 +1,16 @@
 # The creative library
 
 Everything creative a reel can reach for lives in data files, so the pipeline grows by adding entries, not by
-changing code. Three registries:
+changing code. The registries:
 
 | What | File | Read by | Chosen by |
 |---|---|---|---|
 | Caption faces | `fonts/catalog.yaml` (files and licences in `fonts/`) | `render/fonts.py` | `reels style`: a type system per reel (body, key, punch, hook, note per script) from the reel's voice |
 | Transitions | `library/creative/transitions.yaml` | `render/transitions.py` (build), `plan/transitions.py` (planner), `plan/sfx.py` (sound) | `reels pacing`: the cuts that mean something (warning, surprise, section, time, reveal, contrast, idea) |
 | Caption motions | `library/creative/caption_motions.yaml` | `render/captions_ass.py` | `reels style`: the `choose` rules in the same file |
+| Grading looks | `library/creative/grades.yaml` | `enhance/color.py` | `reels enhance`: fits/avoid against the format, profile signals and the footage's tone; strength from the footage |
+| Easing curves | `library/creative/easings.yaml` | `render/keyframes.py` (every keyframe, caption `ease`) | named in a key, a move or a caption motion |
+| Moves | `library/creative/motion_moves.yaml` | `render/keyframes.py`, `render/run.keyframe_motion`, `plan/inserts.insert_motion` | a segment's or an insert's `move` in edit_plan.json |
 
 Each transition and caption technique also has an entry in `library/techniques/` (`apply: {transition: <id>}`, with
 the profile signals that earn it), so the Compatibility Engine can choose or veto it per video and learn from ratings
@@ -45,8 +48,17 @@ saturation, vignette, shake), the meanings it serves (`means: {section: [high]}`
 each word (`$off` = ms from the card's start to the word, `$end` = `$off + ms`). To have `reels style` choose it, add
 a `choose` rule (story, pacing modes, signals).
 
+**A grading look.** An entry in `grades.yaml`: `params` at full strength (warmth, tint, shadows/midtones/highlights
+colour balance, contrast, saturation, vibrance, a master curve), `fits` and `avoid` (formats, profile signals, tones)
+and `skin_safe`. `reels enhance` chooses it when the content fits, at a strength measured from the footage.
+
+**An easing curve or a move.** An entry in `easings.yaml` (a family and its parameters, or CSS bezier points), or in
+`motion_moves.yaml` (tracks of keys whose `at` is start, end or a share, never seconds; `for: segment` or `insert`).
+A plan then names it: `"move": "drift-right"`, or `"ease": "ease-out-back"` on a key or a caption motion.
+
 **A reference or a look.** Use the reference pipeline (`reels refs analyze|extract|atomize`): evidence and techniques,
 never free-form notes alone.
 
 Then run `uv run reels creative check --ffmpeg` (and the unit tests). It fails on a font without its licence row or
-text, a transition that FFmpeg refuses or that no technique applies, and a motion without a usable template.
+text, a transition that FFmpeg refuses or that no technique applies, a motion without a usable template, and a
+look, easing or move that does not validate or that FFmpeg refuses.

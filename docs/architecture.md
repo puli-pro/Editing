@@ -48,6 +48,7 @@ flowchart TD
         assets[("assets/<br/>sidecar + licence")]:::file
         devmom("reels moments · reels devices<br/>(reports: what the words earn)"):::code
         blueprint("reels techniques blueprint"):::code
+        enhance("reels enhance --apply<br/>scenes · colour correction + grade ·<br/>voice chain + mix · steadying<br/>(last step of plan build)"):::code
     end
 
     subgraph S3["3 · Plan (Claude, reels-plan skill)"]
@@ -88,6 +89,8 @@ flowchart TD
     story --> semantics --> visuals
     story --> pacing
     build -. "runs in order" .-> style & visuals & pacing & layouts
+    build -. "then" .-> enhance
+    enhance -. "per-segment grade, steadying crop,<br/>measured voice chain, ducking, fades" .-> draft
     qa -. "qa_constraints.json: story and motion findings" .-> build
     separate -. "stems, when the plan opts in" .-> draft
     visuals -. "a large graphic over the speaker" .-> layouts
@@ -677,6 +680,21 @@ Not built: moving within one cut (a layout holds a whole segment), and drawing e
 | Report | `reels sound <slug>` | The render calls the same functions, so the report is what is rendered |
 | Settings | preset `audio:` and `sfx.auto:`; plan `audio:` wins | `level_takes`, `room_tone`, `music_dip_db`, `beats`, `beat_out`, `emphasis` |
 | Voice / music separation (optional, 2026-12-19) | `reels separate`, `audio/separate.py`, `audio/demucs_worker.py` | For footage with music under the voice. Demucs 4.1.0 (`htdemucs`) runs in an isolated `uv run --isolated` worker with its own pinned PyTorch (CUDA build when the GPU has 2.5 GB free, otherwise the CPU; an out-of-memory error retries on the CPU), so reels never imports PyTorch. Weights are fetched on first use into `models/demucs/`. Stems go to `analysis/stems/<take>/` with their measurements (time, memory, split quality, sync against the take). The take is never touched: the render uses the stems only when the plan sets `audio.separation.use: true` (approval then covers the stems), or for a draft with `--audio separated`; missing stems keep the original on a draft and stop a final. Controls: `voice_db`, `music_db`, `duck_db`, `attack_ms`, `release_ms` (the music ducks under the transcript's phrases, not under loud music). Never run by `plan build` or the autopilot |
+
+## Enhancement stage and keyframes (2026-12-20)
+
+Full page: [enhance-2026-12-20.md](enhance-2026-12-20.md). `reels enhance` (the last step of `reels plan build`)
+measures every take once (`enhance/measure.py` → `analysis/enhance.json`: scenes and lighting sections, colour per
+scene, camera shake, the speech's level, floor, peaks and spectrum), decides per scene and per reel
+(`enhance/color.py`, `enhance/audio.py`, `enhance/stability.py`, every decision with its reason in
+`analysis/enhance.md`) and writes the plan's `enhance` block (look, strength, switches; preset < brief < plan,
+`enhance/config.py`). The render (`enhance/render.py`) then gives each segment its scene's correction toward one
+reference mid and white plus the reel's look, steadies shaky takes by moving the crop every frame, swaps the fixed
+voice polish for the measured chain, ducks the music from the speech and fades in and out around the words. A plan
+without the block renders exactly as before. `render/keyframes.py` is the one keyframe engine (17 easing curves as
+data, exact FFmpeg expressions, the same curve in Python): segment zoom/pan/rotation (`keyframes` or a named `move`),
+overlay drift and opacity, stage-clip speed ramps, eased caption reveals, and the steadying path.
+`reels reframe <slug> --aspect 1:1` plans subject-keeping windows for other shapes with a still sheet.
 
 ## Story and motion QA, draft cache (Phase 19, built)
 

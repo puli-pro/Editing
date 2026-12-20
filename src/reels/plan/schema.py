@@ -74,6 +74,7 @@ class Resolved:
     eye_line: float = 0.0        # plan `framing.eye_line` (0.25-0.45): where the eyes sit in the output; 0 = the default 35.5%
     follow: bool = True          # plan `framing.follow: false` keeps the window still on a segment instead of following the speaker
     grid: str = ""               # plan `framing.grid: "eyes"`: eye-line lock and eye pivot (9:16 grid); "" = the face-centre framing
+    keyframes: dict | None = None  # plan `keyframes` (and a named `move`): {"zoom"|"x"|"y"|"rotate": [keys]} (render/keyframes.py)
 
     @property
     def duration(self) -> float:
@@ -283,6 +284,30 @@ def pacing_warnings(segments: list[Resolved], max_hold: float, first_word_offset
     return out
 
 
+def segment_keyframes(seg: dict, word_ids: set[str], label: str) -> tuple[dict | None, list[str]]:
+    """A segment's keyframes (render/keyframes.py): its own `keyframes`, over a named `move` from
+    library/creative/motion_moves.yaml scaled by `move_strength`. Returns (spec or None, problems)."""
+    from reels.render import keyframes as kf
+
+    spec = dict(seg.get("keyframes") or {}) if isinstance(seg.get("keyframes"), dict) else seg.get("keyframes")
+    problems: list[str] = []
+    if seg.get("move"):
+        mv = kf.moves().get(str(seg["move"]))
+        strength = seg.get("move_strength", 1.0)
+        if mv is None:
+            return None, [f"{label}: move {seg['move']!r} is not in library/creative/motion_moves.yaml "
+                          f"(have: {', '.join(kf.moves())})"]
+        if mv.get("for") != "segment":
+            return None, [f"{label}: move {seg['move']!r} is for graphics, not the speaker's shot"]
+        if not (isinstance(strength, (int, float)) and 0.2 <= strength <= 1.5):
+            return None, [f"{label}: move_strength must be 0.2-1.5"]
+        spec = {**kf.move_keys(str(seg["move"]), float(strength)), **(spec or {})}
+    if not spec:
+        return None, problems
+    problems += kf.check_keyframes(spec, kf.SEGMENT_PROPS, label, word_ids)
+    return (spec if not problems else None), problems
+
+
 def validate(plan: dict, words: list[Word], durations: dict[str, float], platform: dict,
              max_zoom: float, presets: set[str], speech_language: str | None = None,
              max_hold: float | None = None, brief_caption_mode: str | None = None,
@@ -378,6 +403,9 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
                                    frames, float(push) if push else None, bool(seg.get("_tight")),
                                    seg.get("transition", "cut" if seg.get("_tight") else "ease"),
                                    int(ramp or 0), seg.get("layout") if isinstance(seg.get("layout"), dict) else None))
+        motion, problems = segment_keyframes(seg, {w.id for w in span}, label)
+        v.errors += problems
+        v.segments[-1].keyframes = motion
 
     framing = plan.get("framing") or {}
     if not isinstance(framing, dict) or framing.get("grid") not in (None, "eyes"):
@@ -406,6 +434,10 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
             # IDs can shift if the takes were re-transcribed with other settings.
             v.warnings.append(f"word_overrides: {wid} was {value['was']!r} when fixed but is now "
                               f"{by_id[wid].text!r}; check this fix still targets the right word")
+
+    from reels.enhance.config import validate as validate_enhance
+
+    v.errors += validate_enhance(plan.get("enhance"))
 
     caps = plan.get("captions") or {}
     mode = caption_mode(plan, speech_language, brief_caption_mode)

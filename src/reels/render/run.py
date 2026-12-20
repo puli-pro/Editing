@@ -199,7 +199,8 @@ class _ZoomView(list):
         super().__init__(replace(s, zoom=z) for s, z in zip(segments, zooms))
 
 
-def plan_motion(segments, default_push: float, extra: dict | None = None) -> tuple[dict, list]:
+def plan_motion(segments, default_push: float, extra: dict | None = None,
+                word_times: dict | None = None) -> tuple[dict, list]:
     """Per segment: the zoom to crop at, and a zoompan expression (or None for a static shot).
 
     A zoom change on continuous speech glides over RAMP_FRAMES (eased) instead of snapping: the crop is taken at the
@@ -225,8 +226,49 @@ def plan_motion(segments, default_push: float, extra: dict | None = None) -> tup
         if push and push > 1.0:
             factors.append(f"(1+{push - 1:.4f}*{eased(f'on/{max(n - 1, 1)}')})")
         factors += (extra or {}).get(k, [])
-        motions.append("*".join(f"({f})" for f in factors) if factors else None)
+        z = "*".join(f"({f})" for f in factors) if factors else None
+        kfm = keyframe_motion(s, n, word_times)
+        if kfm:
+            if kfm.get("z"):
+                z = f"{z}*({kfm['z']})" if z else kfm["z"]
+            motions.append({**kfm, "z": z or "1"})
+        else:
+            motions.append(z)
     return zooms, motions
+
+
+def keyframe_motion(s, frames: int, word_times: dict | None) -> dict | None:
+    """A segment's keyframes (plan `keyframes` / `move`, render/keyframes.py) as zoompan and rotate expressions:
+    {"z": zoom factor over `on`, "x"/"y": pan shares over `on`, "rot": degrees over `t`, "cover": corner-filling scale}.
+    A pan with no zoom track gets the least zoom that gives it room, so no edge ever shows."""
+    spec = getattr(s, "keyframes", None)
+    if not spec:
+        return None
+    from reels.render import keyframes as kf
+    from reels.render.graph import rotation_cover
+
+    tracks = {prop: kf.track_from_plan(keys, s.start, s.end, word_times, prop) for prop, keys in spec.items()}
+    fps = 30
+
+    def frames_of(tr):
+        return kf.Track([kf.Key(k.t * fps, k.v, k.ease) for k in tr.keys])
+
+    out: dict = {}
+    pan = max((max(abs(v) for v in tracks[a].extent()) for a in ("x", "y") if a in tracks), default=0.0)
+    if "zoom" in tracks:
+        out["z"] = frames_of(tracks["zoom"]).expr("on")
+    if pan > 0:
+        need = round(1 / max(1 - 2 * pan, 0.5), 4)
+        lo = tracks["zoom"].extent()[0] if "zoom" in tracks else 1.0
+        if lo < need:
+            out["z"] = f"({out['z']})*{need / lo:.4f}" if out.get("z") else f"{need:.4f}"
+        for a in ("x", "y"):
+            if a in tracks:
+                out[a] = frames_of(tracks[a]).expr("on")
+    if "rotate" in tracks:
+        out["rot"] = tracks["rotate"].expr("t")
+        out["cover"] = rotation_cover(max(abs(v) for v in tracks["rotate"].extent()))
+    return out or None
 
 
 def caption_sidecars(project, plan: dict, result, preset: dict, out_path: Path) -> list[str]:
@@ -693,8 +735,24 @@ def run_render(slug: str, final: bool, log=print, segment_cache: bool | None = N
 
     preset = resolve_look(project, preset)
     default_push = float((preset.get("punch_in") or {}).get("push_in") or 1.0)
-    ramp_zooms, motions = plan_motion(segments, default_push, _moment_factors(result, segments))
+    words_by_id = {w.id: w for w in load_words(project)}
+    ramp_zooms, motions = plan_motion(segments, default_push, _moment_factors(result, segments),
+                                      {w: (x.start, x.end) for w, x in words_by_id.items()})
+    # The enhancement stage (reels enhance): per-scene grade, steadying, the measured voice chain, ducking, fades.
+    from reels.enhance import render as enhance_render
+
+    enh = enhance_render.for_render(project, plan, preset, segments, words_by_id, log)
+    if enh and enh["margins"]:
+        ramp_zooms = {**ramp_zooms, **{k: round(ramp_zooms.get(k, segments[k].zoom) * m, 4)
+                                       for k, m in enh["margins"].items()}}
     crops, framing = framing_for(segments, probes, faces, ramp_zooms)
+    if enh:
+        from reels.enhance.measure import load as load_enhance
+
+        enhance_render.steady(crops, segments, enh, (load_enhance(project) or {}).get("takes") or {}, probes)
+        for n in enh["notes"]:
+            log(f"enhance  {n}")
+    looks = (enh or {}).get("looks")
     blind = [s.id for s, how in zip(segments, framing) if "no eye data" in how]
     if blind:
         log(f"warning: framing.grid is on but {len(blind)} segment(s) have no eye data ({', '.join(blind[:4])}"
@@ -760,7 +818,7 @@ def run_render(slug: str, final: bool, log=print, segment_cache: bool | None = N
 
         seg_clips, seg_stats = segcache.prepare(project.root, segments, crops, sources, pushes, motions,
                                                 preset.get("grade_filter", ""), preset.get("finish_filter", ""),
-                                                (preset.get("theme") or {}).get("deep"), log=log)
+                                                (preset.get("theme") or {}).get("deep"), log=log, looks=looks)
         log(f"segment cache: {seg_stats['hits']} reused, {seg_stats['built']} built, {seg_stats['skipped']} live")
     inputs = segment_inputs(segments, {name: short(path) for name, path in sources.items()},
                             {k: short(v) for k, v in seg_clips.items()})
@@ -798,12 +856,13 @@ def run_render(slug: str, final: bool, log=print, segment_cache: bool | None = N
     dip = sound.music_dip(audio_cfg, plan_audio)
 
     def mix_for(first_extra: int) -> dict | None:
-        if not stem and not result.music and not polish and room_db is None:
+        if not stem and not result.music and not polish and room_db is None and not (enh or {}).get("voice"):
             return None
         music = {**result.music, "idx": first_extra + (1 if stem else 0)} if result.music else None
         return {"duration": result.duration, "sfx_idx": first_extra if stem else None, "music": music,
                 "voice_target_lufs": voice_target, "polish": polish, "noisy": noisy, "music_env": env,
-                "room_tone_db": room_db, "music_dip": dip}
+                "room_tone_db": room_db, "music_dip": dip, "voice": (enh or {}).get("voice"),
+                "duck": (enh or {}).get("duck")}
 
     # Optional separated audio (reels.audio.separate): each segment's sound from the take's remixed voice + music,
     # seeked exactly like the take. Appended after every other input, so no existing index moves.
@@ -830,7 +889,8 @@ def run_render(slug: str, final: bool, log=print, segment_cache: bool | None = N
                                  mix_for(len(segments) + len(result.inserts) + len(matte_inputs) // 2), mattes,
                                  motions, preset.get("grade_filter", ""), preset.get("finish_filter", ""),
                                  (preset.get("theme") or {}).get("deep"), layout_mattes=lmattes, gains=gains, cached=set(seg_clips),
-                                 audio_idx=sep_idx(_n_inputs(inputs + insert_inputs + matte_inputs + audio_inputs))),
+                                 audio_idx=sep_idx(_n_inputs(inputs + insert_inputs + matte_inputs + audio_inputs)),
+                                 looks=looks, master_fades=(enh or {}).get("fades", "")),
                      encoding="utf-8")
 
     nvenc = _nvenc_available(repo)
@@ -855,6 +915,9 @@ def run_render(slug: str, final: bool, log=print, segment_cache: bool | None = N
         "separated_audio": {k: str(v) for k, v in remixed.items()} if remixed else None,
         "behind": behind_report,
         "cutout": cutout_report,
+        "enhance": {"notes": enh["notes"], "grades": [lk["grade"] for lk in looks] if looks else None,
+                    "steadied": [segments[k].id for k in enh["margins"]], "voice": enh["voice"],
+                    "duck": enh["duck"], "fades": enh["fades"]} if enh else None,
         "halo": (preset.get("captions") or {}).get("halo") is True,   # the measured look turned the caption halo on
         "moments": [{"id": m.id, "type": m.type, "start": m.start, "end": m.end} for m in result.moments],
         "music": result.music,
