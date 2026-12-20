@@ -289,10 +289,13 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
         body = latin_font if script == "latin" else telugu_font
         return f if f and f.get("family") != body else None
 
-    def font_tag(f: dict | None) -> str:
+    def font_tag(f: dict | None, size: int | None = None) -> str:
+        """Switch to a role's face; with `size`, also set the size, corrected by the face's optical `scale` (fonts.py:
+        Telugu display faces with tall line metrics draw small at the same point size)."""
         if not f:
             return ""
-        return f"\\fn{f['family']}\\b{1 if f.get('bold') else 0}" + ("\\i1" if f.get("italic") else "")
+        tag = f"\\fn{f['family']}\\b{1 if f.get('bold') else 0}" + ("\\i1" if f.get("italic") else "")
+        return tag + (f"\\fs{round(size * float(f.get('scale') or 1))}" if size is not None else "")
 
     zone = caption_zone(platform)
     margin_l, margin_r = zone["x"][0], width - zone["x"][1]
@@ -409,7 +412,7 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
         if not serif:
             tface = face("key", "telugu") if is_telugu(w.text) else None
             if tface:
-                return (f"{{{font_tag(tface)}\\fs{round(base_size * max(emph_scale, 1.08))}\\c{accent_tag}}}{text}"
+                return (f"{{{font_tag(tface, round(base_size * max(emph_scale, 1.08)))}\\c{accent_tag}}}{text}"
                         + reset(style))
             if emph_scale > 1.0:
                 return (f"{{\\fs{round(base_size * emph_scale)}\\c{accent_tag}}}{text}"
@@ -417,11 +420,14 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
             return f"{{\\c{accent_tag}}}{text}{{\\c{white_tag}}}"
         lface = face("key", "latin")
         if lface and not lface.get("italic"):
-            return f"{{{font_tag(lface)}\\fs{round(base_size * emph_scale)}\\c{accent_tag}}}{text}" + reset(style)
+            return f"{{{font_tag(lface, round(base_size * emph_scale))}\\c{accent_tag}}}{text}" + reset(style)
         family = lface["family"] if lface else serif_font
         # The serif's small x-height needs ~18% more size to sit level with the sans beside it.
         return (f"{{\\fn{family}\\i1\\b0\\fs{round(base_size * 1.18 * emph_scale)}\\c{accent_tag}}}{text}"
                 f"{{\\fn{base_font}\\i0\\fs{base_size}\\c{white_tag}}}")
+
+    def base_of(style: str) -> int:
+        return telugu_size if style == "Telugu" else latin_size
 
     def script_of(style: str) -> str:
         return "telugu" if style == "Telugu" else "latin"
@@ -429,17 +435,23 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
     def hook_tag(gi: int, style: str) -> str:
         """The opening card speaks in the hook face, so the reel's character shows in its first second."""
         f = face("hook", script_of(style)) if gi == 0 else None
-        return f"{{{font_tag(f)}}}" if f else ""
+        return f"{{{font_tag(f, base_of(style))}}}" if f else ""
 
     motion = str(cap.get("motion", "static"))
     if motion not in CAPTION_MOTIONS:
         motion = "static"
     last_stack = [-99.0]
 
-    def word_run(w, text: str, style: str, lat: str | None = None, hook: dict | None = None) -> str:
-        """One plain word; a Latin word inside a Telugu card switches to the Latin face and back."""
+    def word_run(w, text: str, style: str, lat: str | None = None, hook: dict | None = None,
+                 size: int | None = None) -> str:
+        """One plain word; a Latin word inside a Telugu card switches to the Latin face and back. When the card's face
+        carries an optical scale, the Latin word gets the unscaled size and the face's own size comes back after it."""
         if style == "Telugu" and not is_telugu(w.text):
             back = hook["family"] if hook else telugu_font
+            if hook and hook.get("scale"):
+                base = size or telugu_size
+                return (f"{{\\fn{lat or latin_font}\\fs{base}}}{text}"
+                        f"{{\\fn{back}\\fs{round(base * float(hook['scale']))}}}")
             return f"{{\\fn{lat or latin_font}}}{text}{{\\fn{back}}}"
         return text
 
@@ -488,9 +500,9 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
         spring = ("{\\fscx62\\fscy62\\t(0,120,\\fscx108\\fscy108)\\t(120,200,\\fscx100\\fscy100)}" if not fade
                   else "")
         lat = (face("punch", "latin") or {}).get("family")
-        kt = " ".join(word_run(k, _escape(display_text(k.text, case, punct)), style, lat, pf) for k in keys)
+        kt = " ".join(word_run(k, _escape(display_text(k.text, case, punct)), style, lat, pf, key_size) for k in keys)
         out.append(f"Dialogue: 1,{ttxt},{style},,0,0,{v},,{blur}{fade}{spring}"
-                   f"{{{font_tag(pf)}\\fs{key_size}\\c{accent_tag}}}{kt}")
+                   f"{{{font_tag(pf, key_size)}\\c{accent_tag}}}{kt}")
         v += round(key_size * lh * 0.92)
         if before:
             out.append(f"Dialogue: 0,{ttxt},{style},,0,0,{v},,{blur}{arrive}{{\\fs{small_size}\\alpha&H18&}}{small(before)}")
@@ -522,12 +534,11 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
                 tag_style = "Telugu" if style == "Telugu" else "Tag"
                 events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{tag_style},,0,0,0,,{place(t0, t1)}{fade or pop}{words_up}")
                 continue
+            pf = face("punch", script_of(style)) if moment_style == "punch" else None
             parts = []
             for w in card:
                 raw_txt = display_text(w.text, "lower" if moment_style == "whisper" else case, punct)
-                text = _escape(raw_txt)
-                if style == "Telugu" and not is_telugu(w.text):
-                    text = f"{{\\fn{latin_font}}}{text}{{\\fn{telugu_font}}}"
+                text = word_run(w, _escape(raw_txt), style, None, pf)
                 parts.append(f"{{\\c{accent_tag}}}{text}{{\\c{white_tag}}}" if moment_style == "punch" else text)
             size = r"{\fscx84\fscy84\alpha&H30&}" if moment_style == "whisper" else f"{{\\fscx{punch}\\fscy{punch}}}"
             if moment_style == "punch" and anim in ("pop", "punch"):
@@ -535,8 +546,7 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
                 # showed (found in frame review).
                 start = round(punch * 0.88)
                 size = f"{{\\fscx{start}\\fscy{start}\\t(0,110,\\fscx{punch}\\fscy{punch})}}"
-            pf = face("punch", script_of(style)) if moment_style == "punch" else None
-            lead = place(t0, t1) + blur + fade + size + (f"{{{font_tag(pf)}}}" if pf else "")
+            lead = place(t0, t1) + blur + fade + size + (f"{{{font_tag(pf, base_of(style))}}}" if pf else "")
             events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{lead}{' '.join(parts)}")
             continue
         if display == "key_phrases":
@@ -592,13 +602,14 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
                     pre = ""
                 text = _escape(display_text(w.text, case, punct))
                 if w in keys:
-                    parts.append(pre + accented(w, text, style))
+                    # accented() resets to the body face; the opening card goes back to its hook face after it.
+                    parts.append(pre + accented(w, text, style) + (f"{{{font_tag(hook, base_of(style))}}}" if hook else ""))
                     continue
                 parts.append(pre + word_run(w, text, style, lat, hook))
             arrive = "" if kind == "build" else (fade or pop)
             if kind == "pop" and not fade:
                 arrive = CARD_IN["punch"]
-            lead = place(t0, t1) + blur + arrive + (f"{{{font_tag(hook)}}}" if hook else "")
+            lead = place(t0, t1) + blur + arrive + (f"{{{font_tag(hook, base_of(style))}}}" if hook else "")
             events.append(f"Dialogue: 0,{_ass_time(t0)},{_ass_time(t1)},{style},,0,0,0,,{lead}{' '.join(parts)}")
             continue
         if keywords:

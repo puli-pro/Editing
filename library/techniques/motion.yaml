@@ -334,7 +334,7 @@
   character: {energy: 1, attention: ambient, register: [cinematic, editorial, informational]}
   name: Focus pull into the next thought
   summary: The outgoing shot softens and the next one comes into focus over six frames; a gentle change of subject.
-  signals: {any: [story, story_contrast, calm_speech, calm_footage, tutorial_steps, list_content, edited_source]}
+  signals: {any: [story, story_contrast, calm_speech, calm_footage, tutorial_steps, list_content]}
   cost: 0
   apply: {transition: blur}
   verify: ["sharp again within 0.2 s", "the voice is untouched"]
@@ -375,7 +375,7 @@
   character: {energy: 2, attention: secondary, register: [cinematic, playful]}
   name: Light burn into a reveal
   summary: The picture overexposes over the cut and settles back, like light hitting the lens; a reveal or a memory.
-  signals: {any: [secret_or_reveal, story_payoff, story, edited_source]}
+  signals: {any: [secret_or_reveal, story_payoff, story]}
   cost: 0.5
   apply: {transition: exposure}
   verify: ["one bright beat, settles within 0.2 s", "flash safety passes"]
@@ -388,7 +388,7 @@
   character: {energy: 1, attention: ambient, register: [cinematic, editorial]}
   name: Colour blooms back after the cut
   summary: The incoming shot starts without colour and blooms to full colour in nine frames; then to now, problem to fix.
-  signals: {any: [story, story_contrast, story_payoff, edited_source]}
+  signals: {any: [story, story_contrast, story_payoff]}
   cost: 0
   apply: {transition: colour-bloom}
   verify: ["full colour by 0.3 s", "skin tone is right once it settles"]
