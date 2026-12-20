@@ -854,6 +854,9 @@ def run_render(slug: str, final: bool, log=print, segment_cache: bool | None = N
             log(f"sound  level {n}")
     if not any(gains) and (enh or {}).get("balance"):
         gains = list(enh["balance"])                  # the enhancement stage's take balance (measured speech levels)
+    if (enh or {}).get("take_eq"):                    # ... and its take tone match, after the gain, before the chain
+        base = gains or [0.0] * len(segments)
+        gains = [(base[k] if k < len(base) else 0.0, eq) for k, eq in enumerate(enh["take_eq"])]
     room_db = sound.room_tone_db(diag, audio_cfg, plan_audio)
     dip = sound.music_dip(audio_cfg, plan_audio)
 
@@ -918,8 +921,11 @@ def run_render(slug: str, final: bool, log=print, segment_cache: bool | None = N
         "behind": behind_report,
         "cutout": cutout_report,
         "enhance": {"notes": enh["notes"], "grades": [lk["grade"] for lk in looks] if looks else None,
+                    "correction": [lay["correction"] for lay in enh.get("layers") or []] or None,
+                    "look": [lay["look"] for lay in enh.get("layers") or []] or None,
                     "steadied": [segments[k].id for k in enh["margins"]], "voice": enh["voice"],
-                    "duck": enh["duck"], "fades": enh["fades"], "balance": enh.get("balance")} if enh else None,
+                    "duck": enh["duck"], "fades": enh["fades"], "balance": enh.get("balance"),
+                    "take_eq": enh.get("take_eq")} if enh else None,
         "halo": (preset.get("captions") or {}).get("halo") is True,   # the measured look turned the caption halo on
         "moments": [{"id": m.id, "type": m.type, "start": m.start, "end": m.end} for m in result.moments],
         "music": result.music,

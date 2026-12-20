@@ -534,7 +534,7 @@ class SceneReliabilityTests(unittest.TestCase):
 
     def test_settings_key_is_stable(self):
         self.assertEqual(me.settings_key(), me.settings_key())
-        self.assertEqual(me.VERSION, 2)
+        self.assertGreaterEqual(me.VERSION, 3)
 
 
 class ColourRestraintTests(unittest.TestCase):
@@ -578,7 +578,7 @@ class ColourRestraintTests(unittest.TestCase):
         doc = {"takes": {"a.mp4": {"error": "RuntimeError: broken"}}}
         g, notes = co.segment_grades(doc, [_seg("s1", "a.mp4", 0, 2)], {"mode": "auto", "look": "warm-film", "strength": 0.5})
         self.assertEqual(g[0], co.look_filter("warm-film", 0.5))
-        self.assertIn("broken", notes[0])
+        self.assertTrue(any("broken" in n for n in notes))
 
 
 class SoundBalanceTests(unittest.TestCase):
@@ -689,3 +689,125 @@ class GradeSeamTests(unittest.TestCase):
         means[60:] = [100, 100, 115]
         self.assertEqual(len(grade_seams(means, [(60, "a->b")])), 1)
         self.assertEqual(grade_seams(np.full((120, 3), 100.0), [(60, "a->b")]), [])
+
+
+class CreatorEditTests(unittest.TestCase):
+    STAGE_BLOCK = {"source": "auto", "stage": cf.STAGE,
+                   "color": {"look": "clean-bright", "strength": 0.3, "reason": "x",
+                             "auto": {"look": "clean-bright", "strength": 0.3}}}
+
+    def test_a_hand_edit_inside_the_stage_block_wins(self):
+        import copy
+
+        plan = {"enhance": copy.deepcopy(self.STAGE_BLOCK)}
+        plan["enhance"]["color"]["strength"] = 0.6                   # the creator nudged it
+        plan["enhance"]["audio"] = {"denoise": "off"}                 # and added a switch
+        c = cf.settings(None, {"enhance": {"color": {"strength": 0.2}}}, plan)
+        self.assertEqual(c["color"]["strength"], 0.6)
+        self.assertEqual(c["audio"]["denoise"], "off")
+        self.assertEqual(cf.creator_part(plan["enhance"]["color"]), {"strength": 0.6})
+        self.assertEqual(cf.stale(None, {"enhance": {"color": {"strength": 0.2}}}, plan), [])
+
+    def test_untouched_stage_block_only_fills_auto(self):
+        c = cf.settings(None, {"enhance": {"color": {"look": "moody"}}}, {"enhance": self.STAGE_BLOCK})
+        self.assertEqual(c["color"]["look"], "moody")
+        self.assertEqual(c["color"]["strength"], 0.3)
+        self.assertEqual(cf.validate(self.STAGE_BLOCK), [])
+
+
+class LayerTests(unittest.TestCase):
+    DOC = {"takes": {"a.mp4": {"video": {"scenes": [{"start": 0.0, "end": 9.0, "kind": "start",
+                                                     "colour": {**GOOD, "p1": 0.12, "p50": 0.3, "p99": 0.8}}]}}}}
+
+    def test_correction_and_look_switch_apart(self):
+        segs = [_seg("s1", "a.mp4", 0, 3)]
+        both, _ = co.segment_layers(self.DOC, segs, {"mode": "auto", "look": "warm-film", "strength": 0.5})
+        self.assertTrue(both[0]["correction"])
+        self.assertIn("colortemperature", both[0]["look"])
+        no_fix, notes = co.segment_layers(self.DOC, segs, {"mode": "auto", "correct": "off", "look": "warm-film",
+                                                           "strength": 0.5})
+        self.assertEqual(no_fix[0]["correction"], "")
+        self.assertEqual(no_fix[0]["look"], both[0]["look"])
+        self.assertIn("correction: off", notes)
+        no_look, _ = co.segment_layers(self.DOC, segs, {"mode": "auto", "look": "natural", "strength": 0.5})
+        self.assertEqual(no_look[0]["look"], "")
+        self.assertEqual(no_look[0]["correction"], both[0]["correction"])
+        self.assertEqual(cf.validate({"color": {"correct": "off"}}), [])
+        self.assertTrue(cf.validate({"color": {"correct": "maybe"}}))
+
+
+class TakeMatchTests(unittest.TestCase):
+    def test_a_boomier_second_take_is_matched(self):
+        doc = {"takes": {"a.mp4": {"audio": CLEAN},
+                         "b.mp4": {"audio": {**CLEAN, "bands_db": {**CLEAN["bands_db"], "mud": -2.0}}}}}
+        segs = [_seg("s1", "a.mp4", 0, 10), _seg("s2", "b.mp4", 0, 3)]
+        eqs, notes = au.take_match(doc, segs)
+        self.assertEqual(eqs[0], "")
+        self.assertIn("equalizer=f=300", eqs[1])
+        self.assertIn("g=-2.8", eqs[1])
+        from reels.render.graph import gain_filter
+
+        self.assertEqual(gain_filter([0.0, (2.0, eqs[1])], 1), ",volume=+2.00dB" + eqs[1])
+        self.assertEqual(gain_filter([1.5], 0), ",volume=+1.50dB")
+
+
+class StampTests(unittest.TestCase):
+    def test_content_stamp_ignores_name_and_time(self):
+        import os
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as d:
+            a, b = Path(d) / "a.bin", Path(d) / "b.bin"
+            data = os.urandom(5 << 20)
+            a.write_bytes(data)
+            b.write_bytes(data)
+            os.utime(b, (1, 1))
+            self.assertEqual(me.content_stamp(a), me.content_stamp(b))
+            b.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+            self.assertNotEqual(me.content_stamp(a), me.content_stamp(b))
+
+
+class HarderSceneTests(unittest.TestCase):
+    def test_gradual_exposure_is_a_light_section_not_a_cut(self):
+        n = 300
+        lumas = [0.3 + 0.25 * min(1.0, max(0.0, (i - 120) / 60)) for i in range(n)]
+        diffs = [0.02] * n
+        kinds = [s["kind"] for s in me.scenes_from(diffs, lumas)]
+        self.assertNotIn("cut", kinds)
+        self.assertIn("light", kinds)
+
+    def test_fast_motion_is_not_a_run_of_cuts(self):
+        rng = np.random.default_rng(3)
+        diffs = list(0.4 + 0.05 * rng.random(200))            # every frame changes a lot: a whip, a dance
+        self.assertEqual([s["kind"] for s in me.scenes_from(diffs, [0.4] * 200)], ["start"])
+
+    def test_low_texture_reads_no_shake(self):
+        flat = np.full((64, 96), 0.5, np.float32)
+        dx, dy, conf = me.phase_shift(flat, flat + 1e-4)
+        self.assertEqual(me.camera_shift([(dx, dy, conf)] * 3)[2], 0.0)
+
+
+@unittest.skipUnless(_ffmpeg(), "ffmpeg not found")
+class FrameAccurateKeyframeTests(unittest.TestCase):
+    """The compiled expressions, evaluated by FFmpeg itself on real frame timestamps, match the Python curves at every
+    frame and on both sides of every key (the boundary the eye sees)."""
+
+    def _frames(self, expr: str, n: int = 45) -> np.ndarray:
+        out = subprocess.run([_ffmpeg(), "-v", "error", "-f", "lavfi", "-i", f"color=c=black:s=8x8:r=30:d={n / 30}",
+                              "-vf", f"format=gray,geq=lum='clip(255*({expr}),0,255)'", "-f", "rawvideo", "-"],
+                             capture_output=True, check=True).stdout
+        return np.frombuffer(out, np.uint8).reshape(-1, 64)[:, 27].astype(float)
+
+    def test_time_track_matches_python_at_every_frame(self):
+        tr = kf.Track([kf.Key(0.0, 0.0), kf.Key(0.5, 1.0, "ease-out-cubic"), kf.Key(1.0, 0.2, "ease-in-out")])
+        got = self._frames(tr.expr("T"))
+        want = np.array([255 * tr.value(i / 30) for i in range(len(got))])
+        self.assertLessEqual(float(np.abs(got - want).max()), 1.5)
+
+    def test_frame_track_matches_python_at_every_frame(self):
+        tr = kf.Track([kf.Key(0, 0.1), kf.Key(15, 0.9, "ease-out-expo"), kf.Key(30, 0.5, "hold")])
+        got = self._frames(tr.expr("N"))
+        want = np.array([255 * tr.value(i) for i in range(len(got))])
+        self.assertLessEqual(float(np.abs(got - want).max()), 1.5)
+        self.assertAlmostEqual(got[15], 255 * 0.9, delta=1.5)          # lands exactly on its key frame

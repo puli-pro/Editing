@@ -1,6 +1,8 @@
 """Colour correction and grading, decided per scene from what enhance/measure.py read off the footage.
 
-Two layers, in this order, each a short FFmpeg chain on the talking-head picture (render/graph.py):
+Two layers, kept apart end to end (their own switch, their own report lines, their own field in the render report):
+`correct` answers "is this footage technically balanced?", `look` answers "what character should the reel have?".
+Either can be switched off, inspected or redone without touching the other. In this order, each a short FFmpeg chain on the talking-head picture (render/graph.py):
 
 1. Correction (technical, per scene): bring every scene to one neutral, consistent picture.
    - levels: milky blacks pulled down, dull whites stretched up (never past what the scene holds: no clipping made)
@@ -395,36 +397,48 @@ def used_scenes(doc: dict, segments) -> list[dict]:
     return out
 
 
-def segment_grades(doc: dict, segments, decided: dict) -> tuple[list[str], list[str]]:
-    """One filter string per segment (the correction of its run toward the reel's reference, then the look) and the
-    notes that explain them. `decided` is the plan's enhance.color block (look, strength, mode, white_balance)."""
-    mode = str(decided.get("mode", "auto"))
+def segment_layers(doc: dict, segments, decided: dict) -> tuple[list[dict], list[str]]:
+    """Per segment {"correction": filters, "look": filters}, and the notes that explain them. `decided` is the merged
+    enhance.color settings: `mode` (both layers), `correct` (the correction alone: auto / on / off), `look`, `strength`,
+    `match_scenes`, `white_balance`."""
+    from reels.enhance.config import norm
+
+    mode = norm(decided.get("mode", "auto"))
     if mode == "off":
-        return [""] * len(segments), ["colour: off"]
+        return [{"correction": "", "look": ""} for _ in segments], ["colour: off"]
+    cmode = norm(decided.get("correct", "auto"))
+    cmode = mode if cmode == "auto" and mode == "on" else cmode
     takes = doc.get("takes") or {}
-    scenes = used_scenes(doc, segments)
-    stats = [s.get("colour") or {} for s in scenes]
-    ref = reference(stats) if decided.get("match_scenes", True) else None
     look = decided.get("look") or "natural"
     if look == "auto":
         look = "natural"
     strength = float(decided.get("strength") or 0) if decided.get("strength") not in (None, "auto") else 0.0
     grade = look_filter(look, strength)
-    out, notes = [""] * len(segments), []
+    out = [{"correction": "", "look": grade} for _ in segments]
+    notes = [f"look: {look} at {strength:g}" if grade else "look: none"]
+    if cmode == "off":
+        return out, notes + ["correction: off"]
+    scenes = used_scenes(doc, segments)
+    ref = reference([s.get("colour") or {} for s in scenes]) if decided.get("match_scenes", True) else None
     for run in runs(segments):
         segs = [segments[k] for k in run]
         take = takes.get(segs[0].source)
         if not take or take.get("error") or not (take.get("video") or {}).get("scenes"):
             why = (take or {}).get("error") or "not measured"
-            notes.append(f"{segs[0].source}: no correction ({why}); the look only")
-            for k in run:
-                out[k] = grade
+            notes.append(f"correction {segs[0].source}: none ({why})")
             continue
         st, span = _run_stats(take, segs)
         r = ref or reference([st])
-        p, why = correction(st, r, mode, decided.get("white_balance", True) is not False)
+        p, why = correction(st, r, cmode, decided.get("white_balance", True) is not False)
         ids = segs[0].id if len(segs) == 1 else f"{segs[0].id}..{segs[-1].id}"
-        notes.append(f"{segs[0].source} {span} [{ids}]: " + ("; ".join(why) if why else "already right, no correction"))
+        notes.append(f"correction {segs[0].source} {span} [{ids}]: "
+                     + ("; ".join(why) if why else "already right, no correction"))
         for k in run:
-            out[k] = correction_filter(p) + grade
+            out[k]["correction"] = correction_filter(p)
     return out, notes
+
+
+def segment_grades(doc: dict, segments, decided: dict) -> tuple[list[str], list[str]]:
+    """One filter string per segment: its correction, then the look (segment_layers joined)."""
+    layers, notes = segment_layers(doc, segments, decided)
+    return [lay["correction"] + lay["look"] for lay in layers], notes

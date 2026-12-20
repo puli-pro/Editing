@@ -471,10 +471,14 @@ def filtergraph(segments: list[Resolved], crops: list[Crop], ass_name: str | Non
     return ";\n".join(chains) + "\n"
 
 
-def gain_filter(gains: list[float] | None, k: int) -> str:
-    """Take leveling (plan/sound.take_gains): a gain per segment, shared by a run of picture-only cuts."""
+def gain_filter(gains: list | None, k: int) -> str:
+    """Take leveling (plan/sound.take_gains): a gain per segment, shared by a run of picture-only cuts. An entry may
+    also be (gain_db, filters): the enhancement stage's take tone match (enhance/audio.take_match) after the gain."""
     g = gains[k] if gains and k < len(gains) else 0.0
-    return f",volume={g:+.2f}dB" if g else ""
+    eq = ""
+    if isinstance(g, (tuple, list)):
+        g, eq = g[0], g[1] or ""
+    return (f",volume={g:+.2f}dB" if g else "") + eq
 
 
 def audio_only_graph(segments: list[Resolved], mix: dict | None = None, gains: list[float] | None = None,

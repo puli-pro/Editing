@@ -17,6 +17,9 @@ What an engineer does to a voice, and when this stage does it:
 - take balance: takes recorded at different levels (a second day, a different mic distance) are brought to the level
   of the take the reel uses most, before the chain, so one chain fits all of them (only when the preset does not
   already level takes from the prosody)
+- take tone match: before the shared chain, each other take gets a gentle EQ that brings its low mids and presence to
+  the main take's (a second take further from the mic is boomier or duller); static filters only, so a segment
+  boundary never restarts anything. Noise reduction stays in the shared chain, set by the noisiest take
 - mix: music ducks under speech by a depth chosen from how dense the speech is, keyed on the voice as it leaves the
   chain (its level after the gain staging, not the raw recording); the release follows the speaker's pauses; the reel
   fades in before its first word and out after its last
@@ -35,6 +38,8 @@ HOT_SPEECH_DB = -12.0        # ... over this: bring it down
 FADE_IN_MAX, FADE_OUT_MAX = 0.25, 0.8
 BALANCE_MIN_DB = 1.5         # takes closer than this in speech level are left as they are
 BALANCE_MAX_DB = 9.0         # ... and none is moved further than this
+MATCH_MIN_DB = 1.5           # tonal differences between takes under this are left alone
+MATCH_MAX_DB = 4.0           # ... and none is corrected by more than this
 DUCK_BELOW_DB = 18.0         # the music starts ducking this far under the voice's median level
 
 
@@ -162,6 +167,35 @@ def take_balance(doc: dict, segments) -> tuple[list[float], list[str]]:
             done.add(s.source)
             notes.append(f"{s.source} speaks at {lv:.1f} dBFS against {main}'s {ref:.1f}: {g:+.1f} dB")
     return gains, notes
+
+
+def take_match(doc: dict, segments) -> tuple[list[str], list[str]]:
+    """A static EQ per segment (FFmpeg filters starting with a comma, "" for none) that brings each other take's low
+    mids and presence to the main take's measured balance, before the shared chain."""
+    out = [""] * len(segments)
+    main = _main_take(segments)
+    ref = _audio(doc, main).get("bands_db") if main else None
+    if not ref or len({s.source for s in segments}) < 2:
+        return out, []
+    notes, cache = [], {}
+    for k, s in enumerate(segments):
+        if s.source == main:
+            continue
+        if s.source not in cache:
+            bands = _audio(doc, s.source).get("bands_db") or {}
+            parts, said = [], []
+            for band, f, w in (("mud", 300, 1.0), ("presence", 3500, 0.9)):
+                if band in bands and band in ref:
+                    d = float(ref[band]) - float(bands[band])
+                    if abs(d) >= MATCH_MIN_DB:
+                        g = round(max(-MATCH_MAX_DB, min(MATCH_MAX_DB, d * 0.7)), 1)
+                        parts.append(f",equalizer=f={f}:t=q:w={w}:g={g}")
+                        said.append(f"{band} {g:+.1f} dB")
+            cache[s.source] = "".join(parts)
+            if said:
+                notes.append(f"{s.source} matched to {main}: {', '.join(said)}")
+        out[k] = cache[s.source]
+    return out, notes
 
 
 def reel_params(doc: dict, segments, cfg: dict) -> tuple[str | None, dict, list[str]]:

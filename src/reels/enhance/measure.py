@@ -12,7 +12,8 @@ One decode of the sound per take (48 kHz mono): speech level and spread, the noi
 runs, and the spectrum of the speech in bands (rumble, mud, body, presence, sibilance, air).
 
 Nothing here decides anything: enhance/color.py, enhance/audio.py and enhance/stability.py read these numbers. A take
-whose file has not changed (name, size, mtime) is not measured again, unless the measuring itself changed (VERSION and
+whose content has not changed (content_stamp: its size and a hash of its first and last 4 MiB, so a copy or a touched
+timestamp re-measures nothing and a re-export under the same name always re-measures) is not measured again, unless the measuring itself changed (VERSION and
 a fingerprint of the constants below are part of the cache key). A take that fails to decode is recorded with its error
 and the others are still measured; the decisions treat it as unmeasured (nothing applied to it).
 
@@ -33,7 +34,7 @@ from pathlib import Path
 
 import numpy as np
 
-VERSION = 2
+VERSION = 3
 ANALYSIS_H = 384
 FPS = 30
 COLOUR_EVERY = 6               # colour stats on every 6th frame (5 a second)
@@ -52,6 +53,24 @@ AUDIO_RATE = 48000
 
 BANDS = {"rumble": (20, 80), "low": (80, 250), "mud": (250, 500), "body": (500, 2000),
          "presence": (2000, 5000), "sibilance": (5000, 9000), "air": (9000, 16000)}
+
+
+STAMP_BYTES = 4 << 20
+
+
+def content_stamp(path: Path) -> dict:
+    """Identity of a take by its content, cheaply: size plus sha256 of the first and last STAMP_BYTES (a container's
+    header and index sit there, so any re-encode or trim changes them). Name and mtime do not matter."""
+    import hashlib
+
+    size = path.stat().st_size
+    h = hashlib.sha256(str(size).encode("utf-8"))
+    with open(path, "rb") as f:
+        h.update(f.read(STAMP_BYTES))
+        if size > STAMP_BYTES:
+            f.seek(max(STAMP_BYTES, size - STAMP_BYTES))
+            h.update(f.read(STAMP_BYTES))
+    return {"size": size, "sha256_ends": h.hexdigest()}
 
 
 def settings_key() -> str:
@@ -430,7 +449,6 @@ def measure_audio(path: Path, speech: list | None = None, ffmpeg: str = "ffmpeg"
 def measure(project, force: bool = False, log=print) -> Path:
     """Measure every take of the project (cached per take) into analysis/enhance.json."""
     from reels.ff import tool
-    from reels.render.insert_cache import file_stamp
 
     out_path = project.analysis / "enhance.json"
     old = project.read_json(out_path) if out_path.exists() else {}
@@ -449,7 +467,7 @@ def measure(project, force: bool = False, log=print) -> Path:
         src = project.raw / name
         if not src.exists():
             continue
-        stamp = file_stamp(src)
+        stamp = content_stamp(src)
         prev = (old.get("takes") or {}).get(name)
         if prev and not force and same and prev.get("stamp") == stamp and not prev.get("error"):
             takes[name] = prev

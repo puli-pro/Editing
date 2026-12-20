@@ -203,6 +203,9 @@ The creator's suggestions (My_suggestions.md lines 1215-1310), built as pipeline
   warnings; soft-limited steadying; dead-zone reframing with `fit: pad` suggestions; an auto plan block carries only
   the look and strength (brief switches always win); a QA "grade seams" row. Details: the second-pass section of
   `docs/enhance-2026-12-20.md`.
+- Third round (creator's review): `color.correct` switches the correction apart from the look; creator edits inside
+  the stage's block win and are kept as `source: manual`; `--apply` never changes an approved plan unless
+  `--update-approved`; content-hash measurement cache; per-take tone match; frame-accurate keyframe tests.
 - Found while checking: `reels plan build` on a copy of two-tutorials left insert `n09-stage` without a stage layout
   (a layouts-round issue that predates this work); and a cutout matte would have broken on keyframed motion (fixed).
 

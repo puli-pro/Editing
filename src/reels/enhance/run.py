@@ -40,10 +40,18 @@ def decide(project, plan: dict, preset: dict, segments: list | None, doc: dict) 
     lines: list[str] = []
     if prior and "source" not in prior:                 # written by hand: the creator's, kept whole
         return {"block": prior, "lines": ["enhance: kept the plan's hand-written block (no `source`: treated as manual)"]}
-    block: dict = {"source": "auto"}
+    block: dict = {"source": "auto", "stage": cf.STAGE}
 
     # colour
     c = cfg["color"]
+    mine = {f: cf.creator_part(prior.get(f)) for f in cf.FEATURES
+            if isinstance(prior.get(f), dict) and prior[f].get("source") != "manual" and prior.get("source") == "auto"
+            and prior.get("stage") == cf.STAGE}
+    for f, edit in mine.items():
+        if edit:                                     # changed by hand inside the stage's block: the creator's now
+            prior[f] = {**{k: v for k, v in prior[f].items() if k not in cf.AUTO_META}, "source": "manual"}
+            lines.append(f"{f}: kept your edit ({', '.join(f'{k} {v!r}' for k, v in edit.items())}), now marked "
+                         f"source: manual")
     if isinstance(prior.get("color"), dict) and prior["color"].get("source") == "manual":
         block["color"] = prior["color"]
         lines.append("colour: kept the creator's choice (source: manual)")
@@ -66,10 +74,11 @@ def decide(project, plan: dict, preset: dict, segments: list | None, doc: dict) 
             strength, swhy = float(c["strength"]), "set in the brief or preset"
         # Only what was decided goes into the plan: the switches stay in the preset and brief (enhance/config.py).
         block["color"] = {"look": look, "strength": strength,
-                          "reason": f"look {look}: {why}; strength {strength:g}: {swhy}"}
+                          "reason": f"look {look}: {why}; strength {strength:g}: {swhy}",
+                          "auto": {"look": look, "strength": strength}}      # what the stage wrote: a hand edit shows
         lines.append(f"colour: look {look} at {strength:g} ({why}; {swhy})")
         if segments:
-            _, notes = co.segment_grades(doc, segments, {**c, "look": look, "strength": strength})
+            _, notes = co.segment_layers(doc, segments, {**c, "look": look, "strength": strength})
             lines += [f"  {n}" for n in notes]
 
     # sound
@@ -82,6 +91,9 @@ def decide(project, plan: dict, preset: dict, segments: list | None, doc: dict) 
         lines += [f"  {n}" for n in notes]
         _, bal = au.take_balance(doc, segments)
         lines += [f"  balance {n}" for n in bal]
+        if cf.switch(cfg, "audio", "eq") != "off":
+            _, match = au.take_match(doc, segments)
+            lines += [f"  tone {n}" for n in match]
         if cf.switch(cfg, "audio", "duck") != "off":
             _, why = au.duck_params(doc, segments, None, a)
             lines.append(f"  {why}")
@@ -146,7 +158,8 @@ def preview(project, segments, doc: dict, decided: dict, tile_h: int = 480) -> s
     return str(dest)
 
 
-def run(slug: str, apply: bool = False, force: bool = False, log=print, stills: bool = False) -> dict:
+def run(slug: str, apply: bool = False, force: bool = False, log=print, stills: bool = False,
+        update_approved: bool = False) -> dict:
     import json
 
     from reels.plan.load import load_and_validate
@@ -168,8 +181,31 @@ def run(slug: str, apply: bool = False, force: bool = False, log=print, stills: 
     (project.analysis / "enhance.md").write_text("\n".join(report) + "\n", encoding="utf-8")
     if apply:
         raw = json.loads(project.plan_path.read_text(encoding="utf-8"))
+        errs = cf.validate(out["block"])
+        if errs:                                     # never write a block the render would refuse
+            raise ValueError("enhance: the decided block is invalid: " + "; ".join(errs))
         if raw.get("enhance") != out["block"]:
-            raw["enhance"] = out["block"]
-            project.plan_path.write_text(json.dumps(raw, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-            out["changed"] = True
+            if approved_now(project) and not update_approved:
+                out["held"] = True
+                log("enhance: the plan is approved; the decision changed but was not written (it would void the "
+                    "approval). `reels enhance <slug> --apply --update-approved` writes it; then approve again.")
+            else:
+                raw["enhance"] = out["block"]
+                project.plan_path.write_text(json.dumps(raw, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                out["changed"] = True
     return out
+
+
+def approved_now(project) -> bool:
+    """The plan is exactly what the creator approved (approved.json read, never written)."""
+    import json
+
+    from reels.plan.approval import plan_hash
+
+    ap = project.root / "approved.json"
+    if not ap.exists():
+        return False
+    try:
+        return json.loads(ap.read_text(encoding="utf-8")).get("plan_sha256") == plan_hash(project.plan_path)
+    except (OSError, ValueError):
+        return False

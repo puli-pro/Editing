@@ -207,6 +207,8 @@ def _build_parser() -> argparse.ArgumentParser:
     en.add_argument("--force", action="store_true", help="Measure every take again even if its file has not changed")
     en.add_argument("--stills", action="store_true", help="Also write analysis/enhance_preview.jpg: before and after "
                                                           "stills of every scene the reel uses (no video is rendered)")
+    en.add_argument("--update-approved", action="store_true", help="With --apply: also write into a plan that is "
+                                                                   "approved (the approval then needs renewing)")
     rf = sub.add_parser("reframe", help="Plan the subject-keeping window of every segment for another aspect ratio "
                                         "(16:9, 1:1, 4:5, 9:16) with a still contact sheet; renders nothing")
     rf.add_argument("slug")
@@ -860,7 +862,8 @@ def _enhance(args: argparse.Namespace) -> int:
     from reels.project import ProjectError
 
     try:
-        out = run_enhance(args.slug, apply=args.apply, force=args.force, stills=args.stills)
+        out = run_enhance(args.slug, apply=args.apply, force=args.force, stills=args.stills,
+                          update_approved=getattr(args, "update_approved", False))
     except (ProjectError, FileNotFoundError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
@@ -868,7 +871,8 @@ def _enhance(args: argparse.Namespace) -> int:
         print(line)
     print(f"Wrote projects/{args.slug}/analysis/enhance.md" + (f" and {out['preview']}" if out.get("preview") else ""))
     if args.apply:
-        print("edit_plan.json enhance block " + ("updated (re-approval needed)" if out.get("changed") else "unchanged"))
+        print("edit_plan.json enhance block " + ("updated (re-approval needed)" if out.get("changed") else
+              "held: the plan is approved (--update-approved writes it)" if out.get("held") else "unchanged"))
     return 0
 
 

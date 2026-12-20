@@ -52,10 +52,11 @@ def for_render(project, plan: dict, preset: dict, segments: list, words_by_id: d
         if color.get("look", "auto") == "auto":
             out["notes"].append("colour: no look decided yet (`reels enhance --apply`): the correction alone")
         try:
-            grades, notes = co.segment_grades(doc, segments, color)
+            layers, notes = co.segment_layers(doc, segments, color)
         except ValueError as exc:                      # an unknown look id: say which, never a half-built graph
             raise EnhanceError(f"colour: {exc} (library/creative/grades.yaml)") from exc
-        out["looks"] = [{"grade": g} for g in grades]
+        out["looks"] = [{"grade": lay["correction"] + lay["look"]} for lay in layers]
+        out["layers"] = layers
         out["notes"] += [f"colour {n}" for n in notes]
     if cf.active(cfg, "stabilize"):
         dec = stab.decide(doc, cfg["stabilize"])
@@ -72,6 +73,11 @@ def for_render(project, plan: dict, preset: dict, segments: list, words_by_id: d
         if any(gains):
             out["balance"] = gains
             out["notes"] += [f"sound balance {n}" for n in bal]
+        if cf.switch(cfg, "audio", "eq") != "off":
+            eqs, match = au.take_match(doc, segments)
+            if any(eqs):
+                out["take_eq"] = eqs
+                out["notes"] += [f"sound tone {n}" for n in match]
         if cf.switch(cfg, "audio", "duck") != "off":
             out["duck"], why = au.duck_params(doc, segments, words_by_id, cfg["audio"])
             out["notes"].append(f"sound {why}")
