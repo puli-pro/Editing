@@ -43,6 +43,15 @@ hero:
     content_long: 0.5     # a content word of five letters or more
     callback: 0.5         # it was a hero before: the edit can call back to it
 
+emphasis:                 # the SHAPE of a phrase's emphasis; one hero is the default, never a law (creator, 2026-12-20)
+  pair_ratio: 0.85        # a second word this close to the hero's score is a second hero: "work HARD, play HARD"
+  pair_max_between: 3     # with at most this many words between them (more, and the line reads as a sentence)
+  line_max_words: 5       # a payoff, quote, idiom or punchline this short lands as a whole line at one size
+  line_forms: [payoff, quote, idiom]
+  line_feelings: [humour] # a joke's impact is its last words: set whole, the accent on the last word
+  unit_words: ["%", percent, lakh, lakhs, crore, crores, rupees, rs, k, x, times, minutes, hours, days, weeks, months,
+               years, kg, gb, mb, saal, din, rojulu, nimishalu]   # a number takes its unit with it
+
 lexicon:
   # Words that are grammar, not meaning: kept on screen, but small (the "whisper" tier). Romanised Telugu and Hindi
   # because captions write Tenglish and Hinglish in Latin letters.
@@ -71,7 +80,12 @@ lexicon:
     warning: [never, danger, careful, stop, mistake, mistakes, wrong, avoid, jagratha, galti, జాగ్రత్త, తప్పు]
 
 feeling:                # from the Story Graph's viewer effect first, then from how the phrase was said
-  from_effect: {urgency: warning, surprise: awe, curiosity: intrigue, reassurance: tenderness, clarity: calm}
+  from_effect: {urgency: warning, surprise: awe, curiosity: intrigue, reassurance: tenderness, clarity: calm,
+                humour: humour, amusement: humour}
+  delivery:             # how strongly it was said (intent strength), from prosody: never a treatment by itself
+    loud_db: 2.5        # mean relative level at or above: loud
+    soft_db: -2.0       # at or below: soft
+    peaks_for_loud: 2   # this many pitch peaks or stressed words also make it loud
   loud_db: 2.0          # louder than this (mean, relative to the speaker) reads as conviction
   quiet_db: -2.5        # quieter than this reads as calm (an aside, a confession)
 
@@ -95,12 +109,36 @@ lockups:                # how the small words sit around the hero
   pair: "two heroes, one over the other, for a parallel pair or a two-item list"
   spread: "one drawn-out word, its letters split either side of the head"
 
-voices:                 # the face each tier takes; the first rule whose `when` matches wins. Roles: render/fonts.py
+treatments:             # B (creator, 2026-12-20): the INTENT is read first (Phrase Map: job, feeling, tags, delivery);
+                        # the TREATMENT is chosen here from that intent AND its context. `when` = the intent, `fits` = the
+                        # context the treatment suits: energy (the reel's style: low, mid, high), delivery (soft, even,
+                        # loud), shot (close, medium, wide), arc (build, peak, after, flat). The first rule whose `when`
+                        # and `fits` both match wins; a rule without `fits` suits any context. Roles: render/fonts.py
+  # meaning first: words about writing are written by hand in any reel
   - {when: {tag: writing}, hero: note, small: note, case: as-spoken, why: "the words are about writing: a handwritten face"}
+  # a soft feeling never shouts, whatever the reel
   - {when: {feeling: [tenderness, awe]}, hero: key, small: body, case: as-spoken, why: "a soft feeling: an italic, not a shout"}
+  # the peak of a stretch: how it lands depends on the reel and on how it was said
+  - {when: {arc: [peak]}, fits: {energy: [low]}, hero: key, small: body, case: as-spoken, accent: true,
+     why: "the peak of a calm reel: a firm serif in the accent, not a slam"}
+  - {when: {arc: [peak]}, fits: {delivery: [soft]}, hero: key, small: body, case: as-spoken, accent: true,
+     why: "a peak said quietly: the weight is in the words, so the type stays quiet and takes the accent"}
+  - {when: {arc: [peak]}, hero: punch, small: key, case: upper, accent: true, slam: true,
+     why: "the line the stretch was building to lands loudest"}
+  # conviction and warnings: loud only when the reel and the delivery are
+  - {when: {feeling: [conviction, warning]}, fits: {energy: [high, mid], delivery: [loud]}, hero: punch, small: body,
+     case: upper, accent: true, why: "said with force in a reel that moves: the heaviest face and the accent"}
+  - {when: {feeling: [conviction, warning]}, hero: hook, small: key, case: upper,
+     why: "conviction said evenly: a firm display face without the accent, so the peak keeps it"}
+  # humour: the punchline is a whole line, light and quick
+  - {when: {feeling: [humour]}, hero: punch, small: key, case: as-spoken, why: "a joke lands as it was said, not shouted"}
+  # the hook sets the voice of the reel in its first second
+  - {when: {job: [hook]}, fits: {energy: [low]}, hero: key, small: body, case: as-spoken, why: "a calm reel opens in its own quiet voice"}
   - {when: {job: [hook]}, hero: hook, small: key, case: upper, why: "the hook sets the reel's voice in its first second"}
-  - {when: {job: [payoff, turn]}, hero: punch, small: key, case: upper, accent: true, why: "the line the reel was building to lands loudest"}
-  - {when: {feeling: [warning]}, hero: punch, small: body, case: upper, accent: true, why: "a warning in the loudest face and the accent"}
+  # a build-up stays a step below the peak it builds to
+  - {when: {arc: [build]}, fits: {shot: [close]}, hero: hook, small: key, case: upper, why: "building toward the peak, close in: firm, not loud"}
+  - {when: {arc: [build]}, hero: hook, small: key, case: upper, why: "building toward the peak: a step below its voice"}
+  - {when: {}, fits: {energy: [low]}, hero: key, small: body, case: as-spoken, why: "a calm reel: a quiet serif against small grammar words"}
   - {when: {}, hero: punch, small: key, case: upper, why: "a heavy hero against a quiet lead"}
 
 places:                 # where a phrase may go; the Compose step turns a place into pixels from the faces and hands
@@ -137,6 +175,19 @@ split:                  # a drawn-out word split either side of the head ("Sooo"
   forms: [drawn_out]
   min_half_px: 96       # each half at least this tall, or the word is set another way (the halves keep off the face zone)
 
+confidence:             # C: fall back gracefully. A design must be sure of its words, its face and its room
+  min: 0.55             # a phrase under this confidence goes back to the captions and the existing edit
+  draft_factor: 0.92    # a Phrase Map Claude has not reviewed counts a little less
+  min_designs: 2        # fewer confident designs than this in the whole reel: speech design steps aside entirely
+
+sequence:               # D: the reel is designed as one composition, not phrase by phrase
+  per_10s: {low: 1, mid: 2, high: 3}   # designed moments in any 10 s, by the reel's energy
+  rest_s: 0.6           # band captions between two designs at least this long: the eye needs a rest to feel the next
+  max_hero_roles: 2     # one type system: at most two display faces carry heroes across the reel
+  kinetic_each: 2       # each kinetic form at most this many times a reel, never two designs running: special stays special
+  escalate: {build_from: 0.72, build_to: 0.92, after: 0.7, flat: null}   # hero size share by arc (flat: the job's)
+  value: {peak: 3.0, hook: 2.5, build: 1.2, after: 0.8, flat: 1.0}       # what a design is worth when the budget is tight
+
 budgets:
   same_place_run: 2     # never the same place three phrases running: position changes with the speech
   behind_every_s: 8.0   # at most one word behind the head in this long (only with speech_design.depth)
@@ -159,6 +210,17 @@ sound:                  # a sound on the hero, never on every lockup: a string o
     - {when: {kinetic: [write]}, kind: write}
     - {when: {place: [behind]}, kind: swell}
     - {when: {job: [payoff, turn]}, kind: land}
+
+cuts:                   # stage 5: the picture listens too (plan/speech_cuts.py, written by `reels speech --apply`)
+  enabled: true
+  punch: {low: 1.05, mid: 1.08, high: 1.12}   # punch-and-settle on a peak's hero, by the reel's energy
+  punch_ease: ease-out-expo
+  settle: 0.6           # it settles back to this share of the punch while the line finishes
+  max_zoom: 1.05        # a shot already closer than this gets no punch
+  punch_every_s: 12.0   # at most one punch in this long: a punch on every line is no punch
+  hold_min_s: 0.35      # a peak followed by this much silence keeps it (pause tightening skips that shot)
+  reaction_ms: 300      # the speaker stays this much longer after a peak that ends a cut (schema PAD_MS_MAX)
+  reaction_min_s: 0.25  # only when the take has at least this much silence after the line
 
 motion:                 # timings the lockup builder uses (render/lockup_html.py)
   word_in_s: 0.22       # each word: ghosted to solid, out of a slight blur, on its own onset

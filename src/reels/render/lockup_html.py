@@ -81,7 +81,7 @@ def speech_lockup(data: dict, at: Resolver, total: float, theme: dict) -> dict:
         for wd in ln.get("words") or []:
             t = at(wd.get("at"), 0.12 + 0.18 * k)
             text = str(wd.get("text", ""))
-            cls = "wd" + (" hero" if hero else "") + (" whisper" if wd.get("whisper") else "")
+            cls = "wd" + (" hero" if hero else "") + (" whisper" if wd.get("whisper") else "") + (" quiet" if wd.get("quiet") else "")
             inner, extra = esc(text), ""
             anim = f"{'hero-in' if hero else 'wd-in'} {hero_in if hero else word_in:.2f}s {EASE} {t:.2f}s forwards"
             if hero and data.get("slam"):
@@ -90,7 +90,8 @@ def speech_lockup(data: dict, at: Resolver, total: float, theme: dict) -> dict:
                 anim = f"split-{data['split'][0]} {hero_in + 0.1:.2f}s {EASE} {t:.2f}s forwards"
             if hero and data.get("spread"):
                 anim += f", spread {max(leave - t - 0.1, 0.4):.2f}s ease-out {t:.2f}s forwards"
-            if hero and kinetic == "count" and _count_parts(text):
+            quiet = bool(wd.get("quiet"))
+            if hero and not quiet and kinetic == "count" and _count_parts(text):
                 pre, n, post = _count_parts(text)          # the number climbs to its value as it is said
                 cls += " count"
                 inner = f'<span class="ghost">{esc(text)}</span>'
@@ -104,17 +105,17 @@ def speech_lockup(data: dict, at: Resolver, total: float, theme: dict) -> dict:
                          f"  .k{k}::after {{ opacity: 1; }} .k{k}.count::after {{ animation-name: count{k}, settle-out; "
                          f"animation-duration: {run:.2f}s, .01s; animation-delay: {t:.2f}s, {t + run:.2f}s; "
                          f"animation-fill-mode: both, forwards; animation-timing-function: cubic-bezier(.2,.7,.2,1), step-end; }}\n")
-            elif hero and kinetic == "chip":
+            elif hero and not quiet and kinetic == "chip":
                 cls += " chip"                             # a list item lands as a tab in the reel's colour
-            elif hero and kinetic == "write":
+            elif hero and not quiet and kinetic == "write":
                 cls += " write"                            # written on, left to right, at the speaker's pace
                 run = min(1.1, max(0.5, 0.11 * len(text)))
                 anim = (f"hero-in .01s linear {t:.2f}s forwards, write-on {run:.2f}s cubic-bezier(.45,.05,.35,1) {t:.2f}s both")
                 extra = f"  .k{k}::after {{ animation: underline .45s {EASE} {t + run:.2f}s forwards; }}\n"
-            elif hero and kinetic == "echo":
+            elif hero and not quiet and kinetic == "echo":
                 cls += " echo"                             # a word said again keeps its earlier copies behind it
                 extra = f"  .k{k}::before, .k{k}::after {{ animation: echo .5s {EASE} {t + 0.12:.2f}s forwards; }}\n"
-            elif hero and kinetic == "shake":
+            elif hero and not quiet and kinetic == "shake":
                 anim += f", shake .36s linear {t + hero_in * 0.6:.2f}s 1"
             spans.append(f'<span class="{cls} k{k}" data-t="{esc(text)}">{inner}</span>')
             css.append(f"  .k{k} {{ animation: {anim}; }}\n" + extra)
@@ -127,6 +128,8 @@ def speech_lockup(data: dict, at: Resolver, total: float, theme: dict) -> dict:
                    f"animation: drift {total:.2f}s linear forwards; }}\n"
                    f"  @keyframes drift {{ to {{ transform: scale({float(data.get('drift', 1.04)):.3f}); }} }}\n")
     css.append(f"  .wd.hero {{ color: {hero_ink}; }}\n")
+    # a pair's in-between words and a whole line's lead-in: hero size, no accent (the emphasis stays on its words)
+    css.append("  .wd.hero.quiet { color: #FFFFFF; }\n")
     css.append(f"  .wd.hero.chip {{ color: {theme.get('INK', '#0B0B0C')}; background: {accent}; }}\n")
     css.append(f"  .wd.hero.write::after {{ background: {accent}; }}\n")
     css.append(f"  @keyframes slam-in {{ from {{ opacity: 0; transform: scale({slam_from:.2f}); filter: blur(10px); }}"

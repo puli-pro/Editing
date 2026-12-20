@@ -10,6 +10,11 @@ Per phrase:
   words      every kept word with its TIER: hero (the word the phrase turns on), support (a content word), whisper (a
              grammar word: kept, small) or drop (a filler: never set)
   hero       the hero's word id, or None when no word earns it (the phrase then stays in the caption band)
+  emphasis   the SHAPE of the emphasis: hero (one word, the default), pair (two words of near-equal weight), unit
+             (a number with its unit, a name of several words), line (a short payoff, quote or punchline set whole at
+             one size) or none; `hero_words` holds every word set large
+  delivery   how strongly it was said (soft, even, loud), from prosody: the intent's strength, never a treatment
+  conf       the transcript's lowest confidence among its words (Speech Design's confidence gate reads it)
   job        what the phrase is for, from the Story Graph role of its idea (hook, claim, step, proof, turn, payoff...)
   form       what kind of phrase it is: statement, question, list, number, name, parallel, repetition, sound_word,
              drawn_out, aside, callback, payoff, quote (idiom and quote are Claude's call on review)
@@ -29,12 +34,14 @@ from pathlib import Path
 
 from reels.paths import find_repo_root
 
-VERSION = 1
+VERSION = 2
 GRAMMAR = "library/playbook/speech_grammar.yaml"
 TIERS = ("hero", "support", "whisper", "drop")
 FORMS = ("statement", "question", "list", "number", "name", "parallel", "repetition", "sound_word", "drawn_out", "aside",
          "callback", "payoff", "quote", "idiom")
-FEELINGS = ("neutral", "conviction", "calm", "warning", "awe", "intrigue", "tenderness")
+FEELINGS = ("neutral", "conviction", "calm", "warning", "awe", "intrigue", "tenderness", "humour")
+EMPHASIS = ("hero", "pair", "unit", "line", "none")
+DELIVERY = ("soft", "even", "loud")
 EDGE = ".,!?\"'“”‘’:;()-–—…"
 SENTENCE_END = (".", "?", "!", "…", "।")
 
@@ -245,13 +252,16 @@ def draft(words: list, segments: list, overrides: dict | None, glossary: tuple, 
         texts = [shown(w) for w in grp]
         node = node_by.get(node_of.get(grp[0].id, ""), {})
         role = node.get("role") or ""
-        rows, best = [], None
+        rows, best, cands = [], None, []
         uncertain = False
+        confs = []
         for w, text in zip(grp, texts):
             p = plain(text)
             conf = getattr(by_word.get(w.id), "conf", None)
             low = conf is not None and conf < min_conf
             uncertain = uncertain or low
+            if conf is not None:
+                confs.append(float(conf))
             if p in filler:
                 tier = "drop"
             elif p in function or (len(p) <= 2 and not is_number(text)):
@@ -263,9 +273,11 @@ def draft(words: list, segments: list, overrides: dict | None, glossary: tuple, 
                 sig.append("callback")
             score = sum(float(weights.get(s, 0)) for s in sig) + min(max(float((pros.get(w.id) or {}).get("rel_db") or 0), 0), 6) / 12
             rows.append({"id": w.id, "text": text, "tier": tier, "why": "+".join(sig)})
-            if tier != "drop" and not low and sig and (best is None or score > best[0]):
-                best = (score, len(rows) - 1)
-        hero, hero_words = None, []
+            if tier != "drop" and not low and sig:
+                cands.append((score, len(rows) - 1))
+                if best is None or score > best[0]:
+                    best = (score, len(rows) - 1)
+        hero, hero_words, shape = None, [], "none"
         # A phrase holding a word the transcript is unsure of stays in the band: set as a design, a wrong small word
         # is as visible as a wrong hero.
         if best and best[0] >= 1.0 and not slipped(grp[0].id) and not uncertain:
@@ -273,19 +285,71 @@ def draft(words: list, segments: list, overrides: dict | None, glossary: tuple, 
             rows[best[1]]["tier"] = "hero"
             heroes_seen.setdefault(plain(rows[best[1]]["text"]), k)
             hero_words = _name_span(rows, best[1], glossary)
+            shape = "unit" if len(hero_words) > 1 else "hero"
         forms = _forms(rows, texts, grp, role, node, payoff_ids, pros, sounds, questions, gloss, g)
         pr_rows = [pros.get(w.id) or {} for w in grp]
         feeling = _feeling(node, pr_rows, tags_of(texts, g), forms, g)
+        if hero:
+            ends = (bool(grp[-1].text.rstrip().endswith(SENTENCE_END)) or k + 1 == len(groups)
+                    or node_of.get(groups[k + 1][0].id) != node_of.get(grp[0].id))
+            starts = (k == 0 or bool(groups[k - 1][-1].text.rstrip().endswith(SENTENCE_END))
+                      or node_of.get(groups[k - 1][0].id) != node_of.get(grp[0].id))
+            # a whole line must BE a whole line: it starts and ends a sentence ("the store after her" does not)
+            shape, hero_words = _shape(rows, best, cands, hero_words, forms, feeling, g, ends=ends and starts)
+            for r in rows:
+                if r["id"] in hero_words and shape in ("pair", "unit"):
+                    r["tier"] = "hero"
         phrases.append({
             "id": f"p{k + 1:03d}", "from_word": grp[0].id, "to_word": grp[-1].id, "text": " ".join(texts),
-            "node": node.get("id"), "job": role or None, "hero": hero, "hero_words": hero_words, "words": rows,
-            "form": forms, "tags": tags_of(texts, g), "feeling": feeling,
+            "node": node.get("id"), "job": role or None, "hero": hero, "hero_words": hero_words, "emphasis": shape,
+            "words": rows, "form": forms, "tags": tags_of(texts, g), "feeling": feeling,
+            "delivery": _delivery(pr_rows, g), "conf": round(min(confs), 2) if confs else None,
             "slip": bool(slipped(grp[0].id) or node.get("id") in slips), "uncertain": uncertain,
             "start": round(grp[0].start, 2), "end": round(grp[-1].end, 2),
             "pause_after": round(groups[k + 1][0].start - grp[-1].end, 2) if k + 1 < len(groups) else None,
         })
     _cross_phrase_forms(phrases)
     return {"version": VERSION, "status": "draft", "mode": mode, "phrases": phrases}
+
+
+def _shape(rows: list[dict], best: tuple, cands: list[tuple], hero_words: list[str], forms: list[str], feeling: str,
+           g: dict, ends: bool) -> tuple[str, list[str]]:
+    """(emphasis shape, the words set large). One hero is the default; the phrase may earn a different shape:
+    a whole short line (a payoff, quote or punchline that lands as a sentence), a unit (a number with its unit),
+    or a pair (two words of near-equal weight, close together)."""
+    e = g.get("emphasis") or {}
+    live = [r for r in rows if r["tier"] != "drop"]
+    if (len(live) <= int(e.get("line_max_words", 5)) and ends and len(live) >= 2
+            and (set(forms) & set(e.get("line_forms") or []) or feeling in (e.get("line_feelings") or []))):
+        return "line", [r["id"] for r in live]
+    i = best[1]
+    units = {plain(u) for u in e.get("unit_words") or []} | {str(u) for u in e.get("unit_words") or []}
+    if is_number(rows[i]["text"]) and i + 1 < len(rows) and (plain(rows[i + 1]["text"]) in units or rows[i + 1]["text"] in units):
+        return "unit", [rows[i]["id"], rows[i + 1]["id"]]
+    if len(hero_words) > 1:
+        return "unit", hero_words
+    ratio, gap = float(e.get("pair_ratio", 0.85)), int(e.get("pair_max_between", 3))
+    second = max((c for c in cands if c[1] != i and abs(c[1] - i) - 1 <= gap and c[0] >= max(1.0, ratio * best[0])),
+                 default=None, key=lambda c: c[0])
+    if second:
+        a, b = sorted((i, second[1]))
+        return "pair", [rows[a]["id"], rows[b]["id"]]
+    return "hero", hero_words or [rows[i]["id"]]
+
+
+def _delivery(pr_rows: list[dict], g: dict) -> str:
+    """How strongly the phrase was said: soft, even or loud (the intent's strength, from prosody)."""
+    d = (g.get("feeling") or {}).get("delivery") or {}
+    rel = [float(r.get("rel_db") or 0) for r in pr_rows if r]
+    if not rel:
+        return "even"
+    mean = sum(rel) / len(rel)
+    peaks = sum(1 for r in pr_rows if r and (r.get("pitch_peak") or r.get("stress")))
+    if mean >= float(d.get("loud_db", 2.5)) or peaks >= int(d.get("peaks_for_loud", 2)):
+        return "loud"
+    if mean <= float(d.get("soft_db", -2.0)):
+        return "soft"
+    return "even"
 
 
 def _name_span(rows: list[dict], i: int, glossary: tuple) -> list[str]:
@@ -382,24 +446,35 @@ def validate(doc: dict, words: list | None = None) -> list[str]:
     if doc.get("status") not in ("draft", "reviewed"):
         errs.append("status must be draft or reviewed")
     ids = {w.id for w in words} if words else None
-    last = ""
+    seen: list[tuple[str, str]] = []
     for p in doc["phrases"]:
         pid = p.get("id", "?")
         a, b = p.get("from_word"), p.get("to_word")
         if not (isinstance(a, str) and isinstance(b, str) and a <= b):
             errs.append(f"{pid}: from_word and to_word must be word IDs in order")
             continue
-        if a <= last:
-            errs.append(f"{pid}: phrases overlap or run out of order")
-        last = b
+        # Phrases follow the OUTPUT order: a reel cut from two takes may step back to lower word IDs at a cut
+        # (two-tutorials), so only an overlap with an earlier phrase is wrong.
+        if any(a <= y and x <= b for x, y in seen):
+            errs.append(f"{pid}: phrases overlap")
+        seen.append((a, b))
         if ids is not None and (a not in ids or b not in ids):
             errs.append(f"{pid}: {a}..{b} are not transcript words")
         rows = p.get("words") or []
         tiers = [r.get("tier") for r in rows]
         if any(t not in TIERS for t in tiers):
             errs.append(f"{pid}: word tiers must be {', '.join(TIERS)}")
-        if tiers.count("hero") > 1:
-            errs.append(f"{pid}: one hero per phrase (two heroes say nothing is the point)")
+        shape = p.get("emphasis") or ("hero" if p.get("hero") else "none")
+        if shape not in EMPHASIS:
+            errs.append(f"{pid}: emphasis must be one of {', '.join(EMPHASIS)}")
+        if tiers.count("hero") > 1 and shape not in ("pair", "unit"):
+            errs.append(f"{pid}: more than one hero word needs emphasis pair or unit (a whole line is emphasis line)")
+        if shape == "pair" and len(p.get("hero_words") or []) != 2:
+            errs.append(f"{pid}: a pair sets exactly two words large")
+        if (shape == "none") != (p.get("hero") is None):
+            errs.append(f"{pid}: emphasis none means no hero, and a hero means some emphasis")
+        if p.get("delivery") not in (None, *DELIVERY):
+            errs.append(f"{pid}: delivery must be one of {', '.join(DELIVERY)}")
         if p.get("hero") and p["hero"] not in [r.get("id") for r in rows if r.get("tier") == "hero"]:
             errs.append(f"{pid}: hero {p['hero']} must be a word of the phrase with tier hero")
         if (p.get("hero") is None) != ("hero" not in tiers):
@@ -444,7 +519,8 @@ def markdown(slug: str, doc: dict) -> str:
     for p in doc.get("phrases") or []:
         shown = " ".join(f"**{r['text']}**" if r["tier"] == "hero" else f"~{r['text']}~" if r["tier"] == "drop"
                          else r["text"] for r in p["words"])
-        hero = next((r["text"] for r in p["words"] if r["tier"] == "hero"), "-")
+        hero = " + ".join(r["text"] for r in p["words"] if r["id"] in (p.get("hero_words") or [])) or "-"
+        hero = f"{hero} ({p.get('emphasis', 'hero')})" if p.get("hero") else hero
         flags = (" (slip)" if p.get("slip") else "") + (" (unsure)" if p.get("uncertain") else "")
         lines.append(f"| {p['id']} {p['start']:.1f}s | {shown} | {hero}{flags} | {p.get('job') or ''} | "
                      f"{', '.join(p.get('form') or [])} | {p.get('feeling')} |")

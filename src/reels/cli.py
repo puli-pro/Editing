@@ -1129,7 +1129,7 @@ def _qa_dwell(project) -> float:
 def _visuals(args: argparse.Namespace) -> int:
     import json as _json
 
-    from reels.plan.speech_design import enabled as speech_on
+    from reels.plan.speech_design import active as speech_on
     from reels.plan.speech_design import others as _not_speech
 
     from reels.plan import story as st
@@ -1174,6 +1174,7 @@ def _visuals(args: argparse.Namespace) -> int:
                   qa=_qa_constraints(project))
     if speech_on(plan, project.brief()):
         doc["wordplay"] = []              # Speech Design sets every phrase's hero: a second word-swap would compete
+                                          # (when it stood aside for this reel, word play comes back: refinement C)
     res = vz.check(doc, assets, _not_speech(plan.get("inserts") or []), times, result.segments, emphasis)
     from reels.plan import caption_impact as ci
 
@@ -1339,6 +1340,7 @@ def _speech(args: argparse.Namespace) -> int:
     import json as _json
 
     from reels.plan import phrases as PH
+    from reels.plan import speech_cuts as SC
     from reels.plan import speech_design as SD
     from reels.plan.load import load_and_validate, load_words
     from reels.project import Project, ProjectError
@@ -1349,8 +1351,9 @@ def _speech(args: argparse.Namespace) -> int:
         words = load_words(project)
         if not SD.enabled(plan, project.brief()):
             print("speech design is off for this reel (speech_design: false); the caption band carries every phrase")
-            if args.apply and any(SD.is_speech(i) for i in plan.get("inserts") or []):
-                plan = {**plan, "inserts": SD.others(plan.get("inserts") or [])}
+            if args.apply and (any(SD.is_speech(i) for i in plan.get("inserts") or [])
+                               or any(SC.KEY in sg for sg in plan.get("segments") or [])):
+                plan = {**SC.restore(plan), "inserts": SD.others(plan.get("inserts") or [])}
                 project.plan_path.write_text(_json.dumps(plan, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
                 print("Removed the speech lockups from edit_plan.json.")
             return 0
@@ -1363,8 +1366,25 @@ def _speech(args: argparse.Namespace) -> int:
     (project.analysis / "speech_design.md").write_text(md, encoding="utf-8")
     print(md)
     print(SD.summary(res))
+    cuts = None
+    if not (res.get("sequence") or {}).get("stood_aside"):
+        # Stage 5: the picture listens too (punch on the peak, hold the landing, the reaction beat)
+        from reels.plan.inserts import output_times
+        from reels.plan.load import tighten_setting
+
+        cuts = SC.propose(SC.restore(plan), PH.load(project) or {}, res["phrases"], words,
+                          output_times(result.segments, words), PH.grammar(), (res.get("sequence") or {}).get("energy", "mid"),
+                          bool(tighten_setting(project, plan, preset)[0]))
+        for sid, c in cuts["segments"].items():
+            print(f"picture {sid}: " + "; ".join(c["why"]))
+        for n in cuts["notes"]:
+            print(f"picture: {n}")
     if args.apply:
         new_plan, rep = SD.apply(plan, res)
+        if not rep.get("kept_manual"):
+            new_plan = SC.restore(new_plan)
+            if cuts:
+                new_plan, done = SC.apply(new_plan, cuts)
         if rep.get("kept_manual"):
             print("speech_design.source is manual: the creator's decisions are kept; nothing written.")
         elif new_plan != plan:

@@ -149,7 +149,9 @@ class SpeechDesignTests(unittest.TestCase):
         self.faces = [(t / 10, FACE) for t in range(0, 70)]
 
     def design(self, others=(), spans=(), hands=()):
-        return SD.design(self.doc, {}, self.faces, list(hands), PLATFORM, list(others), list(spans), self.times)
+        # placement on its own: the sequence pass (budget, rest, contrast) is tested in SequenceTests
+        return SD.design(self.doc, {}, self.faces, list(hands), PLATFORM, list(others), list(spans), self.times,
+                         {"sequence": False})
 
     def test_lockups_stay_off_the_face_and_move(self):
         res = self.design()
@@ -292,8 +294,8 @@ class DepthAndKineticTests(unittest.TestCase):
 
     def run_design(self, phrases, face=TIGHT, engine="mediapipe", shots=None, block=None, others=()):
         faces = [(t / 10, face) for t in range(0, 300)]
-        return SD.design({"phrases": phrases}, {}, faces, [], PLATFORM, list(others), [], self.times, block,
-                         shots=self.shots if shots is None else shots, engine=engine)
+        return SD.design({"phrases": phrases}, {}, faces, [], PLATFORM, list(others), [], self.times,
+                         {"sequence": False, **(block or {})}, shots=self.shots if shots is None else shots, engine=engine)
 
     def strong(self, pid="p001", a=1, job="payoff", form=None, hero_text="FREEDOM"):
         rows = [(f"w_{a:04d}", "this", "whisper"), (f"w_{a + 1:04d}", "is", "whisper"), (f"w_{a + 2:04d}", hero_text, "hero")]
@@ -317,9 +319,10 @@ class DepthAndKineticTests(unittest.TestCase):
         self.assertNotEqual(self.run_design([self.strong()], block={"depth": False})["phrases"][0]["place"], "behind")
         self.assertNotEqual(self.run_design([self.strong()], shots=[(0.0, 30.0, 1.2)])["phrases"][0]["place"], "behind")
         self.assertNotEqual(self.run_design([self.strong()], shots=[(0.0, 0.9, 1.0), (0.9, 30, 1.0)])["phrases"][0]["place"], "behind")
-        two = self.run_design([self.strong(), self.strong("p002", a=5)])     # 2 s apart: depth that repeats is wallpaper
+        idea = lambda ph, n: {**ph, "node": n}                               # two ideas, each with its own peak
+        two = self.run_design([self.strong(), idea(self.strong("p002", a=5), "n2")])   # 2 s apart: depth that repeats is wallpaper
         self.assertEqual([d["place"] == "behind" for d in two["phrases"]], [True, False])
-        far = self.run_design([self.strong(), self.strong("p002", a=21)])    # 10 s apart: both may go deep
+        far = self.run_design([self.strong(), idea(self.strong("p002", a=21), "n2")])   # 10 s apart: both may go deep
         self.assertEqual([d["place"] for d in far["phrases"]], ["behind", "behind"])
 
     def test_a_drawn_out_word_parts_around_the_head(self):
@@ -386,3 +389,188 @@ class DepthAndKineticTests(unittest.TestCase):
         self.assertIn("scale(1.040)", deep["DEVICE_CSS"])
         split = BUILDERS["speech-lockup"]({**base, "split": "left"}, at, 2.0, {})
         self.assertIn("split-l", split["DEVICE_CSS"])
+
+
+class RefinementTests(unittest.TestCase):
+    """The creator's refinements (2026-12-20): A emphasis shape, B intent then treatment, C confidence and fallback,
+    D the sequence as one composition."""
+
+    def setUp(self):
+        self.g = PH.grammar()
+        self.ws = words_of([(f"w{k}", k * 0.5, k * 0.5 + 0.45) for k in range(80)])
+        self.times = {w.id: (w.start, w.end) for w in self.ws}
+        self.faces = [(t / 10, FACE) for t in range(0, 420)]
+
+    def rows(self, spec):
+        return [{"id": i, "text": t, "tier": tier, "why": ""} for i, t, tier in spec]
+
+    def test_a_shapes(self):
+        rows = self.rows([("a", "work", "support"), ("b", "hard", "support"), ("c", "play", "support"), ("d", "hard", "support")])
+        shape, words = PH._shape(rows, (3.0, 0), [(3.0, 0), (2.8, 2), (1.0, 1)], ["a"], ["statement"], "neutral", self.g, True)
+        self.assertEqual((shape, words), ("pair", ["a", "c"]))                  # two words of near-equal weight
+        shape, words = PH._shape(rows, (3.0, 0), [(3.0, 0), (1.5, 2)], ["a"], ["statement"], "neutral", self.g, True)
+        self.assertEqual(shape, "hero")                                         # one clearly outranks: the default
+        fired = self.rows([("a", "you're", "support"), ("b", "fired", "support")])
+        self.assertEqual(PH._shape(fired, (3.0, 1), [(3.0, 1)], ["b"], ["payoff"], "neutral", self.g, True)[0], "line")
+        self.assertEqual(PH._shape(fired, (3.0, 1), [(3.0, 1)], ["b"], ["payoff"], "neutral", self.g, False)[0], "hero")
+        num = self.rows([("a", "5", "support"), ("b", "lakhs", "support"), ("c", "only", "support")])
+        self.assertEqual(PH._shape(num, (3.0, 0), [(3.0, 0)], ["a"], ["number"], "neutral", self.g, True), ("unit", ["a", "b"]))
+        doc = {"status": "draft", "phrases": [{"id": "p001", "from_word": "a", "to_word": "b", "hero": "b", "hero_words": ["a", "b"],
+                                                "emphasis": "pair", "words": [{"id": "a", "tier": "hero"}, {"id": "b", "tier": "hero"}],
+                                                "form": ["statement"], "feeling": "neutral"}]}
+        self.assertEqual(PH.validate(doc), [])
+        doc["phrases"][0]["emphasis"] = "hero"
+        self.assertTrue(any("pair or unit" in e for e in PH.validate(doc)))
+
+    def test_a_a_line_is_one_size_with_the_accent_on_its_last_word(self):
+        p = phrase("p001", "w_0001", "w_0002", [("w_0001", "you're", "support"), ("w_0002", "fired", "hero")], "w_0002",
+                   job="payoff", form=["payoff"])
+        p.update({"emphasis": "line", "hero_words": ["w_0001", "w_0002"]})
+        t = SD.typeset(p, SD.voice_for(p, self.g), {}, 180, 900, self.g, "stack")
+        self.assertEqual(len(t["lines"]), 1)
+        words = t["lines"][0]["words"]
+        self.assertEqual([w.get("quiet", False) for w in words], [True, False])
+
+    def test_b_the_same_intent_takes_a_different_treatment_in_context(self):
+        p = {"job": "payoff", "feeling": "conviction", "form": [], "tags": []}
+        loud = SD.treatment_for(p, self.g, {"energy": "high", "delivery": "loud", "shot": "medium", "arc": "peak"})
+        calm = SD.treatment_for(p, self.g, {"energy": "low", "delivery": "loud", "shot": "medium", "arc": "peak"})
+        soft = SD.treatment_for(p, self.g, {"energy": "high", "delivery": "soft", "shot": "medium", "arc": "peak"})
+        self.assertEqual((loud["hero"], loud["slam"]), ("punch", True))
+        self.assertEqual((calm["hero"], calm["slam"]), ("key", False))
+        self.assertEqual(soft["hero"], "key")
+        c = {"job": "claim", "feeling": "conviction", "form": [], "tags": []}
+        self.assertTrue(SD.treatment_for(c, self.g, {"energy": "high", "delivery": "loud", "shot": "medium", "arc": "flat"})["accent"])
+        self.assertFalse(SD.treatment_for(c, self.g, {"energy": "mid", "delivery": "even", "shot": "medium", "arc": "flat"})["accent"])
+
+    def seq_phrases(self, n, gap_words=4, job="claim", node=None):
+        out = []
+        for k in range(n):
+            a = 1 + k * gap_words
+            rows = [(f"w_{a:04d}", "maybe", "support"), (f"w_{a + 1:04d}", "you", "whisper"), (f"w_{a + 2:04d}", "LOST", "hero")]
+            p = phrase(f"p{k + 1:03d}", f"w_{a:04d}", f"w_{a + 2:04d}", rows, f"w_{a + 2:04d}", job=job, start=(a - 1) * 0.5)
+            p["node"] = node or f"n{k}"
+            out.append(p)
+        return out
+
+    def compose_reel(self, phrases, energy="mid", status="draft", faces=None):
+        return SD.design({"status": status, "phrases": phrases}, {}, self.faces if faces is None else faces, [], PLATFORM,
+                         [], [], self.times, None, energy=energy)
+
+    def test_c_unsure_words_and_thin_face_data_fall_back(self):
+        ps = self.seq_phrases(6, gap_words=8)
+        ps[0]["conf"] = 0.4
+        res = self.compose_reel(ps)
+        d = res["phrases"][0]
+        self.assertEqual(d["place"], "band")
+        self.assertIn("not sure enough", d["why"])
+        self.assertIn("the words", d["why"])
+        sparse = [(t, f) for t, f in self.faces if t < 3.7 or 4.0 <= t <= 4.05 or t >= 5.8]   # p002 is seen once in 1.5 s
+        res = self.compose_reel(ps, faces=sparse)
+        self.assertIn("the face", res["phrases"][1]["why"])
+
+    def test_c_too_few_confident_designs_and_the_reel_steps_aside(self):
+        res = self.compose_reel(self.seq_phrases(1))
+        self.assertEqual(res["inserts"], [])
+        self.assertIn("steps aside", res["sequence"]["stood_aside"])
+        new, rep = SD.apply({"inserts": []}, res)
+        self.assertTrue(new["speech_design"]["stood_aside"])
+        self.assertFalse(SD.active(new))                  # word play and the existing captions come back
+        self.assertTrue(SD.enabled(new))
+
+    def test_d_budget_rest_and_contrast(self):
+        res = self.compose_reel(self.seq_phrases(10, gap_words=4), energy="low")      # a phrase every 2 s, a calm reel
+        placed = [d for d in res["phrases"] if d["place"] != "band"]
+        starts = [self.times[d["from_word"]][0] for d in placed]
+        for a in starts:
+            self.assertLessEqual(sum(1 for s in starts if a <= s < a + 10), 1)  # low energy: one design in any 10 s
+        self.assertTrue(any("rests here" in d["why"] for d in res["phrases"]))
+        for a, b in zip(placed, placed[1:]):
+            self.assertFalse(a["place"] == b["place"] and a["lockup"] == b["lockup"])
+        busy = self.compose_reel(self.seq_phrases(10, gap_words=4), energy="high")
+        self.assertGreater(sum(d["place"] != "band" for d in busy["phrases"]), len(placed))
+
+    def test_d_the_peak_is_kept_first_and_nothing_before_it_outsizes_it(self):
+        ps = self.seq_phrases(5, gap_words=5, node="n1")
+        for p in ps:
+            p["job"] = "payoff"
+        ps[3]["delivery"] = "loud"                         # the loudest phrase of the idea is its peak
+        arcs = SD.arcs(ps, self.g)
+        self.assertEqual(arcs["p004"][0], "peak")
+        self.assertEqual([arcs[p][0] for p in ("p001", "p002", "p003")], ["build"] * 3)
+        self.assertEqual(arcs["p005"][0], "after")
+        self.assertLess(arcs["p001"][1], arcs["p003"][1])  # the build rises toward the peak
+        res = self.compose_reel(ps, energy="mid")
+        by = {d["phrase"]: d for d in res["phrases"]}
+        self.assertNotEqual(by["p004"]["place"], "band")
+        peak_px = by["p004"]["hero_px"]
+        for pid in ("p001", "p002", "p003"):
+            if by[pid]["place"] != "band":
+                self.assertLessEqual(by[pid]["hero_px"], peak_px)
+
+    def test_d_one_type_system(self):
+        voices = {"a": {"hero": "punch"}, "b": {"hero": "punch"}, "c": {"hero": "key"}, "e": {"hero": "key"}, "d": {"hero": "hook"}}
+        notes = SD.identity(voices, self.g)
+        self.assertEqual(len({v["hero"] for v in voices.values()}), 2)
+        self.assertEqual(voices["d"]["hero"], "punch")      # a heavy face stays heavy
+        self.assertIn("one type system", notes["d"])
+
+
+class PictureTests(unittest.TestCase):
+    """Stage 5: punch on the peak, hold the landing, the reaction beat, through segment keyframes and padding."""
+
+    def setUp(self):
+        from reels.plan import speech_cuts as SC
+
+        self.SC = SC
+        self.g = PH.grammar()
+        # a 0.7 s silence after w_0010 (the end of a cut): room for the speaker's reaction
+        self.ws = words_of([(f"w{k}", k * 0.5 + (0.5 if k >= 10 else 0), k * 0.5 + 0.3 + (0.5 if k >= 10 else 0)) for k in range(40)])
+        self.times = {w.id: (w.start, w.end) for w in self.ws}
+        self.plan = {"style": {"punch_in": {"zoom": [1.0, 1.15]}},
+                     "segments": [{"id": "a", "from_word": "w_0001", "to_word": "w_0010", "zoom": 1.0},
+                                  {"id": "b", "from_word": "w_0015", "to_word": "w_0030", "zoom": 1.0}],
+                     "inserts": [{"id": "say-p001", "source": "speech", "data": {"slam": True}}]}
+        rows = [("w_0004", "you're", "support"), ("w_0005", "fired", "hero")]
+        self.p = phrase("p001", "w_0004", "w_0005", rows, "w_0005", job="payoff", form=["payoff"])
+        self.p["pause_after"] = 0.6
+        self.p2 = phrase("p002", "w_0008", "w_0010", [("w_0008", "a", "whisper"), ("w_0009", "b", "support"),
+                                                     ("w_0010", "END", "hero")], "w_0010", job="payoff")
+        self.dec = [{"phrase": "p001", "from_word": "w_0004", "to_word": "w_0005", "arc": "peak", "place": "chest",
+                     "insert": "say-p001"},
+                    {"phrase": "p002", "from_word": "w_0008", "to_word": "w_0010", "arc": "peak", "place": "chest"}]
+
+    def propose(self, plan=None, dec=None, tighten_on=True):
+        return self.SC.propose(plan or self.plan, {"phrases": [self.p, self.p2]}, dec or self.dec, self.ws, self.times,
+                               self.g, "mid", tighten_on)
+
+    def test_punch_hold_and_reaction(self):
+        prop = self.propose()
+        a = prop["segments"]["a"]
+        keys = a["set"]["keyframes"]["zoom"]
+        self.assertEqual([k["at"] for k in keys[:2]], ["start", "w_0005"])       # flat until the hero is said
+        self.assertAlmostEqual(keys[2]["value"], 1.08)
+        self.assertLess(keys[3]["value"], keys[2]["value"])                     # then it settles
+        self.assertIs(a["set"]["tighten"], False)
+        self.assertEqual(prop["lockups"]["say-p001"], {"slam": False})          # one primary motion per beat
+        self.assertTrue(any("p002" in n and "at most one every" in n for n in prop["notes"]))
+        self.assertEqual(a["set"]["pad_ms"][1], 300)                            # p002 ends the cut: the reaction beat
+        new, done = self.SC.apply(self.plan, prop)
+        seg = new["segments"][0]
+        self.assertEqual(seg["speech_cut"]["was"], {"keyframes": None, "tighten": None, "pad_ms": None})
+        self.assertFalse(new["inserts"][0]["data"]["slam"])
+        back = self.SC.restore(new)
+        self.assertEqual(back["segments"][0], self.plan["segments"][0])          # a re-run starts from the creator's values
+        from reels.plan.schema import segment_keyframes
+        _, problems = segment_keyframes(seg, {f"w_{k:04d}" for k in range(1, 11)}, "a")
+        self.assertEqual(problems, [])
+
+    def test_never_on_a_creators_shot_a_close_shot_or_behind_text(self):
+        manual = {**self.plan, "segments": [{**self.plan["segments"][0], "pacing": "manual"}, self.plan["segments"][1]]}
+        self.assertNotIn("a", self.propose(manual)["segments"])
+        close = {**self.plan, "segments": [{**self.plan["segments"][0], "zoom": 1.12}, self.plan["segments"][1]]}
+        self.assertNotIn("keyframes", (self.propose(close)["segments"].get("a") or {"set": {}})["set"])
+        deep = [{**self.dec[0], "place": "behind"}, self.dec[1]]
+        self.assertNotIn("keyframes", (self.propose(dec=deep)["segments"].get("a") or {"set": {}})["set"])
+        off = self.propose(tighten_on=False)
+        self.assertNotIn("hold", off["segments"]["a"]["did"])

@@ -58,6 +58,28 @@ def enabled(plan: dict, brief: dict | None = None) -> bool:
     return True
 
 
+def active(plan: dict, brief: dict | None = None) -> bool:
+    """Speech design is on AND carried this reel. When it stepped aside (C: too few confident designs), the existing
+    captions and edit run as before, word play included."""
+    block = (plan or {}).get("speech_design")
+    return enabled(plan, brief) and not (isinstance(block, dict) and block.get("stood_aside"))
+
+
+ENERGY_OF_PRESET = {"calm-story": "low", "high-energy": "high"}
+
+
+def reel_energy(plan: dict, words: list, prosody: dict | None) -> str:
+    """low, mid or high: the creator's preset when it says (calm-story, high-energy), else measured from the speaking
+    pace and stress (plan/pacing.py energy)."""
+    if plan.get("preset") in ENERGY_OF_PRESET:
+        return ENERGY_OF_PRESET[plan["preset"]]
+    from reels.plan.pacing import energy
+    from reels.plan.prosody import by_id
+
+    e = energy(words, by_id(prosody))
+    return "low" if e < 0.35 else "high" if e > 0.65 else "mid"
+
+
 # --- typesetting with the real font ----------------------------------------------------------------------------------
 
 @lru_cache(maxsize=32)
@@ -198,7 +220,15 @@ def typeset(phrase: dict, voice: dict, fonts: dict, hero_px: float, room_w: floa
             return None
         return [make(ln, sface, sfb, small * sscale, voice["small"], False, align) for ln in wrapped]
 
-    hero_words = [{"id": r["id"], "text": _cased(r["text"], voice["case"], hface)} for r in hero]
+    # A: inside the large line, the words that carry the emphasis take the accent; the rest of a pair's span, or of a
+    # whole line, are set at the same size without it (a punchline's accent sits on its last word)
+    shape = phrase.get("emphasis") or "hero"
+    if shape == "line":
+        carry = [next((r["id"] for r in reversed(hero) if r["tier"] != "whisper"), hero[-1]["id"])]
+    else:
+        carry = [r["id"] for r in hero if r["id"] in hero_ids] if shape == "pair" else [r["id"] for r in hero]
+    hero_words = [{"id": r["id"], "text": _cased(r["text"], voice["case"], hface), **({} if r["id"] in carry else {"quiet": True})}
+                  for r in hero]
     if arrangement == "stack":
         hero_lines = _wrap(hero_words, hface, hero_px * hscale, limit, hfb)
         if hero_lines is None or len(hero_lines) > 2:
@@ -293,24 +323,6 @@ def sound_for(phrase: dict, kinetic: str | None, place: str, g: dict) -> str | N
         if _matches(rule.get("when") or {}, _facts(phrase, kinetic=kinetic, place=place)):
             return rule.get("kind")
     return None
-
-
-def voice_for(phrase: dict, g: dict) -> dict:
-    """The first voice rule whose `when` matches (tag, feeling, job, form)."""
-    for rule in g.get("voices") or []:
-        when = rule.get("when") or {}
-        ok = True
-        for key, want in when.items():
-            want = want if isinstance(want, list) else [want]
-            have = {"tag": phrase.get("tags") or [], "feeling": [phrase.get("feeling")], "job": [phrase.get("job")],
-                    "form": phrase.get("form") or []}.get(key, [])
-            if not set(want) & set(have):
-                ok = False
-                break
-        if ok:
-            return {"hero": rule.get("hero", "punch"), "small": rule.get("small", "key"), "case": rule.get("case", "as-spoken"),
-                    "accent": bool(rule.get("accent")), "why": rule.get("why", "")}
-    return {"hero": "punch", "small": "key", "case": "upper", "accent": False, "why": "default"}
 
 
 def places_for(phrase: dict, g: dict) -> list[str]:
@@ -557,17 +569,111 @@ def fit_split(phrase: dict, voice: dict, fonts: dict, zone: dict, head: tuple | 
 
 # --- the plan ---------------------------------------------------------------------------------------------------------
 
+def arcs(phrases: list[dict], g: dict) -> dict[str, tuple[str, float]]:
+    """{phrase id: (arc, position)}: where each phrase sits in the edit's shape. In each idea that carries a peak job
+    (payoff, turn), its PEAK is the most strongly delivered phrase (ties: the last, where payoffs land); the phrases
+    before it in that idea, and up to three before it from earlier ideas, BUILD toward it (position 0..1 rising);
+    the two after it are AFTER; everything else is FLAT."""
+    rank = {"soft": 0, "even": 1, "loud": 2}
+    out: dict[str, tuple[str, float]] = {p["id"]: ("flat", 0.0) for p in phrases}
+    peaks: list[int] = []
+    k = 0
+    while k < len(phrases):
+        p = phrases[k]
+        j = k
+        while j + 1 < len(phrases) and phrases[j + 1].get("node") == p.get("node"):
+            j += 1
+        if p.get("job") in PEAK_JOBS:
+            run = [i for i in range(k, j + 1) if phrases[i].get("hero")]
+            if run:
+                peaks.append(max(run, key=lambda i: (rank.get(phrases[i].get("delivery") or "even", 1), i)))
+        k = j + 1
+    for pk in peaks:
+        out[phrases[pk]["id"]] = ("peak", 1.0)
+        lo = pk
+        while (lo - 1 >= 0 and out[phrases[lo - 1]["id"]][0] != "peak" and pk - (lo - 1) <= 6
+               and (pk - (lo - 1) <= 3 or phrases[lo - 1].get("node") == phrases[pk].get("node"))):
+            lo -= 1
+        build = list(range(lo, pk))
+        for n, i in enumerate(build):
+            if out[phrases[i]["id"]][0] == "flat":
+                out[phrases[i]["id"]] = ("build", (n + 1) / (len(build) + 1))
+        for i in range(pk + 1, min(pk + 3, len(phrases))):
+            if out[phrases[i]["id"]][0] == "flat":
+                out[phrases[i]["id"]] = ("after", 0.0)
+    return out
+
+
+def treatment_for(phrase: dict, g: dict, ctx: dict) -> dict:
+    """B: the intent (job, feeling, tags, form, arc) picks the candidate treatments, the context (energy, delivery,
+    shot, arc) picks among them. The first rule whose `when` and `fits` both match wins."""
+    have = {**_facts(phrase, arc=ctx.get("arc"))}
+    context = {k: [v] for k, v in ctx.items()}
+    for rule in g.get("treatments") or g.get("voices") or []:
+        if _matches(rule.get("when") or {}, have) and _matches(rule.get("fits") or {}, context):
+            return {"hero": rule.get("hero", "punch"), "small": rule.get("small", "key"), "case": rule.get("case", "as-spoken"),
+                    "accent": bool(rule.get("accent")), "slam": bool(rule.get("slam")), "why": rule.get("why", "")}
+    return {"hero": "punch", "small": "key", "case": "upper", "accent": False, "slam": False, "why": "default"}
+
+
+def voice_for(phrase: dict, g: dict, ctx: dict | None = None) -> dict:
+    """The treatment for a phrase with no context known (energy mid, delivery as heard, the job's arc)."""
+    arc = "peak" if phrase.get("job") in PEAK_JOBS else "flat"
+    return treatment_for(phrase, g, {"energy": "mid", "delivery": phrase.get("delivery") or "even", "shot": "medium",
+                                     "arc": arc, **(ctx or {})})
+
+
+def shot_of(face: tuple | None) -> str:
+    """close, medium or wide, from the face's height on the 1920 px frame."""
+    if face is None:
+        return "medium"
+    h = (face[3] - face[1]) / OUT_H
+    return "close" if h >= 0.26 else "wide" if h < 0.12 else "medium"
+
+
+def identity(voices: dict[str, dict], g: dict) -> dict[str, str]:
+    """D: one type system. At most `max_hero_roles` display roles carry heroes across the reel; a rarer role takes the
+    kept role of its own weight (a quiet serif stays quiet, a heavy face stays heavy). {phrase id: why} of remaps."""
+    cap = int((g.get("sequence") or {}).get("max_hero_roles", 2))
+    count: dict[str, int] = {}
+    for v in voices.values():
+        count[v["hero"]] = count.get(v["hero"], 0) + 1
+    if len(count) <= cap:
+        return {}
+    keep = sorted(count, key=lambda r: (-count[r], r))[:cap]
+    loud = {"punch", "hook"}
+    notes = {}
+    for pid, v in voices.items():
+        if v["hero"] in keep:
+            continue
+        same = [r for r in keep if (r in loud) == (v["hero"] in loud)]
+        new = same[0] if same else keep[0]
+        notes[pid] = f"one type system: {v['hero']} becomes {new} (the reel keeps {' and '.join(keep)})"
+        v["hero"] = new
+    return notes
+
+
 def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platform: dict, others_t: list[tuple],
            layout_spans: list[tuple], times: dict, plan_block: dict | None = None, repo: Path | None = None,
-           shots: list[tuple] | None = None, engine: str | None = None) -> dict:
-    """{phrases: [decision], inserts: [plan entries]}. `others_t` = (start, end, rect or None) of every other graphic
-    on the output clock (None = a full-frame picture); `layout_spans` = (start, end) of shots in a composed layout;
-    `shots` = (start, end, zoom) of every shot (behind-the-head text stays in one shot); `engine` = the person matte
-    on disk (None: no text behind the head)."""
+           shots: list[tuple] | None = None, engine: str | None = None, energy: str = "mid") -> dict:
+    """{phrases: [decision], inserts: [plan entries], sequence: {...}}. `others_t` = (start, end, rect or None) of
+    every other graphic on the output clock (None = a full-frame picture); `layout_spans` = (start, end) of shots in a
+    composed layout; `shots` = (start, end, zoom) of every shot; `engine` = the person matte on disk (None: no text
+    behind the head); `energy` = the reel's (low, mid, high).
+
+    Three passes, so the reel is designed as one composition (creator, 2026-12-20):
+      1. intent and identity: each phrase's arc (build, peak, after), its treatment from intent plus context, one type
+         system, each kinetic form kept rare, the hero's ideal size escalating toward each peak;
+      2. placement: the room each phrase has, with a confidence (words, face, room, review) and a fallback to the band;
+      3. the sequence: a budget per 10 s and a rest between designs, the peaks kept first, nothing before a peak
+         outsizing it, no two designs running in the same place and arrangement; too few confident designs in the
+         whole reel and speech design steps aside (the existing captions and edit run unchanged)."""
     from reels.render.captions_ass import caption_zone
 
     g = grammar(repo)
     sizes, budgets = g.get("sizes") or {}, g.get("budgets") or {}
+    seq_cfg, conf_cfg = g.get("sequence") or {}, g.get("confidence") or {}
+    sequenced = not (isinstance(plan_block, dict) and plan_block.get("sequence") is False)
     zone = {"x": list((platform.get("safe_zone") or {}).get("x") or [65, 1015]),
             "y": [int((platform.get("safe_zone") or {}).get("y", [270, 1250])[0]), caption_zone(platform)["y"][1]]}
     hero_max = float(sizes.get("hero_max_px", 230))
@@ -578,20 +684,58 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
     dcfg = g.get("depth") or {}
     deep = depth_on(plan_block, g, engine)
     last_behind = last_sound = -1e9
-    for p in phrases.get("phrases") or []:
-        a, b = p["from_word"], p["to_word"]
-        if a not in times or b not in times:
+    reviewed = phrases.get("status") == "reviewed"
+    plist = [p for p in phrases.get("phrases") or [] if p["from_word"] in times and p["to_word"] in times]
+    arc_of = arcs(plist, g)
+    step = _sample_step(faces_out)
+
+    # --- pass 1: intent, treatment, identity, escalation -----------------------------------------------------------
+    pre: dict[str, dict] = {}
+    kin_count: dict[str, int] = {}
+    last_kin = None
+    for p in plist:
+        if not p.get("hero") or p.get("slip") or p.get("uncertain"):
             continue
+        t0, t1 = times[p["from_word"]][0], times[p["to_word"]][1]
+        near = [f for t, f in faces_out if t0 - 0.2 <= t <= t1 + 0.2]
+        raw = (min(f[0] for f in near), min(f[1] for f in near), max(f[2] for f in near), max(f[3] for f in near)) if near else None
+        arc, pos = arc_of[p["id"]]
+        ctx = {"energy": energy, "delivery": p.get("delivery") or "even", "shot": shot_of(raw), "arc": arc}
+        voice = treatment_for(p, g, ctx)
+        kinetic, k_why = kinetic_for(p, g)
+        if kinetic and (kin_count.get(kinetic, 0) >= int(seq_cfg.get("kinetic_each", 2)) or kinetic == last_kin):
+            kinetic, k_why = None, ""                     # special stays special: the hero simply arrives
+        if kinetic:
+            kin_count[kinetic] = kin_count.get(kinetic, 0) + 1
+        last_kin = kinetic
+        esc = seq_cfg.get("escalate") or {}
+        if arc == "peak":
+            share = 1.0
+        elif arc == "build":
+            share = float(esc.get("build_from", 0.72)) + (float(esc.get("build_to", 0.92)) - float(esc.get("build_from", 0.72))) * pos
+        elif arc == "after":
+            share = float(esc.get("after", 0.7))
+        else:
+            share = JOB_SIZE.get(p.get("job") or "", 0.78)
+        pre[p["id"]] = {"ctx": ctx, "voice": voice, "kinetic": kinetic, "k_why": k_why, "ideal": hero_max * share,
+                        "arc": arc, "near": near, "raw": raw}
+    remapped = identity({pid: v["voice"] for pid, v in pre.items()}, g)
+
+    # --- pass 2: placement, with a confidence -----------------------------------------------------------------------
+    cands: list[dict] = []
+    for p in plist:
+        a, b = p["from_word"], p["to_word"]
         t0, t1 = times[a][0], times[b][1]
         tail = min(hold, max((p.get("pause_after") or 0) - 0.05, 0.0))
-        dec = {"phrase": p["id"], "from_word": a, "to_word": b, "text": p.get("text", "")}
+        dec = {"phrase": p["id"], "from_word": a, "to_word": b, "text": p.get("text", ""),
+               "emphasis": p.get("emphasis") or ("hero" if p.get("hero") else "none"), "arc": arc_of[p["id"]][0]}
 
         def band(why: str) -> None:
             dec.update({"place": "band", "why": why})
             out.append(dec)
 
         if not p.get("hero"):
-            band("no word in it earns a hero: the caption band carries it")
+            band("no word in it earns emphasis: the caption band carries it")
             continue
         if p.get("slip"):
             band("a corrected slip: never set large")
@@ -608,20 +752,15 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
         if any(s < t1 and t0 < e for s, e in layout_spans):
             band("the shot is in a composed layout: its graphic owns the free space")
             continue
-        voice = voice_for(p, g)
-        kinetic, k_why = kinetic_for(p, g)
+        pp = pre[p["id"]]
+        voice, kinetic, k_why, ideal, near, raw_face = pp["voice"], pp["kinetic"], pp["k_why"], pp["ideal"], pp["near"], pp["raw"]
         pad_em = float(g.get("chip_pad_em", 0.22)) if kinetic == "chip" else 0.0
-        ideal = hero_max * JOB_SIZE.get(p.get("job") or "", 0.78)
-        if "payoff" in (p.get("form") or []):
-            ideal = hero_max
-        near = [f for t, f in faces_out if t0 - 0.2 <= t <= t1 + 0.2]
         if not near and faces_out:
             # The reel has a person, but no face was measured while this phrase is said (turned away, cut off by the
             # frame edge): a missing measurement is not free space (still-page review: type landed on a forehead).
             band("no face measured while it is said: not set large where a person may be")
             continue
         head = head_box(near)
-        raw_face = (min(f[0] for f in near), min(f[1] for f in near), max(f[2] for f in near), max(f[3] for f in near)) if near else None
         eye_y = (sum((f[1] + f[3]) / 2 for f in near) / len(near) - 0.1 * (near[0][3] - near[0][1])) if near else None
         # a gesturing hand is part of the delivery: type never covers it (a resting hand may sit under small words)
         blocked = [h for t, h, *rest in hands_out if t0 - 0.2 <= t <= t1 + 0.2 and (not rest or rest[0])]
@@ -638,8 +777,9 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
         win = dcfg.get("window_s") or [1.0, 6.0]
         can_behind = (deep and raw_face is not None and shot is not None and shot[2] <= float(dcfg.get("max_zoom", 1.05))
                       and win[0] <= span + 0.3 and span <= win[1] and t0 - last_behind >= float(dcfg.get("every_s", 8.0))
-                      and not any(s < t1 + tail and t0 < e for s, e, _ in others_t))
-        strong = p.get("job") in (dcfg.get("jobs") or []) or "payoff" in (p.get("form") or [])
+                      and not any(s < t1 + tail and t0 < e for s, e, _ in others_t)
+                      and p.get("emphasis") != "line")    # a whole line behind a head loses words to the hair
+        strong = pp["arc"] == "peak" or p.get("job") == "hook"
         if best is None and can_behind and strong:
             best = fit_behind(p, voice, fonts, zone, near, g, pad_em)
         for place in ([] if best else order):
@@ -660,15 +800,22 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
                                                           ideal, g, blocked, head, eye_y)
                  else "no free place holds the hero at a readable size (face, hands or a graphic in the way)")
             continue
+        conf, conf_why = confidence(p, best, ideal, near, t0, t1, step, reviewed, conf_cfg, bool(faces_out))
+        if conf < float(conf_cfg.get("min", 0.55)):
+            band(f"not sure enough to design ({conf:.2f}: {conf_why}): the existing captions carry it")
+            continue
         recent.append(best["place"])
         iid = f"say-{p['id']}"
         x0, y0, x1, y1 = best["rect"]
         w, h = (x1 - x0) // 2 * 2, (y1 - y0) // 2 * 2
         where = {"behind": f"behind the head ({round(100 * best.get('visible', 0))}% of the hero stays visible)",
                  "around_head": "split around the head"}.get(best["place"], f"{best['place'].replace('_', ' ')} is free")
-        dec.update({"place": best["place"], "lockup": best["lockup"], "hero_px": best["hero_px"],
+        dec.update({"place": best["place"], "lockup": best["lockup"], "hero_px": best["hero_px"], "confidence": conf,
                     "voice": {k: voice[k] for k in ("hero", "small", "case", "accent")}, "rect": [x0, y0, x0 + w, y0 + h],
-                    "insert": iid, "why": f"{voice['why']}; {where} ({best['lockup']}, hero {best['hero_px']} px)"})
+                    "insert": iid, "context": pp["ctx"],
+                    "why": f"{voice['why']}; {where} ({best['lockup']}, hero {best['hero_px']} px)"})
+        if p["id"] in remapped:
+            dec["why"] += f"; {remapped[p['id']]}"
         if best["place"] == "around_head":
             kinetic, k_why = "spread", "a drawn-out word parts around the head"
         if kinetic:
@@ -679,25 +826,121 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
             last_sound = hero_t
             dec["sound"] = kind
         out.append(dec)
-        n_before = len(inserts)
+        made: list[dict] = []
         if best["place"] == "behind":
             last_behind = t0
-            inserts.append(_behind_entry(iid, p, best, voice, tail, engine, span, float(dcfg.get("drift", 1.04))))
+            made.append(_behind_entry(iid, p, best, voice, tail, engine, span, float(dcfg.get("drift", 1.04))))
         elif best["place"] == "around_head":
             for part in best["parts"]:
                 px0, py0, px1, py1 = part["rect"]
                 pw, ph = (px1 - px0) // 2 * 2, (py1 - py0) // 2 * 2
                 e = _entry(f"{iid}-{part['side'][0]}", p, {**best, **part, "lockup": "split"}, voice, pw, ph, tail)
                 e["data"]["split"] = part["side"]
-                inserts.append(e)
+                made.append(e)
         else:
-            inserts.append(_entry(iid, p, best, voice, w, h, tail))
-        for e in inserts[n_before:]:
+            made.append(_entry(iid, p, best, voice, w, h, tail))
+        for e in made:
             if kinetic and kinetic != "spread":
                 e["data"]["kinetic"] = kinetic
-            if dec.get("sound") and e is inserts[n_before]:          # one sound per phrase, on the hero's word
-                e["data"]["sound"] = {"at": p["hero"], "kind": dec["sound"]}
-    return {"phrases": out, "inserts": inserts}
+        if dec.get("sound"):                                     # one sound per phrase, on the hero's word
+            made[0]["data"]["sound"] = {"at": p["hero"], "kind": dec["sound"]}
+        cands.append({"dec": dec, "entries": made, "t0": t0, "t1": t1 + tail, "node": p.get("node"),
+                      "value": _value(p, pp["arc"], seq_cfg) * conf})
+
+    # --- pass 3: the sequence ---------------------------------------------------------------------------------------
+    kept = compose(cands, seq_cfg, energy) if sequenced else cands
+    note = None
+    if sequenced and cands and len(kept) < int(conf_cfg.get("min_designs", 2)):
+        note = (f"only {len(kept)} confident design(s) in the whole reel (needs {int(conf_cfg.get('min_designs', 2))}): "
+                "speech design steps aside and the existing captions and edit run unchanged")
+        kept = []
+    keep_ids = {id(c) for c in kept}
+    for c in cands:
+        if id(c) not in keep_ids:
+            d = c["dec"]
+            why = note or c.get("dropped") or "the sequence rests here"
+            for k in ("lockup", "hero_px", "voice", "rect", "insert", "kinetic", "sound", "confidence", "context"):
+                d.pop(k, None)
+            d.update({"place": "band", "why": why})
+    for c in sorted(kept, key=lambda c: c["t0"]):
+        inserts += c["entries"]
+    designed = [c["dec"] for c in kept]
+    return {"phrases": out, "inserts": inserts,
+            "sequence": {"energy": energy, "designed": len(designed), "candidates": len(cands),
+                         "stood_aside": note, "peaks": [d["phrase"] for d in designed if d.get("arc") == "peak"]}}
+
+
+PEAK_JOBS = ("payoff", "turn")
+
+
+def _sample_step(faces_out: list) -> float:
+    ts = sorted({round(t, 3) for t, _ in faces_out})
+    if len(ts) < 2:
+        return 0.5
+    gaps = sorted(b - a for a, b in zip(ts, ts[1:]) if b > a)
+    return max(gaps[len(gaps) // 2], 0.04)
+
+
+def confidence(p: dict, best: dict, ideal: float, near: list, t0: float, t1: float, step: float, reviewed: bool,
+               cfg: dict, has_faces: bool) -> tuple[float, str]:
+    """C: (confidence 0..1, the weakest reason). The lowest of: the transcript's confidence in its words, the share of
+    the phrase a face was measured over (when the reel has a person), the room the fit had (hero size against ideal);
+    times a little less when Claude has not reviewed the Phrase Map."""
+    parts = {"the words": float(p["conf"]) if p.get("conf") is not None else 1.0,
+             "the room": min(1.0, best["hero_px"] / max(ACCEPT * ideal, 1.0))}
+    if has_faces and near is not None:
+        expected = max((t1 - t0) / step, 1.0)
+        parts["the face"] = min(1.0, len(near) / expected)
+    weakest = min(parts, key=parts.get)
+    value = parts[weakest] * (1.0 if reviewed else float(cfg.get("draft_factor", 0.92)))
+    return round(value, 2), f"weakest is {weakest} at {parts[weakest]:.2f}" + ("" if reviewed else ", Phrase Map not reviewed")
+
+
+def _value(p: dict, arc: str, cfg: dict) -> float:
+    v = cfg.get("value") or {}
+    if p.get("job") == "hook":
+        return float(v.get("hook", 2.5))
+    return float(v.get(arc, 1.0))
+
+
+def compose(cands: list[dict], cfg: dict, energy: str) -> list[dict]:
+    """D: which designs run. The most valuable first (peaks, the hook), each kept only if the sequence still breathes:
+    at most `per_10s` designs in any 10 s, `rest_s` of band captions between two, nothing before a peak in its idea
+    larger than that peak, and never two running in the same place and arrangement."""
+    cap = int((cfg.get("per_10s") or {}).get(energy, 2))
+    rest = float(cfg.get("rest_s", 0.6))
+    kept: list[dict] = []
+    for c in sorted(cands, key=lambda c: (-c["value"], c["t0"])):
+        if any(not (c["t0"] >= k["t1"] + rest or k["t0"] >= c["t1"] + rest) for k in kept):
+            c["dropped"] = f"the sequence rests here: under {rest:g} s from the next design, the eye needs a breath"
+            continue
+        starts = sorted([k["t0"] for k in kept] + [c["t0"]])
+        if any(sum(1 for s in starts if a <= s < a + 10.0) > cap for a in starts):
+            c["dropped"] = f"the sequence rests here: {cap} design(s) in 10 s is this reel's pace ({energy} energy)"
+            continue
+        kept.append(c)
+    # escalation: a build never outsizes the peak it builds to
+    peaks = [k for k in kept if k["dec"].get("arc") == "peak"]
+    for k in list(kept):
+        if k["dec"].get("arc") != "build":
+            continue
+        pk = next((q for q in sorted(peaks, key=lambda q: q["t0"]) if q["t0"] > k["t0"]), None)
+        if pk and k["dec"]["hero_px"] > pk["dec"]["hero_px"]:
+            k["dropped"] = (f"it would outsize the peak it builds to ({k['dec']['hero_px']} px over "
+                            f"{pk['dec']['hero_px']} px): the build stays in the band")
+            kept.remove(k)
+    # contrast: two designs running never share both place and arrangement
+    kept.sort(key=lambda c: c["t0"])
+    k = 1
+    while k < len(kept):
+        a, b = kept[k - 1]["dec"], kept[k]["dec"]
+        if a["place"] == b["place"] and a.get("lockup") == b.get("lockup"):
+            lose = kept[k] if kept[k]["value"] <= kept[k - 1]["value"] else kept[k - 1]
+            lose["dropped"] = f"the design before it sat the same way ({a['place'].replace('_', ' ')}, {a.get('lockup')}): contrast"
+            kept.remove(lose)
+            continue
+        k += 1
+    return kept
 
 
 def _entry(iid: str, p: dict, best: dict, voice: dict, w: int, h: int, tail: float) -> dict:
@@ -710,15 +953,15 @@ def _entry(iid: str, p: dict, best: dict, voice: dict, w: int, h: int, tail: flo
                       "lh": round(ln["lh"], 2),
                       "align": ln["align"], "italic": bool(f.get("italic")), "hero": bool(ln.get("hero")),
                       "x": round(ln["x"]), "y": round(ln["y"]), "w": round(ln["w"]) + 2,
-                      "words": [{"text": wd["text"], "at": wd["id"], **({"whisper": True} if wd.get("whisper") else {})}
-                                for wd in ln["words"]]})
+                      "words": [{"text": wd["text"], "at": wd["id"], **({"whisper": True} if wd.get("whisper") else {}),
+                                 **({"quiet": True} if wd.get("quiet") else {})} for wd in ln["words"]]})
     return {"id": iid, "source": SOURCE, "template": TEMPLATE, "file": f"inserts/{iid}.mov",
             "from_word": p["from_word"], "to_word": p["to_word"], "video_out_ms": int(min(tail, 0.3) * 1000),
             "x": round((x0 + w / 2) / OUT_W, 4), "y": round((y0 + h / 2) / OUT_H, 4), "scale": round(w / OUT_W, 4),
             "purpose": "reveal" if (p.get("job") in ("payoff", "turn", "hook")) else "focus",
             "reason": f"Speech design: '{p.get('text', '')}' turns on its hero; {best['lockup']} {best['place'].replace('_', ' ')}",
             "data": {"size": [w, h], "fonts": sorted(set(files)), "lines": lines, "accent": voice["accent"],
-                     "slam": "payoff" in (p.get("form") or []) or p.get("job") in ("payoff", "turn"),
+                     "slam": bool(voice.get("slam")),
                      "spread": "drawn_out" in (p.get("form") or []), "place": best["place"]}}
 
 
@@ -742,10 +985,12 @@ def apply(plan: dict, result: dict) -> tuple[dict, dict]:
     if block.get("source") == "manual":
         return plan, {"kept_manual": True, "added": []}
     new = {**plan, "inserts": others(plan.get("inserts") or []) + result["inserts"]}
-    new["speech_design"] = {**{k: v for k, v in block.items() if k in ("enabled", "depth")}, "source": "auto",
+    seq = result.get("sequence") or {}
+    new["speech_design"] = {**{k: v for k, v in block.items() if k in ("enabled", "depth", "sequence")}, "source": "auto",
+                            **({"stood_aside": seq["stood_aside"]} if seq.get("stood_aside") else {}),
                             "phrases": result["phrases"]}
     return new, {"kept_manual": False, "added": [i["id"] for i in result["inserts"]],
-                 "band": sum(1 for d in result["phrases"] if d["place"] == "band")}
+                 "band": sum(1 for d in result["phrases"] if d["place"] == "band"), "stood_aside": seq.get("stood_aside")}
 
 
 def plan_for(project, plan: dict, result, platform: dict, preset: dict, words: list) -> dict:
@@ -787,8 +1032,10 @@ def plan_for(project, plan: dict, result, platform: dict, preset: dict, words: l
     for s in result.segments:
         shots.append((t, t + s.duration, max(float(s.zoom or 1.0), float(getattr(s, "push", None) or s.zoom or 1.0))))
         t += s.duration
+    from reels.plan.prosody import load as load_prosody
+
     return design(doc, fonts, faces_out, hands_out, platform, others_t, spans, times, plan.get("speech_design"),
-                  shots=shots, engine=matte_engine(PH.grammar()))
+                  shots=shots, engine=matte_engine(PH.grammar()), energy=reel_energy(plan, words, load_prosody(project)))
 
 
 def markdown(slug: str, res: dict) -> str:
@@ -796,8 +1043,17 @@ def markdown(slug: str, res: dict) -> str:
              "Each phrase's hero, voice and place, from library/playbook/speech_grammar.yaml. `band` = the running "
              "captions carry it, with the reason.", "", "| phrase | text | place | lockup | hero px | why |",
              "|---|---|---|---|---|---|"]
+    seq = res.get("sequence") or {}
+    if seq:
+        lines[3:3] = [f"The reel as one composition: {seq.get('energy', 'mid')} energy, {seq.get('designed', 0)} of "
+                      f"{seq.get('candidates', 0)} placeable phrases designed, peaks at {', '.join(seq.get('peaks') or []) or 'none'}."
+                      + (f" **{seq['stood_aside']}.**" if seq.get("stood_aside") else ""), ""]
+        lines[-2:-2] = []
+    lines[-2] = "| phrase | text | emphasis | arc | place | lockup | hero px | confidence | why |"
+    lines[-1] = "|---|---|---|---|---|---|---|---|---|"
     for d in res["phrases"]:
-        lines.append(f"| {d['phrase']} | {d['text']} | {d['place']} | {d.get('lockup', '')} | {d.get('hero_px', '')} | {d['why']} |")
+        lines.append(f"| {d['phrase']} | {d['text']} | {d.get('emphasis', '')} | {d.get('arc', '')} | {d['place']} | "
+                     f"{d.get('lockup', '')} | {d.get('hero_px', '')} | {d.get('confidence', '')} | {d['why']} |")
     return "\n".join(lines) + "\n"
 
 

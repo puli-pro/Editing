@@ -1,4 +1,4 @@
-# Speech drives the edit: steps 1 to 4 (2026-12-20)
+# Speech drives the edit: steps 1 to 5 and the creator's refinements (2026-12-20)
 
 The creator asked for spoken words to be a creative asset, not a transcript that becomes captions: their size, place
 and use should change with what is said, as in the four reference reels they chose (`projects/videos`, studied in
@@ -110,7 +110,58 @@ The grammar's `depth` and `split` blocks (`library/playbook/speech_grammar.yaml`
   headroom. That is the honest answer; the band carries those phrases.
 - No video was rendered.
 
+## The creator's refinements (A to D)
+
+The engine designs the sequence as one editorial composition and optimises for the quality of the whole edit, not the
+number of designed moments.
+
+- **A. Emphasis has a shape** (`plan/phrases.py` `_shape`, grammar `emphasis`): `hero` (the default), `pair` (two words
+  within 15% of each other's score, at most three words apart: both large, both accented), `unit` (a number with its
+  unit, a name of several words), `line` (a payoff, quote, idiom or punchline of five words or fewer that starts and
+  ends a sentence: one size, the accent on its last word) or `none`. Words inside the large span that do not carry the
+  emphasis are set at hero size without the accent (`quiet`).
+- **B. Intent first, treatment second**: the Phrase Map records the intent (job, feeling, tags and a `delivery` of
+  soft, even or loud) and nothing about type. `treatments` in the grammar choose the type from that intent AND the
+  context: the reel's energy (the creator's preset, else measured pace and stress), the delivery, the shot (close,
+  medium, wide, from the face) and the arc (build, peak, after, flat). A peak slams in an energetic reel and becomes a
+  firm serif in a calm one or when it was said quietly; conviction takes the accent only when it was said with force.
+- **C. Fall back gracefully**: every design carries a `confidence`, the lowest of the transcript's confidence in its
+  words, the share of the phrase a face was measured over, and the room the fit had, times 0.92 for an unreviewed
+  Phrase Map. Under 0.55 the phrase goes back to the captions with the reason. Fewer than two confident designs in the
+  reel and speech design steps aside (`speech_design.stood_aside`): no lockups, no picture changes, word play back, the
+  reel renders as before.
+- **D. The sequence**: `arcs` finds each idea's peak (its most strongly delivered phrase) and the build before it;
+  the hero's ideal size rises through the build (72% to 92%) and the peak is full size. One type system (at most two
+  hero faces; a rarer face takes the kept face of its own weight), each kinetic form at most twice and never twice
+  running. Then `compose` keeps the most valuable designs first (peaks, the hook) under a budget per 10 s by energy
+  (1, 2, 3), with 0.6 s of band captions between designs, drops a build that would outsize its peak, and never lets
+  two designs run in the same place and arrangement. `speech_design.sequence: false` turns the pass off.
+
+## Step 5: the picture listens too (`plan/speech_cuts.py`)
+
+Written by `reels speech --apply` after the lockups, through existing engines only:
+
+- **Punch on the peak**: segment `keyframes` anchored on the hero's word (flat to the word, an expo punch to 1.05,
+  1.08 or 1.12 by energy, settling to 60% of it by the phrase's end), never on a creator's segment, a shot already past
+  1.05x, a shot with a word behind the head, or within 12 s of the last punch. The punched phrase's lockup drops its
+  slam (one primary motion per beat), and the shot keeps its timing whole (its keys are on its words).
+- **Hold the landing**: a peak followed by 0.35 s or more of silence keeps it when pause tightening is on.
+- **Reaction beat**: a peak or punchline that ends a cut keeps the speaker 300 ms longer when the take has the silence
+  and the next cut does not use it.
+- Every change is recorded on the segment (`speech_cut.was`), so a re-run restores the creator's values first.
+
+## Checked (refinements and step 5)
+
+- 37 unit tests in `tests/test_speech_design.py` (10 new); the whole suite passes (1174).
+- Both test reels end to end on a copy of each plan (nothing in the projects changed): the copies validate with no new
+  errors. two-tutorials keeps its 3 designs (high energy, peak at "settings") and gets no punch, honestly: one peak
+  shot is at 1.16x and the other has its word behind the head. story-sample-18's close-ups leave one placeable phrase,
+  so speech design steps aside there and the reel stays as it was.
+- Still pages of a pair ("BOUGHT this STORE") and a whole line ("YOU'RE FIRED", accent on the last word).
+- A fix found on the way: the Phrase Map's order check rejected a reel cut from two takes; it now checks overlaps only.
+- No video was rendered.
+
 ## Not built yet (later steps)
 
-- Cut and punch decisions driven by the Phrase Map, reaction shots, and OCR of a reference's on-screen words.
+- Reaction shots from another take, and OCR of a reference's on-screen words (`reels refs analyze` v2).
 - The matte at render time is still per window; a lockup behind the head has not been rendered through it yet.
