@@ -31,8 +31,8 @@ Goal: a new session continues with zero context loss and never re-litigates a se
    $env:PYTHONUTF8='1'; $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
    ```
    Everything runs through uv: `uv run reels <command>`; tests: `uv run python -m unittest discover -s tests`.
-4. Sanity: `uv run reels doctor` (ready, 1 WARN expected: NVENC needs NVIDIA driver 610+). Tests: 1006 pass, 1 skipped
-   (about 2-3 min warm on 2026-12-19; longer cold, because the MediaPipe cutout and hand tests load models).
+4. Sanity: `uv run reels doctor` (ready, 1 WARN expected: NVENC needs NVIDIA driver 610+). Tests: 1137 pass, 1 skipped
+   (about 2-5 min warm on 2026-12-20; longer cold, because the MediaPipe cutout and hand tests load models).
    `reels hands` needs `reels setup --hands` once.
 4b. **What needs attention:** `uv run reels status` (also printed at session start). `uv run reels next <slug>` runs the
    safe steps; `uv run reels journal --failed` shows what broke and whether it was the machine or the pipeline;
@@ -168,20 +168,21 @@ for any video, with the creator approving every final. Telugu, English and Tengl
   default: a re-render would switch it to Tenglish unless its brief names `mix` (changing the brief needs re-approval).
 - **The creative library is data** (`library/creative/README.md`): 16 faces in `fonts/catalog.yaml`, 20 transitions
   in `library/creative/transitions.yaml` (15 hand-built effects plus cut and ease, and spin, dream, pulse composed from
-  primitives), 7 caption motions in `library/creative/caption_motions.yaml` (static, build, karaoke, stack, dynamic,
-  and rise, burst as templates). `reels creative list|check [--ffmpeg]|add-font`. The creator's rule: good finds go
+  primitives), 9 caption motions in `library/creative/caption_motions.yaml` (static, build, karaoke, stack, dynamic,
+  rise, burst as templates, and the eased glide, snap). `reels creative list|check [--ffmpeg]|add-font`. The creator's rule: good finds go
   into the library, never hard-coded (CLAUDE.md).
 - **Telugu display faces are scaled** by their measured letter height (libass sizes by line span; Ramabhadra 1.6,
   Suranna 1.73), so a key or punch word is never smaller than the text around it. NTR is light: key/note only.
 
-### Enhancement stage and keyframes (2026-12-20, branch `claude/project-thread-rhqk3g`, not merged)
+### Enhancement stage and keyframes (2026-12-20, merged into main)
 
 The creator's suggestions (My_suggestions.md lines 1215-1310), built as pipeline stages, not one-off fixes. Full page:
 `docs/enhance-2026-12-20.md`.
 - `reels enhance <slug> [--apply] [--stills]` is the last step of `reels plan build`. It measures every take once
   (`enhance/measure.py`, cached: scenes and lighting sections, colour per scene, camera shake by phase correlation on
   the backdrop, speech level/floor/peaks/clipping/spectrum), decides with reasons (`analysis/enhance.md`) and writes
-  the plan's `enhance` block. Settings: preset < brief < plan, `auto`/`on`/`off` per feature and sub-switch.
+  the plan's `enhance` block (only the decided look and strength). Settings: preset < brief < the stage's decision <
+  the creator's edit, `auto`/`on`/`off` per feature and sub-switch (`color.correct` for the correction alone).
 - Colour: per-scene correction toward one reference mid and white (levels, exposure, white balance keeping 40% of the
   room's cast and protecting skin, contrast, vibrance, highlight shoulder, shadow lift), then one look from
   `library/creative/grades.yaml` (8 looks) at a strength measured from the footage. Supersedes `reels look`'s bounded
@@ -197,7 +198,7 @@ The creator's suggestions (My_suggestions.md lines 1215-1310), built as pipeline
 - `reels reframe <slug> --aspect 1:1|4:5|16:9` plans subject-keeping windows with a still sheet (rendering other
   aspects end to end is a follow-up).
 - A plan without the `enhance` block renders exactly as before; `analysis/enhance.json` is covered by approvals.
-- Second pass (same branch): flash-proof scene cuts, strip agreement for shake, face-weighted exposure, a self-
+- Second pass: flash-proof scene cuts, strip agreement for shake, face-weighted exposure, a self-
   invalidating cache and per-take errors; a change budget, natural skin keeping the room's colour, one correction per
   continuous stretch; de-ess only when hot, take balance, ducking keyed on the cleaned voice; keyframe motion
   warnings; soft-limited steadying; dead-zone reframing with `fit: pad` suggestions; an auto plan block carries only

@@ -63,7 +63,7 @@ uv run reels render morning-routine --final
 | Decision | Made by |
 |---|---|
 | Takes, cuts, story | Claude, from the transcript (`takes_packed.md`) |
-| The whole plan, in one order | `reels plan build`: caption fixes, then (when missing) prosody, story, meaning, look and hands, then profile, style, visuals, pacing and layouts until the plan stops changing; it renders nothing |
+| The whole plan, in one order | `reels plan build`: caption fixes, then (when missing) prosody, story, meaning, look and hands, then profile, style, visuals, pacing and layouts until the plan stops changing, then the enhancement stage; it renders nothing |
 | What each idea means | `reels semantics`: exact UI labels, codes, things, a stock query; Claude reviews it, `visuals` reads it before keywords |
 | Colour theme, halo, vignette, grade | `reels look`: measured from this footage |
 | Concrete recipes to adapt | `reels techniques blueprint`: the best creative atom from the reference library for each chosen technique, placed on word windows |
@@ -75,6 +75,8 @@ uv run reels render morning-routine --final
 | Caption format | one per video: Tenglish by default for Telugu speech; `caption_mode: telugu` or `mix` in the brief to choose; `reels captions --formats` previews the three |
 | Layout, framing and placement | `reels layouts`: speaker compositions (`library/compositions.yaml`) chosen by the Compatibility Engine and placed by eye-line; with `reels hands`, faces and hands decide where captions and graphics go |
 | Beats and devices (secret, reveal, chapter cards, props...) | `reels moments` and `reels devices` are reports of what the words earn; the Visual Plan inside `plan build` decides what is used |
+| Colour correction, grade, voice clean-up, steadying | `reels enhance`: measured per take (scenes, colour and face exposure, camera shake, the voice's level, noise and spectrum); a correction per continuous stretch and a separate look from `library/creative/grades.yaml`, a measured voice chain with take balance and tone match, ducking keyed on the cleaned voice, steadying through the crop; only what the footage needs, your edits in the plan win (`docs/enhance-2026-12-20.md`) |
+| Motion | `render/keyframes.py`: keyframes and named moves with easing curves from `library/creative/` for the speaker, graphics, stage clips and captions; `reels plan validate` warns on whip pans, jumps and framing steps at invisible cuts |
 | Sound | `reels sound`: cues by graphic, take leveling, room tone, music dip; `reels separate` (optional) splits voice and music when music sits under the voice |
 | Placement | the face rule: nothing ever sits on a face or hair; graphics and captions also avoid gesturing hands |
 | Whether it holds together | `reels techniques check` + `reels qa` (with a release call) + the frame review; QA's story and motion findings feed the next `plan build` |

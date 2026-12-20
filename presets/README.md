@@ -36,10 +36,15 @@ override it per video:
 
 ```yaml
 enhance:
-  color:     {mode: auto, look: auto, strength: auto}   # look: an id from library/creative/grades.yaml
-  audio:     {mode: auto, denoise: auto, eq: auto, compress: auto, duck: auto, fades: auto}
+  color:     {mode: auto, correct: auto, look: auto, strength: auto}   # look: an id from library/creative/grades.yaml
+  audio:     {mode: auto, denoise: auto, declip: auto, eq: auto, compress: auto, deess: auto, duck: auto, fades: auto}
   stabilize: {mode: auto}
 ```
+
+`color.mode` switches both colour layers; `color.correct` only the technical correction; `look: natural` (or
+`strength: 0`) only the creative grade. `audio.eq` also covers the tone match between takes. Precedence: preset <
+brief < what `reels enhance --apply` decided (it fills only what is still `auto`) < a value the creator changed in
+the plan (kept as `source: manual`).
 
 None of the shipped presets sets it yet (the defaults are `auto`), so editing a preset is never needed to use it;
 remember that a preset edit changes the approval hash of every plan that uses it.

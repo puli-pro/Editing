@@ -687,14 +687,21 @@ Full page: [enhance-2026-12-20.md](enhance-2026-12-20.md). `reels enhance` (the 
 measures every take once (`enhance/measure.py` → `analysis/enhance.json`: scenes and lighting sections, colour per
 scene, camera shake, the speech's level, floor, peaks and spectrum), decides per scene and per reel
 (`enhance/color.py`, `enhance/audio.py`, `enhance/stability.py`, every decision with its reason in
-`analysis/enhance.md`) and writes the plan's `enhance` block (look, strength, switches; preset < brief < plan,
-`enhance/config.py`). The render (`enhance/render.py`) then gives each segment its scene's correction toward one
-reference mid and white plus the reel's look, steadies shaky takes by moving the crop every frame, swaps the fixed
-voice polish for the measured chain, ducks the music from the speech and fades in and out around the words. A plan
+`analysis/enhance.md`) and writes the plan's `enhance` block: only what it decided, the look and its strength
+(`stage: 2`, each value also under `auto`). Precedence (`enhance/config.py`): preset < brief < the stage's decision
+(it only fills what is still `auto`) < the creator's edit (a changed value or a key the stage never writes, kept as
+`source: manual`); an approved plan is never rewritten unless `--update-approved`. The measurements are cached by
+content (`measure.content_stamp`) and a fingerprint of the measuring constants. The render (`enhance/render.py`)
+then gives each continuous stretch of a take one correction toward the reel's reference (face-led exposure, a change
+budget) and, as a separate layer, the reel's look (`color.correct` and `look` switch them apart; the render report
+lists both), steadies shaky takes by moving the crop every frame, swaps the fixed
+voice polish for the measured chain (each other take balanced in level and matched in tone first), ducks the music
+keyed on the cleaned voice and fades in and out around the words. `reels qa` checks the result for grade seams. A plan
 without the block renders exactly as before. `render/keyframes.py` is the one keyframe engine (17 easing curves as
 data, exact FFmpeg expressions, the same curve in Python): segment zoom/pan/rotation (`keyframes` or a named `move`),
 overlay drift and opacity, stage-clip speed ramps, eased caption reveals, and the steadying path.
-`reels reframe <slug> --aspect 1:1` plans subject-keeping windows for other shapes with a still sheet.
+`reels reframe <slug> --aspect 1:1` plans subject-keeping windows for other shapes (dead-zone follow, `fit: pad`
+suggested when a crop would cut the person) with a still sheet.
 
 ## Story and motion QA, draft cache (Phase 19, built)
 

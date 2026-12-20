@@ -26,7 +26,8 @@ the profile signals that earn it), so the Compatibility Engine can choose or vet
   crash-zoom, whip-left, whip-right, whip-up, glitch, rgb-split, exposure, colour-bloom, iris, shake) and 3 composed in
   the file alone (spin, dream, pulse). Every one is an in-place effect on whole frames: the cut point, the frame count
   and the voice never move.
-- **7 caption motions.** static, build, karaoke, stack, dynamic, and two defined in the file alone (rise, burst).
+- **9 caption motions.** static, build, karaoke, stack, dynamic, two defined in the file alone (rise, burst), and two
+  eased ones (glide: ease-out-cubic, snap: ease-out-expo; the `ease` field names a curve in `easings.yaml`).
 
 `uv run reels creative list` prints all of it with its state.
 

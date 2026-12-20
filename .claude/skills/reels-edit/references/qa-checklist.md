@@ -23,6 +23,7 @@ lengthens the `pacing` dwell). The rest are Claude's to judge.
 | flicker / frame integrity | a stray one-frame flash between two cuts | a real fault in the cut list or an insert window: report it |
 | flash safety | more flashes per second than the limit | fewer `flash` transitions close together |
 | seek determinism | frames differ when the file is read from different points | a render fault: report it, never patch around it |
+| grade seams (warn) | the colour steps at a picture-only cut (same take, zoom and layout) well above the clip's own frame-to-frame change | `enhance.color` (a manual `correct: off` or look change), or accept it when the light really changed there |
 | behind text | under 70% of a behind-the-head word visible, or matte frames ≠ picture frames | a 1.0x shot with headroom; shorter word |
 | sfx timing | a cue's peak more than one frame off its word, cut or insert | plan `sfx` cue or the kit's alignment |
 | retention | nothing to read in the first second, or a hold past the preset's limit | split the segment, punch in, or let `plan build` add a picture |
@@ -46,7 +47,7 @@ lengthens the `pacing` dwell). The rest are Claude's to judge.
 | eye line | the eyes jump more than 60 px between neighbouring cuts | `framing.eye_line`, `center`, or `pacing` (fewer reframes) |
 | speaker position | the speaker jumps inside one segment | `framing.follow` or the segment's `center` |
 | cut rhythm | the framing changes at 80% or more of the cuts | `plan build` (pacing dwell via `qa_constraints.json`) |
-| skin tone | the face's hue shifts after the grade | the grade (`grade` in the style) |
+| skin tone | the face's hue shifts after the grade | the grade (`grade` in the style, or `enhance.color` look/strength) |
 
 Warnings (length outside 15-60 s, over `target_seconds`) are the user's call: state them, never "fix" them by cutting
 silently. `--fix` runs at most 2 loops and writes only `qa_patch.json`. `--no-drift` skips the 2-3 min

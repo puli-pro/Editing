@@ -749,7 +749,7 @@ integrated and used, more engaging spoken text, and a library that grows instead
 - Caption formats: `render/caption_formats.py`, `render/translit.py` (Tenglish writer), `plan/schema.caption_mode`
   (Tenglish default), per-format word overrides (`overrides_for`), one `.srt` per render, `reels captions --formats`.
 - Type system: `fonts/catalog.yaml` (16 faces), `render/fonts.py` (roles per voice, Telugu optical scale).
-- Caption motions: `library/creative/caption_motions.yaml` (7), drawn by `render/captions_ass.py`, chosen by
+- Caption motions: `library/creative/caption_motions.yaml` (9 since the enhancement stage added glide and snap), drawn by `render/captions_ass.py`, chosen by
   `reels style`.
 - Transitions: `library/creative/transitions.yaml` (20), `render/transitions.py` (hand-built effects plus a
   primitive recipe language), `plan/transitions.py` (meaning, budget, variety, engine veto), sounds per transition.
@@ -777,9 +777,18 @@ Page: [enhance-2026-12-20.md](enhance-2026-12-20.md).
 - `render/keyframes.py`: 17 easing curves, 12 moves, segment and insert keyframes, speed ramps, eased caption reveals
 - `reels reframe` for 1:1, 4:5, 16:9 and 9:16 windows with a still sheet
 
+- second pass: flash-proof scenes, strip agreement, face-led exposure, change budget, one correction per continuous
+  stretch, de-ess only when hot, take balance, duck keyed on the cleaned voice, motion warnings, soft-limited steadying,
+  dead-zone reframing with `fit: pad`, a QA grade-seams row
+- review round: correction and look as separate layers (`color.correct`), creator edits kept as `source: manual`,
+  approved plans never rewritten unless `--update-approved`, content-hash cache, per-take tone match
+
 ### Verified
-- all unit tests (55 new); `reels creative check --ffmpeg` builds every look and move; the full render graph of a copy
-  of two-tutorials accepted by FFmpeg to the null muxer (no video written); before/after stills
+- all unit tests (90 in `tests/test_enhance.py`, among them FFmpeg evaluating the keyframe expressions frame by
+  frame); `reels creative check --ffmpeg` builds every look and move; the full render graph of a copy
+  of two-tutorials accepted by FFmpeg to the null muxer (no video written); before/after stills; the two-tutorials
+  takes measured (no false cuts, face exposure read, steady)
 
 ### Not done
-- a draft render with the stage on (needs the creator's ask); other aspect ratios end to end; caption exits
+- a draft render with the stage on (needs the creator's ask); other aspect ratios end to end (`fit: pad` is only
+  suggested); per-take noise reduction; rotation and rolling-shutter steadying; caption exits
