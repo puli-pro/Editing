@@ -77,6 +77,8 @@ def display_text(text: str, case: str = "upper", punctuation: str = "question-ex
         shown = shown.upper()
     elif case == "lower":
         shown = shown.lower()
+    elif case == "title":
+        shown = " ".join(p[:1].upper() + p[1:] if p else p for p in shown.split(" "))
     return shown or text
 
 
@@ -364,6 +366,8 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
                    else cap.get("words_per_card", 3))
     white, outline = _ass_colour(cap.get("colour", "#FFFFFF")), _ass_colour(cap.get("stroke", "#000000"))
     case, punct = cap.get("case", "upper"), cap.get("punctuation", "question-exclaim")
+    if mode == "tenglish" and case == "as-spoken":
+        case = "title"        # every word in Tenglish starts uppercase by default convention
     accent_tag = _ass_tag_colour(cap.get("accent", "#FFD400"))
     white_tag = _ass_tag_colour(cap.get("colour", "#FFFFFF"))
     # Fonts come from the preset ({file, family}); the family must be the name stored in the file.

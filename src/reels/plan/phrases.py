@@ -553,7 +553,7 @@ def build(project, plan: dict, result, words: list) -> dict:
     from reels.render.run import _glossary
 
     brief = project.brief()
-    mode = caption_mode(plan, brief.get("speech_language"), brief.get("caption_mode"))
+    mode = caption_mode(plan, project.speech_language(), brief.get("caption_mode"))
     return draft(words, result.segments, overrides_for(plan, mode), _glossary(project), ST.load(project),
                  P.load(project), S.load(project), (plan.get("captions") or {}).get("emphasis"), mode)
 

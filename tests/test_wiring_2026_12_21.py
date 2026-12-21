@@ -164,11 +164,14 @@ class FramedShapeTests(unittest.TestCase):
         segs = [self._s("a", "sq.mp4"), self._s("b", "tall.mp4"), self._s("c", "wide4k.mp4")]
         self.assertEqual([p["id"] for p in shape(segs, probes, [])], ["a"])          # soft square: framed
         self.assertEqual([p["id"] for p in shape(segs, probes, ["edited_source"])], ["a", "c"])   # a film scene too
-        # the square card hangs from the safe zone's top (270 px): centre = (270 + 864 / 2) / 1920
-        self.assertEqual(shape(segs, probes, [])[0]["layout"], {"mode": "framed", "source": "auto", "speaker": {"y": 0.3656}})
-        # wide 16:9 card widens to 0.94 and sits anchored above FRAMED_GROUND (1134)
+        # square card fits [270, 1320] at 1050x1050: centre = (270 + 1050 / 2) / 1920 = 0.4141
+        sq_lay = shape(segs, probes, [])[0]["layout"]
+        self.assertEqual(sq_lay["mode"], "framed")
+        self.assertEqual(sq_lay["source"], "auto")
+        self.assertAlmostEqual(sq_lay["speaker"]["y"], (270 + 1050 / 2) / 1920, places=3)
+        # wide 16:9 card expands edge-to-edge (1080x608) and centres inside [270, 1320]
         wide_lay = shape([self._s("c", "wide4k.mp4")], probes, ["edited_source"])[0]["layout"]
-        self.assertGreater(wide_lay["speaker"]["y"], 0.3656)
+        self.assertAlmostEqual(wide_lay["speaker"]["y"], (490 + 608 / 2) / 1920, places=3)
 
 
 class FootageSeamTests(unittest.TestCase):

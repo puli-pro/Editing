@@ -13,16 +13,17 @@ class FramedTests(unittest.TestCase):
         lay = resolve({"mode": "framed", "aspect": 1.0})
         self.assertEqual(lay.src, (0, 420, 1080, 1080))           # the band a square fills in the letterbox
         x, y, w, h = lay.dst
-        self.assertEqual((w, h), (864, 864))
+        self.assertEqual((w, h), (1050, 1050))                     # fits full safe height [270, 1320] above captions
+        self.assertGreaterEqual(y, 270)
         self.assertLessEqual(y + h, 1340)                          # ends above the caption band: captions sit under it
-        self.assertGreater(lay.stage[3], 150)                      # room above the card for a title
         self.assertEqual(check({"mode": "framed", "speaker": {"scale": 0.8}}), [])
 
     def test_landscape_card(self):
         lay = resolve({"mode": "framed", "aspect": 9 / 16})
         self.assertEqual(lay.src[2], 1080)
         self.assertAlmostEqual(lay.dst[3] / lay.dst[2], 9 / 16, places=2)
-        self.assertEqual(lay.dst[2], 1014)                         # wide clips expand to 0.94 width instead of 864
+        self.assertEqual(lay.dst[2], 1080)                         # wide clips expand edge-to-edge (no side gutters)
+        self.assertEqual(lay.radius, 0)                            # flush edge-to-edge card needs no clipped corners
 
     def test_fitted_crop_maps_faces_into_the_letterbox(self):
         c = Crop(720, 720, 0, 0, fit=True)

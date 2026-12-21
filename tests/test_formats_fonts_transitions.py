@@ -65,7 +65,7 @@ class CaptionFormatTests(unittest.TestCase):
         tr = cf.tracks(self.resolved(), self.WORDS, {}, modes)
         self.assertEqual(tr["te-script"][0][2], "నేను మీటింగ్\u200cకి వెళ్తున్నా")
         self.assertEqual(tr["te-mixed"][0][2], "నేను meeting కి వెళ్తున్నా")
-        self.assertEqual(tr["tenglish"][0][2], "nenu meeting ki velthunna")
+        self.assertEqual(tr["tenglish"][0][2], "Nenu Meeting Ki Velthunna")
         self.assertEqual(cf.consistency(tr), [])
         self.assertIn("-->", cf.srt(tr["tenglish"]))
 

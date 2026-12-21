@@ -56,6 +56,29 @@ class Project:
         path = self.root / "brief.yaml"
         return (yaml.safe_load(path.read_text(encoding="utf-8")) or {}) if path.exists() else {}
 
+    def speech_language(self) -> str:
+        """The reel's speech language: brief.yaml if set (and not 'auto'), else what ingest detected
+        (diagnostics.json language_probe.chosen), else the transcript's language (words.json)."""
+        raw = str(self.brief().get("speech_language") or "").strip()
+        if raw and raw.lower() != "auto":
+            return raw
+        diag_p = self.analysis / "diagnostics.json"
+        if diag_p.exists():
+            try:
+                chosen = str(((self.read_json(diag_p).get("language_probe") or {}).get("chosen")) or "").strip()
+                if chosen:
+                    return chosen
+            except (OSError, ValueError):
+                pass
+        if self.words_path.exists():
+            try:
+                lang = str((self.read_json(self.words_path).get("language")) or "").strip()
+                if lang:
+                    return lang
+            except (OSError, ValueError):
+                pass
+        return ""
+
     def read_json(self, path: Path) -> dict:
         return json.loads(path.read_text(encoding="utf-8"))
 

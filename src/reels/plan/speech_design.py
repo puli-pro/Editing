@@ -158,8 +158,12 @@ def face_for(fonts: dict, role: str, text: str) -> dict:
 
 
 def _cased(text: str, case: str, face: dict) -> str:
-    if (case == "upper" or face.get("case") == "upper") and _script(text) == "latin":
+    if _script(text) != "latin":
+        return text
+    if case == "upper" or face.get("case") == "upper":
         return text.upper()
+    if case == "title":
+        return " ".join(p[:1].upper() + p[1:] if p else p for p in text.split(" "))
     return text
 
 
@@ -230,7 +234,7 @@ def typeset(phrase: dict, voice: dict, fonts: dict, hero_px: float, room_w: floa
         return {"role": role, "face": face, "fallback": fb, "px": round(px), "align": align, "words": words,
                 "hero": is_hero, "width": width, "lh": lh, "height": px * lh}
 
-    small_case = "as-spoken" if voice["small"] in ("key", "note") else voice["case"]
+    small_case = voice.get("small_case") or ("as-spoken" if voice["small"] in ("key", "note") else voice["case"])
 
     def smalls(part: list[dict], width: float, align: str) -> list[dict] | None:
         if not part:
@@ -684,7 +688,7 @@ def identity(voices: dict[str, dict], g: dict) -> dict[str, str]:
 def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platform: dict, others_t: list[tuple],
            layout_spans: list[tuple], times: dict, plan_block: dict | None = None, repo: Path | None = None,
            shots: list[tuple] | None = None, engine: str | None = None, energy: str = "mid",
-           cards: list[tuple] | None = None, caps: dict | None = None) -> dict:
+           cards: list[tuple] | None = None, caps: dict | None = None, caption_mode: str = "") -> dict:
     """{phrases: [decision], inserts: [plan entries], sequence: {...}}. `others_t` = (start, end, rect or None) of
     every other graphic on the output clock (None = a full-frame picture); `layout_spans` = (start, end) of shots in a
     composed layout; `shots` = (start, end, zoom) of every shot; `engine` = the person matte on disk (None: no text
@@ -731,6 +735,10 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
         arc, pos = arc_of[p["id"]]
         ctx = {"energy": energy, "delivery": p.get("delivery") or "even", "shot": shot_of(raw), "arc": arc}
         voice = treatment_for(p, g, ctx)
+        if caption_mode == "tenglish":
+            if voice["case"] == "as-spoken":
+                voice["case"] = "title"    # every word in Tenglish starts uppercase
+            voice["small_case"] = "title"  # small support/whisper words start uppercase too
         kinetic, k_why = kinetic_for(p, g)
         if kinetic and (kin_count.get(kinetic, 0) >= int(seq_cfg.get("kinetic_each", 2)) or kinetic == last_kin):
             kinetic, k_why = None, ""                     # special stays special: the hero simply arrives
@@ -908,7 +916,8 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
         inserts += c["entries"]
     if not note and kept:
         inserts += quiet_lines(out, {p["id"]: p for p in plist}, pre, kept, fonts, zone, platform, times, g, hold,
-                               faces_out=faces_out, hands_out=hands_out, others_t=others_t, cards=cards)
+                               faces_out=faces_out, hands_out=hands_out, others_t=others_t, cards=cards,
+                               caption_mode=caption_mode)
     designed = [c["dec"] for c in kept]
     return {"phrases": out, "inserts": inserts,
             "sequence": {"energy": energy, "designed": len(designed), "candidates": len(cands),
@@ -1028,7 +1037,8 @@ QUIET_KEEP = ("not sure enough", "a corrected slip", "unsure of", "a full-frame 
 
 def quiet_lines(out: list[dict], by_id: dict, pre: dict, kept: list[dict], fonts: dict, zone: dict, platform: dict,
                 times: dict, g: dict, hold: float, faces_out: list | None = None, hands_out: list | None = None,
-                others_t: list[tuple] | None = None, cards: list[tuple] | None = None) -> list[dict]:
+                others_t: list[tuple] | None = None, cards: list[tuple] | None = None,
+                caption_mode: str = "") -> list[dict]:
     """Every phrase the sequence rests on is still SET, not subtitled (creator, 2026-12-21: "Speech -> Meaning, Emotion,
     Rhythm & Emphasis -> Editorial decisions -> Captions + visual storytelling", never a plain subtitle track under a few
     designs). A resting phrase becomes a quiet line in the caption band: one line, its hero in the reel's hero face at
@@ -1050,8 +1060,10 @@ def quiet_lines(out: list[dict], by_id: dict, pre: dict, kept: list[dict], fonts
     made = []
     for d in out:
         p = by_id.get(d["phrase"])
-        if d.get("place") != "band" or not p or not p.get("hero") or any(k in d.get("why", "") for k in QUIET_KEEP):
+        if d.get("place") != "band" or not p or any(k in d.get("why", "") for k in QUIET_KEEP):
             continue
+        if p.get("uncertain") or p.get("slip") or not (p.get("words") or []):
+            continue                                       # unsure/slipped words stay in the ASS worst-case fallback
         if any(not str(r.get("text", "")).strip() for r in p.get("words") or []):
             continue                                       # a word that is heard, not read (`captions: false`)
         t0, t1 = times[p["from_word"]][0], times[p["to_word"]][1]
@@ -1073,11 +1085,24 @@ def quiet_lines(out: list[dict], by_id: dict, pre: dict, kept: list[dict], fonts
                       if t0 - 0.2 <= t <= t1 + tail + 0.2 and (not rest or rest[0])]
         obstacles += [rect for s, e, rect in others_t or [] if rect is not None and s < t1 + tail and t0 < e]
 
+        has_hero = bool(p.get("hero"))
         base = (pre.get(p["id"]) or {}).get("voice") or {"hero": "key", "small": "body", "case": "as-spoken"}
-        voice = {**base, "accent": False, "slam": False}
-        q = {**p, "form": [f for f in p.get("form") or [] if f != "drawn_out"]}      # a quiet line never spreads
-        px, got = float(cfg.get("hero_px", 96)), None
-        while px >= float(cfg.get("min_px", 64)) and got is None:
+        case = "title" if (caption_mode == "tenglish" and base.get("case", "as-spoken") == "as-spoken") else base.get("case", "as-spoken")
+        if has_hero:
+            voice = {**base, "case": case, **({"small_case": "title"} if caption_mode == "tenglish" else {}),
+                     "accent": False, "slam": False}
+            q = {**p, "form": [f for f in p.get("form") or [] if f != "drawn_out"]}      # a quiet line never spreads
+            start_px, min_px = float(cfg.get("hero_px", 96)), float(cfg.get("min_px", 64))
+        else:
+            # Confident phrase with no hero: set uniformly in the reel's quiet voice instead of dropping to ASS pills
+            voice = {**base, "hero": base.get("small", "body"), "case": case,
+                     **({"small_case": "title"} if caption_mode == "tenglish" else {}),
+                     "accent": False, "slam": False}
+            q = {**p, "hero": p["words"][-1]["id"], "emphasis": "line",
+                 "form": [f for f in p.get("form") or [] if f != "drawn_out"]}
+            start_px, min_px = float(cfg.get("plain_px", 56)), float(cfg.get("plain_min_px", 44))
+        px, got = start_px, None
+        while px >= min_px and got is None:
             for arrangement in ("side", "stack"):
                 t = typeset(q, voice, fonts, px, x1 - x0, g, arrangement)
                 if t and t["w"] <= x1 - x0 and t["h"] <= (y1 - y0) * float(cfg.get("grow", 1.6)):
@@ -1215,9 +1240,11 @@ def plan_for(project, plan: dict, result, platform: dict, preset: dict, words: l
             cards.append((t, t + s.duration, (float(x), float(y), float(x + w), float(y + h))))
         t += s.duration
     from reels.plan.prosody import load as load_prosody
+    from reels.plan.schema import caption_mode as resolve_caption_mode
 
+    mode = resolve_caption_mode(plan, project.speech_language(), project.brief().get("caption_mode"))
     kw = dict(shots=shots, engine=matte_engine(PH.grammar()), energy=reel_energy(plan, words, load_prosody(project)),
-              cards=cards)
+              cards=cards, caption_mode=mode)
     res = design(doc, fonts, faces_out, hands_out, platform, others_t, spans, times, plan.get("speech_design"), **kw)
     # escalation, second pass: a build that would outsize the peak it builds to is set again a step below that peak,
     # instead of being lost (2026-12-21, Nani: the room under a film card made the peak smaller than its opener)

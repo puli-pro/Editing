@@ -683,7 +683,7 @@ def _asr_fix(args: argparse.Namespace) -> int:
         return 1
     plan = _json.loads(project.plan_path.read_text(encoding="utf-8"))
     brief = project.brief()
-    mode = caption_mode(plan, brief.get("speech_language"), brief.get("caption_mode"))
+    mode = caption_mode(plan, project.speech_language(), brief.get("caption_mode"))
     kept = [wid for s in result.segments for wid in s.word_ids]
     fixes = propose(load_words(project), kept, plan.get("word_overrides") or {}, _glossary(project))
     # In te-script captions an English spelling would change the script; there every fix is a question.
@@ -1500,7 +1500,7 @@ def _devices(args: argparse.Namespace) -> int:
     lib = library()
     plan = _json.loads(project.plan_path.read_text(encoding="utf-8"))
     cands = suggest(load_words(project), result.segments, lib, overrides_map(plan), _glossary(project),
-                    project.brief(), plan)
+                    {**project.brief(), "speech_language": project.speech_language()}, plan)
     from reels.plan.engine import Engine
 
     engine = Engine.for_project(project)

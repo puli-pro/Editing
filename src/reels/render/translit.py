@@ -38,6 +38,9 @@ CONSONANTS = {
 }
 DIGITS = {chr(0x0C66 + i): str(i) for i in range(10)}
 LABIALS = set("పఫబభమ")
+# High-frequency everyday spoken forms whose typed Tenglish differs from letter-by-letter output
+# (e.g. ఏమి చేస్తున్నావు? -> em chesthunnav?, భోజనం చేశావా? -> bhojanam chesava?).
+SPOKEN_FORMS = {"ఏమి": "em", "చేశావా": "chesava"}
 
 
 def is_telugu(text: str) -> bool:
@@ -53,6 +56,9 @@ def _long_a(v: str, syllables: int) -> str:
 
 def _word(w: str) -> str:
     """One Telugu word (no spaces) in Latin letters."""
+    clean = w.replace("\u200c", "").replace("\u200d", "")
+    if clean in SPOKEN_FORMS:
+        return SPOKEN_FORMS[clean]
     out: list[str] = []
     n = len(w)
     vowels_said = sum(1 for k, ch in enumerate(w) if ch in VOWELS or ch in SIGNS
@@ -113,7 +119,12 @@ def _word(w: str) -> str:
             continue
         out.append(ch)                             # Latin letters, digits, punctuation pass through
         i += 1
-    return "".join(out)
+    res = "".join(out)
+    # In spoken Telugu verbs of 3+ syllables ending in -ావు (వెళ్తున్నావు, చేస్తున్నావు), the final 'u' is dropped:
+    # velthunnav, chesthunnav. Short 2-syllable words (నువ్వు) stay nuvvu.
+    if vowels_said >= 3 and clean.endswith("ావు") and res.endswith("avu"):
+        res = res[:-1]
+    return res
 
 
 _RUN = re.compile(r"[\u0c00-\u0c7f\u200c\u200d]+")

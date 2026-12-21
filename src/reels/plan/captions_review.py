@@ -27,7 +27,7 @@ def review(slug: str) -> Path:
     plan, result, _, _ = load_and_validate(project)
     words = {w.id: w for w in load_words(project)}
     brief = project.brief()
-    mode = caption_mode(plan, brief.get("speech_language"), brief.get("caption_mode"))
+    mode = caption_mode(plan, project.speech_language(), brief.get("caption_mode"))
     from reels.learn.glossary import english_terms, known_fixes
 
     glossary = tuple(dict.fromkeys([*(str(g) for g in brief.get("glossary") or []), *english_terms()]))
@@ -81,9 +81,9 @@ def formats_report(slug: str) -> Path:
     plan, result, _, preset = load_and_validate(project)
     words = load_words(project)
     brief = project.brief()
-    burned = caption_mode(plan, brief.get("speech_language"), brief.get("caption_mode"))
+    burned = caption_mode(plan, project.speech_language(), brief.get("caption_mode"))
     glossary = tuple(dict.fromkeys([*(str(g) for g in brief.get("glossary") or []), *english_terms()]))
-    modes = cf.formats_for(brief.get("speech_language"), words)
+    modes = cf.formats_for(project.speech_language(), words)
     wpc = (plan.get("captions") or {}).get("words_per_card") or (preset.get("captions") or {}).get("words_per_card") or 3
     tracks = cf.tracks(result.segments, words, plan, modes, glossary, int(wpc[-1] if isinstance(wpc, list) else wpc))
     lines = [f"# Caption formats: {slug}", "",

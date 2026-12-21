@@ -36,7 +36,7 @@ TELUGU_FINETUNE = {"model": "models/ct2/indicwhisper-te-medium", "windowed": Tru
 def asr_settings(brief: dict) -> dict:
     """Engine settings for the brief. A blank or "auto" speech_language returns "auto"; ingest
     then probes the audio and calls this again with the detected language."""
-    lang = str(brief.get("speech_language") or "auto").strip() or "auto"
+    lang = str(brief.get("speech_language") or "auto").strip().lower() or "auto"
     if lang == "auto":
         return {"engine": "faster-whisper", "model": "large-v3-turbo", "language": None,
                 "speech_language": "auto", "glossary": [str(g) for g in (brief.get("glossary") or [])]}
@@ -53,7 +53,7 @@ def asr_settings(brief: dict) -> dict:
 
 
 def is_stock_whisper_for_telugu(settings: dict) -> bool:
-    return settings["speech_language"].startswith("te") and not str(settings.get("model", "")).startswith("models/")
+    return str(settings.get("speech_language") or "").strip().lower().startswith("te") and not str(settings.get("model", "")).startswith("models/")
 
 
 def transcribe_sources(items: list[tuple[str, Path, float]], settings: dict) -> Transcript:

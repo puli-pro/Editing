@@ -185,7 +185,7 @@ def caption_mode(plan: dict, speech_language: str | None, brief_mode: str | None
         from reels.render.caption_formats import canonical
 
         return canonical(mode)          # "telugu", "mix", "tenglish" are the creator's names for the three formats
-    lang = str(speech_language or "")
+    lang = str(speech_language or "").strip().lower()
     return DEFAULT_TELUGU_CAPTIONS if lang.startswith("te") else "english"
 
 
@@ -511,7 +511,7 @@ def validate(plan: dict, words: list[Word], durations: dict[str, float], platfor
     mode = caption_mode(plan, speech_language, brief_caption_mode)
     if mode not in CAPTION_MODES:
         v.errors.append(f"captions.mode must be one of {CAPTION_MODES}")
-    elif mode == "english" and str(speech_language or "").startswith("te"):
+    elif mode == "english" and str(speech_language or "").strip().lower().startswith("te"):
         v.errors.append("captions.mode english needs English speech; translation is not supported. "
                         "Use te-mixed, te-script or tenglish")
     kept = {wid for s in v.segments for wid in s.word_ids}

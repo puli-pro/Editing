@@ -193,7 +193,7 @@ def unconfirmed_on_screen(project, plan: dict, segments: list, words: list) -> l
     kept = [wid for s in segments for wid in s.word_ids]
     fixes = propose(words, kept, plan.get("word_overrides") or {}, _glossary(project))
     brief = project.brief()
-    if caption_mode(plan, brief.get("speech_language"), brief.get("caption_mode")) == "te-script":
+    if caption_mode(plan, project.speech_language(), brief.get("caption_mode")) == "te-script":
         for f in fixes:
             f["level"] = "ask"
     # A word fixed after its graphic was planned: the caption is right, the graphic still shows the old spelling.

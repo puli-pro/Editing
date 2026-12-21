@@ -87,6 +87,9 @@ def run_ingest(slug: str, force: bool = False, log=print) -> Path:
         settings = asr_settings({**project.brief(), "speech_language": probe["chosen"]})
         log(f"lang   detected {probe['chosen']} (top guess {probe['top']} {probe['top_prob']:.0%}, "
             f"Telugu {probe['te_prob']:.0%}); set speech_language in brief.yaml to override")
+        if probe.get("ambiguous"):
+            log(f"warning: ambiguous language probe (top={probe['top']} {probe['top_prob']:.0%}, "
+                f"falling back to {probe['chosen']}); set speech_language explicitly in brief.yaml")
 
     log(f"asr    {settings['engine']} {settings['model']} ({settings['language']})")
     transcript = transcribe_sources(wavs, settings)

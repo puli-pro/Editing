@@ -296,7 +296,7 @@ def caption_sidecars(project, plan: dict, result, preset: dict, out_path: Path) 
     try:
         words = load_words(project)
         brief = project.brief()
-        modes = [caption_mode(plan, brief.get("speech_language"), brief.get("caption_mode"))]
+        modes = [caption_mode(plan, project.speech_language(), brief.get("caption_mode"))]
         wpc = (plan.get("captions") or {}).get("words_per_card") or (preset.get("captions") or {}).get("words_per_card") or 3
         per_card = int(wpc[-1] if isinstance(wpc, list) else wpc)
         tracks = cf.tracks(result.segments, words, plan, modes, _glossary(project), per_card)
@@ -583,7 +583,7 @@ def caption_text_for(project, plan: dict, result, preset: dict, platform: dict, 
     style = {k: caps[k] for k in ("highlight", "emphasis_style", "emphasis_scale", "motion", "exit", "style") if k in caps}
     if style:
         preset = {**preset, "captions": {**(preset.get("captions") or {}), **style}}
-    mode = caption_mode(plan, project.brief().get("speech_language"), project.brief().get("caption_mode"))
+    mode = caption_mode(plan, project.speech_language(), project.brief().get("caption_mode"))
     routed = []
     if caps.get("routing", True):                    # Phase 17: move captions off faces (plan `captions.routing: false` to stop)
         from reels.plan.caption_routing import cut_times

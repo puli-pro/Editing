@@ -24,9 +24,12 @@ TELUGU_FORMATS = ("te-script", "te-mixed", "tenglish")
 NAMES = {"te-script": "Telugu", "te-mixed": "Mix", "tenglish": "Tenglish", "english": "English"}
 FILE_TAG = {"te-script": "telugu", "te-mixed": "mix", "tenglish": "tenglish", "english": "english"}
 # Names a creator may write in brief.yaml or the plan, for the same three modes.
-ALIASES = {"telugu": "te-script", "te": "te-script", "script": "te-script",
-           "mix": "te-mixed", "mixed": "te-mixed", "te-en": "te-mixed", "telugu-english": "te-mixed",
-           "roman": "tenglish", "latin": "tenglish", "en": "english"}
+ALIASES = {"telugu": "te-script", "te": "te-script", "script": "te-script", "te_script": "te-script",
+           "mix": "te-mixed", "mixed": "te-mixed", "te-en": "te-mixed", "te_mixed": "te-mixed",
+           "telugu-english": "te-mixed", "telugu+english": "te-mixed", "telugu + english": "te-mixed",
+           "telugu+en": "te-mixed",
+           "roman": "tenglish", "latin": "tenglish", "romanized": "tenglish", "romanised": "tenglish",
+           "en": "english"}
 
 
 def canonical(mode: str | None) -> str:
@@ -52,6 +55,11 @@ def convert(raw: str, mode: str, glossary: tuple[str, ...] = ()) -> str:
     return caption_text(raw, canonical(mode), glossary)
 
 
+def _title_words(text: str) -> str:
+    """Every word starts uppercase, preserving existing inner caps (e.g. YouTube, WhatsApp)."""
+    return " ".join(p[:1].upper() + p[1:] if p else p for p in text.split(" "))
+
+
 def tracks(segments, words, overrides, modes: tuple[str, ...], glossary: tuple[str, ...] = (),
            per_card: int = 3) -> dict[str, list[tuple[float, float, str]]]:
     """{mode: [(start, end, text)]} on the output timeline. The cards are cut once, from the transcript as spoken,
@@ -74,6 +82,8 @@ def tracks(segments, words, overrides, modes: tuple[str, ...], glossary: tuple[s
         for m in modes:
             shown = [per_mode[m].get(w.id, by_id[w.id].text if w.id in by_id else w.text) for w in card]
             text = " ".join(convert(t, m, glossary) for t in shown if t != "").strip()
+            if m == "tenglish":
+                text = _title_words(text)
             if text:
                 out[m].append((round(start, 3), round(max(end, start + 0.2), 3), text))
     return out

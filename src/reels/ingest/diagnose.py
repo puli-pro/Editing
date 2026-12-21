@@ -117,11 +117,13 @@ def probe_language(wav: Path, seconds: float = 30.0) -> dict:
     del model
     probs = dict(ranked)
     te = probs.get("te", 0.0)
+    ambiguous = False
     if top == "te" or te >= TELUGU_PROB:
         chosen = "te-en"
     elif top in ("en", "hi"):
         chosen = "en" if top == "en" else "hi-en"
     else:
         chosen = "en"
+        ambiguous = True
     return {"chosen": chosen, "top": top, "top_prob": round(prob, 3), "te_prob": round(te, 3),
-            "ranked": [(k, round(v, 3)) for k, v in ranked[:5]]}
+            "ambiguous": ambiguous, "ranked": [(k, round(v, 3)) for k, v in ranked[:5]]}
