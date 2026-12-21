@@ -899,6 +899,8 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
     travel(sorted(kept, key=lambda c: c["t0"]), g, energy)
     for c in sorted(kept, key=lambda c: c["t0"]):
         inserts += c["entries"]
+    if not note and kept:
+        inserts += quiet_lines(out, {p["id"]: p for p in plist}, pre, kept, fonts, zone, platform, times, g, hold)
     designed = [c["dec"] for c in kept]
     return {"phrases": out, "inserts": inserts,
             "sequence": {"energy": energy, "designed": len(designed), "candidates": len(cands),
@@ -1011,6 +1013,62 @@ def travel(kept: list[dict], g: dict, energy: str) -> None:
             d["travel"] = f"{rule['move']}: {rule.get('why', '')}".rstrip(": ")
             d["why"] = d.get("why", "") + f"; arrives on a path ({rule['move']})"
             last_path = c["t0"]
+
+
+QUIET_KEEP = ("not sure enough", "a corrected slip", "unsure of", "a full-frame picture", "composed layout")
+
+
+def quiet_lines(out: list[dict], by_id: dict, pre: dict, kept: list[dict], fonts: dict, zone: dict, platform: dict,
+                times: dict, g: dict, hold: float) -> list[dict]:
+    """Every phrase the sequence rests on is still SET, not subtitled (creator, 2026-12-21: "Speech -> Meaning, Emotion,
+    Rhythm & Emphasis -> Editorial decisions -> Captions + visual storytelling", never a plain subtitle track under a few
+    designs). A resting phrase becomes a quiet line in the caption band: one line, its hero in the reel's hero face at
+    the grammar's `quiet` size, the rest small, no accent, no slam: the hierarchy holds while the eye rests. The ASS band
+    keeps only what must not be set: words the transcript is unsure of, a corrected slip, a moment another picture
+    owns, and a reel speech design stood aside from."""
+    from reels.render.captions_ass import caption_zone
+
+    cfg = g.get("quiet") or {}
+    if cfg.get("enabled") is False:
+        return []
+    band = caption_zone(platform)
+    y0, y1 = float(band.get("band_top", zone["y"][1] - 130)), float(zone["y"][1])
+    x0, x1 = float(zone["x"][0]), float(zone["x"][1])
+    spans = [(c["t0"], c["t1"]) for c in kept]
+    made = []
+    for d in out:
+        p = by_id.get(d["phrase"])
+        if d.get("place") != "band" or not p or not p.get("hero") or any(k in d.get("why", "") for k in QUIET_KEEP):
+            continue
+        if any(not str(r.get("text", "")).strip() for r in p.get("words") or []):
+            continue                                       # a word that is heard, not read (`captions: false`)
+        t0, t1 = times[p["from_word"]][0], times[p["to_word"]][1]
+        if any(a < t1 and t0 < b for a, b in spans):
+            continue
+        base = (pre.get(p["id"]) or {}).get("voice") or {"hero": "key", "small": "body", "case": "as-spoken"}
+        voice = {**base, "accent": False, "slam": False}
+        q = {**p, "form": [f for f in p.get("form") or [] if f != "drawn_out"]}      # a quiet line never spreads
+        px, got = float(cfg.get("hero_px", 96)), None
+        while px >= float(cfg.get("min_px", 64)) and got is None:
+            for arrangement in ("side", "stack"):
+                t = typeset(q, voice, fonts, px, x1 - x0, g, arrangement)
+                if t and t["w"] <= x1 - x0 and t["h"] <= (y1 - y0) * float(cfg.get("grow", 1.6)):
+                    got = t
+                    break
+            px -= 4
+        if got is None:
+            continue
+        w, h = int(got["w"]) // 2 * 2, int(got["h"]) // 2 * 2
+        rx, ry = round((x0 + x1 - w) / 2), round(min(y1 - h, (y0 + y1 - h) / 2))
+        tail = min(hold, max((p.get("pause_after") or 0) - 0.05, 0.0))
+        e = _entry(f"say-{p['id']}", q, {**got, "rect": (rx, ry, rx + w, ry + h), "place": "band"}, voice, w, h, tail)
+        e["purpose"] = "focus"
+        e["data"]["quiet"] = True
+        e["reason"] = f"Speech design: '{p.get('text', '')}' set as a quiet line while the sequence rests"
+        made.append(e)
+        d.update({"lockup": got["lockup"], "hero_px": got["hero_px"], "insert": e["id"], "quiet": True,
+                  "why": d["why"] + "; set as a quiet line in the band (hero in the reel's face, the rest small)"})
+    return made
 
 
 def _entry(iid: str, p: dict, best: dict, voice: dict, w: int, h: int, tail: float) -> dict:

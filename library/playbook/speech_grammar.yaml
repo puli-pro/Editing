@@ -194,6 +194,13 @@ sequence:               # D: the reel is designed as one composition, not phrase
                              # already lands louder in caps and the accent (2026-12-21: Nani lost its opener over 7 px)
   value: {peak: 3.0, hook: 2.5, build: 1.2, after: 0.8, flat: 1.0}       # what a design is worth when the budget is tight
 
+quiet:                  # the phrases the sequence rests on are still set, never left as a plain subtitle track (creator,
+                        # 2026-12-21): one quiet line in the caption band, hero in the reel's hero face, rest small
+  enabled: true
+  hero_px: 96           # the hero of a quiet line; it shrinks to min_px to fit one line across the band
+  min_px: 64
+  grow: 1.6             # a quiet line may stand this much taller than the band (two short lines)
+
 budgets:
   same_place_run: 2     # never the same place three phrases running: position changes with the speech
   behind_every_s: 8.0   # at most one word behind the head in this long (only with speech_design.depth)

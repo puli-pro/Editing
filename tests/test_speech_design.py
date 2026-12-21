@@ -488,6 +488,23 @@ class RefinementTests(unittest.TestCase):
         self.assertIsNone(res["sequence"]["stood_aside"])
         self.assertEqual(res["sequence"]["designed"], 1)
 
+    def test_every_resting_phrase_is_set_not_subtitled(self):
+        # creator, 2026-12-21: speech design is the caption system; the plain band is only for what must not be set
+        ps = self.seq_phrases(10, gap_words=4)
+        ps[5]["uncertain"] = True
+        res = self.compose_reel(ps, energy="low")
+        by = {d["phrase"]: d for d in res["phrases"]}
+        quiet = [d for d in res["phrases"] if d.get("quiet")]
+        self.assertTrue(quiet)
+        self.assertNotIn("quiet", by["p006"])                      # an unsure word stays in the plain band
+        ids = {i["id"] for i in res["inserts"]}
+        for d in res["phrases"]:
+            if d["phrase"] != "p006":
+                self.assertIn(d.get("insert"), ids, d)
+        q = next(i for i in res["inserts"] if i["data"].get("quiet"))
+        self.assertFalse(q["data"]["accent"] or q["data"]["slam"])
+        self.assertGreaterEqual(q["y"] * 1920, 1140)                # it sits in the caption band
+
     def test_word_play_gives_way_to_lockups(self):
         res = self.compose_reel(self.seq_phrases(6, gap_words=8))
         self.assertTrue(res["inserts"])

@@ -83,3 +83,13 @@ The creator saw no lockups in the Nani draft. Speech design ran, found four conf
 Nani now carries two lockups: "gang / tho okadu" (serif italic over sans) and "Gang Leader / GANG LEADER" (accent
 condensed caps with outlined echoes). Draft `projects/nani/renders/draft/nani-20261221-144912.mp4`, QA needs review
 with no failures. The plan this was designed from: `docs/speech-as-a-creative-asset-2026-12-20.md`.
+
+## Second follow-up: speech design is the caption system
+
+The plan doc kept the plain caption band for every phrase not designed, so Nani showed two lockups over a plain
+subtitle track. The creator's pipeline is Speech, then Meaning, Emotion, Rhythm and Emphasis, then Editorial
+decisions, then Captions and visual storytelling: every phrase goes through it. Now a phrase the sequence rests on
+is set as a quiet line in the caption band (`quiet_lines`, grammar `quiet`): its hero in the reel's hero face at
+96 px, the rest small, no accent or slam. The ASS band carries only unsure words, a corrected slip, uncaptioned
+stretches, a moment a full picture owns, and a reel speech design stood aside from. QA variety no longer counts
+speech lockups as pictures. Nani: all five phrases set, draft `nani-20261221-151642.mp4`, QA with no warnings.
