@@ -600,7 +600,26 @@ def caption_text_for(project, plan: dict, result, preset: dict, platform: dict, 
                      styles=_moment_styles(result, project, platform, preset),
                      display=caption_display(caps, preset),
                      docks=[(i.start, i.end, i.dock_y) for i in result.inserts if getattr(i, "dock_y", 0)],
-                     routes=routed)
+                     routes=routed,
+                     skip_words=_speech_word_ids(plan, result.segments, result.inserts))
+
+
+def _speech_word_ids(plan: dict, segments: list, inserts: list) -> set[str]:
+    """Word IDs carried by active non-behind Speech Design lockups, so ASS captions never repeat them across cuts."""
+    active = {getattr(i, "id", "") for i in inserts
+              if getattr(i, "source", "") == "speech" and getattr(i, "mode", "overlay") != "behind"}
+    if not active:
+        return set()
+    kept_ids = [wid for seg in segments for wid in seg.word_ids]
+    pos = {wid: k for k, wid in enumerate(kept_ids)}
+    out: set[str] = set()
+    for raw in plan.get("inserts") or []:
+        if raw.get("source") != "speech" or raw.get("mode", "overlay") == "behind" or raw.get("id") not in active:
+            continue
+        a, b = pos.get(raw.get("from_word")), pos.get(raw.get("to_word"))
+        if a is not None and b is not None and a <= b:
+            out.update(kept_ids[a:b + 1])
+    return out
 
 
 def _glossary(project) -> tuple[str, ...]:

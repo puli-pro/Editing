@@ -80,21 +80,27 @@ def display_text(text: str, case: str = "upper", punctuation: str = "question-ex
     return shown or text
 
 
-def timeline_words(segments: list[Resolved], words: list[Word], overrides: dict[str, str]) -> list[TimedWord]:
-    """Map every kept word onto the output timeline."""
+def timeline_words(segments: list[Resolved], words: list[Word], overrides: dict[str, str],
+                   skip_words: set[str] | None = None) -> list[TimedWord]:
+    """Map every kept word onto the output timeline. Words in `skip_words` (Speech Design lockups) are omitted and
+    end the card before them so neighbouring phrases never merge across a lockup."""
     by_id = {w.id: w for w in words}
+    skip = skip_words or set()
     out: list[TimedWord] = []
     offset = 0.0
     for seg in segments:
         # An empty override hides the word from captions (its audio still plays); the segment's
         # last visible word still ends a card.
-        visible = [wid for wid in seg.word_ids if overrides.get(wid) != ""]
-        for i, wid in enumerate(visible):
+        kept_indices = [i for i, wid in enumerate(seg.word_ids) if overrides.get(wid) != "" and wid not in skip]
+        for pos, idx in enumerate(kept_indices):
+            wid = seg.word_ids[idx]
             w = by_id[wid]
+            nxt_idx = kept_indices[pos + 1] if pos + 1 < len(kept_indices) else None
+            skipped_gap = nxt_idx is not None and any(seg.word_ids[k] in skip for k in range(idx + 1, nxt_idx))
             start = offset + max(w.start - seg.start, 0.0)
             end = offset + min(w.end - seg.start, seg.duration)
             out.append(TimedWord(overrides.get(wid, w.text), start, max(end, start + 0.05),
-                                 i == len(visible) - 1, wid, w.text))
+                                 pos == len(kept_indices) - 1 or skipped_gap, wid, w.text))
         offset += seg.duration
     return out
 
@@ -351,7 +357,8 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
               quiet: list[tuple[float, float]] | None = None, emphasis: set[str] | None = None,
               styles: list[tuple[float, float, str]] | None = None,
               docks: list[tuple[float, float, int]] | None = None, display: str = "full",
-              routes: list[tuple[float, float, int]] | None = None) -> str:
+              routes: list[tuple[float, float, int]] | None = None,
+              skip_words: set[str] | None = None) -> str:
     cap = preset.get("captions") or {}
     per_card = int(cap.get("words_per_card", [1, 3])[-1] if isinstance(cap.get("words_per_card"), list)
                    else cap.get("words_per_card", 3))
@@ -440,7 +447,7 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
         "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
     ]
     events = []
-    timed = timeline_words(segments, words, overrides)
+    timed = timeline_words(segments, words, overrides, skip_words)
     for t in timed:
         t.text = caption_text(t.text, mode, glossary)
     groups = cards(timed, per_card)

@@ -900,7 +900,8 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
     for c in sorted(kept, key=lambda c: c["t0"]):
         inserts += c["entries"]
     if not note and kept:
-        inserts += quiet_lines(out, {p["id"]: p for p in plist}, pre, kept, fonts, zone, platform, times, g, hold)
+        inserts += quiet_lines(out, {p["id"]: p for p in plist}, pre, kept, fonts, zone, platform, times, g, hold,
+                               faces_out=faces_out, hands_out=hands_out, others_t=others_t, cards=cards)
     designed = [c["dec"] for c in kept]
     return {"phrases": out, "inserts": inserts,
             "sequence": {"energy": energy, "designed": len(designed), "candidates": len(cands),
@@ -1019,13 +1020,17 @@ QUIET_KEEP = ("not sure enough", "a corrected slip", "unsure of", "a full-frame 
 
 
 def quiet_lines(out: list[dict], by_id: dict, pre: dict, kept: list[dict], fonts: dict, zone: dict, platform: dict,
-                times: dict, g: dict, hold: float) -> list[dict]:
+                times: dict, g: dict, hold: float, faces_out: list | None = None, hands_out: list | None = None,
+                others_t: list[tuple] | None = None, cards: list[tuple] | None = None) -> list[dict]:
     """Every phrase the sequence rests on is still SET, not subtitled (creator, 2026-12-21: "Speech -> Meaning, Emotion,
     Rhythm & Emphasis -> Editorial decisions -> Captions + visual storytelling", never a plain subtitle track under a few
     designs). A resting phrase becomes a quiet line in the caption band: one line, its hero in the reel's hero face at
-    the grammar's `quiet` size, the rest small, no accent, no slam: the hierarchy holds while the eye rests. The ASS band
-    keeps only what must not be set: words the transcript is unsure of, a corrected slip, a moment another picture
-    owns, and a reel speech design stood aside from."""
+    the grammar's `quiet` size, the rest small, no accent, no slam: the hierarchy holds while the eye rests. When a face
+    or gesturing hand sits in the caption band, the quiet line moves below or above the head inside `zone`, or yields
+    to the ASS band if no spot is free (never triggers InsertsOnFaces). The ASS band keeps only what must not be set:
+    words the transcript is unsure of, a corrected slip, a moment another picture owns, and a reel speech design stood
+    aside from."""
+    from reels.plan.inserts import face_zone
     from reels.render.captions_ass import caption_zone
 
     cfg = g.get("quiet") or {}
@@ -1045,6 +1050,22 @@ def quiet_lines(out: list[dict], by_id: dict, pre: dict, kept: list[dict], fonts
         t0, t1 = times[p["from_word"]][0], times[p["to_word"]][1]
         if any(a < t1 and t0 < b for a, b in spans):
             continue
+        tail = min(hold, max((p.get("pause_after") or 0) - 0.05, 0.0))
+        near_faces = [f for t, f in faces_out or [] if t0 - 0.2 <= t <= t1 + tail + 0.2]
+        if faces_out and not near_faces:
+            continue                                       # missing face reading on a person reel: stay in ASS band
+        card = next((r for s, e, r in cards or [] if s < t1 + tail and t0 < e), None)
+        head = head_box(near_faces)
+        if card is not None:
+            head = card if head is None else (min(head[0], card[0]), min(head[1], card[1]),
+                                              max(head[2], card[2]), max(head[3], card[3]))
+        obstacles = [face_zone(f) for f in near_faces]
+        if card is not None:
+            obstacles.append(card)
+        obstacles += [h_box for t, h_box, *rest in hands_out or []
+                      if t0 - 0.2 <= t <= t1 + tail + 0.2 and (not rest or rest[0])]
+        obstacles += [rect for s, e, rect in others_t or [] if rect is not None and s < t1 + tail and t0 < e]
+
         base = (pre.get(p["id"]) or {}).get("voice") or {"hero": "key", "small": "body", "case": "as-spoken"}
         voice = {**base, "accent": False, "slam": False}
         q = {**p, "form": [f for f in p.get("form") or [] if f != "drawn_out"]}      # a quiet line never spreads
@@ -1059,15 +1080,22 @@ def quiet_lines(out: list[dict], by_id: dict, pre: dict, kept: list[dict], fonts
         if got is None:
             continue
         w, h = int(got["w"]) // 2 * 2, int(got["h"]) // 2 * 2
-        rx, ry = round((x0 + x1 - w) / 2), round(min(y1 - h, (y0 + y1 - h) / 2))
-        tail = min(hold, max((p.get("pause_after") or 0) - 0.05, 0.0))
+        rx = round((x0 + x1 - w) / 2)
+        cands_y = [round(min(y1 - h, (y0 + y1 - h) / 2))]
+        if head is not None:
+            cands_y += [round(head[3] + GAP_FROM_HEAD), round(head[1] - GAP_FROM_HEAD - h)]
+        ry = next((cy for cy in cands_y if zone["y"][0] <= cy and cy + h <= y1
+                   and not any(_hits((rx, cy, rx + w, cy + h), ob) for ob in obstacles)), None)
+        if ry is None:
+            continue                                       # face, hands or a graphic block every strip: ASS band carries it
         e = _entry(f"say-{p['id']}", q, {**got, "rect": (rx, ry, rx + w, ry + h), "place": "band"}, voice, w, h, tail)
         e["purpose"] = "focus"
         e["data"]["quiet"] = True
         e["reason"] = f"Speech design: '{p.get('text', '')}' set as a quiet line while the sequence rests"
         made.append(e)
+        moved = "" if ry == cands_y[0] else " (moved clear of face/hands)"
         d.update({"lockup": got["lockup"], "hero_px": got["hero_px"], "insert": e["id"], "quiet": True,
-                  "why": d["why"] + "; set as a quiet line in the band (hero in the reel's face, the rest small)"})
+                  "why": d["why"] + f"; set as a quiet line in the band{moved} (hero in the reel's face, the rest small)"})
     return made
 
 

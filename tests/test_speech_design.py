@@ -505,6 +505,64 @@ class RefinementTests(unittest.TestCase):
         self.assertFalse(q["data"]["accent"] or q["data"]["slam"])
         self.assertGreaterEqual(q["y"] * 1920, 1140)                # it sits in the caption band
 
+    def test_quiet_lines_clear_faces_and_hands_or_stay_in_band(self):
+        ps = self.seq_phrases(10, gap_words=4)
+        # Face enters the caption band for p001..p004 (room remains above the head), then fills the whole frame for p007..p009
+        band_face = (360, 1280, 720, 1520)
+        full_face = (120, 460, 960, 1460)
+        faces = [(t / 10, band_face if t < 100 else full_face if 120 <= t <= 220 else FACE) for t in range(0, 420)]
+        hands = [(0.5, (300, 1320, 780, 1470), True)]             # gesturing hand in the band on p001
+        res = SD.design({"status": "draft", "phrases": ps}, {}, faces, hands, PLATFORM, [], [], self.times, None, energy="low")
+        by_id = {i["id"]: i for i in res["inserts"]}
+        for ins in res["inserts"]:
+            if not ins["data"].get("quiet"):
+                continue
+            w = ins["data"]["size"][0]
+            h = ins["data"]["size"][1]
+            x0, y0 = round(ins["x"] * 1080 - w / 2), round(ins["y"] * 1920 - h / 2)
+            rect = (x0, y0, x0 + w, y0 + h)
+            t0, t1 = self.times[ins["from_word"]][0], self.times[ins["to_word"]][1]
+            for t, f in faces:
+                if t0 <= t <= t1:
+                    fz = face_zone(f)
+                    self.assertFalse(rect[0] < fz[2] and rect[2] > fz[0] and rect[1] < fz[3] and rect[3] > fz[1], ins)
+            for t, hb, moving in hands:
+                if moving and t0 - 0.2 <= t <= t1 + 0.2:
+                    self.assertFalse(rect[0] < hb[2] and rect[2] > hb[0] and rect[1] < hb[3] and rect[3] > hb[1], ins)
+        by = {d["phrase"]: d for d in res["phrases"]}
+        # Full-frame close-up blocks every strip on p008: falls back to ASS rather than colliding with face
+        self.assertNotIn("quiet", by["p008"])
+        self.assertNotIn("say-p008", by_id)
+
+    def test_speech_lockup_words_never_leak_into_ass_captions(self):
+        from reels.render.captions_ass import build_ass
+        from reels.render.run import _speech_word_ids
+
+        ws = words_of([
+            ("gang", 0.0, 1.0), ("lo", 1.0, 1.2), ("okadu", 1.2, 1.56),
+            ("gang", 1.56, 2.56), ("tho", 2.56, 2.76), ("okadu", 2.76, 3.62),
+            ("gang", 3.62, 4.32), ("venakala", 4.32, 4.90),
+        ])
+        segs = [Resolved("s1", "a.mp4", 0.0, 5.0, 1.0, None, [w.id for w in ws], "", "")]
+        plan_doc = {"inserts": [
+            {"id": "say-p002", "source": "speech", "from_word": "w_0004", "to_word": "w_0006"},
+            {"id": "say-behind", "source": "speech", "mode": "behind", "from_word": "w_0007", "to_word": "w_0008"},
+        ]}
+        active = [
+            Insert("say-p002", "inserts/say-p002.mov", 1.56, 3.62, 0.5, 0.66, 0.24, "", source="speech"),
+            Insert("say-behind", "inserts/say-behind.mov", 3.62, 4.90, 0.5, 0.3, 0.8, "", mode="behind", source="speech"),
+        ]
+        skip = _speech_word_ids(plan_doc, segs, active)
+        self.assertEqual(skip, {"w_0004", "w_0005", "w_0006"})     # behind-head words keep their caption band
+        preset = {"captions": {"words_per_card": [2, 4], "motion": "static", "highlight": "keywords"}}
+        ass = build_ass(segs, ws, {}, preset, PLATFORM, mode="english", quiet=[(1.56, 3.62)], skip_words=skip)
+        dialogues = [ln.split(",,", 1)[-1] for ln in ass.splitlines() if ln.startswith("Dialogue:")]
+        joined = " ".join(dialogues).lower()
+        self.assertNotIn("tho", joined)
+        self.assertEqual(len(dialogues), 2)
+        self.assertIn("lo", dialogues[0].lower())
+        self.assertIn("venakala", dialogues[1].lower())
+
     def test_word_play_gives_way_to_lockups(self):
         res = self.compose_reel(self.seq_phrases(6, gap_words=8))
         self.assertTrue(res["inserts"])
