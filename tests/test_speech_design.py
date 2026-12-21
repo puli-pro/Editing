@@ -434,7 +434,10 @@ class RefinementTests(unittest.TestCase):
     def test_b_the_same_intent_takes_a_different_treatment_in_context(self):
         p = {"job": "payoff", "feeling": "conviction", "form": [], "tags": []}
         loud = SD.treatment_for(p, self.g, {"energy": "high", "delivery": "loud", "shot": "medium", "arc": "peak"})
-        calm = SD.treatment_for(p, self.g, {"energy": "low", "delivery": "loud", "shot": "medium", "arc": "peak"})
+        calm = SD.treatment_for(p, self.g, {"energy": "low", "delivery": "even", "shot": "medium", "arc": "peak"})
+        # creator, 2026-12-21: a peak SAID LOUD lands in condensed caps even in a calm reel
+        calm_loud = SD.treatment_for(p, self.g, {"energy": "low", "delivery": "loud", "shot": "medium", "arc": "peak"})
+        self.assertEqual((calm_loud["hero"], calm_loud["case"]), ("punch", "upper"))
         soft = SD.treatment_for(p, self.g, {"energy": "high", "delivery": "soft", "shot": "medium", "arc": "peak"})
         self.assertEqual((loud["hero"], loud["slam"]), ("punch", True))
         self.assertEqual((calm["hero"], calm["slam"]), ("key", False))
@@ -477,6 +480,45 @@ class RefinementTests(unittest.TestCase):
         self.assertTrue(new["speech_design"]["stood_aside"])
         self.assertFalse(SD.active(new))                  # word play and the existing captions come back
         self.assertTrue(SD.enabled(new))
+
+    def test_c_counts_confident_designs_not_the_ones_the_pace_keeps(self):
+        # 2026-12-21, Nani: a calm reel's pace keeps one design in 10 s; counting after the pace made speech design
+        # step aside on every short calm reel
+        res = self.compose_reel(self.seq_phrases(2, gap_words=4), energy="low")
+        self.assertIsNone(res["sequence"]["stood_aside"])
+        self.assertEqual(res["sequence"]["designed"], 1)
+
+    def test_word_play_gives_way_to_lockups(self):
+        res = self.compose_reel(self.seq_phrases(6, gap_words=8))
+        self.assertTrue(res["inserts"])
+        wp = {"id": "n01-w0001-word", "source": "auto", "template": "word-swap"}
+        card = {"id": "n02-card", "source": "auto", "template": "kinetic-text"}
+        new, _ = SD.apply({"inserts": [wp, card]}, res)
+        ids = [i["id"] for i in new["inserts"]]
+        self.assertNotIn("n01-w0001-word", ids)
+        self.assertIn("n02-card", ids)
+        aside, _ = SD.apply({"inserts": [wp]}, {**res, "inserts": []})
+        self.assertIn("n01-w0001-word", [i["id"] for i in aside["inserts"]])    # no lockups: word play stays
+
+    def test_the_hero_is_sized_for_its_slam_and_spread(self):
+        p = self.seq_phrases(1)[0]
+        v = {**SD.voice_for(p, self.g), "slam": False}
+        still = SD.typeset(p, v, {}, 150, 2000, self.g, "stack")
+        p["form"] = ["drawn_out"]
+        moving = SD.typeset(p, {**v, "slam": True}, {}, 150, 2000, self.g, "stack")
+        hero = lambda t: next(ln for ln in t["lines"] if ln["hero"])["width"]
+        self.assertGreater(hero(moving), hero(still) * SD.SLAM_SCALE)
+
+    def test_a_framed_card_is_the_subject(self):
+        ps = self.seq_phrases(6, gap_words=8)
+        card = (108.0, 270.0, 972.0, 1134.0)
+        res = SD.design({"status": "draft", "phrases": ps}, {}, self.faces, [], PLATFORM, [], [], self.times, None,
+                        energy="mid", cards=[(0.0, 60.0, card)])
+        placed = [d for d in res["phrases"] if d["place"] != "band"]
+        self.assertTrue(placed)
+        for d in placed:
+            x0, y0, x1, y1 = d["rect"]
+            self.assertFalse(x0 < card[2] and x1 > card[0] and y0 < card[3] and y1 > card[1], d)
 
     def test_d_budget_rest_and_contrast(self):
         res = self.compose_reel(self.seq_phrases(10, gap_words=4), energy="low")      # a phrase every 2 s, a calm reel

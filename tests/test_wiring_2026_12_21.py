@@ -164,7 +164,8 @@ class FramedShapeTests(unittest.TestCase):
         segs = [self._s("a", "sq.mp4"), self._s("b", "tall.mp4"), self._s("c", "wide4k.mp4")]
         self.assertEqual([p["id"] for p in shape(segs, probes, [])], ["a"])          # soft square: framed
         self.assertEqual([p["id"] for p in shape(segs, probes, ["edited_source"])], ["a", "c"])   # a film scene too
-        self.assertEqual(shape(segs, probes, [])[0]["layout"], {"mode": "framed", "source": "auto"})
+        # the square card hangs from the safe zone's top (270 px): centre = (270 + 864 / 2) / 1920
+        self.assertEqual(shape(segs, probes, [])[0]["layout"], {"mode": "framed", "source": "auto", "speaker": {"y": 0.3656}})
 
 
 class FootageSeamTests(unittest.TestCase):

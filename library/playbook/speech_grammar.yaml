@@ -119,6 +119,10 @@ treatments:             # B (creator, 2026-12-20): the INTENT is read first (Phr
   # a soft feeling never shouts, whatever the reel
   - {when: {feeling: [tenderness, awe]}, hero: key, small: body, case: as-spoken, why: "a soft feeling: an italic, not a shout"}
   # the peak of a stretch: how it lands depends on the reel and on how it was said
+  # a peak SAID LOUD lands in condensed caps whatever the reel's pace (creator, 2026-12-21: the Nani punchline set as
+  # a quiet serif was not the look; the reference is the heavy caps hero with a small serif-italic setup word)
+  - {when: {arc: [peak]}, fits: {delivery: [loud]}, hero: punch, small: key, case: upper, accent: true, slam: true,
+     why: "the line the stretch builds to, said with force: condensed caps in the accent, the setup word small"}
   - {when: {arc: [peak]}, fits: {energy: [low]}, hero: key, small: body, case: as-spoken, accent: true,
      why: "the peak of a calm reel: a firm serif in the accent, not a slam"}
   - {when: {arc: [peak]}, fits: {delivery: [soft]}, hero: key, small: body, case: as-spoken, accent: true,
@@ -186,6 +190,8 @@ sequence:               # D: the reel is designed as one composition, not phrase
   max_hero_roles: 2     # one type system: at most two display faces carry heroes across the reel
   kinetic_each: 2       # each kinetic form at most this many times a reel, never two designs running: special stays special
   escalate: {build_from: 0.72, build_to: 0.92, after: 0.7, flat: null}   # hero size share by arc (flat: the job's)
+  escalate_tolerance: 0.06   # a build may be this much larger than its peak: a 4% step is not seen, and the peak
+                             # already lands louder in caps and the accent (2026-12-21: Nani lost its opener over 7 px)
   value: {peak: 3.0, hook: 2.5, build: 1.2, after: 0.8, flat: 1.0}       # what a design is worth when the budget is tight
 
 budgets:

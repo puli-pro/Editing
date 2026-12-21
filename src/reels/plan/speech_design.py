@@ -34,6 +34,8 @@ SOURCE = "speech"
 TEMPLATE = "speech-lockup"
 OUT_W, OUT_H = 1080, 1920
 PAD = 18                      # air between a lockup's ink and its box edge (shadows and descenders live here)
+SPREAD_EM = 0.105          # hyperframes/templates/speech-lockup: a spread hero opens from -.015em to .09em per letter
+SLAM_SCALE = 1.12          # render/lockup_html.py slam_scale: a slammed hero lands from this much larger
 GAP_FROM_HEAD = 28            # a lockup never sits tighter than this to the head zone
 JOB_SIZE = {"hook": 1.0, "payoff": 1.0, "turn": 0.95, "cta": 0.85, "claim": 0.85, "proof": 0.8, "step": 0.8,
             "setup": 0.72, "aside": 0.62}
@@ -44,6 +46,12 @@ def is_speech(entry) -> bool:
     """A plan insert (dict) or a resolved Insert that Speech Design owns."""
     src = entry.get("source") if isinstance(entry, dict) else getattr(entry, "source", "")
     return src == SOURCE
+
+
+def is_wordplay(i) -> bool:
+    """A word set large by plan/wordplay.py (`reels visuals`, only while speech design stands aside)."""
+    get = i.get if isinstance(i, dict) else (lambda k, d=None: getattr(i, k, d))
+    return get("source") == "auto" and get("template") == "word-swap" and str(get("id") or "").endswith("-word")
 
 
 def others(inserts: list) -> list:
@@ -199,12 +207,21 @@ def typeset(phrase: dict, voice: dict, fonts: dict, hero_px: float, room_w: floa
                                                        hero_px * float(tiers.get("support", 0.34))))
     gap = float(sizes.get("line_gap", 0.04)) * hero_px
 
+    # The hero's motion is part of its size: a drawn-out hero opens its letter spacing while held and a slam lands
+    # from larger (render/lockup_html.py), so the room must hold the widest frame, not the first (2026-12-21, Nani:
+    # "GANG LEADER" spread past its box and was cut to "GANG LEADEI").
+    spread_em = SPREAD_EM if "drawn_out" in (phrase.get("form") or []) else 0.0
+    grow = SLAM_SCALE if voice.get("slam") else 1.0
+
     def make(words: list[dict], face: dict, fb: str, px: float, role: str, is_hero: bool, align: str) -> dict:
         text = " ".join(w["text"] for w in words)
         lh = line_height(text, is_hero)
         pad = 2 * hero_pad_em * px * len(words) if is_hero else 0.0       # a chip's padding is part of its width
+        width = text_width(face["file"], text, px, fb) + pad
+        if is_hero:
+            width = (width + spread_em * px * len(text)) * grow
         return {"role": role, "face": face, "fallback": fb, "px": round(px), "align": align, "words": words,
-                "hero": is_hero, "width": text_width(face["file"], text, px, fb) + pad, "lh": lh, "height": px * lh}
+                "hero": is_hero, "width": width, "lh": lh, "height": px * lh}
 
     small_case = "as-spoken" if voice["small"] in ("key", "note") else voice["case"]
 
@@ -234,6 +251,8 @@ def typeset(phrase: dict, voice: dict, fonts: dict, hero_px: float, room_w: floa
         if hero_lines is None or len(hero_lines) > 2:
             return None
         hl = [make(ln, hface, hfb, hero_px * hscale, voice["hero"], True, "center") for ln in hero_lines]
+        if max(ln["width"] for ln in hl) > limit:
+            return None
         top, bottom = smalls(lead, limit, "left" if tail else "center"), smalls(tail, limit, "right" if lead else "center")
         if top is None or bottom is None:
             return None
@@ -247,6 +266,8 @@ def typeset(phrase: dict, voice: dict, fonts: dict, hero_px: float, room_w: floa
         kind = "lead-hero-tail" if lead and tail else "lead-hero" if lead else "hero-tail" if tail else "hero"
     else:
         h0 = make(hero_words, hface, hfb, hero_px * hscale, voice["hero"], True, "center")
+        if h0["width"] > limit:
+            return None
         col_w = max(limit - h0["width"] - 2 * gap - 24, 0) / (2 if lead and tail else 1)
         if col_w < 120:
             return None
@@ -655,7 +676,8 @@ def identity(voices: dict[str, dict], g: dict) -> dict[str, str]:
 
 def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platform: dict, others_t: list[tuple],
            layout_spans: list[tuple], times: dict, plan_block: dict | None = None, repo: Path | None = None,
-           shots: list[tuple] | None = None, engine: str | None = None, energy: str = "mid") -> dict:
+           shots: list[tuple] | None = None, engine: str | None = None, energy: str = "mid",
+           cards: list[tuple] | None = None, caps: dict | None = None) -> dict:
     """{phrases: [decision], inserts: [plan entries], sequence: {...}}. `others_t` = (start, end, rect or None) of
     every other graphic on the output clock (None = a full-frame picture); `layout_spans` = (start, end) of shots in a
     composed layout; `shots` = (start, end, zoom) of every shot; `engine` = the person matte on disk (None: no text
@@ -717,7 +739,7 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
             share = float(esc.get("after", 0.7))
         else:
             share = JOB_SIZE.get(p.get("job") or "", 0.78)
-        pre[p["id"]] = {"ctx": ctx, "voice": voice, "kinetic": kinetic, "k_why": k_why, "ideal": hero_max * share,
+        pre[p["id"]] = {"ctx": ctx, "voice": voice, "kinetic": kinetic, "k_why": k_why, "ideal": min(hero_max * share, (caps or {}).get(p["id"], 1e9)),
                         "arc": arc, "near": near, "raw": raw}
     remapped = identity({pid: v["voice"] for pid, v in pre.items()}, g)
 
@@ -761,12 +783,21 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
             band("no face measured while it is said: not set large where a person may be")
             continue
         head = head_box(near)
+        card = next((r for s, e, r in cards or [] if s < t1 and t0 < e), None)
+        if card is not None:
+            # A framed card is the picture: type lives on the ground around it, never on the film (2026-12-21, Nani)
+            head = card if head is None else (min(head[0], card[0]), min(head[1], card[1]),
+                                              max(head[2], card[2]), max(head[3], card[3]))
         eye_y = (sum((f[1] + f[3]) / 2 for f in near) / len(near) - 0.1 * (near[0][3] - near[0][1])) if near else None
         # a gesturing hand is part of the delivery: type never covers it (a resting hand may sit under small words)
         blocked = [h for t, h, *rest in hands_out if t0 - 0.2 <= t <= t1 + 0.2 and (not rest or rest[0])]
         blocked += [rect for s, e, rect in others_t if rect is not None and s < t1 + tail and t0 < e]
         order = places_for(p, g)
+        # the rule gives a preference, not a ban: the other open places are tried after it, before the band
+        order += [x for x in ("above_head", "chest", "beside_face") if x not in order]
         tired = recent[-1] if len(recent) >= run and len(set(recent[-run:])) == 1 else None
+        if card is not None:
+            tired = None    # a framed reel has one stage, under the card: the lockup's shape changes, not its place
         if tired:                                         # never three running in one place: the position moves
             order = [x for x in order if x != tired]
         best = None
@@ -850,8 +881,11 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
     # --- pass 3: the sequence ---------------------------------------------------------------------------------------
     kept = compose(cands, seq_cfg, energy) if sequenced else cands
     note = None
-    if sequenced and cands and len(kept) < int(conf_cfg.get("min_designs", 2)):
-        note = (f"only {len(kept)} confident design(s) in the whole reel (needs {int(conf_cfg.get('min_designs', 2))}): "
+    # C counts CONFIDENT designs (every candidate passed the confidence floor), not the ones the sequence keeps: on a
+    # short calm reel the pace budget keeps one design in 10 s, and counting after it made speech design step aside on
+    # every such reel (2026-12-21, the Nani clip: four confident lockups, one kept, then none at all).
+    if sequenced and cands and len(cands) < int(conf_cfg.get("min_designs", 2)):
+        note = (f"only {len(cands)} confident design(s) in the whole reel (needs {int(conf_cfg.get('min_designs', 2))}): "
                 "speech design steps aside and the existing captions and edit run unchanged")
         kept = []
     keep_ids = {id(c) for c in kept}
@@ -861,7 +895,7 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
             why = note or c.get("dropped") or "the sequence rests here"
             for k in ("lockup", "hero_px", "voice", "rect", "insert", "kinetic", "sound", "confidence", "context"):
                 d.pop(k, None)
-            d.update({"place": "band", "why": why})
+            d.update({"place": "band", "why": why, **({"peak_px": c["peak_px"]} if c.get("peak_px") else {})})
     travel(sorted(kept, key=lambda c: c["t0"]), g, energy)
     for c in sorted(kept, key=lambda c: c["t0"]):
         inserts += c["entries"]
@@ -926,9 +960,10 @@ def compose(cands: list[dict], cfg: dict, energy: str) -> list[dict]:
         if k["dec"].get("arc") != "build":
             continue
         pk = next((q for q in sorted(peaks, key=lambda q: q["t0"]) if q["t0"] > k["t0"]), None)
-        if pk and k["dec"]["hero_px"] > pk["dec"]["hero_px"]:
+        if pk and k["dec"]["hero_px"] > pk["dec"]["hero_px"] * (1 + float(cfg.get("escalate_tolerance", 0.0))):
             k["dropped"] = (f"it would outsize the peak it builds to ({k['dec']['hero_px']} px over "
                             f"{pk['dec']['hero_px']} px): the build stays in the band")
+            k["peak_px"] = pk["dec"]["hero_px"]
             kept.remove(k)
     # contrast: two designs running never share both place and arrangement
     kept.sort(key=lambda c: c["t0"])
@@ -1019,8 +1054,9 @@ def apply(plan: dict, result: dict) -> tuple[dict, dict]:
     block = plan.get("speech_design") if isinstance(plan.get("speech_design"), dict) else {}
     if block.get("source") == "manual":
         return plan, {"kept_manual": True, "added": []}
-    new = {**plan, "inserts": others(plan.get("inserts") or []) + result["inserts"]}
     seq = result.get("sequence") or {}
+    keep = [i for i in others(plan.get("inserts") or []) if not (result["inserts"] and is_wordplay(i))]
+    new = {**plan, "inserts": keep + result["inserts"]}
     new["speech_design"] = {**{k: v for k, v in block.items() if k in ("enabled", "depth", "sequence")}, "source": "auto",
                             **({"stood_aside": seq["stood_aside"]} if seq.get("stood_aside") else {}),
                             "phrases": result["phrases"]}
@@ -1038,8 +1074,8 @@ def plan_for(project, plan: dict, result, platform: dict, preset: dict, words: l
     fonts = ((plan.get("style") or {}).get("captions") or {}).get("fonts") or {}
     others_t = []
     for i in result.inserts:
-        if is_speech(i):
-            continue
+        if is_speech(i) or is_wordplay(i):
+            continue                    # word play is speech design's own fallback, never an obstacle to it
         if i.mode in ("card", "stage"):
             others_t.append((i.start, i.end, None))
         elif i.mode == "overlay":
@@ -1065,14 +1101,33 @@ def plan_for(project, plan: dict, result, platform: dict, preset: dict, words: l
                             for p in doc.get("phrases") or []], "inserts": []}
     if not faces_out and (project.analysis / "faces.json").exists() is False:
         faces_out = []
-    shots, t = [], 0.0
+    shots, cards, t = [], [], 0.0
     for s in result.segments:
-        shots.append((t, t + s.duration, max(float(s.zoom or 1.0), float(getattr(s, "push", None) or s.zoom or 1.0))))
+        z = max(float(s.zoom or 1.0), float(getattr(s, "push", None) or s.zoom or 1.0))
+        lay = getattr(s, "layout", None)
+        if isinstance(lay, dict) and lay.get("mode") == "framed":
+            # Behind-the-head text needs the speaker as the whole picture: on a framed card the gradient ground is the
+            # picture too, so the matte would bury the text under it (2026-12-21, Nani: "Gang Leader" vanished).
+            z = float("inf")
+        shots.append((t, t + s.duration, z))
+        if isinstance(lay, dict) and lay.get("mode") == "framed":
+            from reels.render.layout import resolve as resolve_layout
+
+            x, y, w, h = resolve_layout(lay).dst
+            cards.append((t, t + s.duration, (float(x), float(y), float(x + w), float(y + h))))
         t += s.duration
     from reels.plan.prosody import load as load_prosody
 
-    return design(doc, fonts, faces_out, hands_out, platform, others_t, spans, times, plan.get("speech_design"),
-                  shots=shots, engine=matte_engine(PH.grammar()), energy=reel_energy(plan, words, load_prosody(project)))
+    kw = dict(shots=shots, engine=matte_engine(PH.grammar()), energy=reel_energy(plan, words, load_prosody(project)),
+              cards=cards)
+    res = design(doc, fonts, faces_out, hands_out, platform, others_t, spans, times, plan.get("speech_design"), **kw)
+    # escalation, second pass: a build that would outsize the peak it builds to is set again a step below that peak,
+    # instead of being lost (2026-12-21, Nani: the room under a film card made the peak smaller than its opener)
+    caps = {d["phrase"]: d["peak_px"] * 0.92 for d in res.get("phrases") or [] if d.get("peak_px")}
+    if caps:
+        res = design(doc, fonts, faces_out, hands_out, platform, others_t, spans, times, plan.get("speech_design"),
+                     caps=caps, **kw)
+    return res
 
 
 def markdown(slug: str, res: dict) -> str:

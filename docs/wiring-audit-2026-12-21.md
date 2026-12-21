@@ -59,3 +59,27 @@ Still open, not fixed here: automatic graphics on a framed card can only use the
 on a framed segment does nothing (frame review: a slow push on the 6 s chant would clear the change-density warning);
 the two word graphics placed above the card touch the top of the safe zone; the night scene is now as dark as the
 film made it (a face-only lift would be a creative choice, not a correction).
+
+## Follow-up: why the Nani re-edit carried no typography, and the fix (same day)
+
+The creator saw no lockups in the Nani draft. Speech design ran, found four confident designs, and then stood aside:
+
+1. **The confidence gate counted after the pace budget.** A calm reel keeps one design in 10 s; the gate
+   ("fewer than 2 confident designs: step aside") counted those kept, so every short calm reel lost all of them.
+   It now counts the confident designs before pacing.
+2. **Word play blocked the lockups.** The word-swap graphics `reels visuals` adds while speech design stands aside
+   were treated as obstacles the next round, so speech design never got the room back. They give way now, and a
+   reel that carries lockups drops them.
+3. **No room around a framed card.** The card sat low, leaving two strips too thin for a hero. A framed card now
+   hangs from the top of the safe zone, the ground below is the type stage, and the card is the subject (text never
+   lands on the film, and text behind the head is off on a card: the matte would bury it under the ground).
+   The place rule is a preference, not a ban: the other free places are tried before the band.
+4. **The punchline was set as a quiet serif.** A peak said loud now lands as condensed caps in the accent with a
+   small serif-italic setup line, whatever the reel's pace (the creator's reference look).
+5. **The hero's motion was not part of its size.** A spread hero opens its letter spacing and a slam lands from
+   1.12x; the room now holds the widest frame ("GANG LEADER" was cut to "GANG LEADEI").
+6. **A build lost to its peak by 7 px.** Escalation sets a build again a step below its peak instead of dropping it.
+
+Nani now carries two lockups: "gang / tho okadu" (serif italic over sans) and "Gang Leader / GANG LEADER" (accent
+condensed caps with outlined echoes). Draft `projects/nani/renders/draft/nani-20261221-144912.mp4`, QA needs review
+with no failures. The plan this was designed from: `docs/speech-as-a-creative-asset-2026-12-20.md`.

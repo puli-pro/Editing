@@ -2,7 +2,7 @@
 
 The creator asked for spoken words to be a creative asset, not a transcript that becomes captions: their size, place
 and use should change with what is said, as in the four reference reels they chose (`projects/videos`, studied in
-`refs/talk-*`). The study, the gap audit and the full architecture are in the Claude Doc "Speech as a creative asset".
+`refs/talk-*`). The study, the gap audit and the full architecture are in "Speech as a creative asset" (`docs/speech-as-a-creative-asset-2026-12-20.md`).
 This note records what steps 1 and 2 of that architecture built, and what they leave for later steps.
 
 ## What the references do, in one paragraph
