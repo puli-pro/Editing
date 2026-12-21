@@ -116,6 +116,48 @@ def plan(segments, inserts, story: dict | None, words: list, has_matte: bool = F
     return {"segments": out, "held": held}
 
 
+FRAMED_UPSCALE = 2.0      # a 9:16 fill of a square or landscape source that enlarges it more than this goes soft
+FRAMED_ASPECT = 1.2       # height / width under this: not a portrait source (a 9:16 crop would cut the scene)
+FRAMED_SIGNALS = {"edited_source", "dialogue", "finished_footage"}   # a film scene: its composition is the picture, cropping loses it
+
+
+def shape(segments, probes: dict, signals) -> list[dict]:
+    """`framed` proposals (the whole source as a card, render/layout.py) for segments whose source shape a 9:16 crop
+    would ruin: a square or landscape source that the fill would upscale past FRAMED_UPSCALE, or an edited film scene
+    (FRAMED_SIGNALS). Measured from the probe, never assumed (2026-12-21 wiring audit: the framed layout of the first
+    movie clip was only reachable by hand)."""
+    out, sig = [], set(signals or ())
+    for s in segments:
+        pr = probes.get(getattr(s, "source", None)) or {}
+        w, h = float(pr.get("width") or 0), float(pr.get("height") or 0)
+        if not w or not h or h / w >= FRAMED_ASPECT:
+            continue
+        up = 1920 / h
+        film = sig & FRAMED_SIGNALS
+        if up <= FRAMED_UPSCALE and not film:
+            continue
+        keep = min(1.0, (h * 9 / 16) / w)
+        why = (f"a {int(w)}x{int(h)} source: a 9:16 crop keeps {keep:.0%} of the picture"
+               + (f" and enlarges it {up:.1f}x" if up > FRAMED_UPSCALE else "")
+               + (f" ({', '.join(sorted(film))})" if film else "") + "; the whole scene plays as a card")
+        out.append({"id": s.id, "layout": {"mode": "framed", "source": "auto"}, "slots": [], "reason": why})
+    return out
+
+
+def stage_segments(plan_dict: dict) -> set[str]:
+    """Ids of the segments that hold a stage clip (an insert with `mode: stage`, placed by `reels visuals`). Their
+    `lower_stage` layout belongs to the clip: the layouts round must neither drop it nor replace it (the n09 bug,
+    2026-12-20: the round deleted every auto layout it had not proposed itself, so the clip played with no window)."""
+    out = set()
+    for ins in plan_dict.get("inserts") or []:
+        if ins.get("mode") != "stage" or not ins.get("from_word") or not ins.get("to_word"):
+            continue
+        for s in plan_dict.get("segments") or []:
+            if s.get("from_word", "") <= ins["from_word"] and ins["to_word"] <= s.get("to_word", ""):
+                out.add(s["id"])
+    return out
+
+
 def apply(plan_dict: dict, prop: dict) -> tuple[dict, dict]:
     """Write the layouts and slots into the edit plan. A creator's layout is never replaced."""
     new = dict(plan_dict)
@@ -125,12 +167,14 @@ def apply(plan_dict: dict, prop: dict) -> tuple[dict, dict]:
     by_seg = {s["id"]: s for s in new["segments"]}
     by_ins = {i["id"]: i for i in new["inserts"]}
     proposed = {p["id"] for p in prop["segments"]}
+    staged = stage_segments(new)
     for s in new["segments"]:                        # an auto layout nobody asks for any more goes
-        if s.get("layout") and s["layout"].get("source") == "auto" and s["id"] not in proposed:
+        if (s.get("layout") and s["layout"].get("source") == "auto" and s["id"] not in proposed
+                and s["id"] not in staged):         # ...but a stage clip's window is the Visual Plan's (visuals_apply)
             del s["layout"]
     for p in prop["segments"]:
         seg = by_seg.get(p["id"])
-        if seg is None:
+        if seg is None or p["id"] in staged:
             continue
         if seg.get("layout") and seg["layout"].get("source") != "auto":
             rep["kept_creator"].append(p["id"])

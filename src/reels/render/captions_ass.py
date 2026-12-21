@@ -416,6 +416,12 @@ def build_ass(segments: list[Resolved], words: list[Word], overrides: dict[str, 
         # 13 px below it on every card).
         # 20 px: the box's 4 px padding plus 16 px of air; at +8 it sat on the zone's edge (frame review).
         margin_l, margin_r, margin_v = margin_l + 8, margin_r + 8, margin_v + 20
+    else:
+        # A wide stroke or a blurred glow draws ink past the letters: keep that ink inside the band too (2026-12-21:
+        # `reels style` chose `glow`, whose 10 px stroke plus 8 px blur sat 1 px under the band on every card). The
+        # classic 7 px outline is the measure the band was set with, so it and every thinner look stay where they were.
+        grow = int(max(0.0, float(treat.get("edge", 7)) + float(treat.get("blur") or 0) + float(treat.get("shadow", 0)) - 7) + 0.999)
+        margin_l, margin_r, margin_v = margin_l + grow, margin_r + grow, margin_v + grow
     head = [
         "[Script Info]", "ScriptType: v4.00+", f"PlayResX: {width}", f"PlayResY: {height}",
         "WrapStyle: 0", "ScaledBorderAndShadow: yes", "",

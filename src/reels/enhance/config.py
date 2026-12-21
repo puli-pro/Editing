@@ -63,8 +63,23 @@ def _merge(base: dict, over) -> dict:
     return out
 
 
-def settings(preset: dict | None = None, brief: dict | None = None, plan: dict | None = None) -> dict:
+# Footage someone already finished (a film or TV scene, an edited clip: profile signal `edited_source`): its light and
+# camera are authored. A dark night scene is meant to be dark and a handheld push is the director's, so the stage does
+# not correct exposure or steady it unless the preset or brief asks (2026-12-21: the first movie clip had its crushed
+# night lifted by gamma 1.25 and its camera move "steadied"). The look, the sound chain and the mix still apply.
+AUTHORED_SIGNALS = {"edited_source", "finished_footage"}
+AUTHORED = {"color": {"correct": "off"}, "stabilize": {"mode": "off"}}
+
+
+def authored(signals) -> bool:
+    return bool(set(signals or ()) & AUTHORED_SIGNALS)
+
+
+def settings(preset: dict | None = None, brief: dict | None = None, plan: dict | None = None, signals=None) -> dict:
     out = copy.deepcopy(DEFAULTS)
+    if authored(signals):                             # a default for finished footage; preset and brief still win
+        for f, part in AUTHORED.items():
+            out[f] = _merge(out[f], part)
     plan_layer = (plan or {}).get("enhance")
     for layer in ((preset or {}).get("enhance"), (brief or {}).get("enhance"), plan_layer):
         if layer is None:

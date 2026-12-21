@@ -36,7 +36,9 @@ def for_render(project, plan: dict, preset: dict, segments: list, words_by_id: d
         out["notes"].append(f"measured by an older version ({doc.get('version')} < {VERSION}): `uv run reels enhance "
                             f"{project.slug}` measures again (rendering with the numbers on disk)")
     brief = project.brief()
-    cfg = cf.settings(preset, brief, plan)
+    from reels.enhance.run import _signals
+
+    cfg = cf.settings(preset, brief, plan, _signals(project))
     out["notes"] += cf.stale(preset, brief, plan)
     errs = cf.validate(plan.get("enhance"))
     if errs:

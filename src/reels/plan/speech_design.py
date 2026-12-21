@@ -844,7 +844,7 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
                 e["data"]["kinetic"] = kinetic
         if dec.get("sound"):                                     # one sound per phrase, on the hero's word
             made[0]["data"]["sound"] = {"at": p["hero"], "kind": dec["sound"]}
-        cands.append({"dec": dec, "entries": made, "t0": t0, "t1": t1 + tail, "node": p.get("node"),
+        cands.append({"dec": dec, "entries": made, "t0": t0, "t1": t1 + tail, "node": p.get("node"), "p": p,
                       "value": _value(p, pp["arc"], seq_cfg) * conf})
 
     # --- pass 3: the sequence ---------------------------------------------------------------------------------------
@@ -862,6 +862,7 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
             for k in ("lockup", "hero_px", "voice", "rect", "insert", "kinetic", "sound", "confidence", "context"):
                 d.pop(k, None)
             d.update({"place": "band", "why": why})
+    travel(sorted(kept, key=lambda c: c["t0"]), g, energy)
     for c in sorted(kept, key=lambda c: c["t0"]):
         inserts += c["entries"]
     designed = [c["dec"] for c in kept]
@@ -943,6 +944,40 @@ def compose(cands: list[dict], cfg: dict, energy: str) -> list[dict]:
     return kept
 
 
+def travel(kept: list[dict], g: dict, energy: str) -> None:
+    """How a kept lockup moves once it is placed (grammar `travel`), written on its entries in time order:
+    - a lockup anchored to the head (beside the face, above it, split around it) rides the head (`follow: face`,
+      plan/inserts.follow_track), so it never floats off when the speaker leans;
+    - any other one may arrive or drift along a path (`move`, library/creative/motion_moves.yaml) when a `paths` rule
+      matches its intent, at most one path every `path_gap_s`: a path on every line is noise.
+    Text behind the head never moves (its matte is cut frame by frame), and a kinetic hero keeps its own motion."""
+    cfg = g.get("travel") or {}
+    if cfg.get("enabled") is False:
+        return
+    anchored = set(cfg.get("follow_places") or [])
+    gap = float(cfg.get("path_gap_s", 8.0))
+    last_path = -1e9
+    for c in kept:
+        d, p = c["dec"], c.get("p") or {}
+        if d.get("place") == "behind":
+            continue
+        if d.get("place") in anchored:
+            for e in c["entries"]:
+                e["follow"] = "face"
+            d["travel"] = "follows the face"
+            continue
+        if d.get("kinetic") or c["t0"] - last_path < gap:
+            continue
+        have = _facts(p, arc=d.get("arc"), energy=energy, place=d.get("place"))
+        rule = next((r for r in cfg.get("paths") or [] if _matches(r.get("when") or {}, have)), None)
+        if rule and rule.get("move"):
+            for e in c["entries"]:
+                e["move"] = str(rule["move"])
+            d["travel"] = f"{rule['move']}: {rule.get('why', '')}".rstrip(": ")
+            d["why"] = d.get("why", "") + f"; arrives on a path ({rule['move']})"
+            last_path = c["t0"]
+
+
 def _entry(iid: str, p: dict, best: dict, voice: dict, w: int, h: int, tail: float) -> dict:
     x0, y0 = best["rect"][0], best["rect"][1]
     lines, files = [], []
@@ -1016,7 +1051,9 @@ def plan_for(project, plan: dict, result, platform: dict, preset: dict, words: l
     spans, t = [], 0.0
     for s in result.segments:
         lay = getattr(s, "layout", None)
-        if isinstance(lay, dict) and lay.get("mode") not in (None, "full", "full_bleed"):
+        # A framed card (the whole source as a card, render/layout.py) leaves its stage free unless a graphic takes it,
+        # and the faces map through the letterbox, so phrases are designed there as on a full-bleed shot (2026-12-21).
+        if isinstance(lay, dict) and lay.get("mode") not in (None, "full", "full_bleed", "framed"):
             spans.append((t, t + s.duration))
         t += s.duration
     times = output_times(result.segments, words)

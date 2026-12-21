@@ -77,6 +77,10 @@ def run_checks(slug: str, render: Path | None = None, drift: bool = True) -> dic
         from reels.ingest import shots as shots_mod
 
         shots_mod.annotate(info, shots_mod.load(project))   # cuts already in the footage (edited sources)
+        from reels.qa.checks import annotate_light
+
+        enh_p = project.analysis / "enhance.json"            # the footage's own light changes (a lamp, a film's cue)
+        annotate_light(info, project.read_json(enh_p) if enh_p.exists() else {})
 
     findings: list[Finding] = []
     findings += check_spec(render, platform)

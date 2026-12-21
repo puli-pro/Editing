@@ -480,6 +480,20 @@ def check_sfx_timing(render_info: dict) -> list[Finding]:
 HOOK_ON_SCREEN_S = 1.0          # something to read (a caption or a card) inside the first second
 
 
+def annotate_light(render_info: dict, enhance_doc: dict) -> dict:
+    """Mark each render segment with the lighting changes the footage makes inside it (`light_changes`, seconds from
+    the segment start), from the enhancement stage's scene measurement (analysis/enhance.json, kind `light`). A viewer
+    sees a lamp switch on or a film's light cue as a change, as much as a cut (2026-12-21: a film clip's light change
+    at 14.6 s was invisible to the change-density row)."""
+    takes = (enhance_doc or {}).get("takes") or {}
+    for s in render_info.get("segments") or []:
+        start, end = float(s["start"]), float(s["end"])
+        scenes = (((takes.get(s.get("source")) or {}).get("video") or {}).get("scenes") or [])
+        s["light_changes"] = [round(float(sc["start"]) - start, 3) for sc in scenes
+                              if sc.get("kind") == "light" and start < float(sc["start"]) < end]
+    return render_info
+
+
 def visual_changes(render_info: dict) -> list[float]:
     """Output times where the picture visibly changes: a cut that jumps in the source or changes framing,
     and every insert in or out. A cut between consecutive words at the same framing is invisible."""
@@ -492,6 +506,7 @@ def visual_changes(render_info: dict) -> list[float]:
                 times.append(round(t, 3))
         # cuts already in the footage (qa/run.py marks them from analysis/shots.json): the picture changes there too
         times += [round(t + float(c), 3) for c in seg.get("shot_cuts") or []]
+        times += [round(t + float(c), 3) for c in seg.get("light_changes") or []]
         t += seg["end"] - seg["start"]
         prev = seg
     for ins in render_info.get("inserts") or []:

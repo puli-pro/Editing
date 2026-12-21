@@ -1095,6 +1095,14 @@ def _layouts(args: argparse.Namespace) -> int:
     prop = cm.plan(result.segments, graphics, cm.load(), recipe, eyes, has_matte=has_matte, roles=roles)
     if not prop["offered"] or not eyes:        # nothing earned, or no eye data: the plain window for a crowded face
         prop = {**prop, **lo.plan(result.segments, graphics, story, words, has_matte=has_matte)}
+    # The source's own shape first: a square or landscape clip a 9:16 crop would ruin plays whole, as a framed card.
+    from reels.refs.profile import load as _load_profile
+
+    framed = lo.shape(result.segments, project.read_json(probe_p) if probe_p.exists() else {},
+                      ((_load_profile(project) or {}).get("signals") or {}).keys())
+    if framed:
+        ids = {f["id"] for f in framed}
+        prop = {**prop, "segments": [p for p in prop["segments"] if p["id"] not in ids] + framed}
     print(f"Compositions the engine offers: {', '.join(prop['offered']) or 'none'}")
     for why in prop["left_out"]:
         print(f"  not offered, {why}")

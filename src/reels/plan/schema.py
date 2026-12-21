@@ -157,6 +157,10 @@ def overrides_for(plan: dict, mode: str) -> dict[str, str]:
               and not is_telugu(text)):
             text = str(v["was"])
         out[k] = text
+    # A segment marked `"captions": false` is heard, not read, in every format (2026-12-21 wiring audit: the caption
+    # formats and the film-clip work met in a merge, and the burned captions used this map, which had lost the rule).
+    for k, v in overrides_map(plan).items():
+        out.setdefault(k, v)
     return out
 
 

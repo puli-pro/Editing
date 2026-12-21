@@ -51,6 +51,31 @@ def choose_motion(story: bool, pacing: str | None, signals) -> tuple[str, str]:
         if rule.get("motion") in lib:
             return str(rule["motion"]), str(rule.get("why", ""))
     return "dynamic", "no library rule matched: the content decides per card"
+def choose_treatment(fmt: str | None, pacing: str | None, signals, voice: str) -> tuple[str | None, str]:
+    """(treatment, why): the first `choose` rule in library/creative/text_treatments.yaml whose `when` holds; (None, ..)
+    keeps the preset's treatment. `when.also` must hold as well as `signals` (both lists: any one of each)."""
+    from reels.project import load_yaml
+
+    doc = load_yaml(find_repo_root() / "library" / "creative" / "text_treatments.yaml") or {}
+    known = {t.get("id") for t in doc.get("treatments") or []}
+    sig = set(signals or ())
+    for rule in doc.get("choose") or []:
+        when = rule.get("when") or {}
+        if "formats" in when and fmt not in (when.get("formats") or []):
+            continue
+        if "pacing" in when and pacing not in (when.get("pacing") or []):
+            continue
+        if "voice" in when and voice not in (when.get("voice") or []):
+            continue
+        if "signals" in when and not sig & set(when.get("signals") or []):
+            continue
+        if "also" in when and not sig & set(when.get("also") or []):
+            continue
+        if rule.get("treatment") in known:
+            return str(rule["treatment"]), str(rule.get("why", ""))
+    return None, "no library rule matched: the preset's treatment stays"
+
+
 STORY_FORMATS = ("personal-story", "kinetic-quote", "podcast-interview-clip", "photo-led-story", "premium-editorial")
 EMPHASIS = ("auto", "colour", "serif")
 HIGHLIGHTS = ("keywords", "active")
@@ -280,6 +305,13 @@ def decide(signals: dict, pb: dict, presets: set[str], *, fmt: dict | None = Non
         cap["exit"] = ext
         why("captions.exit", cap["exit"], "how a card leaves when a pause follows it, matched to how its words arrive "
             "(a card that hands straight to the next one always cuts)")
+
+        # How the type separates from the picture (stroke, shadow, glow, panel): library/creative/text_treatments.yaml
+        # `choose`, from the format, the delivery and the footage. QA's low-contrast fix still switches it per card.
+        treat, t_why = choose_treatment(lead.get("id"), mode.get("id"), signals, voice)
+        if treat:
+            cap["style"] = treat
+            why("captions.style", treat, t_why)
 
         emph = sc.get("emphasis_style", "auto")
         if emph == "serif" and not latin:

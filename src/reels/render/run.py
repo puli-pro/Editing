@@ -192,7 +192,7 @@ def framing_for(segments, probes, faces, zooms: list | None = None) -> tuple[lis
     for k, s in enumerate(segments):                     # a framed card shows the whole source, never a 9:16 crop
         if isinstance(getattr(s, "layout", None), dict) and s.layout.get("mode") == "framed":
             p = probes[s.source]
-            crops[k] = Crop(int(p["width"]) // 2 * 2, int(p["height"]) // 2 * 2, 0, 0, (), None, True)
+            crops[k] = Crop(int(p["width"]) // 2 * 2, int(p["height"]) // 2 * 2, 0, 0, fit=True)
             how_list[k] = "framed"
     return crops, how_list
 
@@ -204,6 +204,13 @@ class _ZoomView(list):
         from dataclasses import replace
 
         super().__init__(replace(s, zoom=z) for s, z in zip(segments, zooms))
+
+
+def word_times_of(project) -> dict:
+    """{word id: (start, end)} for the keyframes that anchor on a spoken word (`at: "w_0102"`). Every caller of
+    plan_motion must pass these: without them a word-anchored key (speech_cuts' punch, a creator's keyframe) cannot be
+    placed and the framing differs between the render and what placement, QA and the mattes measure."""
+    return {w.id: (w.start, w.end) for w in load_words(project)}
 
 
 def plan_motion(segments, default_push: float, extra: dict | None = None,
@@ -316,7 +323,8 @@ def matte_insert(slug: str, insert_id: str, engine: str | None = None, log=print
     probes = project.read_json(project.analysis / "probe.json")
     faces = project.read_json(project.analysis / "faces.json") if (project.analysis / "faces.json").exists() else {}
     default_push = float((preset.get("punch_in") or {}).get("push_in") or 1.0)
-    ramp_zooms, motions = plan_motion(result.segments, default_push, _moment_factors(result, result.segments))
+    ramp_zooms, motions = plan_motion(result.segments, default_push, _moment_factors(result, result.segments),
+                                      word_times_of(project))
     crops, _ = framing_for(result.segments, probes, faces, ramp_zooms)
     sources = {name: str(project.raw / name) for name in probes}
     _, _, report = _behind_mattes(project, [ins], result.segments, crops, motions, sources, 0, str, log)
@@ -549,7 +557,8 @@ def _frame_data(project, result, preset: dict) -> tuple[list, list]:
     probes = project.read_json(project.analysis / "probe.json")
     faces = project.read_json(project.analysis / "faces.json")
     default_push = float((preset.get("punch_in") or {}).get("push_in") or 1.0)
-    zooms, _ = plan_motion(result.segments, default_push, _moment_factors(result, result.segments))
+    zooms, _ = plan_motion(result.segments, default_push, _moment_factors(result, result.segments),
+                                      word_times_of(project))
     crops, _ = framing_for(result.segments, probes, faces, zooms)
     info = {"segments": [{"source": s.source, "start": s.start, "end": s.end, "crop": c.__dict__, "layout": getattr(s, "layout", None)}
                          for s, c in zip(result.segments, crops)]}
@@ -1037,7 +1046,8 @@ def card_clip_spec(slug: str, insert_id: str, total_s: float) -> dict:
     probes = project.read_json(project.analysis / "probe.json")
     faces = project.read_json(project.analysis / "faces.json") if (project.analysis / "faces.json").exists() else {}
     default_push = float((preset.get("punch_in") or {}).get("push_in") or 1.0)
-    zooms, motions = plan_motion(result.segments, default_push, _moment_factors(result, result.segments))
+    zooms, motions = plan_motion(result.segments, default_push, _moment_factors(result, result.segments),
+                                      word_times_of(project))
     crops, _ = framing_for(result.segments, probes, faces, zooms)
     t, k = 0.0, 0
     for k, s in enumerate(result.segments):

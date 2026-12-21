@@ -131,6 +131,12 @@ def check(ffmpeg: bool = False, repo: Path | None = None) -> list[str]:
             v = spec.get(f)
             if v is not None and v != "accent" and not (isinstance(v, str) and v.startswith("&H") and len(v) == 10):
                 errs.append(f"text treatment {tid!r}: {f} must be &HAABBGGRR or accent")
+    from reels.paths import find_repo_root as _root
+    from reels.project import load_yaml as _ly
+
+    for n, rule in enumerate((_ly(_root() / "library" / "creative" / "text_treatments.yaml") or {}).get("choose") or []):
+        if rule.get("treatment") not in treats:
+            errs.append(f"text treatment choose rule {n + 1}: unknown treatment {rule.get('treatment')!r}")
     from reels.enhance.color import validate_looks
     from reels.render.keyframes import validate_moves
 

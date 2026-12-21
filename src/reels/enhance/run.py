@@ -34,10 +34,13 @@ def _tone(project) -> str | None:
 
 def decide(project, plan: dict, preset: dict, segments: list | None, doc: dict) -> dict:
     """Everything the stage decides, with reasons: {"block": the plan's enhance block, "lines": report lines}."""
-    cfg = cf.settings(preset, project.brief(), {k: v for k, v in plan.items() if k != "enhance"})
-    prior = plan.get("enhance") if isinstance(plan.get("enhance"), dict) else {}
     signals, fmt, tone = _signals(project), _format(project), _tone(project)
+    cfg = cf.settings(preset, project.brief(), {k: v for k, v in plan.items() if k != "enhance"}, signals)
+    prior = plan.get("enhance") if isinstance(plan.get("enhance"), dict) else {}
     lines: list[str] = []
+    if cf.authored(signals):
+        lines.append("finished footage: its light and camera are authored, so no exposure correction "
+                     "and no steadying unless the preset or brief asks; the look and the sound still apply")
     if prior and "source" not in prior:                 # written by hand: the creator's, kept whole
         return {"block": prior, "lines": ["enhance: kept the plan's hand-written block (no `source`: treated as manual)"]}
     block: dict = {"source": "auto", "stage": cf.STAGE}

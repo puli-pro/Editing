@@ -36,11 +36,12 @@ def fingerprint(slug: str) -> dict:
     rendered = apply_to_plan(plan, patch)
     probes = project.read_json(project.analysis / "probe.json")
     faces = project.read_json(project.analysis / "faces.json") if (project.analysis / "faces.json").exists() else {}
-    from reels.render.run import _moment_factors, plan_motion
+    from reels.render.run import _moment_factors, plan_motion, word_times_of
 
     default_push = float((preset.get("punch_in") or {}).get("push_in") or 1.0)
     pushes = [s.push or default_push for s in result.segments]
-    ramp_zooms, motions = plan_motion(result.segments, default_push, _moment_factors(result, result.segments))
+    ramp_zooms, motions = plan_motion(result.segments, default_push, _moment_factors(result, result.segments),
+                                      word_times_of(project))
     crops, _ = framing_for(result.segments, probes, faces, ramp_zooms)
     ass = caption_text_for(project, rendered, result, preset, platform, patch) or ""
     mattes = {i.id: 900 + k for k, i in enumerate(result.inserts) if i.mode == "behind"}   # stable stand-in indices

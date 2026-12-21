@@ -278,11 +278,57 @@ def grade_seams(means, cuts: list[tuple[int, str]]) -> list[dict]:
     return out
 
 
+def source_step(path: Path, t: float, fps: float = FPS, w: int = 32, h: int = 32) -> float | None:
+    """The source's own colour step at `t` (seconds), measured like grade_seams (2 frames before against 2 after)."""
+    import numpy as np
+
+    from reels.ff import tool
+
+    start = max(0.0, t - 2.5 / fps)
+    proc = subprocess.run([tool("ffmpeg"), "-v", "error", "-ss", f"{start:.4f}", "-i", str(path), "-frames:v", "5",
+                           "-vf", f"scale={w}:{h}:flags=area,format=rgb24", "-f", "rawvideo", "-"], capture_output=True)
+    size = w * h * 3
+    n = len(proc.stdout) // size
+    if n < 4:
+        return None
+    m = np.frombuffer(proc.stdout[:n * size], dtype=np.uint8).reshape(n, h * w, 3).mean(1)
+    k = min(2, n // 2)
+    return float(np.abs(m[k:k + 2].mean(0) - m[max(0, k - 2):k].mean(0)).max())
+
+
+FOOTAGE_SHARE = 0.6        # the source steps at least this share of the render's step: the light changed in the scene
+
+
+def footage_seams(seams: list[dict], render_info: dict, raw: Path) -> list[dict]:
+    """The seams the footage makes itself (a lamp, a film's light cue at the cut), measured on the source at the cut's
+    source time (2026-12-21: a film clip's lights rising at a picture-only cut read as a grade seam)."""
+    segs = {f"{a.get('id')}->{b.get('id')}": b for a, b in zip(render_info.get("segments") or [],
+                                                                (render_info.get("segments") or [])[1:])}
+    own = []
+    for sm in seams:
+        b = segs.get(sm["cut"])
+        src = raw / str((b or {}).get("source") or "")
+        if b is None or not src.is_file():
+            continue
+        # The light may ramp across the cut over a few frames: the strongest source step within 2 frames of it counts.
+        steps = [source_step(src, float(b["start"]) + d / FPS) for d in (-2, -1, 0, 1, 2)]
+        step = max((x for x in steps if x is not None), default=None)
+        if step is not None and step >= FOOTAGE_SHARE * sm["step"]:
+            own.append({**sm, "source_step": round(step, 1)})
+    return own
+
+
 def check_grade_seams(render: Path, render_info: dict | None) -> list[Finding]:
     cuts = seam_cuts(render_info or {})
     if not cuts:
         return []
     seams = grade_seams(read_rgb_means(render), cuts)
+    raw = Path(render).resolve().parents[2] / "raw"
+    own = footage_seams(seams, render_info or {}, raw) if seams and raw.is_dir() else []
+    seams = [sm for sm in seams if sm["cut"] not in {o["cut"] for o in own}]
+    if own and not seams:
+        return [Finding("grade seams", "pass", f"no colour step made by the grade at {len(cuts)} picture-only cut(s); "
+                        f"the footage's own light changes at {', '.join(o['cut'] for o in own)}", {"footage": own})]
     if seams:
         worst = max(seams, key=lambda s: s["step"])
         return [Finding("grade seams", "warn", f"the colour steps at {len(seams)} picture-only cut(s), worst "

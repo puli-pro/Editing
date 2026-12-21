@@ -11,7 +11,10 @@
 #   blur          optional \blur on every card (a soft stroke becomes a halo)
 #   pad           true: the box needs air inside the safe zone (margins grow by 8 px, 20 px at the bottom)
 #   low_contrast  which treatment QA's low-contrast fix (qa_patch caption_backing) switches this one to
-# `use` says where it reads well, `avoid` where it does not: `reels style` and the creator read it, the render does not.
+# `use` says where it reads well, `avoid` where it does not (for the creator).
+# `choose` (below) is what `reels style` reads: the first rule whose `when` holds names the reel's treatment, with its
+# reason in analysis/style.md. `when` keys: formats (playbook format ids), pacing (pacing mode ids), signals (any of
+# these profile signals), voice (display | editorial). No rule matching keeps the preset's own treatment.
 
 treatments:
   - id: outline
@@ -86,3 +89,11 @@ treatments:
     low_contrast: halo
     use: QA's fix for shadow-style captions on a low-contrast picture; a wide, half-transparent blurred stroke
     avoid: nothing in particular; it is the quiet fix
+
+choose:
+  - {treatment: box, when: {formats: [screen-tutorial, product-demo]}, why: "type over a screen or busy UI: a soft panel keeps every word readable"}
+  - {treatment: glow, when: {signals: [dark_footage], also: [music_bed]}, why: "dark footage with music: the accent glows around the type instead of a hard stroke"}
+  - {treatment: shadow, when: {formats: [personal-story, premium-editorial, photo-led-story, kinetic-quote, podcast-interview-clip]}, why: "a story or premium cut: clean type that sits on the picture, no sticker stroke"}
+  - {treatment: shadow, when: {signals: [tone_premium, tone_calm]}, why: "a calm or premium delivery: clean type with a soft shadow"}
+  - {treatment: outline, when: {voice: [display]}, why: "heavy display type for a fast delivery: the classic sticker stroke holds on any background"}
+  - {treatment: thin, when: {signals: [flat_light]}, why: "flat, mid-tone light: a fine stroke and a close shadow are crisp without the sticker look"}

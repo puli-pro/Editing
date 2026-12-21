@@ -45,6 +45,7 @@ SIGNALS: dict[str, str] = {
     "story_payoff": "a question is raised early and answered later (open loop with a payoff)",
     "many_pauses": "more than one pause over 0.5 s every 10 s",
     "music_bed": "music under the voice in the source",
+    "finished_footage": "finished footage (a film or TV scene, an edited clip): its light and camera are authored",
     "noisy_room": "noise floor above -45 dB",
     # footage
     "close_up": "the face is wider than 28% of the frame",
@@ -356,6 +357,18 @@ def compute(project) -> dict:
             on("warm_backdrop" if r - b > 8 else "cool_backdrop", f"wall {backdrop}")
     for name, why in shot_signals(project, words).items():
         on(name, why)
+    # Finished footage (a film or TV scene, someone's edited clip): already cut between shots, or a soundtrack under a
+    # voice in a square or landscape picture (a phone recording is portrait and has no score). Its light and camera
+    # are authored: the enhancement stage leaves them alone (enhance/config.AUTHORED).
+    probe_p = project.analysis / "probe.json"
+    pr = project.read_json(probe_p) if probe_p.exists() else {}
+    wide = [n for n, v in pr.items() if isinstance(v, dict) and v.get("width") and
+            float(v.get("height") or 0) / float(v["width"]) < 1.2]
+    if "edited_source" in sig:
+        on("finished_footage", "the source already cuts between shots")
+    elif "music_bed" in sig and wide:
+        n = wide[0]
+        on("finished_footage", f"a soundtrack under the voice in a {pr[n]['width']}x{pr[n]['height']} picture")
     sources = {s.source for s in segments}
     jumps = sum(1 for a, b in zip(segments, segments[1:]) if a.source != b.source or abs(b.start - a.end) > 0.002)
     if len(sources) == 1 and jumps <= 2:
