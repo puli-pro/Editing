@@ -254,7 +254,8 @@ def seam_cuts(render_info: dict, fps: float = FPS) -> list[tuple[int, str]]:
         same_take = a.get("source") == b.get("source") and abs(float(b["start"]) - float(a["end"])) < 0.002
         same_frame = abs(float(a.get("zoom") or 1) - float(b.get("zoom") or 1)) < 1e-3 and \
             (a.get("layout") or {}).get("mode") == (b.get("layout") or {}).get("mode")
-        if same_take and same_frame:
+        plain = b.get("transition") in (None, "", "ease", "cut")
+        if same_take and same_frame and plain:
             out.append((int(round(t * fps)), f"{a.get('id')}->{b.get('id')}"))
     return out
 

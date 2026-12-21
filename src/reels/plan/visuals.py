@@ -144,19 +144,29 @@ def data_for(prim: str, cands: list[dict], toks: list, words_cues: list[str]) ->
 
 
 def _key_phrase(toks: list, node: dict) -> dict | None:
-    """Kinetic text for a claim: up to 4 Latin words ending on the speaker's stressed word. Telugu script is skipped
-    (character-splitting effects break it: the `latin_only` guard)."""
-    for e in node.get("emphasis") or []:
+    """Kinetic text for a claim: up to 5 Latin words around the speaker's stressed word, preserving original casing for
+    proper names and timing multi-word lists word-by-word (`word-stagger`). Telugu script is skipped."""
+    emph_ids = list(node.get("emphasis") or [])
+    for e in emph_ids:
         k = next((i for i, (wid, _, _) in enumerate(toks) if wid == e), None)
         if k is None or not re.fullmatch(r"[a-z][a-z'-]{3,}", toks[k][1]) or toks[k][1] in STOP:
             continue
         j = k
         while j > max(0, k - 3) and re.fullmatch(r"[a-z][a-z'-]+", toks[j - 1][1]):
             j -= 1
-        phrase = toks[j:k + 1]
+        end = k
+        while end + 1 < len(toks) and end - j + 1 < 5 and re.fullmatch(r"[a-z][a-z'-]+", toks[end + 1][1]):
+            end += 1
+        phrase = toks[j:end + 1]
         if len(phrase) >= 2:
-            text = " ".join(t for _, t, _ in phrase)
-            return {"effect": "marker-highlight", "text": text.capitalize(), "emph": toks[k][1], "at": phrase[0][0]}
+            raws = [raw.strip(".,!?\"'") or t for _, t, raw in phrase]
+            mixed = any(any(ch.isupper() for ch in r) for r in raws)
+            shown = [r if mixed else t for (_, t, _), r in zip(phrase, raws)]
+            text = " ".join(shown) if mixed else " ".join(shown).capitalize()
+            if len(phrase) >= 3 and len(emph_ids) >= 2:
+                return {"effect": "word-stagger", "text": text, "words": [{"text": s, "at": wid} for (wid, _, _), s in zip(phrase, shown)],
+                        "emph": toks[k][1], "at": phrase[0][0]}
+            return {"effect": "marker-highlight", "text": text, "emph": toks[k][1], "at": phrase[0][0]}
     return None
 
 

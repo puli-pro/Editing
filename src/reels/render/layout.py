@@ -33,7 +33,7 @@ MODES = ("full_bleed", "lower_stage", "split_50_50", "blur_chapter", "cutout_for
 # A framed card ends just above the caption band (platforms/*.yaml caption_band starts at 1340), so the running captions
 # sit under it on the calm ground, the way the reference sets its words under the card; 0.8 of the width leaves a
 # title stage above a square card (first movie clip draft: captions over the bright workbench could not be read).
-FRAMED_SCALE, FRAMED_BOTTOM = 0.8, 1320
+FRAMED_SCALE, FRAMED_WIDE_SCALE, FRAMED_BOTTOM = 0.8, 0.94, 1320
 ENGINES = ("rvm", "mediapipe")
 EASE_MS = 400
 DEFAULT_BAND_Y = 288             # split_50_50 without face data: the band that centres a face sitting 40% down the picture
@@ -130,7 +130,8 @@ def resolve(spec: dict | None) -> Layout:
         bh = _even(min(W * aspect, H))
         bw = _even(min(W, H / aspect))
         src = ((W - bw) // 2 // 2 * 2, (H - bh) // 2 // 2 * 2, bw, bh)
-        scale = float(sp.get("scale", FRAMED_SCALE))
+        default_scale = FRAMED_SCALE if aspect >= 0.9 else FRAMED_WIDE_SCALE
+        scale = float(sp.get("scale", default_scale))
         ww = _even(W * scale)
         wh = _even(ww * bh / bw)
         if wh > H * 0.8:

@@ -54,6 +54,13 @@ def is_wordplay(i) -> bool:
     return get("source") == "auto" and get("template") == "word-swap" and str(get("id") or "").endswith("-word")
 
 
+def is_speech_fallback(i) -> bool:
+    """A speech typography graphic drafted by `visuals` (wordplay or discovered kinetic-text) that yields to Speech Design."""
+    get = i.get if isinstance(i, dict) else (lambda k, d=None: getattr(i, k, d))
+    return is_wordplay(i) or (get("source") == "auto" and get("template") == "kinetic-text"
+                              and str(get("id") or "").endswith("-kinetic-text"))
+
+
 def others(inserts: list) -> list:
     return [i for i in inserts or [] if not is_speech(i)]
 
@@ -777,13 +784,13 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
         pp = pre[p["id"]]
         voice, kinetic, k_why, ideal, near, raw_face = pp["voice"], pp["kinetic"], pp["k_why"], pp["ideal"], pp["near"], pp["raw"]
         pad_em = float(g.get("chip_pad_em", 0.22)) if kinetic == "chip" else 0.0
-        if not near and faces_out:
+        head = head_box(near)
+        card = next((r for s, e, r in cards or [] if s < t1 and t0 < e), None)
+        if not near and faces_out and card is None:
             # The reel has a person, but no face was measured while this phrase is said (turned away, cut off by the
             # frame edge): a missing measurement is not free space (still-page review: type landed on a forehead).
             band("no face measured while it is said: not set large where a person may be")
             continue
-        head = head_box(near)
-        card = next((r for s, e, r in cards or [] if s < t1 and t0 < e), None)
         if card is not None:
             # A framed card is the picture: type lives on the ground around it, never on the film (2026-12-21, Nani)
             head = card if head is None else (min(head[0], card[0]), min(head[1], card[1]),
@@ -831,7 +838,7 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
                                                           ideal, g, blocked, head, eye_y)
                  else "no free place holds the hero at a readable size (face, hands or a graphic in the way)")
             continue
-        conf, conf_why = confidence(p, best, ideal, near, t0, t1, step, reviewed, conf_cfg, bool(faces_out))
+        conf, conf_why = confidence(p, best, ideal, near, t0, t1, step, reviewed, conf_cfg, bool(faces_out) and card is None)
         if conf < float(conf_cfg.get("min", 0.55)):
             band(f"not sure enough to design ({conf:.2f}: {conf_why}): the existing captions carry it")
             continue
@@ -1052,9 +1059,9 @@ def quiet_lines(out: list[dict], by_id: dict, pre: dict, kept: list[dict], fonts
             continue
         tail = min(hold, max((p.get("pause_after") or 0) - 0.05, 0.0))
         near_faces = [f for t, f in faces_out or [] if t0 - 0.2 <= t <= t1 + tail + 0.2]
-        if faces_out and not near_faces:
-            continue                                       # missing face reading on a person reel: stay in ASS band
         card = next((r for s, e, r in cards or [] if s < t1 + tail and t0 < e), None)
+        if faces_out and not near_faces and card is None:
+            continue                                       # missing face reading on a person reel: stay in ASS band
         head = head_box(near_faces)
         if card is not None:
             head = card if head is None else (min(head[0], card[0]), min(head[1], card[1]),
@@ -1141,7 +1148,7 @@ def apply(plan: dict, result: dict) -> tuple[dict, dict]:
     if block.get("source") == "manual":
         return plan, {"kept_manual": True, "added": []}
     seq = result.get("sequence") or {}
-    keep = [i for i in others(plan.get("inserts") or []) if not (result["inserts"] and is_wordplay(i))]
+    keep = [i for i in others(plan.get("inserts") or []) if not (result["inserts"] and is_speech_fallback(i))]
     new = {**plan, "inserts": keep + result["inserts"]}
     new["speech_design"] = {**{k: v for k, v in block.items() if k in ("enabled", "depth", "sequence")}, "source": "auto",
                             **({"stood_aside": seq["stood_aside"]} if seq.get("stood_aside") else {}),
@@ -1160,14 +1167,19 @@ def plan_for(project, plan: dict, result, platform: dict, preset: dict, words: l
     fonts = ((plan.get("style") or {}).get("captions") or {}).get("fonts") or {}
     others_t = []
     for i in result.inserts:
-        if is_speech(i) or is_wordplay(i):
-            continue                    # word play is speech design's own fallback, never an obstacle to it
+        if is_speech(i) or is_speech_fallback(i):
+            continue                    # word play / auto kinetic-text is speech design's fallback, never an obstacle to it
         if i.mode in ("card", "stage"):
             others_t.append((i.start, i.end, None))
         elif i.mode == "overlay":
-            from reels.plan.inserts import painted_rect
+            from reels.plan.inserts import box, painted_rect
 
-            others_t.append((i.start, i.end, painted_rect(i) if i.width else None))
+            if i.width:
+                r = painted_rect(i)
+            else:
+                bx, by, bw, bh = box(i)
+                r = (bx, by, bx + bw, by + bh)
+            others_t.append((i.start, i.end, r))
         else:
             others_t.append((i.start, i.end, None))
     spans, t = [], 0.0

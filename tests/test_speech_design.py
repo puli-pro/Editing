@@ -567,13 +567,27 @@ class RefinementTests(unittest.TestCase):
         res = self.compose_reel(self.seq_phrases(6, gap_words=8))
         self.assertTrue(res["inserts"])
         wp = {"id": "n01-w0001-word", "source": "auto", "template": "word-swap"}
+        kt = {"id": "n05-kinetic-text", "source": "auto", "template": "kinetic-text"}
         card = {"id": "n02-card", "source": "auto", "template": "kinetic-text"}
-        new, _ = SD.apply({"inserts": [wp, card]}, res)
+        new, _ = SD.apply({"inserts": [wp, kt, card]}, res)
         ids = [i["id"] for i in new["inserts"]]
         self.assertNotIn("n01-w0001-word", ids)
+        self.assertNotIn("n05-kinetic-text", ids)
         self.assertIn("n02-card", ids)
-        aside, _ = SD.apply({"inserts": [wp]}, {**res, "inserts": []})
-        self.assertIn("n01-w0001-word", [i["id"] for i in aside["inserts"]])    # no lockups: word play stays
+        aside, _ = SD.apply({"inserts": [wp, kt]}, {**res, "inserts": []})
+        aside_ids = [i["id"] for i in aside["inserts"]]
+        self.assertIn("n01-w0001-word", aside_ids)    # no lockups: word play stays
+        self.assertIn("n05-kinetic-text", aside_ids)
+
+    def test_low_conf_whisper_word_does_not_block_confident_hero(self):
+        ws = words_of([("I'm", 0.0, 0.3), ("doing", 0.3, 0.7), ("something", 0.7, 1.3), ("sir", 1.3, 1.7)])
+        ws[0] = Word("w_0001", "I'm", 0.0, 0.3, 0.35, "s_001", "a.mp4")   # low-conf whisper word over music
+        pros = pros_doc(ws, w_0003={"stress": True})
+        doc = PH.draft(ws, one_segment(ws), {}, (), {"nodes": []}, pros)
+        p = doc["phrases"][0]
+        self.assertFalse(p["uncertain"])
+        self.assertEqual(p["hero"], "w_0003")
+        self.assertGreaterEqual(p["conf"], 0.9)
 
     def test_the_hero_is_sized_for_its_slam_and_spread(self):
         p = self.seq_phrases(1)[0]

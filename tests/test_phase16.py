@@ -219,6 +219,14 @@ class VisualPlanTests(unittest.TestCase):
         self.assertIsNone(V._key_phrase([("w_1", "ఫీజు", "ఫీజు"), ("w_2", "fees", "fees")], {"emphasis": ["w_2"]}))
         self.assertIsNone(V._key_phrase(toks, {"emphasis": []}))
 
+    def test_key_phrase_preserves_proper_nouns_and_list_tails(self):
+        toks = [("w_1", "google", "Google,"), ("w_2", "youtube", "YouTube,"), ("w_3", "whatsapp", "WhatsApp,"),
+                ("w_4", "facebook", "Facebook,"), ("w_5", "twitter", "Twitter")]
+        k = V._key_phrase(toks, {"emphasis": ["w_2", "w_4"]})
+        self.assertEqual(k["text"], "Google YouTube WhatsApp Facebook Twitter")
+        self.assertEqual(k["effect"], "word-stagger")
+        self.assertEqual([w["at"] for w in k["words"]], ["w_1", "w_2", "w_3", "w_4", "w_5"])
+
     def test_notice_words_plan_a_notification(self):
         toks = [("w_1", "otp", "otp"), ("w_2", "received", "received")]
         d, conf = V.data_for("notification", [], toks, ["otp", "received"])

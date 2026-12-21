@@ -22,6 +22,7 @@ class FramedTests(unittest.TestCase):
         lay = resolve({"mode": "framed", "aspect": 9 / 16})
         self.assertEqual(lay.src[2], 1080)
         self.assertAlmostEqual(lay.dst[3] / lay.dst[2], 9 / 16, places=2)
+        self.assertEqual(lay.dst[2], 1014)                         # wide clips expand to 0.94 width instead of 864
 
     def test_fitted_crop_maps_faces_into_the_letterbox(self):
         c = Crop(720, 720, 0, 0, fit=True)

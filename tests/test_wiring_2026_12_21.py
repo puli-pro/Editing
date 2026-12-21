@@ -166,6 +166,9 @@ class FramedShapeTests(unittest.TestCase):
         self.assertEqual([p["id"] for p in shape(segs, probes, ["edited_source"])], ["a", "c"])   # a film scene too
         # the square card hangs from the safe zone's top (270 px): centre = (270 + 864 / 2) / 1920
         self.assertEqual(shape(segs, probes, [])[0]["layout"], {"mode": "framed", "source": "auto", "speaker": {"y": 0.3656}})
+        # wide 16:9 card widens to 0.94 and sits anchored above FRAMED_GROUND (1134)
+        wide_lay = shape([self._s("c", "wide4k.mp4")], probes, ["edited_source"])[0]["layout"]
+        self.assertGreater(wide_lay["speaker"]["y"], 0.3656)
 
 
 class FootageSeamTests(unittest.TestCase):

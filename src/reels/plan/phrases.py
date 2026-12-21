@@ -253,21 +253,26 @@ def draft(words: list, segments: list, overrides: dict | None, glossary: tuple, 
         node = node_by.get(node_of.get(grp[0].id, ""), {})
         role = node.get("role") or ""
         rows, best, cands = [], None, []
+        content_confs, all_confs = [], []
         uncertain = False
-        confs = []
         for w, text in zip(grp, texts):
             p = plain(text)
             conf = getattr(by_word.get(w.id), "conf", None)
-            low = conf is not None and conf < min_conf
-            uncertain = uncertain or low
-            if conf is not None:
-                confs.append(float(conf))
             if p in filler:
                 tier = "drop"
             elif p in function or (len(p) <= 2 and not is_number(text)):
                 tier = "whisper"
             else:
                 tier = "support"
+            if conf is not None:
+                all_confs.append(float(conf))
+                if tier not in ("drop", "whisper"):
+                    content_confs.append(float(conf))
+            # Only uncertain content words (support/hero) hold a phrase back: short grammar words ("I'm", "the") often
+            # score low over a music bed even when the spoken line is completely clear.
+            low = conf is not None and conf < min_conf
+            if low and tier not in ("drop", "whisper"):
+                uncertain = True
             sig = signals(w) if tier == "support" or is_number(text) else []
             if plain(text) in heroes_seen and heroes_seen[plain(text)] < k - 2:
                 sig.append("callback")
@@ -277,6 +282,7 @@ def draft(words: list, segments: list, overrides: dict | None, glossary: tuple, 
                 cands.append((score, len(rows) - 1))
                 if best is None or score > best[0]:
                     best = (score, len(rows) - 1)
+        confs = content_confs or all_confs
         hero, hero_words, shape = None, [], "none"
         # A phrase holding a word the transcript is unsure of stays in the band: set as a design, a wrong small word
         # is as visible as a wrong hero.

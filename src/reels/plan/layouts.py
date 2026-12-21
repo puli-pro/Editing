@@ -118,15 +118,18 @@ def plan(segments, inserts, story: dict | None, words: list, has_matte: bool = F
 
 FRAMED_UPSCALE = 2.0      # a 9:16 fill of a square or landscape source that enlarges it more than this goes soft
 FRAMED_ASPECT = 1.2       # height / width under this: not a portrait source (a 9:16 crop would cut the scene)
-FRAMED_TOP = 270          # px: the platform safe zone's top (platforms/reels.yaml), where a framed card hangs from
+FRAMED_TOP = 270          # px: the platform safe zone's top (platforms/reels.yaml), highest edge a framed card starts
+FRAMED_GROUND = 1134      # px: top of the lower lockup/caption ground (1:1 864px hangs at 270; 4:3/16:9 hug above lockups)
 FRAMED_SIGNALS = {"edited_source", "dialogue", "finished_footage"}   # a film scene: its composition is the picture, cropping loses it
 
 
 def shape(segments, probes: dict, signals) -> list[dict]:
     """`framed` proposals (the whole source as a card, render/layout.py) for segments whose source shape a 9:16 crop
     would ruin: a square or landscape source that the fill would upscale past FRAMED_UPSCALE, or an edited film scene
-    (FRAMED_SIGNALS). Measured from the probe, never assumed (2026-12-21 wiring audit: the framed layout of the first
-    movie clip was only reachable by hand)."""
+    (FRAMED_SIGNALS). Squares stay at FRAMED_SCALE (0.8) from FRAMED_TOP; wider clips (4:3, 16:9) widen to
+    FRAMED_WIDE_SCALE (0.94) and anchor above FRAMED_GROUND so there is no dead void above captions."""
+    from reels.render.layout import FRAMED_SCALE, FRAMED_WIDE_SCALE
+
     out, sig = [], set(signals or ())
     for s in segments:
         pr = probes.get(getattr(s, "source", None)) or {}
@@ -141,13 +144,12 @@ def shape(segments, probes: dict, signals) -> list[dict]:
         why = (f"a {int(w)}x{int(h)} source: a 9:16 crop keeps {keep:.0%} of the picture"
                + (f" and enlarges it {up:.1f}x" if up > FRAMED_UPSCALE else "")
                + (f" ({', '.join(sorted(film))})" if film else "") + "; the whole scene plays as a card")
-        # The card hangs from the top of the safe zone, so the ground under it is one stage for the words (Speech
-        # Design's lockups, then the caption band): centred at the default bottom, the card left two strips too thin
-        # for a hero and the punchline went unset (2026-12-21, Nani).
-        wh = min(864.0 * h / w, 1920 * 0.8)
-        cy = round((FRAMED_TOP + wh / 2) / 1920, 4)
+        card_scale = FRAMED_SCALE if (h / w) >= 0.9 else FRAMED_WIDE_SCALE
+        wh = min(1080.0 * card_scale * h / w, 1920 * 0.8)
+        top = max(float(FRAMED_TOP), FRAMED_GROUND - wh)
+        cy = round((top + wh / 2) / 1920, 4)
         out.append({"id": s.id, "layout": {"mode": "framed", "source": "auto", "speaker": {"y": cy}}, "slots": [],
-                    "reason": why + "; the card hangs from the top of the safe zone, the words take the ground below"})
+                    "reason": why + "; card sized and anchored above the lockup/caption ground"})
     return out
 
 

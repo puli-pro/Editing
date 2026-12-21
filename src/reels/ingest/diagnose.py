@@ -97,13 +97,21 @@ def untranscribed_speech(profile: dict, words: list[Word], offset: float = 0.0) 
 
 
 def probe_language(wav: Path, seconds: float = 30.0) -> dict:
-    """Language of the first `seconds`, with Telugu favoured whenever it is a real candidate."""
+    """Language across the spoken regions of the clip (up to `seconds`), favouring Telugu whenever present."""
+    import numpy as np
     from faster_whisper import WhisperModel, decode_audio
 
     from reels.winenv import add_nvidia_dll_dirs
 
     add_nvidia_dll_dirs()
-    audio = decode_audio(str(wav), sampling_rate=16000)[: int(seconds * 16000)]
+    rate = 16000
+    full = decode_audio(str(wav), sampling_rate=rate)
+    regions = speech_regions(wav)
+    if regions:
+        chunks = [full[int(a * rate): int(b * rate)] for a, b in regions if b > a]
+        audio = np.concatenate(chunks)[: int(seconds * rate)] if chunks else full[: int(seconds * rate)]
+    else:
+        audio = full[: int(seconds * rate)]
     model = WhisperModel("large-v3-turbo", device="cuda", compute_type="int8_float16")
     top, prob, ranked = model.detect_language(audio)
     del model
