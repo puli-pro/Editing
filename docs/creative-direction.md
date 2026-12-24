@@ -36,17 +36,17 @@ Read this before choosing a look, writing a preset, building an insert template 
    circle, pill or arch; `ui-steps` data `speaker`), sharp, never hidden under the card (creator, 2026-12-10).
    A reference gives layout, never paint: its colours and surfaces stay with that video (Revision 6).
 2. Captions stay inside the platform safe zone and pass QA contrast; the accent (whatever hue the footage gets) must read at 4.5:1 and as a colour, not a paler white.
-3. Licence-clean only: OFL fonts (Inter, Instrument Serif, Noto Sans Telugu), our own templates, no assets from the
+3. Licence-clean only: OFL or Apache fonts (the 16 faces in `fonts/catalog.yaml`), our own templates, no assets from the
    reference site in the repo or in any output.
-4. Telugu and English captions share one weight and colour system (Noto Sans Telugu SemiBold beside Inter SemiBold).
+4. Telugu and English captions share one weight and colour system (each voice pairs a Latin and a Telugu face, scaled to stand equally tall).
 5. Restraint: one bold idea per beat, one accent colour, a graphic only when a word earns it.
 
 ## Gaps between our output today and the reference (tracked in docs/phases.md)
 
 Closed since Phase 5: title and section cards, breadcrumb and spec chip, caption suppression and docking, music at
 -18 dB and a sound on every move, text behind the head, adaptive theme, devices. Open (candidate techniques in
-`library/techniques/`): a condensed display face, whip/slide transitions, floating cards around the head,
-lock-screen demo, waveform prop, loop ending.
+`library/techniques/`): floating cards around the head, lock-screen demo, loop ending. Closed since: condensed display
+faces (Anton, Bebas Neue), whip transitions (2026-12-20) and the waveform (Phase 16.5).
 
 ## Adaptive, never fixed (creator's direction, 2026-12-02)
 
@@ -57,14 +57,16 @@ measures or scores; it does not pick a constant:
 
 | Choice | Decided by |
 |---|---|
-| Theme colour, deep tone, card surface, ink | `reels look`: candidate hues around the wheel scored for contrast on the caption band, distance from the subject's own colours, and harmony with the footage temperature (cool footage → warm accent and the reverse). A brand colour in the brief or preset is a preference, not an override |
+| Type, word motion, hero ink, transitions | `reels style` art direction: the video's place on six mood axes, and the nearest entries of the creative library (`docs/art-direction-2026-12-24.md`) |
+| Which spoken words are large, and where | `reels phrases` and `reels speech`: the word each phrase turns on, set in the free space of that moment (`docs/speech-design-2026-12-20.md`) |
+| Theme colour, deep tone, card surface, ink | `reels look`, with the mood's own pull on the hue (`style.art.palette`): candidate hues around the wheel scored for contrast on the caption band, distance from the subject's own colours, and harmony with the footage temperature (cool footage → warm accent and the reverse). A brand colour in the brief or preset is a preference, not an override |
 | Placement and framing (Phase 17) | Eyes on a configurable eye-line (default 35.5%), the window follows the speaker; captions and graphics are placed from the detected faces, eyes and hands in each frame, with one obstacle list (`docs/phase-17-compositor-audit.md`) |
 | Vignette and grade | `reels look`: a bounded vignette only when the frame edges are as bright as the subject (flat light pulls the eye nowhere); a gentle lift or calm, never a "look" filter |
 | Key-word treatment in captions | the script: an italic serif accent word for Latin text (English, Tenglish), a colour accent for Telugu script (no italic Telugu face exists); a tag (boxed label) only for a warning beat |
 | Which picture or device appears | the Visual Plan (`reels visuals`, inside `reels plan build`): what each idea needs (from the Story Graph and `semantics.json`: a number of steps, a setting toggled, a battery draining, a follow ask), matched to `library/capabilities.yaml` and allowed by the Compatibility Engine; `reels devices` reports the cue words |
 | The overall look (preset, caption words and motion, rhythm, zoom cap, sound level) | `reels style`: from the format and pacing mode the content earns, the speaker's pace, the script, the source resolution and the brief |
 | Where it sits | the face rule and the free space (`free_spot`), each template's natural zone (above the head, chest, caption band, full card) |
-| Transition at a jump | the beat: an eased glide on continuous speech, a hard cut on a jump, a flash of the theme colour into a new chapter |
+| Transition at a jump | what the cut means and the reel's mood (`reels pacing`, 20 in `library/creative/transitions.yaml`), within a budget; by default the beat: an eased glide on continuous speech, a hard cut on a jump, a flash of the theme colour into a new chapter |
 
 ## Reference Intelligence v2: the technique library (2026-12-02)
 
@@ -138,7 +140,8 @@ The creator's described "Reference Reel #001" (20 s luxury real estate) seeded s
 
 ## Words and position carry the edit (creator, 2026-12-13)
 
-- A named thing is designed, not only subtitled: it goes up large as it is said, when the face holds the screen.
+- A named thing is designed, not only subtitled: it goes up large as it is said, when the face holds the screen. Since
+  2026-12-20 this holds for every phrase (Speech Design), not only for names.
 - The speaker is not locked: they slide aside, stand cut out under a headline, or step into a window below a diagram,
   then return to full frame. Eyes land on a set line in every composition.
 - Every move is a row in `library/compositions.yaml` tied to a technique, so the Compatibility Engine decides per video.

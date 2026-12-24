@@ -82,8 +82,8 @@ from this footage: theme from `reels look`, techniques from `reels techniques se
      `show: face` where nothing should compete; `"status": "reviewed"` and `--check`.
 9a. **Build the plan (code).** `uv run reels plan build <slug>` (or `uv run reels next <slug>`, which runs it when
    its inputs changed). One command, never the planners one by one: it applies asr-fix, makes look and hands when
-   missing, then runs profile, style, visuals, pacing and layouts until the plan stops changing, and fetches web stock
-   when the brief allows it and a key is set. It renders nothing. Then read what it decided, and change only what you
+   missing, then runs profile, style, visuals, pacing, layouts and speech until the plan stops changing, fetches web stock
+   when the brief allows it and a key is set, and ends with `reels enhance --apply`. It renders nothing. Then read what it decided, and change only what you
    disagree with:
    - `analysis/visuals.md`: one picture per idea with fallbacks, word moments, slideshow risk. Fill any `?` field
      from the words (exact labels, the real code) or ask; drop a picture the face carries better; write overrides in
@@ -92,7 +92,10 @@ from this footage: theme from `reels look`, techniques from `reels techniques se
      unsure fit. Per idea id: `use` (`face`, a primitive or `asset:<id>`), `reject` (clip ids), `accept: true` (clears
      an unsure fit) and `from_word` (keeps the entry on its idea when the story is re-drafted; an entry that matches
      nothing is reported). A drafted concept is always flagged: confirm it in `semantics.json` (`stock_query`).
-   - `analysis/style.md` (preset, caption words and motion, rhythm, zoom cap, sound level) and the pacing and layout
+   - `analysis/phrases.md` (which word each phrase turns on: correct `phrases.json`, set `"status": "reviewed"`,
+     `uv run reels phrases <slug> --check`) and `analysis/speech_design.md` (how each phrase is set, where, and why one
+     fell back). A changed Phrase Map needs another `plan build`. `"speech_design": false` turns it off.
+   - `analysis/style.md` (preset, the measured mood and what it chose, caption words and motion, rhythm, zoom cap, sound level) and the pacing and layout
      lines in the plan. A segment you pace by hand gets `"pacing": "manual"`, so the build keeps it.
    - The rules the build follows: 6-10 pictures per 45-60 s tutorial, hook and call to action on the face, a face
      check-in after 2 graphics in a row, one focal graphic at a time, nothing on a face (a full card shows the speaker
@@ -136,6 +139,8 @@ from this footage: theme from `reels look`, techniques from `reels techniques se
   for choosing; the render burns in and writes (`<render>.<format>.srt`) only the chosen one.
 - Loanwords (card, bank, store, app, transfer...) are recovered from Telugu script automatically; near misses
   (సెలెట్ for select) are fixed by `reels asr-fix --apply` when sure, asked when ambiguous (క్లీడ్: click or code?).
+- Speech design sets the spoken phrases as type; plain captions carry only what it leaves (unsure words, slips, no
+  free room). Tenglish words start upper case.
 - `captions.display` (what shows) is separate from `captions.mode` (which script). Captions sit in the platform's
   `caption_band` (~73% of the height, below hands and chest); graphics stay above it.
 - Add names and brand words to the brief's `glossary`: they help transcription and loanword recognition.

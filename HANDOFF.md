@@ -1,8 +1,10 @@
 # HANDOFF: reels (Claude-directed 9:16 reel editor)
 
-Updated 2026-12-19. Everything below is on `main` (f8eda6d): Phases 0-19.5, the content-aware pass (2026-12-14), the
-meaning layer and web stock (2026-12-15), the autonomy layer and QA feedback into `plan build` (2026-12-18), optional
-voice/music separation and Story Understanding (2026-12-19). The first whole-pipeline run (Video_2) ended in a
+Updated 2026-12-24. `main` (46e5252) holds Phases 0-19.5, the content-aware pass (2026-12-14), the meaning layer and web
+stock (2026-12-15), the autonomy layer (2026-12-18), voice/music separation, Story Understanding and visual selection
+(2026-12-19), caption formats, the creative library, enhancement and film clips (2026-12-20), and speech design,
+typography and the wiring audit (2026-12-21). **Not in `main` yet:** art direction and readable type (2026-12-24), on the
+pushed branch `claude/project-thread-v3w1hm`; the creator decides the merge. The first whole-pipeline run (Video_2) ended in a
 creator-approved final; the second (two-tutorials) did too, on 2026-12-18 (see §3). Read this first, then `CLAUDE.md`.
 Goal: a new session continues with zero context loss and never re-litigates a settled decision.
 
@@ -17,13 +19,15 @@ Goal: a new session continues with zero context loss and never re-litigates a se
 2. Read, in order:
    1. this file
    2. `CLAUDE.md` (hard rules, core development rules, creative principles, commands)
-   3. The newest records: `docs/story-refinement-2026-12-19.md` (Story Understanding, with its acceptance checks),
+   3. The newest records: `docs/art-direction-2026-12-24.md`, `docs/speech-design-2026-12-20.md` (its "Current rules"
+      first), `docs/wiring-audit-2026-12-21.md`, `docs/typography-2026-12-21.md`, `docs/enhance-2026-12-20.md`,
+      `docs/visual-selection-2026-12-19.md`; then `docs/story-refinement-2026-12-19.md` (Story Understanding, with its acceptance checks),
       `docs/autonomy-architecture-2026-12-18.md` (status, autopilot, journal, insights),
       `docs/quality-audit-2026-12-15.md` and `docs/pipeline-audit-2026-12-15.md` (the two-tutorials run, the meaning
       layer); older: `docs/test-runs/phase-19-audit.md`, `docs/phase-17-compositor-audit.md`,
       `docs/test-runs/2026-12-video-2.md` (the first approved final)
    4. `docs/phases.md` (status log)
-   5. `docs/plan.md` (plan of record; Revision 10 is the newest and wins: what 2026-12-14 to 2026-12-19 built; Revision 7 holds the Phase 20 roadmap)
+   5. `docs/plan.md` (plan of record; Revision 12 is the newest and wins: what 2026-12-20 to 2026-12-24 built; Revision 10: 2026-12-14 to 12-19; Revision 7 holds the Phase 20 roadmap)
    6. `docs/creative-direction.md` and `docs/creative-intelligence-schema.md` (what good looks like; the data model)
    7. `docs/architecture.md`
 3. Shell (PowerShell; refresh PATH in old shells):
@@ -31,15 +35,17 @@ Goal: a new session continues with zero context loss and never re-litigates a se
    $env:PYTHONUTF8='1'; $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
    ```
    Everything runs through uv: `uv run reels <command>`; tests: `uv run python -m unittest discover -s tests`.
-4. Sanity: `uv run reels doctor` (ready, 1 WARN expected: NVENC needs NVIDIA driver 610+). Tests: 1137 pass, 1 skipped
-   (about 2-5 min warm on 2026-12-20; longer cold, because the MediaPipe cutout and hand tests load models).
+4. Sanity: `uv run reels doctor` (ready, 1 WARN expected: NVENC needs NVIDIA driver 610+). Tests: 1267
+   (2026-12-24; a few minutes, longer cold, because the MediaPipe cutout and hand tests load models). In a worktree
+   without `npm ci` in `hyperframes/`, three insert-cache tests stop with "HyperFrames is not installed".
    `reels hands` needs `reels setup --hands` once.
 4b. **What needs attention:** `uv run reels status` (also printed at session start). `uv run reels next <slug>` runs the
    safe steps; `uv run reels journal --failed` shows what broke and whether it was the machine or the pipeline;
    `uv run reels insights` reads every video together. Design: `docs/autonomy-architecture-2026-12-18.md`.
 5. **No video renders unless the user asks for one** (core development rule). Verify code with unit tests and
    templates as still pages in the browser. The preview config is the parent folder's `E:\Editing\.claude\launch.json`
-   (`device-previews`, port 8765, serves `reels/.preview-devices/`); a `reels/.claude/launch.json` is a leftover, delete it.
+   (`device-previews`, port 8765, serves `reels/.preview-devices/`); the repo's own
+   `.claude/launch.json` (`beat-stills`) points at an old temporary folder and is unused.
 6. **If the user asks Claude to run `reels approve`**: explain that the hook and the console check refuse it by
    design, prepare everything else, and ask them to run `uv run reels approve <slug>` in their own terminal.
    (2026-12-10: exactly this happened; the user ran it and the final was rendered.)
@@ -66,8 +72,8 @@ Goal: a new session continues with zero context loss and never re-litigates a se
   They often paste suggestions from other AI tools: check each against the code before agreeing.
 - **Environments:** uv only. Optional heavy tools (Demucs, the RVM worker) run in isolated `uv run --isolated`
   environments, never in the project's `.venv` (creator, 2026-12-19).
-- **Next:** the creator's ratings and the Phase 20 go-ahead (Objective 1, Story Understanding, and Objective 2,
-  visual selection, are merged, 2026-12-19). Fold
+- **Next:** the creator watches a draft with art direction on (Nani and two-tutorials were offered, 2026-12-24), decides
+  the merge, rates the reels, then the Phase 20 go-ahead. Fold
   every new note into the pipeline first (CLAUDE.md core rule 5), then this file and `docs/plan.md`.
 
 ---
@@ -98,7 +104,7 @@ for any video, with the creator approving every final. Telugu, English and Tengl
 
 ---
 
-## 3. State on 2026-12-19
+## 3. State on 2026-12-24
 
 ### Branches and remote
 - Remote `origin` = https://github.com/puli-pro/Editing.
@@ -120,6 +126,11 @@ for any video, with the creator approving every final. Telugu, English and Tengl
   meaning-grounded concepts, ranked library and stock candidates with reasons and runners-up, Story Graph treatment,
   swap/reject/accept/from_word overrides, new pre-compose checks; `docs/visual-selection-2026-12-19.md`). Merged
   into `main` at the creator's request (2026-12-19).
+
+- 2026-12-20 to 12-21: caption formats and the creative library, enhancement, film clips, speech design, typography and
+  the wiring audit, all merged at the creator's request (`main` 46e5252 after the language and framing fixes).
+- 2026-12-24: `claude/project-thread-v3w1hm` (art direction, reading time, stronger hero words, these documents).
+  Pushed, **not merged**.
 
 ### What each phase added (details: `docs/phases.md`)
 | Phase | Added |
@@ -155,14 +166,21 @@ for any video, with the creator approving every final. Telugu, English and Tengl
 | separation (12-19) | optional `reels separate` (`audio/separate.py`, `audio/demucs_worker.py`): Demucs 4.1.0 `htdemucs` in an isolated uv worker, GPU when 2.5 GB are free, stems in `analysis/stems/<take>/` with measurements; used only when the plan sets `audio.separation.use` (approval covers the stems) or a draft asks `--audio separated` |
 | Story Understanding (12-19) | Story Graph links (contradicts, proves, answers, explains, exemplifies, results_from, delivers, restates, corrects, refines, qualifies) read in context (`plan/story_reading.py`), importance (core / supporting / trimmable), viewer effect (steers pacing), drafted sections, uncertainty, corrected slips kept off screen (`story.superseded`; QA `slip shown`), QA `story judgment`, `reels learn` records what the story review changed (`analysis/story.draft.json`) (`docs/story-understanding-2026-12-19.md`, `docs/story-refinement-2026-12-19.md`, `docs/story-validation-2026-12-19.md`) |
 | visual selection (12-19) | Objective 2 inside the Visual Plan: concept from meaning (`sources.concept`), ranked library and stock candidates with runner-ups and reasons (`assets.rank`, `fetch.rank_stock`), once per reel, crop refusal, Story Graph gate (`visuals.story_gate`), overrides `use` / `reject` / `accept` / `from_word`, visual QA in `visuals.check` (`docs/visual-selection-2026-12-19.md`) |
+| captions + creative library (12-20) | one caption format per video (Tenglish by default for Telugu), `library/creative/`, `fonts/catalog.yaml`, `reels creative`, typed transitions (`plan/transitions.py`, `render/transitions.py`) |
+| enhancement (12-20) | `reels enhance` (`enhance/`), the keyframe engine (`render/keyframes.py`), `reels reframe` (`docs/enhance-2026-12-20.md`) |
+| film clips (12-20, merged 12-21) | cuts already in the footage (`ingest/shots.py`, `analysis/shots.json`), layout `framed`, segment `hold` and `captions: false`, format scripted-dialogue, signals `dialogue`, `edited_source`, `finished_footage` |
+| speech design (12-20 to 12-21) | `reels phrases`, `reels speech` (`plan/phrases.py`, `speech_design.py`, `speech_cuts.py`, `render/lockup_html.py`, `library/playbook/speech_grammar.yaml`); quiet lines make it the caption system (`docs/speech-design-2026-12-20.md`) |
+| typography + wiring (12-21) | caption exits, text treatments, motion paths, `follow: face`; ten disconnected or broken parts fixed (`docs/typography-2026-12-21.md`, `docs/wiring-audit-2026-12-21.md`) |
+| language + framing (12-21) | the speech language is the brief's, else what ingest detected (`project.speech_language`); Tenglish starts words upper case; square and wide sources get a wider framed card; lines stay off faces and hands |
+| art direction (12-24, branch) | `plan/art_direction.py`, `library/creative/art_direction.yaml`, plan `style.art`; reading time (`speech_design.settle`); type room around framed cards; hero scoring; drawn rupee sign (`docs/art-direction-2026-12-24.md`) |
 
 - 2026-12-21: `claude/project-thread-3nbo19` (speech drives the edit, steps 1 to 5 and the creator's refinements A to
   D: `docs/speech-design-2026-12-20.md`; the typography audit and its four additions: caption exits, text treatments
   as a library, motion paths, text that follows the face: `docs/typography-2026-12-21.md`). Merged into `main` at the
-  creator's request. No video rendered with it yet.
+  creator's request. First drafts with it: Nani and Maharshi, 2026-12-21.
 - 2026-12-20: `claude/project-thread-vnanuz` (caption formats, the creative library, typed transitions, type system,
   caption motions; see "Captions and the creative library" below). Merged into `main` at the creator's request.
-  The film-clip work (`claude/project-thread-keocwd`, built on `claude/project-thread-cnws4i`) is still NOT in main.
+  The film-clip work (`claude/project-thread-keocwd`, built on `claude/project-thread-cnws4i`) was merged 2026-12-21.
 
 ### Captions and the creative library (2026-12-20)
 - **One caption format per video.** Tenglish is the default for any Telugu speech ("Nenu meeting ki velthunna");
@@ -196,7 +214,7 @@ The creator's suggestions (My_suggestions.md lines 1215-1310), built as pipeline
   spread), music ducking from speech density and pauses, fades that never touch a word.
 - Steadying: shaky takes (over ~2.5 px RMS at 1080) get the correction added to the crop window every frame plus the
   least extra zoom (max 1.08); steady takes are left alone.
-- Keyframes: `render/keyframes.py`, 17 easing curves as data (`easings.yaml`), exact FFmpeg expressions, 12 named moves
+- Keyframes: `render/keyframes.py`, 17 easing curves as data (`easings.yaml`), exact FFmpeg expressions, 16 named moves
   (`motion_moves.yaml`); segment `keyframes`/`move` (zoom, pan, rotate), insert drift/opacity, stage-clip speed ramps,
   eased caption reveals (`glide`, `snap`).
 - `reels reframe <slug> --aspect 1:1|4:5|16:9` plans subject-keeping windows with a still sheet (rendering other
@@ -214,15 +232,17 @@ The creator's suggestions (My_suggestions.md lines 1215-1310), built as pipeline
 - Found while checking: `reels plan build` on a copy of two-tutorials left insert `n09-stage` without a stage layout
   (a layouts-round issue that predates this work); and a cutout matte would have broken on keyframed motion (fixed).
 
-### Library numbers (2026-12-19)
-- **Techniques:** 173 (25 proven, 79 built, 69 candidate).
+### Library numbers (2026-12-24)
+- **Techniques:** 182 (25 proven, 94 built, 63 candidate).
 - **Recipe atoms:** 43, from 5 references: `creator-edit`, `santosh-after`, `santosh-chips`, `santosh-claude`, `wajid-before-after`.
 - **Relations:** 803.
-- **Profile signals:** 56.
+- **Profile signals:** 59.
 - **Library entries:** 20 device entries, 7 moment types, 4 speaker compositions, 26 capabilities
-  (`library/capabilities.yaml`), the playbook (13 formats, 9 story spines, 12 hooks, 6 pacing modes) and the
-  resources catalogue.
-- **Templates and presets:** 33 HyperFrames templates, 5 presets (`editorial`, `santosh-inspired`, `clean-punch`,
+  (`library/capabilities.yaml`), the playbook (14 formats, 9 story spines, 12 hooks, 6 pacing modes, 35 release checks, the
+  speech grammar) and the resources catalogue (73 tools, 37 rules).
+- **Creative library:** 16 faces, 20 transitions, 9 caption motions, 6 exits, 8 text treatments, 8 grading looks, 17
+  easings, 16 moves; art direction: 6 mood axes, 12 word entrances, 6 exits, 5 inks.
+- **Templates and presets:** 34 HyperFrames templates, 5 presets (`editorial`, `santosh-inspired`, `clean-punch`,
   `high-energy`, `calm-story`). Hand model: `models/mediapipe/hand_landmarker.task` (gitignored, pinned in
   `tools.lock.yaml`); Demucs weights in `models/demucs/` (fetched on first `reels separate`).
 - **Lessons:** `learnings/LESSONS.md` has three short rules (caption emphasis, pacing by the clip, content-aware placement).
@@ -236,7 +256,7 @@ Full diagrams (stages, decisions, data flow, approval gate, learning loop, auton
 flowchart LR
     S("reels status<br/>what needs attention") --> A("new + ingest")
     A --> R["Claude reviews:<br/>asr-fix · story · semantics"]
-    R --> B("reels plan build<br/>profile · style · visuals ·<br/>pacing · layouts, until stable")
+    R --> B("reels plan build<br/>profile · style · visuals ·<br/>pacing · layouts · speech, until<br/>stable, then enhance")
     B --> D["Claude: reads what it decided,<br/>plan.md + edits, check + validate"]
     D --> F("insert → draft →<br/>qa --fix → frame-qa")
     F -- "qa_constraints.json" --> B
@@ -254,9 +274,11 @@ flowchart LR
    hooks, pacing), `reels look`, `reels techniques select` → `blueprint`.
 4. Claude's review before pictures: `reels asr-fix --apply`, `reels prosody`, `reels story` (roles, links,
    importance, viewer effect, sections, uncertainty; `--check`), `reels semantics` (labels, codes, stock query; `--check`).
-5. `reels plan build`: caption fixes, then look and hands when missing, then profile, style, visuals, pacing and
-   layouts until the plan stops changing; web stock when the brief allows it and a key is in `.env`. Renders nothing.
-6. Claude reads `analysis/visuals.md`, `style.md` and the plan, fixes what it disagrees with (`visual_overrides.json`,
+5. `reels plan build`: caption fixes, then look and hands when missing, then profile, style, visuals, pacing,
+   layouts and speech design until the plan stops changing, then `reels enhance --apply`; web stock when the brief
+   allows it and a key is in `.env`. Renders nothing.
+6. Claude reads `analysis/visuals.md`, `style.md`, `phrases.md` (reviewed: `reels phrases --check`), `speech_design.md`,
+   `enhance.md` and the plan, fixes what it disagrees with (`visual_overrides.json`,
    `"pacing": "manual"`), writes `plan.md`, then `reels techniques check` and `reels plan validate`.
 7. `reels captions`: propose the remaining fixes; the user confirms.
 8. When asked: `reels insert` per graphic → `reels render --draft` → `reels qa --fix --no-drift` (story and motion
@@ -268,32 +290,36 @@ flowchart LR
 
 ### Repo map
 ```
-src/reels/  cli doctor env ff paths project winenv maintain look golden lockfile diskguard
+src/reels/  cli doctor env ff paths project winenv maintain look golden lockfile diskguard creative
             status autopilot journal insights            (autonomy layer)
             asr/     base faster_whisper refine bench registry
             audio/   separate demucs_worker              (optional voice/music separation)
-            ingest/  run audio transcribe faces hands diagnose pack
+            ingest/  run audio transcribe faces hands diagnose pack shots
+            enhance/ run config measure color audio stability render reframe   (colour, sound, steadying)
             plan/    build engine schema load approval fingerprints qa_patch qa_feedback brief_check captions_review
                      inserts moments sfx sfx_wyzowl music sound devices beats asr_fix story story_reading prosody
                      semantics style visuals visuals_apply needs capabilities autofill sources assets fetch
                      caption_impact wordplay compose pacing layouts placement caption_routing tracking
+                     phrases speech_design speech_cuts art_direction transitions
             render/  run graph layout captions_ass loanwords translit insert insert_cache segment_cache cover icons
-                     devices_html beats_html primitives_html
+                     devices_html beats_html primitives_html lockup_html fonts caption_formats keyframes transitions
             qa/      checks drift sheet run story framecheck readcheck glyphs
             refs/    measure cut_sheet aggregate profile techniques recipes relations blueprint playbook resources
             cutout/  setup run rvm_worker
             learn/   history corrections glossary
 .claude/    settings.json, hooks/, agents/ (frame-qa, insert-builder, ref-analyst), skills/ (reels-plan, reels-edit, reels-style, reels-learn)
-hyperframes/templates/  33 templates; each has template.json (size, mode, builder, zone)
+hyperframes/templates/  34 templates; each has template.json (size, mode, builder, zone)
 library/    techniques/ (yaml + evidence.json + combinations.json + INDEX.md), recipes/, relations.json,
-            references.json, schema/, playbook/, resources/, capabilities.yaml, compositions.yaml, devices.yaml,
+            references.json, schema/, playbook/, resources/, creative/, capabilities.yaml, compositions.yaml, devices.yaml,
             moments.yaml, refs/ (cards), patterns.md, TEMPLATE.md
 docs/       plan, phases, architecture, creative-direction, creative-intelligence-schema, security, measurements,
             windows-setup, asr-bakeoff, decisions/, test-runs/, and dated audits and reports (records, not current
             state): creative-audit, creative-benchmark, registry-audit, asset-resolution-review,
             phase-17-compositor-audit, pipeline-audit-2026-12-13 and -12-15, content-aware-pass-2026-12-14,
             investigation-2026-12-14-visual-intelligence, quality-audit-2026-12-15, autonomy-architecture-2026-12-18,
-            story-understanding / story-refinement / story-validation-2026-12-19
+            story-understanding / story-refinement / story-validation-2026-12-19, visual-selection-2026-12-19,
+            enhance-2026-12-20, speech-as-a-creative-asset / speech-design-2026-12-20, typography-2026-12-21,
+            wiring-audit-2026-12-21, art-direction-2026-12-24
 presets/ platforms/ fonts/ sfx/ music/ assets/ learnings/ refs/ (reference media, gitignored) tests/ scripts/
 ```
 Not in Git: `projects/*` except `_template`, `refs/*/` media, `models/`, `.cache/`, `.env`, `.platform.json`,
@@ -389,7 +415,7 @@ Known limits of step 4: only templates, effects, moments and transitions a techn
 | English ASR | faster-whisper large-v3-turbo, `condition_on_previous_text=False`, hallucination guard | a warm run invented ~50 words otherwise |
 | Word timing | snap edges to silences | after-pause words ~360 ms early → ~30 ms |
 | Framing | per-segment crop on the talking face, tiled detection | detection 30% → 96% on wide frames |
-| Captions | editorial: Inter SemiBold + Noto Sans Telugu SemiBold, 1-2 words, as spoken, soft shadow, size 1.15, one key word (serif italic for Latin, colour for Telugu), halo when white reads under 4.5:1 | creative reference + art reviews |
+| Captions (plain, the fallback under speech design) | editorial base: Inter SemiBold + Noto Sans Telugu SemiBold, 1-2 words, as spoken (Tenglish starts words upper case), soft shadow, size 1.15, one key word (serif italic for Latin, colour for Telugu), halo when white reads under 4.5:1 | creative reference + art reviews |
 | Loanwords | consonant ending ↔ consonant ending; Telugu's added u after a cluster = English consonant end; soft g = j; word-initial యా = a; plural లు; native guards (మీకు, అది, తెలుసు, యాభై) | Video_2 |
 | Colour | theme measured per video; brand colours only as a brief preference; cover uses the theme too | user; engine picks the creator's own orange |
 | Audio | no fades on picture-only cuts; voice polish; SFX sidechained; whooshes peak 180 ms before the word | seam dips -25.4 → -17.3 dB |
@@ -417,6 +443,9 @@ Known limits of step 4: only templates, effects, moments and transitions a techn
 | Autonomy | observer + autopilot for safe steps only (ingest, plan build, qa without `--fix`, doctor); never renders, draws graphics or approves; one orchestrating session, not multi-agent | 2026-12-18 design; core development rules 1-4 |
 | Approval inputs | `approved.json` also covers words.json, brief, glossary, measurements (look, faces, hands, prosody, probe, diagnostics), every graphic and every file the plan names; older approvals warn, never refuse | 2026-12-13 and 2026-12-18 |
 | Voice/music separation | optional, isolated uv environment (Demucs + its own PyTorch), GPU only with 2.5 GB free; the render uses stems only when the plan says so | creator: uv only, 2026-12-19 |
+| Caption format | one per video, burned in; Tenglish by default for Telugu speech | creator, 2026-12-20 |
+| Speech design | the phrase is the unit of design and the caption system; plain captions are the fallback; low confidence falls back with its reason | creator, 2026-12-20 and 2026-12-21 |
+| Art direction | looks come from a mood measured per video, never from a short list; a new option states its `feel` | creator, 2026-12-24 |
 | Story | links read in context; core ideas never trimmed; a corrected slip never emphasised or drawn; viewer effect steers pacing; Claude reviews every draft story | Objective 1, 2026-12-19 |
 
 ---
@@ -468,7 +497,7 @@ Known limits of step 4: only templates, effects, moments and transitions a techn
 2. (Done: full drafts with HyperFrames 0.10.34 graphics were rendered on two-tutorials, 2026-12-14 to 2026-12-18.)
 3. Phases 14.5-19.5 and the later passes are built and merged. Next: the creator rates two-tutorials
    (`reels techniques rate`), listens to the Phase 18 sound, then the Phase 20 go-ahead (Objective 2, visual
-   selection, is merged). Open inside Phase 17: hand-safe zoom, the matte's table edge (typed transitions: built
+   selection, is merged). Art direction (2026-12-24) waits on its branch for a watched draft and the merge. Open inside Phase 17: hand-safe zoom, the matte's table edge (typed transitions: built
    2026-12-20).
 4. **Claude, for two-tutorials:** `reels qa two-tutorials --no-drift` on the newest render, then `reels learn
    two-tutorials` and `/reels-learn` (see `reels status`).
@@ -481,7 +510,8 @@ Known limits of step 4: only templates, effects, moments and transitions a techn
 3. The words spoken in the two-tutorials transcript gaps (6.0-6.7 s, 18.6-19.8 s).
 4. A `PEXELS_API_KEY` or `PIXABAY_API_KEY` in `.env` if stock should be fetched on every build (Claude never reads `.env`).
 5. `handle` (and optionally `brand_colors`) in briefs for follow-profile and handle-mark.
-6. Permission to download an OFL condensed display face (e.g. Anton) for headers and numerals.
+6. Whether to render drafts of Nani and two-tutorials with art direction on, and whether to merge
+   `claude/project-thread-v3w1hm`.
 7. Golden clips (clean, retake-heavy, noisy) and a corrected reference transcript.
 8. More references, including "Reference Reel #001" (luxury real estate) media, so the cinematic techniques get
    measured evidence.
@@ -534,9 +564,8 @@ Ask the creator before: any download, any dependency, the HyperFrames bump, merg
    - NVENC driver update
 2. **From the Phase 14 review:** (done: the Visual Plan writes `source: auto` inserts; Phase 18 sounds beat entries;
    primitives rendered in the two-tutorials drafts) multi-word key phrases for `key_phrases`; a `reels beats` rating loop (which primitive worked) feeding the technique stats.
-3. 69 candidate techniques (`reels techniques list --status candidate`; for example whip/slide and directional reveal, lock-screen demo, floating cards, condensed
-   display and minimal serif type, slow cinematic reveal, parallax, warm-neutral grade, riser, speed ramps, 12
-   kinetic effects, match cut, mono for one beat).
+3. 63 candidate techniques (`reels techniques list --status candidate`; for example lock-screen demo, floating cards,
+   parallax, riser, match cut and several kinetic effects).
 4. Vision signals for `reels profile` (gestures, energy, objects in frame): the sparse vision pass.
 5. Noisy-room silence threshold clamp (`docs/creative-audit.md`).
 6. Loop ending (`ending: loop` unused); Telugu decoding speed (~real time).

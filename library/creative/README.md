@@ -5,14 +5,13 @@ changing code. The registries:
 
 | What | File | Read by | Chosen by |
 |---|---|---|---|
-| Caption faces | `fonts/catalog.yaml` (files, `feel` and licences in `fonts/`) | `render/fonts.py` | `reels style`: a type system per reel (body, key, punch, hook, note per script) from the reel's voice |
+| Caption faces | `fonts/catalog.yaml` (files, `feel` and licences in `fonts/`) | `render/fonts.py` | `reels style`: a type system per reel (body, key, punch, hook, note per script), the faces nearest the reel's mood |
 | Transitions | `library/creative/transitions.yaml` | `render/transitions.py` (build), `plan/transitions.py` (planner), `plan/sfx.py` (sound) | `reels pacing`: the cuts that mean something (warning, surprise, section, time, reveal, contrast, idea) |
 | Caption motions and exits | `library/creative/caption_motions.yaml` | `render/captions_ass.py` | `reels style`: the `choose` rules in the same file; each motion names its exit |
-| Text treatments | `library/creative/text_treatments.yaml` | `render/captions_ass.py` | `captions.style` in a preset or the plan; QA's low-contrast fix switches to each one's `low_contrast` partner |
+| Text treatments | `library/creative/text_treatments.yaml` | `render/captions_ass.py` | `reels style`: the `choose` rules in the same file (a preset or the plan's `captions.style` wins); QA's low-contrast fix switches to each one's `low_contrast` partner |
 | Grading looks | `library/creative/grades.yaml` | `enhance/color.py` | `reels enhance`: fits/avoid against the format, profile signals and the footage's tone; strength from the footage |
 | Easing curves | `library/creative/easings.yaml` | `render/keyframes.py` (every keyframe, caption `ease`) | named in a key, a move or a caption motion |
 | Moves | `library/creative/motion_moves.yaml` | `render/keyframes.py`, `render/run.keyframe_motion`, `plan/inserts.insert_motion` | a segment's or an insert's `move` in edit_plan.json |
-
 | Art direction | `library/creative/art_direction.yaml` | `plan/art_direction.py`, `render/lockup_html.py` | `reels style`: a mood measured from the video picks how words enter and leave, the hero's ink and the palette |
 
 **How a choice is made (2026-12-24).** Every face, entrance, exit, ink, caption motion and transition family carries a
@@ -24,24 +23,26 @@ Each transition and caption technique also has an entry in `library/techniques/`
 the profile signals that earn it), so the Compatibility Engine can choose or veto it per video and learn from ratings
 (`reels techniques rate`).
 
-## What is in it today (2026-12-20)
+## What is in it today (2026-12-24)
 
 - **16 faces.** Latin: Inter SemiBold, Montserrat ExtraBold, Instrument Serif Italic, Anton, Bebas Neue, Poppins
   Black, Playfair Display Italic, Permanent Marker. Telugu: Noto Sans Telugu SemiBold and Bold, Ramabhadra, NTR,
-  Mandali, Suranna, Gidugu, Tenali Ramakrishna. All OFL except Permanent Marker (Apache 2.0). Voices: display,
-  editorial, premium, story, playful.
+  Mandali, Suranna, Gidugu, Tenali Ramakrishna. All OFL except Permanent Marker (Apache 2.0). Each carries
+  a `feel` on the six mood axes.
 - **20 transitions.** `cut` and `ease`, then 15 hand-built effects (flash, flash-white, dip-black, blur, zoom-blur,
   crash-zoom, whip-left, whip-right, whip-up, glitch, rgb-split, exposure, colour-bloom, iris, shake) and 3 composed in
   the file alone (spin, dream, pulse). Every one is an in-place effect on whole frames: the cut point, the frame count
   and the voice never move.
 - **9 caption motions.** static, build, karaoke, stack, dynamic, two defined in the file alone (rise, burst), and two
   eased ones (glide: ease-out-cubic, snap: ease-out-expo; the `ease` field names a curve in `easings.yaml`).
-
 - **6 caption exits** (2026-12-21): none, fade, quick, blur-out, shrink, sink. Only a card followed by a pause
   leaves with one; a card that hands straight to the next always cuts.
 - **8 text treatments** (2026-12-21): outline, shadow, thin, none, glow, box, and QA's fixes backing and halo.
 - **Motion paths** (2026-12-21): insert moves arc-in, swoop-up, orbit-drift and exit-arc trace curves (x and y on
   different easings); `"follow": "face"` on an overlay rides the speaker's head. Audit: `docs/typography-2026-12-21.md`.
+- **8 grading looks, 17 easing curves, 16 moves** (8 for the speaker's picture, 8 for graphics).
+- **Art direction** (2026-12-24): 12 word entrances, 6 exits, 5 hero inks, hue anchors for the accent and a `feel` for
+  each transition family.
 
 `uv run reels creative list` prints all of it with its state.
 
@@ -66,6 +67,9 @@ a `choose` rule (story, pacing modes, signals).
 **A caption exit or a text treatment.** An entry under `exits` in `caption_motions.yaml` (`ms`, and ASS `tags` run
 over the card's last `ms`), or in `text_treatments.yaml` (border style, stroke, shadow, colours, blur, padding, its
 low-contrast partner, and where it reads well and where it does not).
+
+**A word entrance, exit or ink.** An entry in `art_direction.yaml` with its CSS states (or `frames`), an honest `feel`
+and a line that says what it does. `reels creative check` proves the file.
 
 **A grading look.** An entry in `grades.yaml`: `params` at full strength (warmth, tint, shadows/midtones/highlights
 colour balance, contrast, saturation, vibrance, a master curve), `fits` and `avoid` (formats, profile signals, tones)

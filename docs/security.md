@@ -19,7 +19,7 @@ tool, skill, plugin or MCP server, and add a row.
 | Demucs 4.1.0 + PyTorch 2.14.1 (cu126 build, or CPU) | `audio/separate.py` pins both; installed by `uv run --isolated` into uv's cache on first `reels separate`, never into `.venv`; CUDA wheels from download.pytorch.org (the Windows PyPI build is CPU-only) | optional `reels separate` worker only; never run by `plan build` or the autopilot | PyPI and the PyTorch index on first use; `htdemucs` weights once into `models/demucs/` (Hugging Face hub telemetry off) | MIT code; the weights state no licence (personal use until one is stated, `THIRD_PARTY_LICENSES.md`) | OK. Note: the worker inherits the process environment, so any token `reels` loaded from `.env` is visible to it; it needs none |
 | Pexels / Pixabay APIs | `plan/fetch.py` (standard library HTTP) | `reels assets --fetch` and `plan build`, only with `visuals.allow_web_media: true` and a key | api.pexels.com, pixabay.com: video search and download | per-site licences, recorded per clip in `assets/stock/LICENSES.csv` | OK: video only, never music; the key is read from the environment and never printed |
 | anthropic, google-genai SDKs | `uv.lock`, extra `meaning` (not installed by default) | `reels semantics --model` only | api.anthropic.com or Google's Gemini API, with the transcript's claims | MIT / Apache-2.0 | OK: opt-in per run; sends transcript text to the provider, so use it only with the creator's OK for that video |
-| Fonts (Inter, Noto Sans Telugu, Instrument Serif, Montserrat) | `fonts/` + `LICENSES.csv`; sha256 in `tools.lock.yaml` | captions, inserts | none | OFL 1.1 | OK |
+| Fonts (16 faces, listed in `fonts/README.md`) | `fonts/` + `LICENSES.csv`; sha256 in `tools.lock.yaml` | captions, inserts, designed phrases | none at run time; `reels creative add-font` downloads one face from Fontsource, only with the creator's OK | OFL 1.1; Permanent Marker Apache-2.0 | OK |
 | Reference reels (Santosh clips) | `refs/` (gitignored), downloaded with the creator's OK | `reels refs analyze` | none | © the creator; studied only, never in outputs | OK |
 
 ## Claude Code surface
@@ -40,6 +40,11 @@ Three new optional network paths, each off by default: the meaning pass (`reels 
 web stock (brief opt-in plus a key), and Demucs (an isolated uv environment fetched on first `reels separate`). The
 autonomy layer adds no dependency; `logs/journal.jsonl` records command lines, exit codes, error text and the platform,
 Python, git head and tool versions, never a value from `.env`, and `logs/` is gitignored. The autopilot's safe set never includes a download step.
+
+## Re-check 2026-12-24 (caption library, enhancement, speech design, art direction)
+No new package or service. Eleven font files came from Fontsource with their licence texts (2026-12-20). The enhancement
+stage, keyframes, source-shot detection, speech design and art direction run offline on FFmpeg, numpy and MediaPipe; text
+behind the head uses the matte models already listed.
 
 ## Drift
 `reels lock` records versions and hashes; `reels doctor` warns on any drift (`tool lock`). `reels golden check`

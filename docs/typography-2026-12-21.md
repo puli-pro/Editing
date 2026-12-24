@@ -5,6 +5,9 @@ do not. Nine already existed. Four were missing or only partly built, and they a
 the code that reads them. No video was rendered: the additions are checked with unit tests, `reels creative check`
 and a still sheet drawn by libass on a real frame.
 
+Since 2026-12-24 the caption motion, faces and the entrances of designed words are chosen by the reel's measured mood
+(`docs/art-direction-2026-12-24.md`), and spoken phrases are set by Speech Design first; captions are its fallback.
+
 ## The 13 features
 
 | Feature | State | Where |
@@ -19,7 +22,7 @@ and a still sheet drawn by libass on a real frame.
 | Stroke, shadow and background treatments | **existed in code; now a library** | `library/creative/text_treatments.yaml`: outline, shadow, thin, none, glow (the accent as a soft glow), box (a soft panel), and QA's low-contrast fixes backing and halo. `captions.style` names one; each names its `low_contrast` partner. The existing looks render exactly as before |
 | Text following motion paths | **added** | insert moves in `motion_moves.yaml` that key x and y with different easings so the text travels a curve: `arc-in`, `swoop-up`, `orbit-drift`, `exit-arc` (`"move": "arc-in"` on any graphic or kinetic word) |
 | Text attached to tracked objects | **added** | `"follow": "face"` on an overlay insert: after placement, the graphic rides the speaker's head (`plan/inserts.follow_track`: the face track on the output frame, smoothed, clamped to 15% of the frame, held at a cut so it never flies across). Not for cards, stage clips or text behind the head |
-| Context-aware font selection | existed | `reels style` picks the type voice from the format and tone; Speech Design picks each phrase's face from its intent and context |
+| Context-aware font selection | existed | `reels style` picks the faces from the reel's mood (2026-12-24; from the format and tone before); Speech Design picks each phrase's face from its intent and context |
 | Automatic line breaking | existed | caption cards break at pauses, sentence ends and the words-per-card limit and never strand a small word (`render/captions_ass.cards`); lockups break by real font metrics (`plan/speech_design.typeset`) |
 | Safe-area positioning | existed | the platform's safe zone and caption band (`platforms/*.yaml`, `caption_zone`), boxed treatments keep their padding inside it, and QA checks the safe zone and overlay clipping |
 

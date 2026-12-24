@@ -13,14 +13,15 @@ Never assume the creator's usual setup (4K, Telugu, one take, a face in frame). 
 | Hindi / Hinglish | `hi-en` | turbo with language `hi` (Whisper writes Devanagari) | **Captions are not supported yet.** The bundled fonts cover Latin and Telugu only (QA `glyph coverage` fails on Devanagari), and there is no Hindi transliteration. Tell the user before ingesting; options: plan and cut with `captions.enabled: false`, or ask them to add a licensed Devanagari font (its licence text, a `LICENSES.csv` row, a preset font entry and a shaping test) |
 | Any other language | not in the defaults (unknown values fall back to English!) | Set `asr: {language: "<code>"}` in the brief only if the user accepts unverified accuracy | say plainly that it is untested; captions only if the script has a bundled font |
 | No speech / music only | any | `(no speech found)`: there are no word IDs to cut on | Stop and tell the user; this tool edits speech |
-| Unsure | blank | ingest probes the first 30 s and logs the choice | it carries on even at a low guess (35% English on Telugu speech, two-tutorials): set `speech_language` in the brief, or confirm with the user if the top guess is under ~70% |
+| Unsure | blank | ingest probes up to 30 s of the spoken stretches, prefers Telugu when it hears any, and the pipeline uses what it found | it warns and carries on when unsure: set `speech_language` in the brief, or confirm with the user if the top guess is under ~70% |
 
 Translation is never done: captions show what was said.
 
 ## Footage shape
 | Situation | How you see it | Do this |
 |---|---|---|
-| Landscape or square source (16:9, 4:3) | probe width > height | The render crops a 9:16 window: say so, check framing on the sheet, expect heavy cropping and a face-centred crop. Wide two-person shots need the speaker framing check |
+| Landscape or square source (16:9, 4:3) | probe width > height | `plan build` shows the whole picture as a `framed` card when a 9:16 fill would enlarge it past 2x (a 1080p or smaller landscape clip) or when it is finished film; a 4K landscape source is cropped to 9:16 around the face. Say which, and check the framing on the sheet |
+| A film scene or an already edited clip | cuts inside the take (`analysis/shots.json`), signals `finished_footage`, `edited_source`, `dialogue` | It keeps its own light and camera. Use `hold` for a reveal before or after the words, `captions: false` for a sung line |
 | 1080p or lower source | renderer warns about softness | Keep zoom near 1.0-1.1; tell the user punch-ins will look soft; suggest 4K for next time |
 | Variable frame rate phone clip | `VFR` in the take header | Fine: the render forces constant 30 fps. Do not plan around frame numbers |
 | No audio stream | ingest stops with a clear error | Ask for a file with sound; do not guess |

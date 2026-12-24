@@ -9,12 +9,15 @@ projects/<slug>/
                       brand_colors, must_keep, call_to_action, visuals (web stock opt-in, budget)
   raw/                your takes, untouched
   analysis/           measured: words.json (immutable), takes_packed.md, probe.json, faces.json, hands.json,
-                      silence.json, diagnostics.json, prosody.json, look.json, profile.json, stems/<take>/ (optional)
-                      drafted, then reviewed by Claude: story.json (+ story.draft.json, story.md), semantics.json/.md
-                      decided by the planners: playbook, techniques, blueprint, style, visuals, capability_gaps;
+                      silence.json, shots.json, diagnostics.json, prosody.json, look.json, profile.json,
+                      enhance.json/.md, stems/<take>/ (optional)
+                      drafted, then reviewed by Claude: story.json (+ story.draft.json, story.md), semantics.json/.md,
+                      phrases.json/.md
+                      decided by the planners: playbook, techniques, blueprint, style, visuals, speech_design, capability_gaps;
                       reports: beats, moments, devices, asr_fixes.md; qa_constraints.json (from the last QA)
   plan.md             human-readable plan with a reason for every choice and caption fixes to confirm
-  edit_plan.json      word-ID plan (segments, captions, style, moments, inserts, layouts, sfx, music, audio);
+  edit_plan.json      word-ID plan (segments, captions, style, moments, inserts, layouts, speech_design, enhance, sfx,
+                      music, audio);
                       `reels plan build` writes the automatic parts, Claude reviews and edits
   visual_overrides.json  optional: your picture picks, which win over the automatic ones on every build
   approved.json       written only by `reels approve` (the creator, in their own terminal)

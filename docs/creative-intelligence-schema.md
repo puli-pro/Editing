@@ -133,7 +133,7 @@ rules without extra dependencies).
 2. `reels techniques blueprint <slug>`: for each chosen technique the best recipe atom for THIS video (fit to its
    energy and register, confidence, validation), the word windows where it can land (from `reels devices` and
    `reels moments`), the parameters to adapt, and the relations that justify the combination with their basis.
-3. `reels plan build` writes the automatic parts of `edit_plan.json` (style, pictures, pacing, layouts), every planner
+3. `reels plan build` writes the automatic parts of `edit_plan.json` (style, pictures, pacing, layouts, designed phrases, enhancement), every planner
    asking the same engine (`plan/engine.py`); Claude reviews against the blueprint and edits; `reels techniques
    check` and QA verify; ratings feed back into techniques, recipes and relations (validated basis).
 

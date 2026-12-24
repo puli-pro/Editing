@@ -8,12 +8,12 @@ Run `uv run reels playbook <slug>`: it reads the video's profile (`analysis/prof
 
 | File | Holds | KB sections |
 |---|---|---|
-| `formats.yaml` | 13 content formats: how to detect them from profile signals, the evidence they need, their visual grammar, nearest preset, pacing, spines, hooks, techniques to reach for and to avoid, captions, sound, fallback and what QA watches. `clean-talking-head` is the default. | 10, 19, 26.1 |
+| `formats.yaml` | 14 content formats: how to detect them from profile signals, the evidence they need, their visual grammar, nearest preset, pacing, spines, hooks, techniques to reach for and to avoid, captions, sound, fallback and what QA watches. `clean-talking-head` is the default. | 10, 19, 26.1 |
 | `structures.yaml` | 9 story spines, each as Story Graph roles (hook, claim, step, proof, turn, cta) with fit signals, a cliché score and the payoff test | 9.2, 11 |
 | `hooks.yaml` | 12 hook archetypes with the Story Graph `hook_formula` and the techniques that draw them | 9.1, 9.3 |
 | `pacing.yaml` | 6 pacing modes, 12 cut types (built or candidate in reels) and the 0-4 motion intensity scale | 12, 16.4, 27.3 |
 | `sfx_cues.yaml` | 18 visual events and the sound role for each, and whether reels places it today | 17 |
-| `qa_checklist.yaml` | 32 release checks with severity, where reels checks each (automated, partial, review, not yet) and the `reels qa` findings each covers; `reels qa` uses it for the release call | 21, 28.3, 30.1, 30.3 |
+| `qa_checklist.yaml` | 35 release checks with severity, where reels checks each (automated, partial, review, not yet) and the `reels qa` findings each covers; `reels qa` uses it for the release call | 21, 28.3, 30.1, 30.3 |
 | `speech_grammar.yaml` | How spoken words become the design (2026-12-20): phrase breaking, hero scoring, the word lexicon (function words, fillers, sound words, meaning tags in English, Tenglish, Hindi and Telugu), feelings, tier sizes, lockups, voice rules, places and their order per phrase, budgets and lockup motion; read by `reels phrases` and `reels speech` | references study 2026-12-20 |
 | `decision_policy.md` | Priority order, stage contract, mandatory constraints, selection sequence, scoring rubric, combination limits, timing and frame math, captions and accessibility, type and colour roles, fallbacks, retrieval map, evidence labels, evaluation loop and per-area craft rules | 9 to 17, 20, 24, 26 to 31 |
 

@@ -6,16 +6,18 @@
 | Mix: Telugu script, English words in English ("నేను meeting కి వెళ్తున్నా") | plan `captions.mode` / brief `caption_mode` | `te-mixed` (or `mix`) |
 | Telugu: everything in Telugu script | plan `captions.mode` / brief `caption_mode` | `te-script` (or `telugu`) |
 | Compare the three before choosing | `uv run reels captions <slug> --formats` | preview only; a video burns one format |
-| How words arrive | plan `style.captions.motion` (`reels style` picks it) | `static`, `build`, `karaoke`, `stack`, `dynamic`, `rise`, `burst`; new ones in `library/creative/caption_motions.yaml` |
-| Faces per role | plan `style.captions.fonts` (`reels style` picks it) | body / key / punch / hook / note per script, from `fonts/catalog.yaml` by the reel's voice (display, editorial, premium, story, playful) |
+| How words arrive | plan `style.captions.motion` (`reels style` picks it) | `static`, `build`, `karaoke`, `stack`, `dynamic`, `rise`, `burst`, `glide`, `snap`; new ones in `library/creative/caption_motions.yaml` |
+| How a card leaves before a pause | plan `style.captions.exit` (`reels style` picks it) | `none`, `fade`, `quick`, `blur-out`, `shrink`, `sink` |
+| How designed phrases look | `style.art` and `library/playbook/speech_grammar.yaml` | chosen by `reels style` and `reels speech`; these captions are their fallback |
+| Faces per role | plan `style.captions.fonts` (`reels style` picks it) | body / key / punch / hook / note per script, from `fonts/catalog.yaml` by the reel's mood (each face has a `feel`) |
 | English speech only | plan `captions.mode` | `english` (no translation exists) |
 | Words per card | plan `captions.words_per_card` | 1-4 (Telugu words are long: try 2) |
 | Accent colour | preset `captions.accent` | `auto` (editorial: measured per video by `reels look`) or a hex; QA checks contrast |
 | Key-word treatment | preset `captions.emphasis_style` | `auto` (italic serif for Latin words, colour for Telugu), `serif`, `colour`; plan `captions.emphasis` picks the word |
 | Halo | preset `captions.halo` | `auto` (on when white reads under 4.5:1 on the shirt) or true/false |
 | Text and stroke colour | preset `captions.colour`, `captions.stroke` | hex |
-| Case | preset `captions.case` | `as-spoken` (editorial), `upper` (classic), `lower` |
-| Caption style | preset `captions.style` | `shadow` (editorial: soft shadow, no outline) or `outline` (classic 7 px stroke) |
+| Case | preset `captions.case` | `as-spoken` (editorial; Tenglish words start upper case), `upper` (classic), `lower` |
+| Caption style | preset or plan `captions.style` (`reels style` picks it) | `shadow` (editorial), `outline` (classic 7 px stroke), `thin`, `none`, `glow`, `box`; `backing` and `halo` are QA's fixes (`library/creative/text_treatments.yaml`) |
 | Fonts | preset `captions.font_latin` / `font_telugu` | `{file, family}`; family as stored in the file (see `fonts/README.md`); SemiBold files need `bold: false` |
 | Caption size | preset `captions.size_scale` | editorial 1.15; 1.0 = 86 px Latin, 82 px Telugu; QA checks the safe zone. A reveal's punch is up to 1.45x, limited to the room under the chin |
 | Pop animation | preset `captions.animation` | `pop` or `none` |

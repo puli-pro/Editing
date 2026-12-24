@@ -29,6 +29,7 @@ lengthens the `pacing` dwell). The rest are Claude's to judge.
 | retention | nothing to read in the first second, or a hold past the preset's limit | split the segment, punch in, or let `plan build` add a picture |
 | uncaptioned speech | audible speech with no caption (missed words) | ask the user for the words; add overrides only if confirmed |
 | caption sync | offset > 40 ms or median > 50 ms | real fault: report it. Scatter on a few short words is a jitter warning (re-transcription noise) |
+| speech design (warn) | too few phrases designed, or the same place three running | Claude: review `analysis/phrases.json`, then `plan build` |
 
 ## Story and motion (`qa/story.py`)
 

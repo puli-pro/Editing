@@ -3,8 +3,8 @@
 Do this with the cut, not after it. The target look is `docs/creative-direction.md` (the Santosh reference).
 Every choice gets a reason in plan.md. The hard rules still win: nothing on a face, captions in the safe zone.
 
-`reels plan build` now makes most of these choices from the content (style, pictures, word moments, pacing,
-layouts, sound cues). Use this page to judge what it decided and to fix what it got wrong, in the pipeline first
+`reels plan build` now makes most of these choices from the content (style and mood, pictures, designed
+phrases, pacing, layouts, colour and sound). Use this page to judge what it decided and to fix what it got wrong, in the pipeline first
 (CLAUDE.md core rule 5), then in `visual_overrides.json` or the plan.
 
 ## 1. Hook: the first second decides the scroll

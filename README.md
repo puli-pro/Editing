@@ -5,11 +5,14 @@ Claude Code as the editor and you approving every final render.
 
 You film on your phone. `reels` measures the footage (transcript, pauses, faces, hands, colour, how each word was
 said). Claude reviews what each idea is for and what it means, `reels plan build` turns that into an edit plan
-(style, a picture for every idea, pacing, layouts) from a growing technique library, and Claude checks the plan.
+(style, a picture for every idea, pacing, layouts, designed words) from a growing technique library, and Claude checks the plan.
 **You approve the plan.** Then FFmpeg renders it, the program checks its own work, and Claude reviews a single
 contact sheet before you see the result.
 
-> **Status (2026-12-20):** Phases 0-19.5 and the later passes are on `main`. What it does: captions in one of three
+> **Status (2026-12-24):** Phases 0-19.5 and the later passes up to 2026-12-21 are on `main`; art direction (2026-12-24)
+> is on the branch `claude/project-thread-v3w1hm`. What it does: spoken phrases designed as type (one large hero word,
+> the rest small, placed in the free space of the moment), with the faces, colours, word motion and transitions chosen
+> from a mood measured in each video, captions in one of three
 > formats per video (Tenglish by default for Telugu speech, or Telugu script, or Mix), animated in a type system of
 > contrasting faces, typed transitions chosen by what each cut means, a creative library that grows as data
 > (`reels creative`; `library/creative/README.md`),
@@ -63,17 +66,19 @@ uv run reels render morning-routine --final
 | Decision | Made by |
 |---|---|
 | Takes, cuts, story | Claude, from the transcript (`takes_packed.md`) |
-| The whole plan, in one order | `reels plan build`: caption fixes, then (when missing) prosody, story, meaning, look and hands, then profile, style, visuals, pacing and layouts until the plan stops changing, then the enhancement stage; it renders nothing |
+| The whole plan, in one order | `reels plan build`: caption fixes, then (when missing) prosody, story, meaning, look and hands, then profile, style, visuals, pacing, layouts and speech design until the plan stops changing, then the enhancement stage; it renders nothing |
 | What each idea means | `reels semantics`: exact UI labels, codes, things, a stock query; Claude reviews it, `visuals` reads it before keywords |
 | Colour theme, halo, vignette, grade | `reels look`: measured from this footage |
 | Concrete recipes to adapt | `reels techniques blueprint`: the best creative atom from the reference library for each chosen technique, placed on word windows |
 | Which techniques to use | `reels techniques select`: the video's measured profile matched against `library/techniques/`, judged as a combination against this footage (energy, attention, register, motion) |
 | What each idea is for, how it was said | `reels story` + `reels prosody`: hook, claim, step, proof, turn, cta; links to earlier ideas (proves, answers, corrects...), importance, viewer effect, sections; stressed words; Claude reviews the draft. A corrected slip never goes on screen |
 | Which picture each idea gets | `reels visuals`: the need found in the content, matched to what the pipeline can show (`library/capabilities.yaml`); library clips and web stock are ranked against the idea's meaning (runner-up and reason recorded, each clip once per reel, crops that lose the picture refused) and the Story Graph keeps the face on slips, restatements, trimmable ideas, payoffs and surprises (`docs/visual-selection-2026-12-19.md`); your `visual_overrides.json` wins (`use`, `reject`, `accept`, `from_word`) |
+| How the spoken words look | `reels phrases` finds each breath group and the word it turns on; `reels speech` sets it as a lockup (face, size, place, motion) in the free space, or as a quiet line in the caption band; plain captions carry only unsure words, corrected slips and reels it stood aside from (`docs/speech-design-2026-12-20.md`) |
+| Art direction: faces, word entrances and exits, hero ink, accent, transitions | `reels style`: the video is placed on six mood axes (energy, weight, drama, warmth, play, polish) from its own evidence and the nearest entries of the creative library win (`docs/art-direction-2026-12-24.md`) |
 | Look: preset, caption words, motion, type and size, cut rhythm, zoom cap, sound level | `reels style`: from the format and pacing the content earns, the speaker's pace, the source resolution, a music bed and the brief's tone and audience |
 | Pace of cuts, glides and zoom | `reels pacing`: from the clip's own energy, within the style's punch cap; the cuts that mean something (a warning, a surprise, a new section, a reveal, a turn) get a transition from `library/creative/transitions.yaml` |
 | Caption format | one per video: Tenglish by default for Telugu speech; `caption_mode: telugu` or `mix` in the brief to choose; `reels captions --formats` previews the three |
-| Layout, framing and placement | `reels layouts`: speaker compositions (`library/compositions.yaml`) chosen by the Compatibility Engine and placed by eye-line; with `reels hands`, faces and hands decide where captions and graphics go |
+| Layout, framing and placement | `reels layouts`: speaker compositions (`library/compositions.yaml`) chosen by the Compatibility Engine and placed by eye-line; with `reels hands`, faces and hands decide where captions and graphics go; a square or landscape source plays whole, as a framed card, when a 9:16 crop would ruin it |
 | Beats and devices (secret, reveal, chapter cards, props...) | `reels moments` and `reels devices` are reports of what the words earn; the Visual Plan inside `plan build` decides what is used |
 | Colour correction, grade, voice clean-up, steadying | `reels enhance`: measured per take (scenes, colour and face exposure, camera shake, the voice's level, noise and spectrum); a correction per continuous stretch and a separate look from `library/creative/grades.yaml`, a measured voice chain with take balance and tone match, ducking keyed on the cleaned voice, steadying through the crop; only what the footage needs, your edits in the plan win (`docs/enhance-2026-12-20.md`) |
 | Motion | `render/keyframes.py`: keyframes and named moves with easing curves from `library/creative/` for the speaker, graphics, stage clips and captions; `reels plan validate` warns on whip pans, jumps and framing steps at invisible cuts |
@@ -121,12 +126,12 @@ uv run python -m unittest discover -s tests
 ## Folder map
 
 ```
-src/reels/            the CLI: ingest (faces, hands), asr, plan (build, story, semantics, style, visuals, pacing, layouts,
-                      placement, sound), render, qa, audio (separation), refs, cutout, learn, look, and the autonomy
+src/reels/            the CLI: ingest (faces, hands, shots), asr, plan (build, story, semantics, style, art direction, visuals,
+                      pacing, layouts, phrases, speech design, placement, sound), enhance, render, qa, audio (separation), refs, cutout, learn, look, and the autonomy
                       layer (status, autopilot, journal, insights)
 .claude/              skills, subagents and hooks Claude Code loads
 hyperframes/          animated templates (cards, overlays, devices) rendered by HyperFrames
-library/              technique library, playbook, resources, capabilities, compositions, devices, moments, reference cards
+library/              technique library, creative library (type, motion, transitions, looks), playbook, resources, capabilities, compositions, devices, moments, reference cards
 logs/                 run journal and cross-video insights (gitignored)
 presets/ platforms/   looks, and the Reels/Shorts specs and safe zones QA enforces
 fonts/ sfx/ music/    assets, each with a licence record

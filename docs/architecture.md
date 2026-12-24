@@ -34,9 +34,10 @@ flowchart TD
         prosody("reels prosody<br/>loudness · pace · pauses"):::code
         story("reels story<br/>Story Graph: roles, links, importance,<br/>viewer effect, sections (Claude reviews)"):::code
         semantics("reels semantics<br/>what each idea means:<br/>labels, codes, stock query (Claude reviews)"):::code
-        build("reels plan build<br/>asr-fix, then profile → style → visuals →<br/>pacing → layouts until the plan stops changing"):::code
+        build("reels plan build<br/>asr-fix, then profile → style → visuals →<br/>pacing → layouts → speech until the plan stops changing"):::code
         beats("reels beats (report)<br/>the Visual Plan idea by idea"):::code
-        style("reels style<br/>preset, captions, rhythm, zoom cap,<br/>sound level (from content + brief)"):::code
+        styl("reels style<br/>preset, captions, rhythm, zoom cap, sound level,<br/>art direction (from content + brief)"):::code
+        speech("reels phrases · reels speech<br/>each phrase's hero word, face, size,<br/>place and motion; punches on peaks"):::code
         pacing("reels pacing<br/>glide length, where the framing moves,<br/>cut rhythm (from energy + story)"):::code
         layouts("reels layouts<br/>speaker compositions by eye-line,<br/>chosen by the Compatibility Engine"):::code
         visuals("reels visuals<br/>Visual Plan + pre-compose check<br/>+ caption impact + persistent title<br/>+ word moments"):::code
@@ -88,7 +89,10 @@ flowchart TD
     ingest --> prosody --> story --> beats
     story --> semantics --> visuals
     story --> pacing
-    build -. "runs in order" .-> style & visuals & pacing & layouts
+    build -. "runs in order" .-> styl & visuals & pacing & layouts & speech
+    prosody --> speech
+    story --> speech
+    speech -- "--apply: lockups + quiet lines (source: speech)" --> write
     build -. "then" .-> enhance
     enhance -. "per-segment grade, steadying crop,<br/>measured voice chain, ducking, fades" .-> draft
     qa -. "qa_constraints.json: story and motion findings" .-> build
@@ -144,6 +148,8 @@ flowchart TD
 | What does each idea mean, and how does it link to the others? | code drafts, Claude reviews | `plan/story.py`, `plan/story_reading.py`, `plan/semantics.py` (`--check`) |
 | Is a caption fix sure or ambiguous? | code | `plan/asr_fix.py` (auto vs ask) |
 | Does QA pass, and is a failure mechanical or creative? | code | `qa/checks.py`, `qa_patch.json` whitelist |
+| How is each spoken phrase set, or left to plain captions? | code drafts, Claude reviews the Phrase Map | `plan/phrases.py` (`--check`), `plan/speech_design.py`, `library/playbook/speech_grammar.yaml` |
+| Which faces, entrances, ink, accent and transitions suit this video? | code | `plan/art_direction.py`, `library/creative/art_direction.yaml` (written to `style.art`) |
 | Where does a graphic or caption go? | code, at render time | `plan/placement.py`, `plan/caption_routing.py` (one obstacle list: faces, fixed graphics, caption strips, automatic graphics; hands as hard then soft obstacles); unsolved moments warn, never hide |
 | Is the draft good? | frame-qa subagent, then the creator | `.claude/agents/frame-qa.md`, `reels techniques rate` |
 | Is the plan approved? | the creator only | `reels approve` + `require_approval.py` hook + hash check in `render --final` |
@@ -159,6 +165,7 @@ flowchart LR
     snap("word snapping<br/>to the audio envelope"):::code
     sil("silences + diagnostics<br/>music bed? untranscribed speech?"):::code
     faces("faces<br/>MediaPipe on CPU, sampled"):::code
+    shots("source shots<br/>cuts already in the footage<br/>(plan build measures them when missing)"):::code
     pack("takes_packed.md<br/>‹n› word IDs, ‖ pauses, word? low confidence"):::code
 
     words["analysis/words.json<br/>immutable"]:::file
@@ -171,6 +178,7 @@ flowchart LR
     raw --> audio --> asr --> snap --> words
     audio --> sil --> diag
     raw --> faces --> facesj
+    raw --> shots --> shotsj["analysis/shots.json"]:::file
     words --> pack
     diag --> pack
     pack --> packed
@@ -200,7 +208,7 @@ flowchart TD
 
     subgraph VID["This video"]
         lookj["analysis/look.json<br/>theme, halo, grade, wall_luma"]:::file
-        prof["analysis/profile.json<br/>41 signals"]:::file
+        prof["analysis/profile.json<br/>measured signals<br/>(vocabulary of 59)"]:::file
         engine("reels techniques select"):::code
         retrieve["retrieve by signals"]
         filter{"fits this footage?<br/>close-up, light, motion, script"}
@@ -393,7 +401,7 @@ One FFmpeg filtergraph renders the reel in a single encode:
 flowchart LR
     segc[("renders/.segcache<br/>draft, opt-in: finished picture + audio at 48 kHz stereo<br/>for each unchanged segment (never --final)")] -. "cache hit replaces<br/>trim to flash" .-> concat
     seg["per segment<br/>trim / atrim"] --> crop["crop + scale<br/>eyes on the eye-line, window follows the speaker<br/>(plan/tracking.py, crop_at)"]
-    crop --> lay["layout (if any)<br/>lower_stage · split_50_50 · blur_chapter ·<br/>cutout_foreground (RVM matte); glide between layouts"]
+    crop --> lay["layout (if any)<br/>lower_stage · split_50_50 · blur_chapter ·<br/>cutout_foreground (RVM matte) · framed (whole source<br/>as a card); glide between layouts"]
     lay --> grade["grade eq<br/>from look.json"]
     grade --> zp["zoompan<br/>1.00 baseline, eased push,<br/>punch on shifts"]
     zp --> vig["vignette"]
@@ -406,7 +414,8 @@ flowchart LR
     loud --> enc[["one encode 1080x1920"]]
 ```
 
-Captions: what shows and when.
+Captions: what shows and when. Since 2026-12-21 this applies to the words Speech Design did not set: a phrase set as a
+lockup or a quiet line leaves the running captions (`captions_ass.timeline_words(skip_words)`).
 
 ```mermaid
 flowchart TD
@@ -498,6 +507,8 @@ flowchart LR
     story("story · prosody"):::code --> storyj["story.json · prosody.json"]:::file
     sem("semantics"):::code --> semj["semantics.json"]:::file
     sty("style"):::code --> styj["style.json / .md"]:::file
+    spe("phrases · speech"):::code --> spj["phrases.json/.md ·<br/>source: speech inserts"]:::file
+    enh("enhance"):::code --> enhj["enhance.json/.md"]:::file
     sep("separate (optional)"):::code --> stems["stems/(take)/"]:::file
     visuals("visuals · layouts · pacing"):::code --> visj["visuals.json/.md · capability_gaps.md"]:::file
     claude["Claude"]:::claude --> plan["edit_plan.json + plan.md"]:::file
@@ -515,6 +526,9 @@ flowchart LR
     styj --> visuals
     stems --> render
     visj --> claude
+    storyj --> spe
+    spj --> plan
+    enhj --> render
     probe --> look & render
     packed --> claude
     lookj --> profile & insert & render
@@ -549,8 +563,8 @@ flowchart LR
 | Asset library | `plan/assets.py`, `assets/`, `projects/<slug>/assets/` | sidecar + licence row; `assets.rank` gates each clip (licence clean, not rejected, not already in this reel, long enough, names the idea's `sources.concept`, survives the stage crop: stock under 35 % kept is refused, own footage only warned) and orders the rest by relevance, crop, no upscale, own footage, series author; a clip plays only in the `lower_stage` window, placed by the Phase 17 compositor (`docs/visual-selection-2026-12-19.md`) |
 | UI demo paint | `render/devices_html.py` `SURFACES`, `pick_surface` | speaker blurred behind by default; `ribbed` opt-in |
 | Caption display | `captions.display` (plan, else preset) | `hybrid` default, `key_phrases`, `full` |
-| Caption format (2026-12-20) | `plan/schema.caption_mode`, `render/caption_formats.py` | one per video: `tenglish` by default for Telugu speech, `te-mixed` (Mix) or `te-script` (Telugu) when the brief or plan chooses; burned in and written as `<render>.<format>.srt`; `reels captions --formats` previews the three on the same cards |
-| Caption type and motion (2026-12-20) | `render/fonts.py` + `fonts/catalog.yaml`; `render/captions_ass.py` + `library/creative/caption_motions.yaml` | `reels style` picks a type system (body, key, punch, hook, note faces per script) from the reel's voice and a caption motion by the library's `choose` rules; Telugu display faces are scaled by their measured letter height; per-word motions are ASS templates in the library |
+| Caption format (2026-12-20) | `plan/schema.caption_mode`, `project.speech_language`, `render/caption_formats.py` | the language is the brief's, else what ingest detected, else the transcript's; Tenglish words start upper case; one per video: `tenglish` by default for Telugu speech, `te-mixed` (Mix) or `te-script` (Telugu) when the brief or plan chooses; burned in and written as `<render>.<format>.srt`; `reels captions --formats` previews the three on the same cards |
+| Caption type and motion (2026-12-20) | `render/fonts.py` + `fonts/catalog.yaml`; `render/captions_ass.py` + `library/creative/caption_motions.yaml` | `reels style` picks a type system (body, key, punch, hook, note faces per script), a caption motion and a text treatment from the reel's mood and the library's `choose` rules; Telugu display faces are scaled by their measured letter height; per-word motions are ASS templates in the library |
 | Creative library (2026-12-20) | `src/reels/creative.py`, `library/creative/README.md` | fonts, transitions and caption motions are data; `reels creative check --ffmpeg` proves every entry usable, `add-font` brings a licensed face in |
 | Caption handoff | `captions_ass.handoff` | leave one frame before a graphic enters; resume on its exit frame with a 100 ms fade |
 | Speaker during a full card | `devices_html.speaker_window` | sharp, in a shaped window under the panel (rounded default); face from faces.json |
@@ -601,6 +615,7 @@ flowchart TD
 |---|---|---|
 | Eye-line grid | `framing.grid: "eyes"`, `framing.eye_line` (0.25-0.45, default 0.355), `framing.follow` | A configurable default, not a fact about the footage; a manual `center` wins; no eye data warns and falls back to the face box |
 | Following window | `plan/tracking.follow`, `graph.crop_at`, `graph.crop_filter` | Time-keyed crop path (at most 12 keys), so a speaker who leans is followed inside one segment |
+| Framed card (2026-12-20 to 12-24) | `render/layout.adapt_frame`, `plan/layouts.framed` | A square or landscape source that a 9:16 fill would enlarge past 2x, or finished film footage, plays whole over a gradient of its own colours: wide sources run edge to edge (1080 px, square corners), square ones fill the height between y 270 and 1320, both centred there. When Speech Design is on, a square card gives up 170 px of that height and sits at the top, so the words get one stage under it; a wide card already leaves room above and below. A source 1.2 or taller fills the frame |
 | Layouts | `render/layout.py`, plan `layout` per segment, `reels layouts` (compositions below; a cut-out may lean 18% past the frame) | Speaker window or matte over a clean background, a stage for a clip or graphic; faces map through the window; absent layout = the old graph |
 | Stage clips and slots | `plan/inserts.py` `mode: stage`, `slot: full|left|right|top|bottom` | Opaque clip in the free stage; before/after is the raw clip small beside the result |
 | Captions | `plan/caption_routing.py`, `render/captions_ass.py` | Move only where a face core (or a hand that stays twice within 0.8 s) sits in the band; the face rule wins |
@@ -616,9 +631,9 @@ flowchart TD
 ```mermaid
 flowchart LR
   ingest[reels ingest] -->|near misses| fix[asr-fix --apply]
-  fix --> prof[profile] --> sty[style] --> vis[visuals] --> pace[pacing] --> lay[layouts]
-  lay -->|plan changed| prof
-  lay -->|unchanged| done[plan settled]
+  fix --> prof[profile] --> sty[style] --> vis[visuals] --> pace[pacing] --> lay[layouts] --> spe[speech]
+  spe -->|plan changed| prof
+  spe -->|unchanged| enh[enhance --apply] --> done[plan settled]
   engine[Compatibility Engine] -.-> vis & pace & lay
 ```
 
@@ -632,7 +647,7 @@ flowchart LR
 ## The style from the content (2026-12-14)
 
 `reels style` (`plan/style.py`) turns the playbook's format and pacing mode into decisions: it picks the base preset
-and writes a `style` block into the plan (words per card, caption motion, type voice, emphasis, case, display, size,
+and writes a `style` block into the plan (words per card, caption motion, art direction, faces, emphasis, case, display, size,
 cut rhythm, punch cap, sound level, ending), each with its reason in `analysis/style.md`. Every reader of a preset
 reads `style.effective(preset, plan)`, so validation, render, QA and pacing see one look, and the approval hash covers
 it. TASTE decisions yield to a preset named in the brief or `style_source: manual`; FIT decisions (punch cap from the
@@ -642,6 +657,40 @@ are profile signals (`refs/profile.brief_signals`), story input (`story.apply_br
 landscape for the ~2.16:1 stage, ranked by `fetch.rank_stock` against the idea's concept, and nothing is downloaded
 when no candidate shows the line.
 Details and what is still fixed: `docs/content-aware-pass-2026-12-14.md`.
+
+## Speech design and art direction (2026-12-20 to 2026-12-24)
+
+Spoken phrases are the unit of design; plain captions are the fallback. Full pages:
+[speech-design-2026-12-20.md](speech-design-2026-12-20.md), [art-direction-2026-12-24.md](art-direction-2026-12-24.md).
+
+```mermaid
+flowchart LR
+    pros["prosody.json<br/>loudness, pitch, length, pauses"]:::file --> phr
+    sto["story.json · semantics.json"]:::file --> phr
+    phr("reels phrases<br/>breath groups, hero word,<br/>form, feeling"):::code --> review["Claude reviews<br/>phrases.json"]:::claude
+    review --> spk("reels speech<br/>treatment · size · place · sequence"):::code
+    sig["profile signals, voice energy,<br/>feelings, format"]:::file --> art("reels style: art direction<br/>six mood axes, nearest wins"):::code
+    lib[("fonts/catalog.yaml<br/>library/creative/*.yaml<br/>each entry has a feel")]:::file --> art
+    art -- "style.art" --> spk
+    room["faces and hands per shot,<br/>other graphics, framed card"]:::file --> spk
+    spk --> lock["lockups<br/>(source: speech)"]:::file
+    spk --> quiet["quiet lines<br/>in or near the band"]:::file
+    spk --> plain["plain captions: unsure words, slips,<br/>a graphic owns the moment, no free room"]:::file
+    spk --> cuts("speech_cuts: punch on the peak,<br/>landing held, reaction kept"):::code
+
+    classDef code fill:#E8F1FF,stroke:#3B6FD8,color:#0B1B3A
+    classDef claude fill:#F1E9FF,stroke:#7B4BD6,color:#20113D
+    classDef file fill:#F2F2F2,stroke:#888888,color:#222222
+```
+
+| Part | Where | Rule |
+|---|---|---|
+| Phrase Map | `plan/phrases.py`, `reels phrases` | Breath groups of 2-7 words, never across an idea; case words (lo, ki, tho) stay with their noun; one hero by default, or a pair, a unit, a whole line, or none; an unsure word is never large |
+| Lockups | `plan/speech_design.py`, `render/lockup_html.py`, template `speech-lockup` | Treatment from the intent and its context, size from the job, place from the free space; at most 2, 3 or 4 designs in any 10 s (low, mid, high energy) with 0.3 s between them; two confident designs needed, one in a clip of six phrases or fewer |
+| Quiet lines | `speech_design.quiet_lines` | Every other confident phrase is still set, small, in the band or the free spot nearest to it; they run even when no large design was kept |
+| Reading time | `speech_design.settle` | A design stays whole 0.75 s after its last word starts (0.45 s for a quiet line): it holds over the next phrase until something needs the place, else its later words arrive up to 0.25 s early |
+| Mood | `plan/art_direction.py`, `library/creative/art_direction.yaml` | Energy, weight, drama, warmth, play and polish, each -1 to 1, from the video's evidence; faces, 12 entrances, 6 exits, 5 inks, the accent's hue, caption motion and transition families carry a `feel` and the nearest wins; each phrase leans the point its own way. The same video always gets the same answer |
+| Compatibility | plan `style.art` absent | The plan draws as it did before |
 
 ## Speaker compositions (2026-12-13)
 
@@ -667,7 +716,7 @@ Not built: moving within one cut (a layout holds a whole segment), and drawing e
 
 | Part | Where | Rule |
 |---|---|---|
-| Word moments | `plan/wordplay.py`, called by `plan/visuals.plan`, written by `reels visuals --apply` as `source: auto` `word-swap` inserts (`*-word`) | Where no graphic is on screen, the English term being said goes up large above the head, led by the words before it; a second term swaps in place (accent colour). Only words the captions would write in English; 1.3-2.8 s, never over another picture, never repeated; the subtitle steps aside (`hybrid`). Not counted by QA variety |
+| Word moments (the fallback while Speech Design stands aside or is off) | `plan/wordplay.py`, called by `plan/visuals.plan`, written by `reels visuals --apply` as `source: auto` `word-swap` inserts (`*-word`) | Where no graphic is on screen, the English term being said goes up large above the head, led by the words before it; a second term swaps in place (accent colour). Only words the captions would write in English; 1.3-2.8 s, never over another picture, never repeated; the subtitle steps aside (`hybrid`). Not counted by QA variety |
 
 ## Sound (Phase 18, built)
 
@@ -722,7 +771,7 @@ flowchart LR
     story --> report["qa_report.json<br/>(fail / warn / pass)"]:::data
     motion --> report
     report --> review["frame-qa: mute test<br/>(Claude judges)"]:::claude
-    seg["cacheable segments"]:::code --> cache["renders/.segcache<br/>picture + float audio"]:::data --> graph["one-pass draft graph"]:::code
+    seg["cacheable segments"]:::code --> cache["renders/.segcache<br/>picture + float audio"]:::data --> draftg["one-pass draft graph"]:::code
     classDef code fill:#E8F0FE,stroke:#3367D6,color:#0B1F4D
     classDef data fill:#F1F3F4,stroke:#80868B,color:#202124
     classDef claude fill:#FFF3E0,stroke:#E8710A,color:#4A2300
@@ -827,7 +876,10 @@ flowchart LR
 | `analysis/story.json`, `prosody.json` | `reels story`, `reels prosody` | The Story Graph (Claude reviews the draft, then `reviewed`): roles, typed links to earlier ideas, importance (core ideas must stay whole in the cut), viewer effect, sections, uncertainty (`docs/story-understanding-2026-12-19.md`); a corrected slip is never emphasised or drawn (`story.superseded`, read by `visuals` and `caption_impact`, checked by QA `slip shown`); and how each word was said |
 | `analysis/story.draft.json` | `reels story` (a fresh draft) | The machine draft as written, so `reels learn` records what the review changed |
 | `analysis/semantics.json/.md` | `reels semantics` (drafted by `plan build` when missing) | What each idea means (show, UI steps with exact labels, entities, key items, stock query); Claude reviews and sets `reviewed`; `visuals` reads it before keywords; never overwritten once reviewed |
-| `analysis/style.json/.md`, `playbook.json/.md` | `reels style`, `reels playbook` | The look from the content and its reasons; the format, spines, hooks and pacing mode |
+| `analysis/shots.json` | `reels plan build`, when missing | The cuts already in the footage; read by pacing, validation, the story draft, caption routing, Speech Design and QA |
+| `analysis/phrases.json/.md` | `reels phrases` | The Phrase Map; Claude reviews it and sets `reviewed`, never overwritten after that |
+| `analysis/enhance.json/.md` | `reels enhance` | Measurements per take (cached by content) and every colour, sound and steadying decision with its reason |
+| `analysis/style.json/.md`, `playbook.json/.md` | `reels style`, `reels playbook` | The look from the content (art direction included) and its reasons; the format, spines, hooks and pacing mode |
 | `analysis/qa_constraints.json` | `reels qa` | Story and motion findings of the last draft that the next `plan build` acts on (`plan/qa_feedback.py`) |
 | `analysis/stems/<take>/` | `reels separate` (optional) | Voice and music stems with their measurements; used only when the plan sets `audio.separation.use` (approval covers them) |
 | `analysis/visuals.json/.md`, `capability_gaps.md` | `reels visuals` | The Visual Plan: picture per idea, tiers, requests, gaps; per clip pick the `concept` looked for, `candidates` (pick and runners-up with why), `passed_over`, `compat` and an unsure `fit`; `visual_overrides.json` (yours: `use`, `reject`, `accept`, `from_word`) beats it |
@@ -851,6 +903,7 @@ flowchart LR
 | `library/devices.yaml`, `library/moments.yaml` | device vocabulary and beat recipes |
 | `library/capabilities.yaml`, `assets/` | what the pipeline can show per need (kept in step with the code by a test); the licensed B-roll and screen-recording library |
 | `learnings/` | LESSONS.md, glossary.yaml, corrections/ (including story review changes), technique_stats.json (observed + rated), ratings.jsonl, decisions/ |
+| `library/creative/`, `fonts/catalog.yaml` | the creative library: faces, transitions, caption motions and exits, text treatments, grading looks, easings, moves, and the art direction vocabulary |
 | `library/playbook/`, `library/resources/` | formats, story spines, hooks, pacing modes, the decision policy and the release checklist; tools, repos, licences and production rules |
 | `logs/` (gitignored) | `journal.jsonl` (every command run), `insights.md` (patterns across videos), `autopilot.lock` |
 
@@ -897,6 +950,7 @@ Code the diagrams above leave out because it measures, guards or keeps house rat
 | `asr/` (`registry`, `faster_whisper`, `refine`, `bench`), `ingest/transcribe.py`, `ingest/diagnose.py` | Speech-to-text engines (IndicWhisper medium windowed for Telugu, Whisper for English), word edges snapped at pauses, `reels asr bench`; audio facts (music bed, untranscribed speech, language) |
 | `plan/captions_review.py`, `plan/load.py`, `plan/sfx_wyzowl.py`, `learn/history.py` | `reels captions` (every caption word with flags, `analysis/caption_review.md`); a project's plan with what validation needs; the CC0 wyzowl SFX kit (`reels setup --sfx-kit`); a plan snapshot in `history/` on every distinct version, which `reels learn` diffs |
 | `qa/checks.py`, `qa/readcheck.py`, `qa/framecheck.py`, `qa/glyphs.py`, `qa/drift.py`, `qa/sheet.py` | QA rows: spec, loudness, safe zone, faces and the other render checks; reading hold and opening frame; one-frame flicker and seek determinism; every caption character in a bundled font; caption sync by re-transcribing the render (`--no-drift` skips it); the contact sheet |
+| `ingest/shots.py`, `creative.py` | Cuts already in the source footage; `reels creative list\|check\|add-font` |
 | `render/insert_cache.py`, `render/segment_cache.py`, `render/translit.py`, `render/icons.py` | `inserts/.cache` and `renders/.segcache`; Telugu to Tenglish captions; icon drawing for primitives |
 | `refs/measure.py`, `refs/cut_sheet.py`, `refs/aggregate.py`, `refs/resources.py` | `reels refs analyze\|sheet\|aggregate`; `reels resources` over `library/resources/` |
 

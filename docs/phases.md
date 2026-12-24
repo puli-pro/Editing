@@ -25,14 +25,18 @@ flowchart TB
         direction LR
         CP["content pass:<br/>reels style"] --> SEM["meaning layer +<br/>web stock"] --> AUT["autonomy layer +<br/>QA feedback"] --> SEP["voice/music<br/>separation"] --> SU["Story Understanding<br/>(Objective 1)"] --> VS["visual selection<br/>(Objective 2)"]
     end
+    subgraph F["Words, type and footage (2026-12-20 to 12-24)"]
+        direction LR
+        CL["caption formats +<br/>creative library"] --> EN["enhancement +<br/>keyframes"] --> FC["film clips:<br/>framed card, holds"] --> SD["speech design +<br/>typography"] --> WA["wiring audit"] --> AD["art direction"]
+    end
     subgraph D["Planned"]
         direction LR
-        NEXT["next: creator rates two-tutorials;<br/>Phase 20 go-ahead"] -.-> P20["20 notes ledger, variants"]
+        NEXT["next: creator watches a draft with<br/>speech and art direction; Phase 20 go-ahead"] -.-> P20["20 notes ledger, variants"]
     end
-    A --> B --> C --> E --> D
+    A --> B --> C --> E --> F --> D
     classDef done fill:#E6F7EC,stroke:#2E9B57,color:#0C2E19
     classDef next fill:#FFF6D6,stroke:#C9A23C,color:#3A2E0B
-    class P0,P1,P2,P3,P4,P5,P6,P7,P8,DP,P9,P10,P11,P12,P13,P13b,P14,P145,P15,P16,P165,P166,P167,P17,P18,P19,P195,CP,SEM,AUT,SEP,SU,VS done
+    class P0,P1,P2,P3,P4,P5,P6,P7,P8,DP,P9,P10,P11,P12,P13,P13b,P14,P145,P15,P16,P165,P166,P167,P17,P18,P19,P195,CP,SEM,AUT,SEP,SU,VS,CL,EN,FC,SD,WA,AD done
     class NEXT,P20 next
 ```
 
@@ -71,6 +75,12 @@ flowchart TB
 | Separation | Optional `reels separate`: Demucs 4.1.0 voice/music stems in an isolated uv worker, measured; the render uses them only when the plan's `audio.separation.use` is set, or a draft asks `--audio separated` | **Built** (2026-12-19); run on two-tutorials and telugu takes; not yet heard in a reel by the creator |
 | Story Understanding | Objective 1: Story Graph links read in context, importance (core / supporting / trimmable), viewer effect, drafted sections, uncertainty, corrected slips kept off screen, QA `story judgment` and `slip shown`, `reels learn` records the story review | **Built** (2026-12-19; `docs/story-understanding-2026-12-19.md`, `docs/story-refinement-2026-12-19.md`, `docs/story-validation-2026-12-19.md`) |
 | Visual selection | Objective 2, inside the Visual Plan: the concept from meaning (`sources.concept`), ranked library and stock candidates with runner-ups and reasons (`assets.rank`, `fetch.rank_stock`), each clip once per reel, crop refusal, landscape Pexels search, the Story Graph gate (`visuals.story_gate`), overrides `use` / `reject` / `accept` / `from_word`, visual QA in `visuals.check` | **Built** (2026-12-19; `docs/visual-selection-2026-12-19.md`); plan-level before/after only, nothing rendered |
+| Captions and creative library | One caption format per video (Tenglish by default for Telugu speech), 16 faces and a type system per reel, 20 transitions, caption motions, `reels creative` | **Done** (merged 2026-12-20; section below) |
+| Enhancement | `reels enhance` (colour correction and look, voice chain, steadying), the keyframe engine, `reels reframe` | **Done** (merged 2026-12-20; section below) |
+| Film clips | Cuts already in the footage (`analysis/shots.json`), the `framed` layout, scene `hold`, segments with `captions: false`, the scripted-dialogue format | **Done** (merged 2026-12-21; section below) |
+| Speech design and typography | `reels phrases`, `reels speech`, lockups, text behind the head, quiet lines as the caption system, caption exits, text treatments, motion paths, text that follows the face | **Done** (merged 2026-12-21; `docs/speech-design-2026-12-20.md`, `docs/typography-2026-12-21.md`) |
+| Wiring audit | Everything from 18 to 21 December reached by a live run; ten disconnected or broken parts fixed | **Done** (merged 2026-12-21; `docs/wiring-audit-2026-12-21.md`) |
+| Art direction | A mood measured per video chooses type, colour, word motion and transitions; designed text stays long enough to read; stronger hero words | **Built** (2026-12-24, branch `claude/project-thread-v3w1hm`, not merged; `docs/art-direction-2026-12-24.md`); still pages and unit tests only, no video rendered |
 
 ### Roadmap (Revision 7, 2026-12-10): 14.5-19 are built (rows above); 20 is planned, each starts with the creator's go-ahead
 
@@ -210,7 +220,7 @@ Everything is decided from the footage and the picture plan (`plan/sound.py`) an
 - [ ] not built: references measured per reel for "visual changes per 10 s" (the floor is a preset number for now); a cache for the caption, insert and audio stages (they are cheap next to the picture)
 - Exit: `tests/test_phase19.py` (62 tests) plants an uncovered idea, an unpaid hook, a 10 s stretch with no change, captions that pick out nothing, a missing series title, an eye jump and a restless cut rhythm, and each fails; the cache test edits one segment and exactly one is rebuilt (the others are hits), and a real half-second FFmpeg clip keeps the source samples to 1e-4. On the first video-2 draft the new rows read: beat coverage fail (n07, n11), cut rhythm fail (11 of 11 cuts reframe), eye line warn (191 px at 15 s); the audit traced each to a real cause and fixed the pipeline (see the audit bullet); after it the rows pass or warn for a recorded reason. The cache is timed in `docs/test-runs/phase-19-audit.md`
 
-### Phase 20: Notes ledger, rubric, variants, references
+### Phase 20: Notes ledger, rubric, variants, references (planned; none of these commands exists yet)
 - [ ] `learnings/notes.jsonl` and `reels note`: every creator note typed and linked to where it went
 - [ ] rubric ratings (hook, coherence, emotion, value density, payoff) feeding technique stats
 - [ ] `reels variants` (hook formula, hook copy, layout, zoom, accent) from cached ingest; `render/cover.py` gains an eyes-open check
@@ -766,6 +776,64 @@ integrated and used, more engaging spoken text, and a library that grows instead
 - A two-tutorials re-render: its approved final used Mix under the old default.
 
 
+## Film clips and edited footage (2026-12-20, merged 2026-12-21)
+
+The first film clip (a square 720 px scene with its soundtrack under the voice) and an edited story video.
+
+### Built
+- `ingest/shots.py` → `analysis/shots.json`: the cuts already in the footage, read by pacing, validation, the story
+  draft, caption routing, Speech Design and QA; `plan build` measures them when missing.
+- Layout `framed`: the whole source as a card over a gradient of its own colours. `reels layouts` proposes it when a
+  9:16 fill would enlarge the source past 2x, or for finished footage. Wide sources run edge to edge, square ones fill
+  the height between the safe zone and the captions, less 170 px kept for type when Speech Design is on.
+- Segment `hold` (keep the scene before the first or after the last word) and `captions: false` (heard, not read).
+- Signals `dialogue`, `edited_source`, `finished_footage`; the scripted-dialogue format; finished footage keeps its own
+  light and camera unless the preset or brief asks otherwise.
+- The speech language is the brief's, else what ingest detected, else the transcript's (`project.speech_language`);
+  the probe listens to the spoken stretches only and warns when it is unsure.
+
+### Not done
+- A framed card ignores segment zoom; automatic graphics on it have only the ground around the card.
+
+## Speech design, typography and the wiring audit (2026-12-20 to 2026-12-21)
+
+Pages: [speech-design-2026-12-20.md](speech-design-2026-12-20.md), [typography-2026-12-21.md](typography-2026-12-21.md),
+[wiring-audit-2026-12-21.md](wiring-audit-2026-12-21.md); the study and plan behind them:
+[speech-as-a-creative-asset-2026-12-20.md](speech-as-a-creative-asset-2026-12-20.md).
+
+### Built
+- Phrase Map, lockups placed in the free space, words behind and around the head, kinetic heroes, sound on the hero,
+  the sequence pass, picture moves on the peak (`plan/phrases.py`, `plan/speech_design.py`, `plan/speech_cuts.py`).
+- Speech design is the caption system: every confident phrase is set, large or as a quiet line; plain captions carry
+  unsure words, corrected slips, uncaptioned stretches, moments another picture owns and reels it stood aside from.
+- Six caption exits, eight text treatments chosen by `reels style`, four motion paths, `follow: face`.
+- Ten disconnected or broken parts found by running the pipeline, each fixed with a test.
+
+### Verified
+- Unit tests, still pages, and the Nani re-edit from raw to a draft with QA (2026-12-21).
+
+### Not done
+- Reaction shots from another take; reading a reference's on-screen words (OCR); pictures per noun; Hindi captions.
+
+## Art direction and readable type (2026-12-24)
+
+Page: [art-direction-2026-12-24.md](art-direction-2026-12-24.md). Branch `claude/project-thread-v3w1hm`, not merged.
+
+### Built
+- `plan/art_direction.py` with `library/creative/art_direction.yaml`: six mood axes measured from the video; faces, 12
+  word entrances, 6 exits, 5 inks, the accent's hue, caption motion and transitions are the nearest to it.
+- Reading time (`speech_design.settle`), quiet lines that run on their own, room for type around a framed card, one
+  design enough for a clip of six phrases, a drawn rupee sign.
+- Hero words: light words give way to the full word they lean on; contrast, joined words and the end of an English
+  phrase count for more; Telugu case words stay with their noun; faces are read per shot.
+
+### Verified
+- Unit tests, `reels creative check`, and plans rebuilt on copies of four videos with their lockups reviewed as still
+  pages on real frames.
+
+### Not done
+- A rendered draft: motion, matte edges behind the head and sound have not been watched.
+
 ## Enhancement stage and keyframes (2026-12-20)
 
 Page: [enhance-2026-12-20.md](enhance-2026-12-20.md).
@@ -774,7 +842,7 @@ Page: [enhance-2026-12-20.md](enhance-2026-12-20.md).
 - `reels enhance` (measure, decide, explain, `--apply`, `--stills`) as the last step of `reels plan build`
 - colour correction per scene toward one reference and 8 grading looks as data; measured voice chain, ducking, fades;
   steadying through the crop; scene and lighting-section detection
-- `render/keyframes.py`: 17 easing curves, 12 moves, segment and insert keyframes, speed ramps, eased caption reveals
+- `render/keyframes.py`: 17 easing curves, 16 moves (12 at first, four motion paths added 2026-12-21), segment and insert keyframes, speed ramps, eased caption reveals
 - `reels reframe` for 1:1, 4:5, 16:9 and 9:16 windows with a still sheet
 
 - second pass: flash-proof scenes, strip agreement, face-led exposure, change budget, one correction per continuous
@@ -791,4 +859,4 @@ Page: [enhance-2026-12-20.md](enhance-2026-12-20.md).
 
 ### Not done
 - a draft render with the stage on (needs the creator's ask); other aspect ratios end to end (`fit: pad` is only
-  suggested); per-take noise reduction; rotation and rolling-shutter steadying; caption exits
+  suggested); per-take noise reduction; rotation and rolling-shutter steadying (caption exits: built 2026-12-21)

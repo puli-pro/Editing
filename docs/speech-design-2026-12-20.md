@@ -3,7 +3,13 @@
 The creator asked for spoken words to be a creative asset, not a transcript that becomes captions: their size, place
 and use should change with what is said, as in the four reference reels they chose (`projects/videos`, studied in
 `refs/talk-*`). The study, the gap audit and the full architecture are in "Speech as a creative asset" (`docs/speech-as-a-creative-asset-2026-12-20.md`).
-This note records what steps 1 and 2 of that architecture built, and what they leave for later steps.
+This note records what was built from it, step by step; each "Checked" list is as of its day.
+
+**Current rules (2026-12-24), where they differ from the steps below:** every confident phrase is set, large or as a
+quiet line ("Speech design is the caption system", at the end); at most 2, 3 or 4 designs in 10 s with 0.3 s between
+them; one confident design is enough in a clip of six phrases or fewer; a design stays whole long enough to be read;
+how words enter, leave and are inked comes from the reel's mood (`docs/art-direction-2026-12-24.md`). The grammar file
+`library/playbook/speech_grammar.yaml` holds the live numbers.
 
 ## What the references do, in one paragraph
 
@@ -128,13 +134,13 @@ number of designed moments.
 - **C. Fall back gracefully**: every design carries a `confidence`, the lowest of the transcript's confidence in its
   words, the share of the phrase a face was measured over, and the room the fit had, times 0.92 for an unreviewed
   Phrase Map. Under 0.55 the phrase goes back to the captions with the reason. Fewer than two confident designs in the
-  reel and speech design steps aside (`speech_design.stood_aside`): no lockups, no picture changes, word play back, the
-  reel renders as before.
+  reel (one, in a clip of six phrases or fewer) and speech design steps aside (`speech_design.stood_aside`): no lockups, no picture changes, word play back.
+  Quiet lines still run (2026-12-24).
 - **D. The sequence**: `arcs` finds each idea's peak (its most strongly delivered phrase) and the build before it;
   the hero's ideal size rises through the build (72% to 92%) and the peak is full size. One type system (at most two
   hero faces; a rarer face takes the kept face of its own weight), each kinetic form at most twice and never twice
   running. Then `compose` keeps the most valuable designs first (peaks, the hook) under a budget per 10 s by energy
-  (1, 2, 3), with 0.6 s of band captions between designs, drops a build that would outsize its peak, and never lets
+  (2, 3, 4 since 2026-12-24; 1, 2, 3 before), with 0.3 s of band captions between designs (0.6 before), drops a build that would outsize its peak, and never lets
   two designs run in the same place and arrangement. `speech_design.sequence: false` turns the pass off.
 
 ## Step 5: the picture listens too (`plan/speech_cuts.py`)
@@ -170,7 +176,33 @@ library (`library/creative/text_treatments.yaml`), text on motion paths (insert 
 builder (`render/lockup_html.py`); behind-the-head text never moves or follows, because its matte is frame-exact.
 Full audit of the 13 features: `docs/typography-2026-12-21.md`.
 
+## Speech design is the caption system (2026-12-21)
+
+- **Quiet lines** (`speech_design.quiet_lines`, grammar `quiet`): a phrase the sequence rests on is set as one small
+  line in the caption band, hero in the reel's hero face at 96 px (down to 56), the rest small, no accent or slam. A
+  phrase with no hero is set evenly. When a face, a gesturing hand or a graphic holds the band, the line takes the free
+  spot nearest to it (within 260 px); with none, plain captions carry it.
+- **Plain captions** keep only unsure words, corrected slips, moments another picture owns, a phrase with no free
+  room, and a reel speech design stood aside from. Words set by a lockup never repeat in them.
+- **Framed cards**: the card is the subject. Type uses the ground around it, never the film, and never goes behind a
+  head there. A square card gives up 170 px of height for that.
+- **Travel** (grammar `travel`): a lockup anchored to the head may ride it (`follow: face`); others may arrive on a path.
+
+## Reading time, hero words and the reel's mood (2026-12-24)
+
+- `settle` keeps a design whole 0.75 s after its last word starts (0.45 s for a quiet line). It holds over the next
+  phrase until something needs the place (a tail of at most 900 ms); when it cannot, later words arrive up to 0.25 s early.
+- Light words ("anyone", "ippudu", "sir") yield to the full word they lean on unless the Story Graph names them. What
+  follows a "not", a joined word and the last full word of an English phrase count for more. A phrase never opens on a
+  Telugu or Hindi case word, and a line never breaks after "way" or before "them".
+- Faces are read per shot (`faces_seen`), so a face in the next shot neither blocks a line nor vouches for it.
+- Word entrance, exit, hero ink and colours come from `style.art`; each phrase leans the reel's mood its own way.
+- The rupee sign is drawn by hand to match the face, since no bundled font has it.
+
 ## Not built yet (later steps)
 
 - Reaction shots from another take, and OCR of a reference's on-screen words (`reels refs analyze` v2).
-- The matte at render time is still per window; a lockup behind the head has not been rendered through it yet.
+- The matte at render time is still per window.
+- Pictures per noun, idiom cutaways and a multiplied speaker (the study's step 4), beyond the count, chip, write, echo and
+  shake forms.
+- A draft with the 2026-12-24 changes has not been rendered or watched.

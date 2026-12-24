@@ -6,6 +6,18 @@
 
 2026-12-20 · sravan
 
+**Status, 2026-12-24: most of this plan is built.** The Phrase Map, Speech Design, text behind the head, the sequence
+pass, picture moves on the peak and the QA row are in the code, and the look of each reel now follows a mood measured
+from the video. The rest of this page is the study and plan as written on 2026-12-20, so "today", "nothing is built yet"
+and the approval requests describe that day.
+
+- **Different from the plan:** quiet lines set every other confident phrase too, so plain captions are only a fallback;
+  text behind the head uses the matte engines already in the pipeline.
+- **Not built:** pictures per noun and idiom cutaways, a multiplied speaker, reaction shots from another take, reading a
+  reference's on-screen words, Hindi captions.
+
+Current rules: `docs/speech-design-2026-12-20.md` and `docs/art-direction-2026-12-24.md`.
+
 ## Summary
 
 In all four references the edit is designed phrase by phrase from what is said: each phrase gets one hero word, its own size, place, depth and face, and often its own picture, cut or pause. Our pipeline already hears emphasis (prosody, Story Graph, caption impact) but spends it mostly on colour and a 1.15x size inside a fixed caption band, so the gap is not hearing but designing.
@@ -126,6 +138,8 @@ The four editors follow one grammar: the **phrase** (a breath group of 2 to 7 wo
 - **One look over everything**: a shared grade or duotone pulls film clips, cut-outs and grounds into one piece.
 
 ## Gap audit of main (ad93fa8)
+
+(As of 2026-12-20, before the build; see the status at the top.)
 
 Main hears the speech well and understands ideas well; it has no unit between the idea and the caption card, so emphasis never becomes design. Eleven gaps, ranked by how much of the reference look they block.
 
