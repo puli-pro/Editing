@@ -34,5 +34,13 @@ still pages on their real frames. The still review found and fixed: a wipe that 
 tall as a slab in Telugu, a line on a cheek in a shot where no face had been measured. No video was rendered, so motion,
 matte edges behind the head and sound still need a draft.
 
-Known limits: an unreviewed Phrase Map can pick a weak hero word (story-sample-18: "store" rather than "plus-size"); tight
-close-ups and full-frame graphics leave no free place, so those phrases stay in the caption band.
+## The word that carries the phrase, and where plain captions stay
+
+Loud light words ("anyone", "way", "already", "ippudu", "sir") now give way to the full word they lean on; what follows a
+"not", a joined word ("plus-size") and the last full word of an English phrase count for more. A line never breaks after
+"way" or "too", nor before "me" or "them". Faces are read per shot (`faces_seen`): a face in the next shot neither blocks
+this line nor vouches for it.
+
+Plain captions remain the better choice when a graphic or full-frame picture holds the moment (13 of the 28 phrases in
+two-tutorials: a second design would compete with it), when gesturing hands fill the chest, and in close-ups where the
+face fills the frame (most of story-sample-18). They still take the reel's faces, colour and motion.

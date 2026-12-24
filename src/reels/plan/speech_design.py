@@ -693,11 +693,12 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
            layout_spans: list[tuple], times: dict, plan_block: dict | None = None, repo: Path | None = None,
            shots: list[tuple] | None = None, engine: str | None = None, energy: str = "mid",
            cards: list[tuple] | None = None, caps: dict | None = None, caption_mode: str = "",
-           art: dict | None = None) -> dict:
+           art: dict | None = None, cuts: list[float] | None = None) -> dict:
     """{phrases: [decision], inserts: [plan entries], sequence: {...}}. `others_t` = (start, end, rect or None) of
     every other graphic on the output clock (None = a full-frame picture); `layout_spans` = (start, end) of shots in a
     composed layout; `shots` = (start, end, zoom) of every shot; `engine` = the person matte on disk (None: no text
-    behind the head); `energy` = the reel's (low, mid, high); `art` = the reel's art direction (the plan's `style.art`,
+    behind the head); `energy` = the reel's (low, mid, high); `cuts` = output times where the picture changes shot;
+    `art` = the reel's art direction (the plan's `style.art`,
     plan/art_direction.py): palette, ink and how words arrive and leave. None draws the plain house style.
 
     Three passes, so the reel is designed as one composition (creator, 2026-12-20):
@@ -736,7 +737,7 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
         if not p.get("hero") or p.get("slip") or p.get("uncertain"):
             continue
         t0, t1 = times[p["from_word"]][0], times[p["to_word"]][1]
-        near = [f for t, f in faces_out if t0 - 0.2 <= t <= t1 + 0.2]
+        near = (faces_seen(faces_out, t0, t1, cuts) or []) if cuts else [f for t, f in faces_out if t0 - 0.2 <= t <= t1 + 0.2]
         raw = (min(f[0] for f in near), min(f[1] for f in near), max(f[2] for f in near), max(f[3] for f in near)) if near else None
         arc, pos = arc_of[p["id"]]
         ctx = {"energy": energy, "delivery": p.get("delivery") or "even", "shot": shot_of(raw), "arc": arc}
@@ -943,7 +944,7 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
         held = [(c["t0"], max(c["t1"], c["t0"] + 1.05), set_rect(e)) for c in kept for e in c["entries"] if e.get("mode") == "behind"]
         inserts += quiet_lines(out, {p["id"]: p for p in plist}, pre, kept, fonts, zone, platform, times, g, hold,
                                faces_out=faces_out, hands_out=hands_out, others_t=others_t + held, cards=cards,
-                               caption_mode=caption_mode, art=art)
+                               caption_mode=caption_mode, art=art, cuts=cuts)
     settle(inserts, out, times, faces_out, others_t, shots, budgets)
     designed = [c["dec"] for c in kept]
     return {"phrases": out, "inserts": inserts,
@@ -1059,17 +1060,27 @@ def travel(kept: list[dict], g: dict, energy: str) -> None:
             last_path = c["t0"]
 
 
-UNSEEN_S = 0.8                   # faces are sampled about three times a second; a longer hole is a shot nobody measured
+SAME_SHOT_S = 1.5                # a face reading speaks for its own shot this far either side, never for another shot
 
 
-def unseen(faces_out: list, t0: float, t1: float) -> bool:
-    """Is there a stretch of [t0, t1] with no face reading at all? One reading from the next shot says nothing about where
-    the person is in this one (still-page review, 2026-12-24: a line landed on a cheek)."""
-    ts = [t0] + sorted(t for t, _ in faces_out if t0 < t < t1) + [t1]
-    before = max((t for t, _ in faces_out if t <= t0), default=t0 - 9)
-    after = min((t for t, _ in faces_out if t >= t1), default=t1 + 9)
-    ts = [max(before, t0 - UNSEEN_S)] + ts[1:-1] + [min(after, t1 + UNSEEN_S)]
-    return any(b - a > UNSEEN_S for a, b in zip(ts, ts[1:]))
+def faces_seen(faces_out: list, t0: float, t1: float, cuts: list[float] | None = None) -> list | None:
+    """The faces that matter to a line on screen from t0 to t1, or None when part of it plays over a shot in which no face
+    was measured. A reading from the next shot says nothing about this one, neither where the person is (a line landed on a
+    cheek, still-page review 2026-12-24) nor that the place is taken."""
+    edges = [t0] + [c for c in cuts or [] if t0 < c < t1] + [t1]
+    got = []
+    for a, b in zip(edges, edges[1:]):
+        lo = max([c for c in cuts or [] if c <= a + 1e-6], default=float("-inf"))
+        hi = min([c for c in cuts or [] if c >= b - 1e-6], default=float("inf"))
+        mine = [(t, f) for t, f in faces_out or [] if lo - 0.02 <= t <= hi + 0.02]
+        near = [f for t, f in mine if a - 0.2 <= t <= b + 0.2]
+        if not near:
+            dist = min((max(a - t, t - b) for t, _ in mine), default=9.0)
+            near = [f for t, f in mine if max(a - t, t - b) <= dist + 0.2] if dist <= SAME_SHOT_S else []
+        if not near and b - a > 0.1:
+            return None
+        got += near
+    return got
 
 
 QUIET_KEEP = ("not sure enough", "a corrected slip", "unsure of", "a full-frame picture", "composed layout")
@@ -1078,7 +1089,7 @@ QUIET_KEEP = ("not sure enough", "a corrected slip", "unsure of", "a full-frame 
 def quiet_lines(out: list[dict], by_id: dict, pre: dict, kept: list[dict], fonts: dict, zone: dict, platform: dict,
                 times: dict, g: dict, hold: float, faces_out: list | None = None, hands_out: list | None = None,
                 others_t: list[tuple] | None = None, cards: list[tuple] | None = None,
-                caption_mode: str = "", art: dict | None = None) -> list[dict]:
+                caption_mode: str = "", art: dict | None = None, cuts: list[float] | None = None) -> list[dict]:
     """Every phrase the sequence rests on is still SET, not subtitled (creator, 2026-12-21: "Speech -> Meaning, Emotion,
     Rhythm & Emphasis -> Editorial decisions -> Captions + visual storytelling", never a plain subtitle track under a few
     designs). A resting phrase becomes a quiet line in the caption band: one line, its hero in the reel's hero face at
@@ -1110,10 +1121,11 @@ def quiet_lines(out: list[dict], by_id: dict, pre: dict, kept: list[dict], fonts
         if any(a < t1 and t0 < b for a, b in spans):
             continue
         tail = min(hold, max((p.get("pause_after") or 0) - 0.05, 0.0))
-        near_faces = [f for t, f in faces_out or [] if t0 - 0.2 <= t <= t1 + tail + 0.2]
+        near_faces = faces_seen(faces_out, t0, t1 + tail, cuts)
         card = next((r for s, e, r in cards or [] if s < t1 + tail and t0 < e), None)
-        if faces_out and card is None and (not near_faces or unseen(faces_out, t0, t1)):
+        if faces_out and card is None and not near_faces:
             continue                                       # missing face reading on a person reel: stay in ASS band
+        near_faces = near_faces or []
         head = head_box(near_faces)
         if card is not None:
             head = card if head is None else (min(head[0], card[0]), min(head[1], card[1]),
@@ -1353,7 +1365,8 @@ def plan_for(project, plan: dict, result, platform: dict, preset: dict, words: l
     """Everything design() needs, from what is on disk and the validated plan."""
     from reels.plan import phrases as PH
     from reels.plan.inserts import output_times
-    from reels.render.run import faces_in_frame, hands_in_frame
+    from reels.plan.caption_routing import cut_times
+    from reels.render.run import _shots_of, faces_in_frame, hands_in_frame
 
     doc = PH.load(project) or PH.build(project, plan, result, words)
     fonts = ((plan.get("style") or {}).get("captions") or {}).get("fonts") or {}
@@ -1411,7 +1424,8 @@ def plan_for(project, plan: dict, result, platform: dict, preset: dict, words: l
 
     mode = resolve_caption_mode(plan, project.speech_language(), project.brief().get("caption_mode"))
     kw = dict(shots=shots, engine=matte_engine(PH.grammar()), energy=reel_energy(plan, words, load_prosody(project)),
-              cards=cards, caption_mode=mode, art=(preset or {}).get("art"))
+              cards=cards, caption_mode=mode, art=(preset or {}).get("art"),
+              cuts=cut_times(result.segments, _shots_of(project)))
     res = design(doc, fonts, faces_out, hands_out, platform, others_t, spans, times, plan.get("speech_design"), **kw)
     # escalation, second pass: a build that would outsize the peak it builds to is set again a step below that peak,
     # instead of being lost (2026-12-21, Nani: the room under a film card made the peak smaller than its opener)

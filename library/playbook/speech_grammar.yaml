@@ -41,6 +41,9 @@ hero:
     lengthened: 1.0       # held long
     after_pause: 0.5      # a beat of silence before it
     content_long: 0.5     # a content word of five letters or more
+    contrast: 1.5         # the first full word after a "not": what is being denied is the point ("not a PLUS-SIZE store")
+    compound: 1.0         # two words joined into one idea ("plus-size"): it says more than the noun it describes
+    end_focus: 1.0        # English puts its news last: the final full word of the phrase
     callback: 0.5         # it was a hero before: the edit can call back to it
 
 emphasis:                 # the SHAPE of a phrase's emphasis; one hero is the default, never a law (creator, 2026-12-20)
@@ -67,6 +70,21 @@ lexicon:
          raha, rahi, rahe, apne, aap, hum, main, mai, ne, par, pe, kya, na, nahi, hona, karna, uss, iss]
     te: [మీరు, మీకు, అది, ఇది, అని, కానీ, ఇలా, అలా, దానికి, దాన్ని, చేసి, చాలా, ఉంటుంది, అయితే, ఎందుకంటే, కాబట్టి,
          మరియు, ఉన్న, తర్వాత, మనకు, నేను, ఆ, ఈ, ఒక, లో, కి, ని, గా]
+  # Full words that carry little by themselves. Said loudly they still only lean on another word ("ANYONE by their size"),
+  # so one is set large only when the phrase has nothing better, or when the Story Graph names it.
+  light:
+    address: [sir, saar, sar, madam, bro, guys, anna, akka, bhai, yaar, "సార్"]      # who is spoken to, not what is said
+    en: [anyone, anybody, anything, someone, somebody, something, everyone, everything, either, neither, already, way,
+         thing, things, matter, over, away, around, really, actually, basically, maybe, besides, please, make, makes,
+         take, put, want, know, tell, said, say, chosen, feel, doing, why, every, oh, "wouldn't", "couldn't", "shouldn't", "i've", "you've", "we've", "i'll", "let's", first, next, now, later, again]
+    tenglish: [ippudu, appudu, akkada, ikkada, taruvata, tarvata, elalante, ilanti, lanti, inthaku, inthaka, okkati,
+               anukuntunnanu, anukuntunnam, cheyalsina, chesaru, chesharu, vishayam, munde, mundu]
+    hi: [abhi, yahan, wahan, phir, baad, pehle, matlab, cheez, baat, sirf]
+    te: [ఇప్పుడు, అప్పుడు, అక్కడ, ఇక్కడ, తరువాత, తర్వాత, ముందే, ముందు, విషయం, ఎక్కువ, చేయండి, చేసుకోండి]
+  negator: [not, never, no, "isn't", "aren't", "wasn't", "don't", "doesn't", "didn't", "won't", "can't", nahi, kaadu, కాదు]
+  # Words that lean on the NEXT one, and objects that lean on the verb before them: a line never breaks between the two.
+  leans_on_next: [way, too, very, so, more, most, every, any, never, not, a, an, the, my, your, their, "i'm", "you're", to]
+  object: [me, him, her, us, them]
   # Endings that belong to the word BEFORE them (Telugu and Hindi put them after the noun): a phrase never opens on one.
   # `te` is always read; the romanised lists only when the speech mixes languages (plan/phrases.py postpositions).
   postposition:
@@ -206,7 +224,7 @@ quiet:                  # the phrases the sequence rests on are still set, never
                         # 2026-12-21): one quiet line in the caption band, hero in the reel's hero face, rest small
   enabled: true
   hero_px: 96           # the hero of a quiet line; it shrinks to min_px to fit one line across the band
-  min_px: 64
+  min_px: 56            # still larger than the plain captions it replaces
   grow: 1.6             # a quiet line may stand this much taller than the band (two short lines)
 
 budgets:

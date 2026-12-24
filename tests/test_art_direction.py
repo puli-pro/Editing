@@ -89,8 +89,30 @@ class ReadingTimeTests(unittest.TestCase):
         self.assertGreater(same[0]["data"]["ahead_ms"], 0)
 
     def test_a_reading_from_the_next_shot_is_not_a_reading_of_this_one(self):
-        self.assertTrue(SD.unseen([(7.1, (0, 0, 9, 9)), (7.4, (0, 0, 9, 9))], 5.6, 6.8))
-        self.assertFalse(SD.unseen([(k / 3, (0, 0, 9, 9)) for k in range(30)], 5.6, 6.8))
+        face = (0, 0, 9, 9)
+        self.assertIsNone(SD.faces_seen([(7.1, face), (7.4, face)], 5.6, 6.8, [7.0]))        # the next shot's face
+        self.assertEqual(SD.faces_seen([(7.1, face)], 5.6, 6.8, []), [face])                 # the same shot, a blink away
+        other = (50, 50, 90, 90)
+        self.assertEqual(SD.faces_seen([(6.0, face), (6.9, other)], 5.6, 6.8, [6.85]), [face])   # not in the way yet
+
+
+class HeroTests(unittest.TestCase):
+    def hero(self, line, mode="english", **pros):
+        from test_speech_design import one_segment, pros_doc, words_of
+
+        ws = words_of([(w, k * 0.3, k * 0.3 + 0.28) for k, w in enumerate(line.split())])
+        doc = PH.draft(ws, one_segment(ws), {}, (), {"nodes": []}, pros_doc(ws, **pros), mode=mode)
+        return [r["text"] for p in doc["phrases"] for r in p["words"] if r["id"] in p["hero_words"]]
+
+    def test_what_is_denied_is_the_point(self):
+        self.assertIn("plus-size", self.hero("We're not a plus-size store"))
+        self.assertEqual(self.hero("This isn't fair", w_0002={"stress": True}), ["fair"])
+
+    def test_a_light_word_said_loudly_gives_way_to_a_full_one(self):
+        self.assertEqual(self.hero("anyone by their size", w_0001={"stress": True}), ["size"])
+
+    def test_who_is_spoken_to_is_not_the_news(self):
+        self.assertNotIn("sir", self.hero("we won the final sir"))
 
 
 class RoomTests(unittest.TestCase):

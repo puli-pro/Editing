@@ -125,7 +125,8 @@ def _breaks(tw: list, pros: dict, node_of: dict, g: dict, post: set[str] = froze
     function = _lex(g, "function")
     for grp in groups:
         for part in _split_anaphora(grp, function):
-            out += _split_long(part, pros, int(ph.get("max_words", 7)), function, post)
+            out += _split_long(part, pros, int(ph.get("max_words", 7)), function, post,
+                               _lex(g, "leans_on_next"), _lex(g, "object"))
     return out
 
 
@@ -143,7 +144,8 @@ def _split_anaphora(grp: list, function: set[str]) -> list[list]:
     return [grp]
 
 
-def _split_long(grp: list, pros: dict, max_words: int, function: set[str], post: set[str] = frozenset()) -> list[list]:
+def _split_long(grp: list, pros: dict, max_words: int, function: set[str], post: set[str] = frozenset(),
+                leans: set[str] = frozenset(), objects: set[str] = frozenset()) -> list[list]:
     """A run longer than a glance splits where the speaker breathes most, never after a grammar word ("of the | car") and
     never before an ending that belongs to the word before it ("బ్యాంక్ | లో"): right after that ending is the good place."""
     if len(grp) <= max_words:
@@ -152,7 +154,7 @@ def _split_long(grp: list, pros: dict, max_words: int, function: set[str], post:
     for i in range(1, len(grp)):
         if min(i, len(grp) - i) < 2:
             continue
-        if plain(grp[i].text) in post:
+        if plain(grp[i].text) in post or plain(grp[i].text) in objects or plain(grp[i - 1].text) in leans:
             continue
         ending = plain(grp[i - 1].text) in post
         gap = grp[i].start - grp[i - 1].end + float((pros.get(grp[i - 1].id) or {}).get("pause_after") or 0) * 0.5
@@ -164,8 +166,8 @@ def _split_long(grp: list, pros: dict, max_words: int, function: set[str], post:
         at = next((i for i in range(at, len(grp)) if plain(grp[i].text) not in post), at)
         if at >= len(grp) - 1:
             return [grp]
-    return (_split_long(grp[:at], pros, max_words, function, post)
-            + _split_long(grp[at:], pros, max_words, function, post))
+    return (_split_long(grp[:at], pros, max_words, function, post, leans, objects)
+            + _split_long(grp[at:], pros, max_words, function, post, leans, objects))
 
 
 def _merge_short(groups: list[list], node_of: dict, g: dict, strong: set[str]) -> list[list]:
@@ -264,6 +266,7 @@ def draft(words: list, segments: list, overrides: dict | None, glossary: tuple, 
             sig.append("content_long")
         return sig
 
+    light, negator, objects = _lex(g, "light"), _lex(g, "negator"), _lex(g, "object")
     strong = {w.id for w in tw if {"story", "number", "glossary", "lengthened"} & set(signals(w))
               or plain(shown(w)) in sounds}
     groups = _merge_short(_breaks(tw, pros, node_of, g, postpositions(g, mode)), node_of, g, strong)
@@ -275,6 +278,9 @@ def draft(words: list, segments: list, overrides: dict | None, glossary: tuple, 
         role = node.get("role") or ""
         rows, best, cands = [], None, []
         content_confs, all_confs = [], []
+        full = [i for i, x in enumerate(texts) if plain(x) not in function | filler | light | negator | objects and len(plain(x)) > 2]
+        denied = next((i for i in full if any(plain(t) in negator for t in texts[:i])), None)
+        english = mode != "tenglish" and all(x.isascii() for x in map(plain, texts))
         uncertain = False
         for w, text in zip(grp, texts):
             p = plain(text)
@@ -295,19 +301,31 @@ def draft(words: list, segments: list, overrides: dict | None, glossary: tuple, 
             if low and tier not in ("drop", "whisper"):
                 uncertain = True
             sig = signals(w) if tier == "support" or is_number(text) else []
+            i = len(rows)
+            if tier == "support":
+                if i == denied:
+                    sig.append("contrast")
+                if "-" in text.strip("-") and i in full:
+                    sig.append("compound")
+                if english and full and i == full[-1]:
+                    sig.append("end_focus")
             if plain(text) in heroes_seen and heroes_seen[plain(text)] < k - 2:
                 sig.append("callback")
             score = sum(float(weights.get(s, 0)) for s in sig) + min(max(float((pros.get(w.id) or {}).get("rel_db") or 0), 0), 6) / 12
             rows.append({"id": w.id, "text": text, "tier": tier, "why": "+".join(sig)})
             if tier != "drop" and not low and sig:
                 cands.append((score, len(rows) - 1))
-                if best is None or score > best[0]:
-                    best = (score, len(rows) - 1)
+        # A light word said loudly gives way to any full word the phrase has; the Story Graph's own choice always stands.
+        named = [c for c in cands if plain(rows[c[1]]["text"]) not in light | negator
+                 or {"story", "number"} & set(rows[c[1]]["why"].split("+"))]
+        yielded = bool(named) and len(named) < len(cands)
+        cands = named or cands
+        best = max(cands, key=lambda c: (c[0], -c[1]), default=None)
         confs = content_confs or all_confs
         hero, hero_words, shape = None, [], "none"
         # A phrase holding a word the transcript is unsure of stays in the band: set as a design, a wrong small word
         # is as visible as a wrong hero.
-        if best and best[0] >= 1.0 and not slipped(grp[0].id) and not uncertain:
+        if best and best[0] >= (0.5 if yielded else 1.0) and not slipped(grp[0].id) and not uncertain:
             hero = rows[best[1]]["id"]
             rows[best[1]]["tier"] = "hero"
             heroes_seen.setdefault(plain(rows[best[1]]["text"]), k)
