@@ -35,8 +35,9 @@ def motions() -> tuple[str, ...]:
     return caption_motions()
 
 
-def choose_motion(story: bool, pacing: str | None, signals) -> tuple[str, str]:
-    """(motion, why): the first `choose` rule in library/creative/caption_motions.yaml whose `when` holds."""
+def choose_motion(story: bool, pacing: str | None, signals, mood: dict | None = None) -> tuple[str, str]:
+    """(motion, why): the first `choose` rule in library/creative/caption_motions.yaml whose `when` holds. A rule may
+    name siblings (`or`): motions that say the same thing in another temper; the video's mood picks among them."""
     from reels.render.captions_ass import motion_library
 
     lib = motion_library()
@@ -48,6 +49,12 @@ def choose_motion(story: bool, pacing: str | None, signals) -> tuple[str, str]:
             continue
         if "signals" in when and not set(signals or ()) & set(when.get("signals") or []):
             continue
+        kin = [m for m in [rule.get("motion"), *(rule.get("or") or [])] if m in lib]
+        if mood and len(kin) > 1:
+            from reels.plan import art_direction as art
+
+            best = art.rank(mood, [{"id": m, "feel": (lib[m] or {}).get("feel")} for m in kin])[0][1]["id"]
+            return str(best), str(rule.get("why", "")) + ("" if best == kin[0] else f"; {best} suits this video's mood")
         if rule.get("motion") in lib:
             return str(rule["motion"]), str(rule.get("why", ""))
     return "dynamic", "no library rule matched: the content decides per card"
@@ -86,6 +93,7 @@ ALLOWED = {
     "captions": {"words_per_card", "animation", "emphasis_style", "highlight", "display", "case", "size_scale",
                  "font_latin", "font_telugu", "bold", "accent", "halo", "fonts", "motion", "exit",
                  "style", "tracking_px"},
+    "art": {"mood", "palette", "word_enter", "hero_enters", "exit", "ink", "light_wall"},
     "pacing": {"cut_pauses_longer_than_ms", "visual_change_every_s", "allow_hold_up_to_s"},
     "punch_in": {"zoom", "push_in"},
     "sfx": {"kit", "level_db", "auto"},
@@ -205,7 +213,8 @@ def _brief_preset(brief: dict) -> str | None:
 def decide(signals: dict, pb: dict, presets: set[str], *, fmt: dict | None = None, brief: dict | None = None,
            prosody: dict | None = None, probe: dict | None = None, caption_mode: str = "english",
            output: tuple[int, int] = (1080, 1920), base: dict | None = None,
-           preset_docs: dict[str, dict] | None = None) -> dict:
+           preset_docs: dict[str, dict] | None = None, look: dict | None = None, phrases: list[dict] | None = None,
+           energy: str | None = None, brand: tuple[str, ...] = ()) -> dict:
     """{"preset", "mode", "format", "taste", "style", "reasons": [{"key", "value", "why"}]}. Pure: no files."""
     from reels.refs import playbook as pbk
 
@@ -249,6 +258,17 @@ def decide(signals: dict, pb: dict, presets: set[str], *, fmt: dict | None = Non
     sc = start.get("captions") or {}
     cap: dict = {}
 
+    art: dict | None = None
+    if taste and look:
+        # The video's own mood decides everything visible below: faces, colour, text motion (plan/art_direction.py)
+        from reels.plan import art_direction as ad
+
+        level = {"calm-story": "low", "high-energy": "high"}.get(preset, energy or "mid")
+        feeling, moved = ad.mood(signals, level, phrases, lead.get("id"))
+        art = ad.direct(feeling, look, signals=signals, brand=brand)
+        style["art"] = art
+        why("art.mood", feeling, f"{ad.describe(art)}: from {', '.join(moved[:5]) or 'no strong evidence'}")
+
     if taste:
         # 3-4. Captions: how many words, how they arrive, how the key word stands out, in what voice.
         wpc = list(sc.get("words_per_card") or [1, 2])
@@ -287,16 +307,16 @@ def decide(signals: dict, pb: dict, presets: set[str], *, fmt: dict | None = Non
         type_voice = ("display" if voice == "display" else "premium" if "tone_premium" in signals
                       else "playful" if "tone_playful" in signals else "story" if story else "editorial")
         pinned = {"latin": VOICES[voice]["font_latin"], "telugu": VOICES[voice]["font_telugu"]}
-        system = type_system(type_voice, body=pinned)
+        system = type_system(type_voice, body=pinned, mood=(art or {}).get("mood"))
         if system:
             cap["fonts"] = system
-            why("captions.fonts", describe(system), f"{type_voice} voice: one quiet face for running words, a "
+            why("captions.fonts", describe(system), ("the faces nearest to this video's mood: one" if art else f"{type_voice} voice: one") + " quiet face for running words, a "
                 "contrasting face for key words, punches and the hook, so the captions never read as one flat font")
 
         # How spoken words arrive: built word by word for a story, lit up as spoken for an explanation, and changing
         # with the content (stacked key words, single-word pops) for energetic delivery.
         # The rules live in library/creative/caption_motions.yaml (`choose`), so a new motion is chosen without code.
-        mot, m_why = choose_motion(story, mode.get("id"), signals)
+        mot, m_why = choose_motion(story, mode.get("id"), signals, (art or {}).get("mood"))
         cap["motion"] = mot
         why("captions.motion", mot, m_why)
         from reels.render.captions_ass import motion_library
@@ -352,7 +372,17 @@ def decide(signals: dict, pb: dict, presets: set[str], *, fmt: dict | None = Non
         cap["size_scale"] = round(size, 2)
         why("captions.size_scale", cap["size_scale"], s_why)
         cap["accent"], cap["halo"] = "auto", "auto"
-        why("captions.accent", "auto", "the accent is measured from this footage (reels look), never a preset colour")
+        if art:
+            import colorsys
+
+            cap["accent"] = art["palette"]["accent"]
+            r, g_, b = (int(cap["accent"][i:i + 2], 16) / 255 for i in (1, 3, 5))
+            why("captions.accent", cap["accent"], f"{ad.says(colorsys.rgb_to_hsv(r, g_, b)[0] * 360)}; the mood's pull, scored for contrast "
+                "and harmony on this footage (reels look)")
+            why("art.text", {k: art[k] for k in ("word_enter", "hero_enters", "exit", "ink")},
+                "how words arrive and leave and what the accented hero is made of: the options nearest to the mood")
+        else:
+            why("captions.accent", "auto", "the accent is measured from this footage (reels look), never a preset colour")
         style["grade"] = "auto"
         style["pacing"] = dict(start.get("pacing") or {})
         if style["pacing"]:
@@ -408,8 +438,22 @@ def decide(signals: dict, pb: dict, presets: set[str], *, fmt: dict | None = Non
             "reasons": reasons}
 
 
+def _energy_level(project) -> str:
+    """low, mid or high from the speaker's pace and stress over the kept words; mid when it cannot be measured yet."""
+    from reels.plan.load import load_words
+    from reels.plan.prosody import load as load_prosody
+    from reels.plan.speech_design import reel_energy
+
+    try:
+        return reel_energy({}, load_words(project), load_prosody(project))
+    except Exception:                       # no transcript yet: the style is decided without it
+        return "mid"
+
+
 def for_project(project, repo: Path | None = None) -> dict:
     """decide() with everything read from the project's analysis, the brief, the playbook and the platform."""
+    from reels import look as look_mod
+    from reels.plan import phrases as PH
     from reels.plan.prosody import load as load_prosody
     from reels.plan.schema import caption_mode
     from reels.project import load_yaml
@@ -432,7 +476,9 @@ def for_project(project, repo: Path | None = None) -> dict:
                   probe=project.read_json(probe_p) if probe_p.exists() else {},
                   caption_mode=caption_mode(plan, brief.get("speech_language"), brief.get("caption_mode")),
                   output=(int(out.get("width", 1080)), int(out.get("height", 1920))),
-                  base=docs.get(plan.get("preset") or "editorial") or {}, preset_docs=docs)
+                  base=docs.get(plan.get("preset") or "editorial") or {}, preset_docs=docs, look=look_mod.load(project.root),
+                  phrases=(PH.load(project) or {}).get("phrases"), energy=_energy_level(project),
+                  brand=look_mod.brand_preference(project))
 
 
 def apply(plan: dict, decision: dict) -> tuple[dict, list[str]]:

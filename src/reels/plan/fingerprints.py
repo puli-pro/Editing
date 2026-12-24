@@ -151,13 +151,14 @@ def insert_context(project_root: Path, entry: dict, window_s: float | None, offs
     footage (`reels look`), the template and page code, and the installed HyperFrames."""
     from reels.paths import find_repo_root
     from reels.render import insert_cache
-    from reels.render.insert import FONTS
+    from reels.render.insert import FONTS, plan_accent
 
     repo = find_repo_root()
+    chosen, look = plan_accent(project_root), _file(project_root / "analysis" / "look.json")
     template = entry.get("template") or ""
     return {"window": None if window_s is None else round(float(window_s), 2),
             "words": {k: round(float(v), 2) for k, v in sorted(offsets.items())},
-            "look": _file(project_root / "analysis" / "look.json"),
+            "look": f"{look}:{chosen}" if chosen else look,      # the plan's own accent recolours every graphic
             "source": insert_cache.source_fingerprint(repo, repo / "hyperframes" / "templates" / template, FONTS),
             "hyperframes": insert_cache.hyperframes_version(repo)}
 

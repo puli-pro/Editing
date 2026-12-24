@@ -39,6 +39,7 @@ GRAMMAR = "library/playbook/speech_grammar.yaml"
 TIERS = ("hero", "support", "whisper", "drop")
 FORMS = ("statement", "question", "list", "number", "name", "parallel", "repetition", "sound_word", "drawn_out", "aside",
          "callback", "payoff", "quote", "idiom")
+POST_HOLD_S = 0.6                  # an ending said this soon after its word still belongs to it
 FEELINGS = ("neutral", "conviction", "calm", "warning", "awe", "intrigue", "tenderness", "humour")
 EMPHASIS = ("hero", "pair", "unit", "line", "none")
 DELIVERY = ("soft", "even", "loud")
@@ -92,7 +93,15 @@ def _stem(p: str) -> str:
 
 # --- breaking speech into phrases ------------------------------------------------------------------------------------
 
-def _breaks(tw: list, pros: dict, node_of: dict, g: dict) -> list[list]:
+def postpositions(g: dict, mode: str = "english") -> set[str]:
+    """Words that belong to the word BEFORE them (Telugu "లో", "nunchi", Hindi "ke"): the mirror of an English
+    preposition. Romanised ones only where the speech mixes languages, so an English "to" or "me" is never one."""
+    lex = (g.get("lexicon") or {}).get("postposition") or {}
+    langs = [k for k in lex if k == "te" or mode != "english"]
+    return {plain(x) for k in langs for x in lex.get(k) or []}
+
+
+def _breaks(tw: list, pros: dict, node_of: dict, g: dict, post: set[str] = frozenset()) -> list[list]:
     """Split the timeline words into breath groups: never across an idea's edge, a sentence end or a real pause."""
     ph = g.get("phrase") or {}
     gap_s, pause_s = float(ph.get("break_gap_s", 0.22)), float(ph.get("break_pause_s", 0.35))
@@ -104,6 +113,9 @@ def _breaks(tw: list, pros: dict, node_of: dict, g: dict) -> list[list]:
             break
         end = (w.text.rstrip("\"'”’)").endswith(SENTENCE_END) or w.text.rstrip().endswith(",") and len(cur) >= 3 or node_of.get(w.id) != node_of.get(nxt.id)
                or nxt.start - w.end >= gap_s or ((pros.get(w.id) or {}).get("pause_after") or 0) >= pause_s)
+        if end and post and node_of.get(w.id) == node_of.get(nxt.id) and plain(nxt.text) in post \
+                and nxt.start - w.end < POST_HOLD_S and not w.text.rstrip("\"'”’)").endswith(SENTENCE_END):
+            end = False                      # "canara bank | lo ...": the breath comes after the ending, not before it
         if end:
             groups.append(cur)
             cur = []
@@ -113,7 +125,7 @@ def _breaks(tw: list, pros: dict, node_of: dict, g: dict) -> list[list]:
     function = _lex(g, "function")
     for grp in groups:
         for part in _split_anaphora(grp, function):
-            out += _split_long(part, pros, int(ph.get("max_words", 7)), function)
+            out += _split_long(part, pros, int(ph.get("max_words", 7)), function, post)
     return out
 
 
@@ -131,20 +143,29 @@ def _split_anaphora(grp: list, function: set[str]) -> list[list]:
     return [grp]
 
 
-def _split_long(grp: list, pros: dict, max_words: int, function: set[str]) -> list[list]:
-    """A run longer than a glance splits where the speaker breathes most, never after a grammar word ("of the | car")."""
+def _split_long(grp: list, pros: dict, max_words: int, function: set[str], post: set[str] = frozenset()) -> list[list]:
+    """A run longer than a glance splits where the speaker breathes most, never after a grammar word ("of the | car") and
+    never before an ending that belongs to the word before it ("బ్యాంక్ | లో"): right after that ending is the good place."""
     if len(grp) <= max_words:
         return [grp]
     best, at = -1.0, len(grp) // 2
     for i in range(1, len(grp)):
         if min(i, len(grp) - i) < 2:
             continue
+        if plain(grp[i].text) in post:
+            continue
+        ending = plain(grp[i - 1].text) in post
         gap = grp[i].start - grp[i - 1].end + float((pros.get(grp[i - 1].id) or {}).get("pause_after") or 0) * 0.5
-        score = gap + (0.0 if plain(grp[i - 1].text) in function else 0.08) + (0.1 if grp[i - 1].text.endswith(",") else 0.0)
+        score = gap + (0.12 if ending else 0.0 if plain(grp[i - 1].text) in function else 0.08) + (0.1 if grp[i - 1].text.endswith(",") else 0.0)
         score -= abs(i - len(grp) / 2) * 0.004                    # even halves read better than a 6 + 2 split
         if score > best:
             best, at = score, i
-    return _split_long(grp[:at], pros, max_words, function) + _split_long(grp[at:], pros, max_words, function)
+    if best < 0 and plain(grp[at].text) in post:
+        at = next((i for i in range(at, len(grp)) if plain(grp[i].text) not in post), at)
+        if at >= len(grp) - 1:
+            return [grp]
+    return (_split_long(grp[:at], pros, max_words, function, post)
+            + _split_long(grp[at:], pros, max_words, function, post))
 
 
 def _merge_short(groups: list[list], node_of: dict, g: dict, strong: set[str]) -> list[list]:
@@ -245,7 +266,7 @@ def draft(words: list, segments: list, overrides: dict | None, glossary: tuple, 
 
     strong = {w.id for w in tw if {"story", "number", "glossary", "lengthened"} & set(signals(w))
               or plain(shown(w)) in sounds}
-    groups = _merge_short(_breaks(tw, pros, node_of, g), node_of, g, strong)
+    groups = _merge_short(_breaks(tw, pros, node_of, g, postpositions(g, mode)), node_of, g, strong)
 
     phrases, heroes_seen = [], {}
     for k, grp in enumerate(groups):

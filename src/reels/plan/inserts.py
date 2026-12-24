@@ -159,8 +159,10 @@ def resolve(plan: dict, segments: list[Resolved], words: list[Word], total: floa
             continue
         # J/L-cuts: the picture arrives before its words (video_in_ms) or stays after them (video_out_ms)
         lead_ms, tail_ms = ins.get("video_in_ms", 0), ins.get("video_out_ms", 0)
-        if not all(isinstance(v, (int, float)) and LEAD_RANGE_MS[0] <= v <= LEAD_RANGE_MS[1] for v in (lead_ms, tail_ms)):
-            errors.append(f"{label}: video_in_ms and video_out_ms must be {LEAD_RANGE_MS[0]}-{LEAD_RANGE_MS[1]} ms")
+        tail_max = SPEECH_TAIL_MS if ins.get("source") == "speech" else LEAD_RANGE_MS[1]   # a set phrase holds to be read
+        if not all(isinstance(v, (int, float)) and LEAD_RANGE_MS[0] <= v <= top
+                   for v, top in ((lead_ms, LEAD_RANGE_MS[1]), (tail_ms, tail_max))):
+            errors.append(f"{label}: video_in_ms and video_out_ms must be {LEAD_RANGE_MS[0]}-{tail_max} ms")
             continue
         words_start, words_end = start, end
         start, end = max(start - lead_ms / 1000, 0.0), min(end + tail_ms / 1000, total)
@@ -586,6 +588,7 @@ def visible_share(path: Path) -> float | None:
 
 VOICEOVER_MAX_S = 13.0      # a voice-over card (no speaker window) never runs longer, and starts and ends on the speaker
 VOICEOVER_EDGE_S = 1.0      # the speaker is on screen this long before the first and after the last voice-over card
+SPEECH_TAIL_MS = 900       # a designed phrase may hold this long after its last word (plan/speech_design.settle)
 LEAD_RANGE_MS = (0, 300)    # video_in_ms / video_out_ms: J- and L-cut offsets for graphics (150-300 ms reads as a cut)
 STAGE_SLOTS = ("full", "left", "right", "top", "bottom")
 SLOT_GAP = 24

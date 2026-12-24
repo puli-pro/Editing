@@ -5,13 +5,20 @@ changing code. The registries:
 
 | What | File | Read by | Chosen by |
 |---|---|---|---|
-| Caption faces | `fonts/catalog.yaml` (files and licences in `fonts/`) | `render/fonts.py` | `reels style`: a type system per reel (body, key, punch, hook, note per script) from the reel's voice |
+| Caption faces | `fonts/catalog.yaml` (files, `feel` and licences in `fonts/`) | `render/fonts.py` | `reels style`: a type system per reel (body, key, punch, hook, note per script) from the reel's voice |
 | Transitions | `library/creative/transitions.yaml` | `render/transitions.py` (build), `plan/transitions.py` (planner), `plan/sfx.py` (sound) | `reels pacing`: the cuts that mean something (warning, surprise, section, time, reveal, contrast, idea) |
 | Caption motions and exits | `library/creative/caption_motions.yaml` | `render/captions_ass.py` | `reels style`: the `choose` rules in the same file; each motion names its exit |
 | Text treatments | `library/creative/text_treatments.yaml` | `render/captions_ass.py` | `captions.style` in a preset or the plan; QA's low-contrast fix switches to each one's `low_contrast` partner |
 | Grading looks | `library/creative/grades.yaml` | `enhance/color.py` | `reels enhance`: fits/avoid against the format, profile signals and the footage's tone; strength from the footage |
 | Easing curves | `library/creative/easings.yaml` | `render/keyframes.py` (every keyframe, caption `ease`) | named in a key, a move or a caption motion |
 | Moves | `library/creative/motion_moves.yaml` | `render/keyframes.py`, `render/run.keyframe_motion`, `plan/inserts.insert_motion` | a segment's or an insert's `move` in edit_plan.json |
+
+| Art direction | `library/creative/art_direction.yaml` | `plan/art_direction.py`, `render/lockup_html.py` | `reels style`: a mood measured from the video picks how words enter and leave, the hero's ink and the palette |
+
+**How a choice is made (2026-12-24).** Every face, entrance, exit, ink, caption motion and transition family carries a
+`feel`: where it sits on six axes (energy, weight, drama, warmth, play, polish, each -1 to 1). The video's evidence
+(voice energy, profile signals, feelings in the phrases, format) puts the reel on the same axes and the nearest entries
+win, so there is no list of looks to pick from. To add one, give it an honest `feel`; nothing else has to change.
 
 Each transition and caption technique also has an entry in `library/techniques/` (`apply: {transition: <id>}`, with
 the profile signals that earn it), so the Compatibility Engine can choose or veto it per video and learn from ratings

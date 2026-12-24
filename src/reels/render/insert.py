@@ -178,6 +178,18 @@ def word_offsets(project: Project, insert_id: str, ids: list[str]) -> dict[str, 
     return {w: round(times[w][0] - found.start, 3) for w in ids}
 
 
+def plan_accent(project_root: Path) -> str | None:
+    """The accent this plan's art direction chose (style.captions.accent), or None when it follows `reels look`."""
+    import json as _json
+
+    try:
+        plan = _json.loads((Path(project_root) / "edit_plan.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    a = (((plan.get("style") or {}).get("captions")) or {}).get("accent")
+    return a if isinstance(a, str) and a.startswith("#") else None
+
+
 def theme_tokens(project: Project, accent: str) -> dict[str, str]:
     """Template colours from the measured look: one hue through every device. The older purple tokens map onto
     the theme too, so every template follows the footage instead of a fixed brand colour."""
@@ -185,7 +197,7 @@ def theme_tokens(project: Project, accent: str) -> dict[str, str]:
     from reels.look import theme as look_theme
 
     look = load_look(project.root) or {}
-    th = look_theme(look, accent)
+    th = look_theme(look, accent, chosen=plan_accent(project.root))
     return {"THEME_ACCENT": th["accent"], "DEEP": th["deep"], "DEEP_2": th["deep_2"], "ON_DEEP": th["on_deep"],
             "PANEL": th["panel"], "INK": th["ink"], "PURPLE": th["deep"], "PURPLE_LIGHT": th["accent"],
             **({"PAPER": look["paper"]} if look.get("paper") else {}),

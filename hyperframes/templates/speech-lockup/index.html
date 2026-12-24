@@ -26,9 +26,12 @@
   @keyframes hero-in { to { opacity: 1; transform: none; filter: none; } }
   @keyframes spread { from { letter-spacing: -.015em; } to { letter-spacing: .09em; } }
   .drift { position: absolute; inset: 0; }
-  .wd.count { position: relative; }
-  .wd.count .ghost { visibility: hidden; }                       /* holds the final width while the number climbs */
-  .wd.count::after { position: absolute; left: 0; right: 0; top: 0; text-align: center; }
+  .num { position: relative; display: inline-block; }
+  .num .ghost { visibility: hidden; }                            /* holds the final width while the number climbs */
+  .num::after { position: absolute; left: 0; right: 0; top: 0; text-align: right; font-variant-numeric: tabular-nums; }
+  .fill, .ch { display: inline-block; }
+  .rs { display: inline-block; vertical-align: baseline; overflow: visible; margin-right: .06em; }
+  @keyframes show { to { opacity: 1; transform: none; filter: none; } }
   .wd.chip { padding: .02em .22em .04em; border-radius: .14em; text-shadow: none;
              box-shadow: 0 .06em .3em rgba(0, 0, 0, .28); }
   .wd.write { position: relative; }

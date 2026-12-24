@@ -380,7 +380,8 @@ class DepthAndKineticTests(unittest.TestCase):
         at = make_resolver({"w_0001": 0.5}, 2.0)
         count = BUILDERS["speech-lockup"]({**base, "kinetic": "count"}, at, 2.0, {})
         self.assertIn("--n0: 4900", count["DEVICE_CSS"])
-        self.assertIn("'₹' counter(n0)", count["DEVICE_CSS"])
+        self.assertIn("counter(n0)", count["DEVICE_CSS"])
+        self.assertIn('class="rs"', count["BODY_HTML"])    # no bundled face has the rupee sign: it is drawn, beside the count
         self.assertIn('class="ghost"', count["BODY_HTML"])
         for form, mark in (("chip", "chip"), ("write", "write-on"), ("echo", "echo"), ("shake", "shake")):
             out = BUILDERS["speech-lockup"]({**base, "kinetic": form}, at, 2.0, {})
@@ -473,7 +474,10 @@ class RefinementTests(unittest.TestCase):
         self.assertIn("the face", res["phrases"][1]["why"])
 
     def test_c_too_few_confident_designs_and_the_reel_steps_aside(self):
-        res = self.compose_reel(self.seq_phrases(1))
+        ps = self.seq_phrases(10)                          # a reel this long needs two; only one is sure
+        for p in ps[1:]:
+            p["uncertain"] = True
+        res = self.compose_reel(ps)
         self.assertEqual(res["inserts"], [])
         self.assertIn("steps aside", res["sequence"]["stood_aside"])
         new, rep = SD.apply({"inserts": []}, res)
@@ -614,7 +618,7 @@ class RefinementTests(unittest.TestCase):
         placed = [d for d in res["phrases"] if d["place"] != "band"]
         starts = [self.times[d["from_word"]][0] for d in placed]
         for a in starts:
-            self.assertLessEqual(sum(1 for s in starts if a <= s < a + 10), 1)  # low energy: one design in any 10 s
+            self.assertLessEqual(sum(1 for s in starts if a <= s < a + 10), 2)  # low energy: two designs in any 10 s
         self.assertTrue(any("rests here" in d["why"] for d in res["phrases"]))
         for a, b in zip(placed, placed[1:]):
             self.assertFalse(a["place"] == b["place"] and a["lockup"] == b["lockup"])

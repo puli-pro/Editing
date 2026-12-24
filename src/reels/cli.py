@@ -991,7 +991,7 @@ def _pacing(args: argparse.Namespace) -> int:
     except (OSError, ValueError):
         fmt_id = None
     prop = ptr.assign(prop, result.segments, words, signals=prof.get("signals") or {}, fmt=fmt_id,
-                      fits=engine.transition_fits)
+                      fits=engine.transition_fits, mood=(preset.get("art") or {}).get("mood"))
     print(f"Pacing for {args.slug}: energy {prop['energy']} (0 calm .. 1 energetic), glide {prop['glide_ms']} ms, "
           f"hold 1.00, punch {prop['punch']}, dwell {prop['dwell_s']} s; {prop['changes']} framing change(s) in {prop['cuts']} cut(s)")
     if prop.get("typed"):
@@ -1086,6 +1086,7 @@ def _layouts(args: argparse.Namespace) -> int:
     recipe = Engine.for_project(project).recipe
     faces_p, probe_p = project.analysis / "faces.json", project.analysis / "probe.json"
     eyes = cm.eyes_for(result.segments, project.read_json(probe_p), project.read_json(faces_p)) if faces_p.exists() else {}
+    from reels.plan.speech_design import enabled as _sd_enabled
     from reels.plan.speech_design import others as _not_speech
 
     graphics = cm.sized(_not_speech(result.inserts), _not_speech(_json.loads(project.plan_path.read_text(encoding="utf-8")).get("inserts") or []))
@@ -1099,7 +1100,8 @@ def _layouts(args: argparse.Namespace) -> int:
     from reels.refs.profile import load as _load_profile
 
     framed = lo.shape(result.segments, project.read_json(probe_p) if probe_p.exists() else {},
-                      ((_load_profile(project) or {}).get("signals") or {}).keys())
+                      ((_load_profile(project) or {}).get("signals") or {}).keys(),
+                      type_stage=_sd_enabled(_json.loads(project.plan_path.read_text(encoding="utf-8")), project.brief()))
     if framed:
         ids = {f["id"] for f in framed}
         prop = {**prop, "segments": [p for p in prop["segments"] if p["id"] not in ids] + framed}

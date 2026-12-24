@@ -67,6 +67,13 @@ lexicon:
          raha, rahi, rahe, apne, aap, hum, main, mai, ne, par, pe, kya, na, nahi, hona, karna, uss, iss]
     te: [మీరు, మీకు, అది, ఇది, అని, కానీ, ఇలా, అలా, దానికి, దాన్ని, చేసి, చాలా, ఉంటుంది, అయితే, ఎందుకంటే, కాబట్టి,
          మరియు, ఉన్న, తర్వాత, మనకు, నేను, ఆ, ఈ, ఒక, లో, కి, ని, గా]
+  # Endings that belong to the word BEFORE them (Telugu and Hindi put them after the noun): a phrase never opens on one.
+  # `te` is always read; the romanised lists only when the speech mixes languages (plan/phrases.py postpositions).
+  postposition:
+    te: [లో, కి, కు, ని, ను, తో, గా, నుంచి, నుండి, వరకు, కోసం, వల్ల, గురించి, మీద, దగ్గర, కంటే, లాగా, లోకి, లోనే, కూడా]
+    tenglish: [lo, ki, ku, ni, nu, tho, ga, nunchi, nundi, varaku, kosam, valla, gurinchi, meeda, daggara, kante, laga,
+               loki, lone, kuda, kooda]
+    hi: [ka, ke, ko, se, mein, tak, wala, wale, wali, bhi]
   filler: [um, umm, uh, uhh, hmm, er, ah, okay, ok, "నే", "సో", "ఇక", "అన్", "అంటే"]
   sound_words: [ting, ding, boom, bang, pop, whoosh, swoosh, click, snap, tick, tak, dhishum, dham, zoom, crash, poof,
                 bam, wham, thud, ping]
@@ -182,11 +189,12 @@ split:                  # a drawn-out word split either side of the head ("Sooo"
 confidence:             # C: fall back gracefully. A design must be sure of its words, its face and its room
   min: 0.55             # a phrase under this confidence goes back to the captions and the existing edit
   draft_factor: 0.92    # a Phrase Map Claude has not reviewed counts a little less
+  phrases_per_design: 6 # ...and a clip of up to this many phrases needs only one
   min_designs: 2        # fewer confident designs than this in the whole reel: speech design steps aside entirely
 
 sequence:               # D: the reel is designed as one composition, not phrase by phrase
-  per_10s: {low: 1, mid: 2, high: 3}   # designed moments in any 10 s, by the reel's energy
-  rest_s: 0.6           # band captions between two designs at least this long: the eye needs a rest to feel the next
+  per_10s: {low: 2, mid: 3, high: 4}   # designed moments in any 10 s, by the reel's energy
+  rest_s: 0.3           # band captions between two designs at least this long: the eye needs a rest to feel the next
   max_hero_roles: 2     # one type system: at most two display faces carry heroes across the reel
   kinetic_each: 2       # each kinetic form at most this many times a reel, never two designs running: special stays special
   escalate: {build_from: 0.72, build_to: 0.92, after: 0.7, flat: null}   # hero size share by arc (flat: the job's)
@@ -206,6 +214,10 @@ budgets:
   behind_every_s: 8.0   # at most one word behind the head in this long (only with speech_design.depth)
   hold_s: 0.35          # a lockup stays this long after its last word when the next phrase does not start sooner
   min_window_s: 0.7     # on screen at least this long
+  complete_s: 0.75      # a design stays whole this long after its last word starts (speech_design.settle)
+  quiet_complete_s: 0.45
+  overlap_s: 0.35       # it may hold this far into the next phrase when that one is set somewhere else
+  ahead_max_s: 0.25     # and when it cannot hold, its later words arrive at most this much early
 
 kinetic:                # how the hero moves, from what the phrase IS; the first rule whose `when` matches wins
   - {when: {form: [number]}, kinetic: count, needs: countable, why: "a number climbs to its value as it is said"}

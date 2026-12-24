@@ -1,0 +1,108 @@
+"""Art direction (2026-12-24): the look of the type is chosen from what each video measures, never from a fixed template;
+and a set phrase stays whole long enough to be read."""
+import unittest
+
+from reels.plan import art_direction as AD
+from reels.plan import phrases as PH
+from reels.plan import speech_design as SD
+from reels.render import fonts as F
+from reels.render.layout import TYPE_STAGE, adapt_frame
+from reels.render.lockup_html import rupee, speech_lockup
+
+LOOK = {"accent": "#FF9F40"}
+VIDEOS = {"calm film": {"energy": -0.8, "drama": 0.9, "polish": 0.5}, "loud promo": {"energy": 0.9, "weight": 0.9},
+          "tutorial": {"energy": 0.2, "drama": -0.8, "weight": 0.4}, "funny": {"play": 1.0, "energy": 0.5, "warmth": 0.4}}
+
+
+def vec(d):
+    return {a: d.get(a, 0.0) for a in AD.axes()}
+
+
+def data(**over):
+    base = {"size": [600, 300], "accent": True, "colours": {"text": "#FFF4E0", "accent": "#33CC88", "deep": "#117744", "on_accent": "#0B0B0C"},
+            "lines": [{"file": "Anton-Regular.ttf", "px": 160, "y": 10, "x": 10, "w": 560, "hero": True, "align": "center",
+                       "words": [{"text": "LOST", "at": "w_0001"}]},
+                      {"file": "Inter-SemiBold.ttf", "px": 60, "y": 200, "x": 10, "w": 560, "words": [{"text": "again", "at": "w_0002"}]}]}
+    return {**base, **over}
+
+
+def at(ref, default):
+    return {"w_0001": 0.4, "w_0002": 1.0}.get(ref, default)
+
+
+class MoodTests(unittest.TestCase):
+    def test_the_library_is_usable(self):
+        self.assertEqual(AD.validate(), [])
+
+    def test_different_videos_are_drawn_differently(self):
+        arts = {k: AD.direct(vec(v), LOOK) for k, v in VIDEOS.items()}
+        self.assertEqual(len({(a["word_enter"], tuple(a["hero_enters"]), a["exit"]) for a in arts.values()}), len(VIDEOS))
+        faces = {k: str(F.type_system("editorial", mood=vec(v))["latin"]) for k, v in VIDEOS.items()}
+        self.assertGreaterEqual(len(set(faces.values())), 3)
+
+    def test_the_same_video_always_gets_the_same_direction(self):
+        self.assertEqual(AD.direct(vec(VIDEOS["funny"]), LOOK), AD.direct(vec(VIDEOS["funny"]), LOOK))
+
+
+class LockupPageTests(unittest.TestCase):
+    def test_every_entrance_exit_and_ink_draws(self):
+        lib = AD.library()
+        for e in lib["enters"]:
+            for x in lib["exits"]:
+                css = speech_lockup(data(enter=e["id"], word_enter="wipe", exit=x["id"]), at, 2.0, {})["DEVICE_CSS"]
+                self.assertIn("enter-hero", css)
+                self.assertIn(x["to"], css)
+        for i in lib["inks"]:
+            css = speech_lockup(data(ink=i["id"], enter="wipe", word_enter="wipe"), at, 2.0, {})["DEVICE_CSS"]
+            self.assertIn("#33CC88", css, i["id"])
+
+    def test_an_entrance_that_names_no_blur_leaves_none(self):
+        css = speech_lockup(data(enter="wipe", word_enter="wipe"), at, 2.0, {})["DEVICE_CSS"]
+        self.assertIn(".wd { transform: none; filter: none; }", css)
+
+    def test_later_words_come_early_but_never_before_the_first(self):
+        css = speech_lockup(data(ahead_ms=250), at, 2.0, {})["DEVICE_CSS"]
+        self.assertIn("0.75s", css)
+        self.assertIn("0.40s", speech_lockup(data(ahead_ms=900), at, 2.0, {})["DEVICE_CSS"])
+
+    def test_colours_from_a_plan_are_hex_only(self):
+        css = speech_lockup(data(colours={"accent": "red;}body{display:none"}), at, 2.0, {})["DEVICE_CSS"]
+        self.assertNotIn("display:none", css)
+
+    def test_the_rupee_follows_its_face(self):
+        self.assertNotEqual(rupee("Anton-Regular.ttf"), rupee("Inter-SemiBold.ttf"))
+
+
+class ReadingTimeTests(unittest.TestCase):
+    def entry(self, i, a, b, y):
+        return {"id": f"say-p{i:03d}", "from_word": a, "to_word": b, "x": 0.5, "y": y, "video_out_ms": 0,
+                "data": {"size": [600, 200], "lines": [{"words": [{"at": a}, {"at": b}]}]}}
+
+    def test_a_phrase_holds_over_the_next_unless_that_one_needs_the_place(self):
+        times = {"a": (0.0, 0.4), "b": (0.5, 0.7), "c": (0.75, 1.0), "d": (1.1, 1.5)}
+        apart = [self.entry(1, "a", "b", 0.2), self.entry(2, "c", "d", 0.8)]
+        SD.settle(apart, [], times, [], [], None, {})
+        self.assertGreaterEqual(apart[0]["video_out_ms"], 300)
+        same = [self.entry(1, "a", "b", 0.5), self.entry(2, "c", "d", 0.5)]
+        SD.settle(same, [], times, [], [], None, {})
+        self.assertLessEqual(same[0]["video_out_ms"], 50)
+        self.assertGreater(same[0]["data"]["ahead_ms"], 0)
+
+    def test_a_reading_from_the_next_shot_is_not_a_reading_of_this_one(self):
+        self.assertTrue(SD.unseen([(7.1, (0, 0, 9, 9)), (7.4, (0, 0, 9, 9))], 5.6, 6.8))
+        self.assertFalse(SD.unseen([(k / 3, (0, 0, 9, 9)) for k in range(30)], 5.6, 6.8))
+
+
+class RoomTests(unittest.TestCase):
+    def test_a_square_clip_leaves_room_for_its_words(self):
+        room, filled = adapt_frame(720, 720, film=True, type_stage=True)["dst"], adapt_frame(720, 720, film=True)["dst"]
+        self.assertLessEqual(room[3], filled[3] - TYPE_STAGE + 2)
+
+    def test_telugu_case_words_are_known_only_where_the_speech_mixes(self):
+        g = PH.grammar()
+        self.assertIn("lo", PH.postpositions(g, "tenglish"))
+        self.assertNotIn("lo", PH.postpositions(g, "english"))
+
+
+if __name__ == "__main__":
+    unittest.main()

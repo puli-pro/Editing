@@ -55,6 +55,7 @@ def _family_from_file(path: Path) -> str | None:
 # word came out smaller (specimen check, 2026-12-20). Each Telugu face is scaled so its consonants stand as tall as
 # Noto's: TELUGU_REF is Noto Sans Telugu's mean consonant height over its line span.
 TELUGU_REF = 0.48
+HOOK_REACH = 0.12            # how far down the mood's list the hook may reach to differ from the punch
 TELUGU_PROBE = "కమనరలదపవ"
 SCALE_RANGE = (0.8, 1.8)
 
@@ -134,9 +135,18 @@ def spec(face: dict) -> dict:
     return out
 
 
-def type_system(voice: str, faces: list[dict] | None = None, body: dict | None = None) -> dict:
+def _suits(face: dict, mood: dict, role: str) -> float:
+    """How near a face sits to the video's mood, leaned the way its role leans (library/creative/art_direction.yaml)."""
+    from reels.plan import art_direction as art
+
+    return art.near(art.lean(mood, (art.library().get("roles") or {}).get(role)), face.get("feel"))
+
+
+def type_system(voice: str, faces: list[dict] | None = None, body: dict | None = None, mood: dict | None = None) -> dict:
     """{script: {role: {file, family, bold?, italic?}}} for one reel. `body` pins the running-caption faces already
-    chosen (style's font_latin / font_telugu) so the other roles contrast with them."""
+    chosen (style's font_latin / font_telugu) so the other roles contrast with them. With `mood` (plan/art_direction.mood)
+    each role takes the face nearest to THIS video; `voice` only breaks near ties. `hook` then differs from `punch`
+    whenever a face is left for it, so the opener and the payoff do not wear the same clothes."""
     faces = faces if faces is not None else available()
     moods = VOICE_MOODS.get(voice, VOICE_MOODS["editorial"])
     out: dict = {}
@@ -151,7 +161,14 @@ def type_system(voice: str, faces: list[dict] | None = None, body: dict | None =
             base = max(mine, key=lambda f: (_score(f, moods, "body"), f["file"]))
         roles["body"] = spec(base)
         for role in ROLES[1:]:
-            ranked = sorted(mine, key=lambda f: (-_score(f, moods, role), f["file"]))
+            if mood:
+                able = [f for f in mine if role in (f.get("roles") or [])]
+                ranked = sorted(able, key=lambda f: (-(_suits(f, mood, role) + 0.004 * _score(f, moods, role)), f["file"]))
+                if (role == "hook" and len(ranked) > 1 and ranked[0]["file"] == roles.get("punch", {}).get("file")
+                        and _suits(ranked[0], mood, role) - _suits(ranked[1], mood, role) < HOOK_REACH):
+                    ranked = ranked[1:] + ranked[:1]
+            else:
+                ranked = sorted(mine, key=lambda f: (-_score(f, moods, role), f["file"]))
             # A role that only repeats the body face says nothing: take the best different face when one fits.
             pick = next((f for f in ranked if f["file"] != base["file"] and role in (f.get("roles") or [])), None)
             pick = pick or next((f for f in ranked if role in (f.get("roles") or [])), base)

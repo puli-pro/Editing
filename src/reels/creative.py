@@ -137,6 +137,9 @@ def check(ffmpeg: bool = False, repo: Path | None = None) -> list[str]:
     for n, rule in enumerate((_ly(_root() / "library" / "creative" / "text_treatments.yaml") or {}).get("choose") or []):
         if rule.get("treatment") not in treats:
             errs.append(f"text treatment choose rule {n + 1}: unknown treatment {rule.get('treatment')!r}")
+    from reels.plan.art_direction import validate as _art
+
+    errs += _art()
     from reels.enhance.color import validate_looks
     from reels.render.keyframes import validate_moves
 

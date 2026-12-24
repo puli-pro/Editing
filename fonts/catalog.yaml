@@ -4,25 +4,28 @@
 # take a contrasting one (`key` for a picked word, `punch` for a payoff, `hook` for the opening card, `note` for an
 # aside). `mood` says which voice a face suits; the reel's tone and pacing pick among the faces present.
 #
+# `feel` places the face on the mood axes of library/creative/art_direction.yaml (-1 .. 1): the video's own mood picks the
+# nearest face for each role, so two different videos get two different type systems. A new face needs one.
+#
 # `family` is read from the file itself when the file is here (fontTools), so a wrong name here cannot break libass.
 # Entries whose file is missing are skipped: add the file (and its LICENSES.csv row and OFL text) and it is used.
 # The added faces came from Fontsource (2026-12-20, the creator OK'd): all SIL OFL 1.1 except Permanent Marker (Apache 2.0).
 fonts:
   # --- bundled ---------------------------------------------------------------------------------------------------
-  - {file: Inter-SemiBold.ttf, family: Inter SemiBold, script: latin, roles: [body], mood: [calm, clean, editorial, informational], bold: false}
-  - {file: Montserrat-ExtraBold.ttf, family: Montserrat Thin ExtraBold, script: latin, roles: [body, punch, hook], mood: [energetic, bold, playful, informational], bold: true}
-  - {file: InstrumentSerif-Italic.ttf, family: Instrument Serif, script: latin, roles: [key, note], mood: [premium, editorial, story, cinematic, calm], bold: false, italic: true}
-  - {file: NotoSansTelugu-SemiBold.ttf, family: Noto Sans Telugu SemiBold, script: telugu, roles: [body], mood: [calm, clean, editorial, informational], bold: false}
-  - {file: NotoSansTelugu-Bold.ttf, family: Noto Sans Telugu, script: telugu, roles: [body, key, punch, hook], mood: [energetic, bold, informational, playful], bold: true}
+  - {file: Inter-SemiBold.ttf, family: Inter SemiBold, script: latin, roles: [body], mood: [calm, clean, editorial, informational], feel: {drama: -0.5, polish: 0.4, warmth: -0.2}, bold: false}
+  - {file: Montserrat-ExtraBold.ttf, family: Montserrat Thin ExtraBold, script: latin, roles: [body, punch, hook], mood: [energetic, bold, playful, informational], feel: {energy: 0.4, weight: 0.7, drama: -0.3, polish: 0.3}, bold: true}
+  - {file: InstrumentSerif-Italic.ttf, family: Instrument Serif, script: latin, roles: [key, note], mood: [premium, editorial, story, cinematic, calm], feel: {polish: 0.8, warmth: 0.4, energy: -0.4, weight: -0.5, drama: 0.2}, bold: false, italic: true}
+  - {file: NotoSansTelugu-SemiBold.ttf, family: Noto Sans Telugu SemiBold, script: telugu, roles: [body], mood: [calm, clean, editorial, informational], feel: {drama: -0.4, polish: 0.3}, bold: false}
+  - {file: NotoSansTelugu-Bold.ttf, family: Noto Sans Telugu, script: telugu, roles: [body, key, punch, hook], mood: [energetic, bold, informational, playful], feel: {weight: 0.5, energy: 0.2, drama: -0.2}, bold: true}
   # --- added 2026-12-20 (Fontsource; licence rows in LICENSES.csv) -----------------------------------------------------
-  - {file: Anton-Regular.ttf, family: Anton, script: latin, roles: [punch, hook], mood: [energetic, bold, cinematic], bold: false}
-  - {file: BebasNeue-Regular.ttf, family: Bebas Neue, script: latin, roles: [hook, punch], mood: [cinematic, bold, editorial], bold: false, case: upper}
-  - {file: Poppins-Black.ttf, family: Poppins Black, script: latin, roles: [punch, key, hook], mood: [playful, energetic, informational], bold: false}
-  - {file: PlayfairDisplay-Italic.ttf, family: Playfair Display, script: latin, roles: [key, note], mood: [premium, story, cinematic], bold: false, italic: true}
-  - {file: PermanentMarker-Regular.ttf, family: Permanent Marker, script: latin, roles: [note, key], mood: [playful, handmade], bold: false}
-  - {file: Ramabhadra-Regular.ttf, family: Ramabhadra, script: telugu, roles: [punch, hook, key], mood: [energetic, bold, cinematic, informational], bold: false}
-  - {file: NTR-Regular.ttf, family: NTR, script: telugu, roles: [key, note], mood: [playful, story, calm], bold: false}   # light strokes: never a punch
-  - {file: Mandali-Regular.ttf, family: Mandali, script: telugu, roles: [body], mood: [calm, clean, informational, story], bold: false}
-  - {file: Suranna-Regular.ttf, family: Suranna, script: telugu, roles: [key, note], mood: [story, premium, calm, cinematic], bold: false}
-  - {file: Gidugu-Regular.ttf, family: Gidugu, script: telugu, roles: [note, key], mood: [playful, handmade], bold: false}
-  - {file: TenaliRamakrishna-Regular.ttf, family: Tenali Ramakrishna, script: telugu, roles: [key, note], mood: [playful, story], bold: false}
+  - {file: Anton-Regular.ttf, family: Anton, script: latin, roles: [punch, hook], mood: [energetic, bold, cinematic], feel: {weight: 1.0, energy: 0.6, drama: 0.5, play: -0.3}, bold: false}
+  - {file: BebasNeue-Regular.ttf, family: Bebas Neue, script: latin, roles: [hook, punch], mood: [cinematic, bold, editorial], feel: {drama: 0.9, weight: 0.3, polish: 0.4, energy: 0.1, play: -0.3}, bold: false, case: upper}
+  - {file: Poppins-Black.ttf, family: Poppins Black, script: latin, roles: [punch, key, hook], mood: [playful, energetic, informational], feel: {play: 0.6, weight: 0.8, energy: 0.4, drama: -0.5, warmth: 0.2}, bold: false}
+  - {file: PlayfairDisplay-Italic.ttf, family: Playfair Display, script: latin, roles: [key, note], mood: [premium, story, cinematic], feel: {drama: 0.6, polish: 0.9, warmth: 0.3, energy: -0.3, weight: -0.1}, bold: false, italic: true}
+  - {file: PermanentMarker-Regular.ttf, family: Permanent Marker, script: latin, roles: [note, key], mood: [playful, handmade], feel: {play: 0.7, polish: -1.0, energy: 0.4, warmth: 0.4}, bold: false}
+  - {file: Ramabhadra-Regular.ttf, family: Ramabhadra, script: telugu, roles: [punch, hook, key], mood: [energetic, bold, cinematic, informational], feel: {weight: 1.0, energy: 0.5, drama: 0.3}, bold: false}
+  - {file: NTR-Regular.ttf, family: NTR, script: telugu, roles: [key, note], mood: [playful, story, calm], feel: {warmth: 0.4, play: 0.3, weight: -0.4, energy: -0.2}, bold: false}   # light strokes: never a punch
+  - {file: Mandali-Regular.ttf, family: Mandali, script: telugu, roles: [body], mood: [calm, clean, informational, story], feel: {warmth: 0.1, polish: 0.2, energy: -0.2}, bold: false}
+  - {file: Suranna-Regular.ttf, family: Suranna, script: telugu, roles: [key, note], mood: [story, premium, calm, cinematic], feel: {drama: 0.6, polish: 0.7, warmth: 0.3, energy: -0.3, weight: -0.3}, bold: false}
+  - {file: Gidugu-Regular.ttf, family: Gidugu, script: telugu, roles: [note, key], mood: [playful, handmade], feel: {play: 0.6, polish: -0.8, warmth: 0.5, weight: -0.4}, bold: false}
+  - {file: TenaliRamakrishna-Regular.ttf, family: Tenali Ramakrishna, script: telugu, roles: [key, note], mood: [playful, story], feel: {play: 0.7, warmth: 0.4, energy: 0.2, polish: -0.2}, bold: false}

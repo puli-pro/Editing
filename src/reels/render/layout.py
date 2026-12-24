@@ -35,6 +35,7 @@ MODES = ("full_bleed", "lower_stage", "split_50_50", "blur_chapter", "cutout_for
 # square/near-square sources fit cleanly inside [FRAMED_TOP, FRAMED_BOTTOM] (1050 px tall) with minimal margins.
 FRAMED_TOP = 270
 FRAMED_BOTTOM = 1320
+TYPE_STAGE = 170                                             # px of that height a framed card gives up when Speech Design sets the words
 FRAMED_SCALE = round((FRAMED_BOTTOM - FRAMED_TOP) / W, 4)   # 0.9722 -> 1048x1048 for 1:1
 FRAMED_WIDE_SCALE = 1.0                                      # edge-to-edge 1080 wide for 4:3, 16:9, ultrawide
 FRAMED_UPSCALE_LIMIT = 2.0
@@ -94,14 +95,15 @@ def _even(v: float) -> int:
 
 
 def adapt_frame(src_w: float, src_h: float, out_w: int = W, out_h: int = H,
-                film: bool = False) -> dict:
+                film: bool = False, type_stage: bool = False) -> dict:
     """Choose how a source of shape (src_w, src_h) fits an output canvas (out_w, out_h).
 
     Returns {"strategy": "full_bleed" | "framed", "src_aspect": h/w, "dst": (x, y, w, h),
     "scale": float, "radius": int, "coverage": float}. Preserves source aspect ratio with zero stretching:
     portrait/near-portrait (h/w >= 1.2) and high-res non-film sources fill the canvas natively; wide or low-res
     framed cards expand edge-to-edge (wide) or fit the full safe height above captions (square), centred
-    between FRAMED_TOP and FRAMED_BOTTOM to avoid dead voids.
+    between FRAMED_TOP and FRAMED_BOTTOM to avoid dead voids. `type_stage` keeps TYPE_STAGE px of that height for the
+    words when Speech Design sets them (a card that fills everything leaves no place for type at all: 2026-12-24).
     """
     src_w, src_h = max(float(src_w), 1.0), max(float(src_h), 1.0)
     aspect = src_h / src_w
@@ -109,7 +111,7 @@ def adapt_frame(src_w: float, src_h: float, out_w: int = W, out_h: int = H,
     if aspect >= FRAMED_PORTRAIT_ASPECT or (not film and upscale <= FRAMED_UPSCALE_LIMIT):
         return {"strategy": "full_bleed", "src_aspect": round(aspect, 4), "dst": (0, 0, out_w, out_h),
                 "scale": 1.0, "radius": 0, "coverage": 1.0}
-    avail_h = max(FRAMED_BOTTOM - FRAMED_TOP, 2)
+    avail_h = max(FRAMED_BOTTOM - FRAMED_TOP - (TYPE_STAGE if type_stage else 0), 2)
     if aspect >= 0.9:
         scale = min(1.0, avail_h / (out_w * aspect))
     else:
@@ -120,7 +122,10 @@ def adapt_frame(src_w: float, src_h: float, out_w: int = W, out_h: int = H,
         wh = _even(avail_h)
         ww = _even(wh / aspect)
     x = round((out_w - ww) / 2)
-    y = max(FRAMED_TOP, round((FRAMED_TOP + FRAMED_BOTTOM - wh) / 2)) // 2 * 2
+    # With a type stage the card hangs from the top of the safe zone when it is tall, so the words get one real stage under
+    # it; a wide card keeps the middle, which leaves a stage above and below.
+    y = (FRAMED_TOP if type_stage and aspect >= 0.9
+         else max(FRAMED_TOP, round((FRAMED_TOP + FRAMED_BOTTOM - wh) / 2)) // 2 * 2)
     y = min(max(y, 0), out_h - wh)
     radius = 0 if ww >= out_w else 32
     return {"strategy": "framed", "src_aspect": round(aspect, 4), "dst": (x, y, ww, wh),

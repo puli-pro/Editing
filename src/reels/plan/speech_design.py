@@ -36,6 +36,8 @@ OUT_W, OUT_H = 1080, 1920
 PAD = 18                      # air between a lockup's ink and its box edge (shadows and descenders live here)
 SPREAD_EM = 0.105          # hyperframes/templates/speech-lockup: a spread hero opens from -.015em to .09em per letter
 SLAM_SCALE = 1.12          # render/lockup_html.py slam_scale: a slammed hero lands from this much larger
+RUPEE_W = 1.08                # the drawn rupee sign's width, in the face's own zeros (no bundled face has the letter)
+WALL_PLACES = ("above_head", "beside_face", "around_head", "behind")     # type here sits on the wall, not on the speaker
 GAP_FROM_HEAD = 28            # a lockup never sits tighter than this to the head zone
 JOB_SIZE = {"hook": 1.0, "payoff": 1.0, "turn": 0.95, "cta": 0.85, "claim": 0.85, "proof": 0.8, "step": 0.8,
             "setup": 0.72, "aside": 0.62}
@@ -123,6 +125,8 @@ def text_width(font_file: str, text: str, px: float, fallback: str | None = None
         cp = ord(ch)
         if cp in adv:
             total += adv[cp] / upem
+        elif ch == "₹" and ord("0") in adv:
+            total += RUPEE_W * adv[ord("0")] / upem          # drawn by hand to match the face (render/lockup_html.rupee)
         elif fb and cp in fb[0]:
             total += fb[0][cp] / fb[1]
         else:
@@ -222,7 +226,7 @@ def typeset(phrase: dict, voice: dict, fonts: dict, hero_px: float, room_w: floa
     # from larger (render/lockup_html.py), so the room must hold the widest frame, not the first (2026-12-21, Nani:
     # "GANG LEADER" spread past its box and was cut to "GANG LEADEI").
     spread_em = SPREAD_EM if "drawn_out" in (phrase.get("form") or []) else 0.0
-    grow = SLAM_SCALE if voice.get("slam") else 1.0
+    grow = SLAM_SCALE if voice.get("slam") or voice.get("press") else 1.0
 
     def make(words: list[dict], face: dict, fb: str, px: float, role: str, is_hero: bool, align: str) -> dict:
         text = " ".join(w["text"] for w in words)
@@ -688,11 +692,13 @@ def identity(voices: dict[str, dict], g: dict) -> dict[str, str]:
 def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platform: dict, others_t: list[tuple],
            layout_spans: list[tuple], times: dict, plan_block: dict | None = None, repo: Path | None = None,
            shots: list[tuple] | None = None, engine: str | None = None, energy: str = "mid",
-           cards: list[tuple] | None = None, caps: dict | None = None, caption_mode: str = "") -> dict:
+           cards: list[tuple] | None = None, caps: dict | None = None, caption_mode: str = "",
+           art: dict | None = None) -> dict:
     """{phrases: [decision], inserts: [plan entries], sequence: {...}}. `others_t` = (start, end, rect or None) of
     every other graphic on the output clock (None = a full-frame picture); `layout_spans` = (start, end) of shots in a
     composed layout; `shots` = (start, end, zoom) of every shot; `engine` = the person matte on disk (None: no text
-    behind the head); `energy` = the reel's (low, mid, high).
+    behind the head); `energy` = the reel's (low, mid, high); `art` = the reel's art direction (the plan's `style.art`,
+    plan/art_direction.py): palette, ink and how words arrive and leave. None draws the plain house style.
 
     Three passes, so the reel is designed as one composition (creator, 2026-12-20):
       1. intent and identity: each phrase's arc (build, peak, after), its treatment from intent plus context, one type
@@ -739,6 +745,13 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
             if voice["case"] == "as-spoken":
                 voice["case"] = "title"    # every word in Tenglish starts uppercase
             voice["small_case"] = "title"  # small support/whisper words start uppercase too
+        if art:
+            voice["press"] = "press" in (art.get("hero_enters") or [])
+            # The hero is the colour of the reel (every reference does this); a build-up and a soft line keep the plain
+            # light ink so the line they lead to is the one that changes. The special ink is for that line and the hook.
+            top = voice["accent"] or arc == "peak" or p.get("job") == "hook"
+            voice["accent"] = voice["accent"] or (arc != "build" and p.get("feeling") not in ("tenderness", "calm"))
+            voice["ink"] = _ink(art, voice, fonts, p) if top else "solid"
         kinetic, k_why = kinetic_for(p, g)
         if kinetic and (kin_count.get(kinetic, 0) >= int(seq_cfg.get("kinetic_each", 2)) or kinetic == last_kin):
             kinetic, k_why = None, ""                     # special stays special: the hero simply arrives
@@ -791,7 +804,7 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
             continue
         pp = pre[p["id"]]
         voice, kinetic, k_why, ideal, near, raw_face = pp["voice"], pp["kinetic"], pp["k_why"], pp["ideal"], pp["near"], pp["raw"]
-        pad_em = float(g.get("chip_pad_em", 0.22)) if kinetic == "chip" else 0.0
+        pad_em = float(g.get("chip_pad_em", 0.22)) if kinetic == "chip" else _ink_pad(voice)
         head = head_box(near)
         card = next((r for s, e, r in cards or [] if s < t1 and t0 < e), None)
         if not near and faces_out and card is None:
@@ -822,8 +835,8 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
         span = t1 + tail - t0
         win = dcfg.get("window_s") or [1.0, 6.0]
         can_behind = (deep and raw_face is not None and shot is not None and shot[2] <= float(dcfg.get("max_zoom", 1.05))
-                      and win[0] <= span + 0.3 and span <= win[1] and t0 - last_behind >= float(dcfg.get("every_s", 8.0))
-                      and not any(s < t1 + tail and t0 < e for s, e, _ in others_t)
+                      and win[0] + 0.02 <= (t1 - t0) + min(0.3, t0) + min(0.35, max(shot[1] - t1, 0.0)) and span <= win[1] and t0 - last_behind >= float(dcfg.get("every_s", 8.0))
+                      and not any(s < t1 + max(tail, 0.35) and t0 < e for s, e, _ in others_t)
                       and p.get("emphasis") != "line")    # a whole line behind a head loses words to the hair
         strong = pp["arc"] == "peak" or p.get("job") == "hook"
         if best is None and can_behind and strong:
@@ -875,7 +888,7 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
         made: list[dict] = []
         if best["place"] == "behind":
             last_behind = t0
-            made.append(_behind_entry(iid, p, best, voice, tail, engine, span, float(dcfg.get("drift", 1.04))))
+            made.append(_behind_entry(iid, p, best, voice, tail, engine, span, float(dcfg.get("drift", 1.04)), t0))
         elif best["place"] == "around_head":
             for part in best["parts"]:
                 px0, py0, px1, py1 = part["rect"]
@@ -885,9 +898,13 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
                 made.append(e)
         else:
             made.append(_entry(iid, p, best, voice, w, h, tail))
+        if best["place"] == "behind" and voice.get("ink") == "label":
+            voice["ink"] = "solid"                         # a head covers letters and they still read; it breaks a bar
         for e in made:
             if kinetic and kinetic != "spread":
                 e["data"]["kinetic"] = kinetic
+            if art:
+                e["data"].update(_paint(art, voice, wall=card is None and best["place"] in WALL_PLACES))
         if dec.get("sound"):                                     # one sound per phrase, on the hero's word
             made[0]["data"]["sound"] = {"at": p["hero"], "kind": dec["sound"]}
         cands.append({"dec": dec, "entries": made, "t0": t0, "t1": t1 + tail, "node": p.get("node"), "p": p,
@@ -899,8 +916,11 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
     # C counts CONFIDENT designs (every candidate passed the confidence floor), not the ones the sequence keeps: on a
     # short calm reel the pace budget keeps one design in 10 s, and counting after it made speech design step aside on
     # every such reel (2026-12-21, the Nani clip: four confident lockups, one kept, then none at all).
-    if sequenced and cands and len(cands) < int(conf_cfg.get("min_designs", 2)):
-        note = (f"only {len(cands)} confident design(s) in the whole reel (needs {int(conf_cfg.get('min_designs', 2))}): "
+    # A short clip has few phrases to be sure of: it needs one, not the full count (2026-12-24: a five-phrase film clip
+    # lost every line of type because its card left room for one design).
+    need = min(int(conf_cfg.get("min_designs", 2)), max(1, -(-len(plist) // int(conf_cfg.get("phrases_per_design", 6)))))
+    if sequenced and cands and len(cands) < need:
+        note = (f"only {len(cands)} confident design(s) in the whole reel (needs {need}): "
                 "speech design steps aside and the existing captions and edit run unchanged")
         kept = []
     keep_ids = {id(c) for c in kept}
@@ -914,10 +934,17 @@ def design(phrases: dict, fonts: dict, faces_out: list, hands_out: list, platfor
     travel(sorted(kept, key=lambda c: c["t0"]), g, energy)
     for c in sorted(kept, key=lambda c: c["t0"]):
         inserts += c["entries"]
-    if not note and kept:
+    if art:
+        _arrivals(sorted(kept, key=lambda c: c["t0"]), art)
+    # Quiet lines need trustworthy words, not a large design beside them: with no room for a hero anywhere the reel is
+    # still set, line by line, in its own type (it used to fall all the way back to plain captions).
+    if not note:
+        # behind-the-head type needs its full second: the line that follows is set clear of it, not on top of it
+        held = [(c["t0"], max(c["t1"], c["t0"] + 1.05), set_rect(e)) for c in kept for e in c["entries"] if e.get("mode") == "behind"]
         inserts += quiet_lines(out, {p["id"]: p for p in plist}, pre, kept, fonts, zone, platform, times, g, hold,
-                               faces_out=faces_out, hands_out=hands_out, others_t=others_t, cards=cards,
-                               caption_mode=caption_mode)
+                               faces_out=faces_out, hands_out=hands_out, others_t=others_t + held, cards=cards,
+                               caption_mode=caption_mode, art=art)
+    settle(inserts, out, times, faces_out, others_t, shots, budgets)
     designed = [c["dec"] for c in kept]
     return {"phrases": out, "inserts": inserts,
             "sequence": {"energy": energy, "designed": len(designed), "candidates": len(cands),
@@ -1032,13 +1059,26 @@ def travel(kept: list[dict], g: dict, energy: str) -> None:
             last_path = c["t0"]
 
 
+UNSEEN_S = 0.8                   # faces are sampled about three times a second; a longer hole is a shot nobody measured
+
+
+def unseen(faces_out: list, t0: float, t1: float) -> bool:
+    """Is there a stretch of [t0, t1] with no face reading at all? One reading from the next shot says nothing about where
+    the person is in this one (still-page review, 2026-12-24: a line landed on a cheek)."""
+    ts = [t0] + sorted(t for t, _ in faces_out if t0 < t < t1) + [t1]
+    before = max((t for t, _ in faces_out if t <= t0), default=t0 - 9)
+    after = min((t for t, _ in faces_out if t >= t1), default=t1 + 9)
+    ts = [max(before, t0 - UNSEEN_S)] + ts[1:-1] + [min(after, t1 + UNSEEN_S)]
+    return any(b - a > UNSEEN_S for a, b in zip(ts, ts[1:]))
+
+
 QUIET_KEEP = ("not sure enough", "a corrected slip", "unsure of", "a full-frame picture", "composed layout")
 
 
 def quiet_lines(out: list[dict], by_id: dict, pre: dict, kept: list[dict], fonts: dict, zone: dict, platform: dict,
                 times: dict, g: dict, hold: float, faces_out: list | None = None, hands_out: list | None = None,
                 others_t: list[tuple] | None = None, cards: list[tuple] | None = None,
-                caption_mode: str = "") -> list[dict]:
+                caption_mode: str = "", art: dict | None = None) -> list[dict]:
     """Every phrase the sequence rests on is still SET, not subtitled (creator, 2026-12-21: "Speech -> Meaning, Emotion,
     Rhythm & Emphasis -> Editorial decisions -> Captions + visual storytelling", never a plain subtitle track under a few
     designs). A resting phrase becomes a quiet line in the caption band: one line, its hero in the reel's hero face at
@@ -1072,7 +1112,7 @@ def quiet_lines(out: list[dict], by_id: dict, pre: dict, kept: list[dict], fonts
         tail = min(hold, max((p.get("pause_after") or 0) - 0.05, 0.0))
         near_faces = [f for t, f in faces_out or [] if t0 - 0.2 <= t <= t1 + tail + 0.2]
         card = next((r for s, e, r in cards or [] if s < t1 + tail and t0 < e), None)
-        if faces_out and not near_faces and card is None:
+        if faces_out and card is None and (not near_faces or unseen(faces_out, t0, t1)):
             continue                                       # missing face reading on a person reel: stay in ASS band
         head = head_box(near_faces)
         if card is not None:
@@ -1101,34 +1141,160 @@ def quiet_lines(out: list[dict], by_id: dict, pre: dict, kept: list[dict], fonts
             q = {**p, "hero": p["words"][-1]["id"], "emphasis": "line",
                  "form": [f for f in p.get("form") or [] if f != "drawn_out"]}
             start_px, min_px = float(cfg.get("plain_px", 56)), float(cfg.get("plain_min_px", 44))
-        px, got = start_px, None
+        def spot(w: int, h: int) -> tuple[int, int] | None:
+            """The free place nearest the band: its middle first, then up and down the column in small steps, then beside
+            what blocks the middle. A busy speaker leaves room somewhere; three fixed heights rarely found it."""
+            home = round(min(y1 - h, (y0 + y1 - h) / 2))
+            top = max(float(zone["y"][0]), y0 - float(cfg.get("reach_px", 260)))
+            ys = [home] + [y for k in range(1, 40) for y in (home + 16 * k, home - 16 * k) if top <= y and y + h <= y1]
+            if head is not None:                           # under the chin, else over the hair
+                ys += [round(head[3] + GAP_FROM_HEAD), round(head[1] - GAP_FROM_HEAD - h)]
+            for rx in (round((x0 + x1 - w) / 2), round(x0), round(x1 - w)):
+                for cy in ys:
+                    if (zone["y"][0] <= cy and cy + h <= y1
+                            and not any(_hits((rx, cy, rx + w, cy + h), ob) for ob in obstacles)):
+                        return rx, cy
+            return None
+
+        px, got, at_xy = start_px, None, None
         while px >= min_px and got is None:
             for arrangement in ("side", "stack"):
                 t = typeset(q, voice, fonts, px, x1 - x0, g, arrangement)
                 if t and t["w"] <= x1 - x0 and t["h"] <= (y1 - y0) * float(cfg.get("grow", 1.6)):
+                    at_xy = spot(int(t["w"]) // 2 * 2, int(t["h"]) // 2 * 2)
+                    if at_xy is None:
+                        continue                           # no room at this size: a smaller line may still have some
                     got = t
                     break
             px -= 4
         if got is None:
-            continue
+            continue                                       # face, hands or a graphic leave no room: the ASS band carries it
         w, h = int(got["w"]) // 2 * 2, int(got["h"]) // 2 * 2
-        rx = round((x0 + x1 - w) / 2)
-        cands_y = [round(min(y1 - h, (y0 + y1 - h) / 2))]
-        if head is not None:
-            cands_y += [round(head[3] + GAP_FROM_HEAD), round(head[1] - GAP_FROM_HEAD - h)]
-        ry = next((cy for cy in cands_y if zone["y"][0] <= cy and cy + h <= y1
-                   and not any(_hits((rx, cy, rx + w, cy + h), ob) for ob in obstacles)), None)
-        if ry is None:
-            continue                                       # face, hands or a graphic block every strip: ASS band carries it
+        rx, ry = at_xy
         e = _entry(f"say-{p['id']}", q, {**got, "rect": (rx, ry, rx + w, ry + h), "place": "band"}, voice, w, h, tail)
         e["purpose"] = "focus"
         e["data"]["quiet"] = True
+        if art:
+            e["data"].update(_paint(art, voice, wall=False), enter=art.get("word_enter"))
         e["reason"] = f"Speech design: '{p.get('text', '')}' set as a quiet line while the sequence rests"
         made.append(e)
-        moved = "" if ry == cands_y[0] else " (moved clear of face/hands)"
+        moved = "" if ry == round(min(y1 - h, (y0 + y1 - h) / 2)) and rx == round((x0 + x1 - w) / 2) else " (moved clear of face/hands)"
         d.update({"lockup": got["lockup"], "hero_px": got["hero_px"], "insert": e["id"], "quiet": True,
                   "why": d["why"] + f"; set as a quiet line in the band{moved} (hero in the reel's face, the rest small)"})
     return made
+
+
+def _ink(art: dict, voice: dict, fonts: dict, p: dict) -> str:
+    from reels.plan.art_direction import ink_for
+
+    text = next((r["text"] for r in p["words"] if r["id"] == p.get("hero")), "a")
+    ink = ink_for(art, voice, face_for(fonts, voice["hero"], text))
+    # Indic lines stand tall for their vowel signs: a bar that high is a slab, not a label.
+    return "solid" if ink == "label" and any("\u0900" <= ch <= "\u0d7f" for ch in text) else ink
+
+
+def _ink_pad(voice: dict) -> float:
+    """Side padding (em) the hero's ink adds to its width: a label is a bar wider than its word."""
+    from reels.plan.art_direction import option
+
+    return float((option("inks", voice.get("ink")) or {}).get("pad_em", 0.0)) if voice.get("accent") else 0.0
+
+
+def _paint(art: dict, voice: dict, wall: bool) -> dict:
+    """The colours, ink and motion a lockup is drawn with, written into its data so the page (and the fingerprint that
+    says a file is stale) follow the plan. On a bright wall the type turns dark instead of leaning on a shadow."""
+    pal = art.get("palette") or {}
+    dark = bool(art.get("light_wall")) and wall
+    accent, text = pal.get("accent", "#FFD400"), pal.get("light", "#FFFFFF")
+    ink = voice.get("ink", "solid")
+    if dark:
+        accent, text = pal.get("deep", accent), pal.get("ink", "#0B0B0C")
+        ink = "solid" if ink == "glow" else ink
+    return {"ink": ink, "word_enter": art.get("word_enter"), "exit": art.get("exit"),
+            "colours": {"text": text, "accent": accent, "deep": pal.get("deep", accent),
+                        "on_accent": pal.get("on_deep" if dark else "on_accent", "#0B0B0C")},
+            **({"dark_type": True} if dark else {})}
+
+
+def _arrivals(kept: list[dict], art: dict) -> None:
+    """How each design's hero arrives: nearest to what THIS phrase feels, never the same way twice running when another
+    entrance suits it nearly as well (plan/art_direction.for_phrase)."""
+    from reels.plan.art_direction import for_phrase, option
+
+    last = None
+    for c in kept:
+        p, d = c["p"], c["dec"]
+        hero = " ".join(r["text"] for r in p["words"] if r["id"] in (p.get("hero_words") or [p.get("hero")]))
+        a = art if not d.get("kinetic") else {**art, "hero_enters": [i for i in art.get("hero_enters") or []
+                                                                    if (option("enters", i) or {}).get("by") != "letter"]}
+        last, _ = for_phrase(a, p, d.get("arc") or "flat", hero, last)
+        for e in c["entries"]:
+            e["data"]["enter"] = last
+        d["enter"] = last
+        d["why"] += f"; {(option('enters', last) or {}).get('says', last)}"
+
+
+def set_rect(e: dict) -> tuple:
+    """(x0, y0, x1, y1) of a lockup's letters on the output frame."""
+    if e.get("mode") == "behind":                       # drawn on the whole frame: what counts is where its letters are
+        ls = e["data"]["lines"]
+        return (min(ln["x"] for ln in ls), min(ln["y"] for ln in ls), max(ln["x"] + ln["w"] for ln in ls),
+                max(ln["y"] + ln["px"] * ln["lh"] for ln in ls))
+    w, h = e["data"]["size"]
+    x, y = e["x"] * OUT_W - w / 2, e["y"] * OUT_H - h / 2
+    return (x, y, x + w, y + h)
+
+
+def _leaving(data: dict) -> float:
+    """Seconds of the window the exit takes: a line that is dissolving is no longer being read."""
+    from reels.plan.art_direction import option
+    from reels.render.lockup_html import QUIET_OUT_S
+
+    out = float((option("exits", data.get("exit")) or {}).get("ms", 0)) / 1000 if data.get("exit") else 0.0
+    return min(out, QUIET_OUT_S) if data.get("quiet") else out
+
+
+def settle(entries: list[dict], out: list[dict], times: dict, faces_out: list, others_t: list[tuple],
+           shots: list[tuple] | None, budgets: dict) -> None:
+    """Every set phrase is complete on screen long enough to be read (2026-12-24: "GANG LEADER" was whole for 3 frames).
+
+    A lockup used to leave with the pause after it, and continuous speech has none. Now it holds over the start of the
+    next phrase, as an editor would, until something needs its place: a lockup that would touch it, words only the plain
+    captions carry, another graphic, a face moving in, the end of the shot for type behind the head. What the hold cannot
+    give, the reveal does: its later words arrive a little early (`ahead_ms`, bounded, never before the first word)."""
+    cfg = {"complete_s": 0.75, "quiet_complete_s": 0.45, "hold_s": 0.35, "overlap_s": 0.35, "ahead_max_s": 0.25, **budgets}
+
+    set_ids = {e["id"] for e in entries} | {e["id"].rsplit("-", 1)[0] for e in entries}
+    plain_starts = [times[d["from_word"]][0] for d in out if d.get("from_word") in times and d.get("insert") not in set_ids]
+    for e in entries:
+        t0, t1 = times[e["from_word"]][0], times[e["to_word"]][1]
+        on = [times[w][0] for ln in e["data"]["lines"] for wd in ln["words"] for w in [wd["at"]] if w in times]
+        last = max(on, default=t0)
+        r = set_rect(e)
+        limit = t1 + 0.9
+        for o in entries:
+            if o is e or o["from_word"] == e["from_word"]:
+                continue
+            s = times[o["from_word"]][0] - o.get("video_in_ms", 0) / 1000
+            if s >= t0 + 0.05:
+                limit = min(limit, s if _hits(r, set_rect(o)) else s + float(cfg["overlap_s"]))
+        if e.get("mode") != "behind":                       # the captions run on under a word behind the head
+            limit = min([limit] + [s for s in plain_starts if s > t0 + 0.05])
+        limit = min([limit] + [s for s, _, q in others_t if s > t0 + 0.05 and (q is None or _hits(r, q))])
+        if e.get("mode") == "behind":
+            limit = min([limit] + [s1 for s0, s1, _ in shots or [] if s0 - 1e-6 <= t0 < s1])
+        else:
+            z = [(t, head_box([f])) for t, f in faces_out if t1 < t <= limit + 0.1]
+            limit = min([limit] + [t - 0.1 for t, h in z if _hits(r, h)])
+        need = float(cfg["quiet_complete_s" if e["data"].get("quiet") else "complete_s"]) + _leaving(e["data"])
+        room_s = max(limit - t1, 0.0)
+        tail = min(max(float(cfg["hold_s"]), last + need - t1), room_s, 0.9)
+        if e.get("mode") == "behind":                       # BEHIND_S: never longer than its matte may run
+            tail = min(max(tail, min(1.02 - (t1 - t0) - e.get("video_in_ms", 0) / 1000, room_s)), max(6.0 - (t1 - t0), 0.0))
+        e["video_out_ms"] = int(tail * 1000)
+        short = last + need - (t1 + tail)
+        if short > 0.03 and len(on) > 1:
+            e["data"]["ahead_ms"] = int(min(short, float(cfg["ahead_max_s"])) * 1000)
 
 
 def _entry(iid: str, p: dict, best: dict, voice: dict, w: int, h: int, tail: float) -> dict:
@@ -1153,7 +1319,8 @@ def _entry(iid: str, p: dict, best: dict, voice: dict, w: int, h: int, tail: flo
                      "spread": "drawn_out" in (p.get("form") or []), "place": best["place"]}}
 
 
-def _behind_entry(iid: str, p: dict, best: dict, voice: dict, tail: float, engine: str, span: float, drift: float) -> dict:
+def _behind_entry(iid: str, p: dict, best: dict, voice: dict, tail: float, engine: str, span: float, drift: float,
+                  t0: float = 1.0) -> dict:
     """A full-frame canvas (mode behind) with the lockup at its frame position; the matte puts the speaker in front."""
     x0, y0 = best["rect"][0], best["rect"][1]
     shifted = [{**ln, "x": ln["x"] + x0, "y": ln["y"] + y0} for ln in best["lines"]]
@@ -1161,8 +1328,8 @@ def _behind_entry(iid: str, p: dict, best: dict, voice: dict, tail: float, engin
     e.update({"mode": "behind", "engine": engine, "x": 0.5, "y": 0.5, "scale": 1.0,
               "reason": f"Speech design: '{p.get('text', '')}' is the line this stretch builds to; its hero behind the "
                         "head, the band keeps the sentence"})
-    if span < 1.0:                                   # behind text needs a second on screen: arrive a touch early
-        e["video_in_ms"] = min(300, int((1.0 - span) * 1000) + 20)
+    if span < 1.0 and t0 > 0:                        # behind text needs a second on screen: arrive a touch early
+        e["video_in_ms"] = min(300, int((1.0 - span) * 1000) + 20, int(t0 * 1000))
     e["data"].update({"depth": True, "drift": drift, "origin": [round(x0 + best["w"] / 2), round(y0 + best["h"] / 2)]})
     return e
 
@@ -1244,7 +1411,7 @@ def plan_for(project, plan: dict, result, platform: dict, preset: dict, words: l
 
     mode = resolve_caption_mode(plan, project.speech_language(), project.brief().get("caption_mode"))
     kw = dict(shots=shots, engine=matte_engine(PH.grammar()), energy=reel_energy(plan, words, load_prosody(project)),
-              cards=cards, caption_mode=mode)
+              cards=cards, caption_mode=mode, art=(preset or {}).get("art"))
     res = design(doc, fonts, faces_out, hands_out, platform, others_t, spans, times, plan.get("speech_design"), **kw)
     # escalation, second pass: a build that would outsize the peak it builds to is set again a step below that peak,
     # instead of being lost (2026-12-21, Nani: the room under a film card made the peak smaller than its opener)

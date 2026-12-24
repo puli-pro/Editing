@@ -140,17 +140,22 @@ def _vignette(frame: np.ndarray) -> float | None:
     return round(float(edges.mean()) / max(centre, 1.0), 3)
 
 
-def decide(band: list[tuple[tuple[int, int, int], float]], frame: np.ndarray, brand: tuple[str, ...] = (),
-           backdrop: tuple[int, int, int] | None = None) -> dict:
-    """Pure decision from measured colours (testable without footage)."""
+def accent_for(band: list[tuple[tuple[int, int, int], float]], brand: tuple[str, ...] = (),
+               backdrop: tuple[int, int, int] | None = None, halo: bool | None = None,
+               pull: list[tuple[float, float, float]] | None = None, weight: float = 0.0) -> tuple[str, float, float, bool]:
+    """(accent, its worst contrast, white text's worst contrast, halo) for measured band colours. `pull` is where the
+    video's mood wants the hue: [(hue, saturation, strength)] (plan/art_direction.colour_pull), `weight` how loudly it
+    speaks. Without it the footage alone decides, as before."""
     colours = [c for c, share in band if share >= 0.08] or [band[0][0]]
     # Every big band colour counts, pale ones too: a yellow highlight vanished on a cream shirt only 15% saturated.
     tints = [_hue(c) for c, share in band if share >= 0.2 and _hsv(c)[1] > 0.08]
     text_contrast = min(contrast(OFFWHITE, c) for c in colours)
-    halo = text_contrast < 4.5
+    halo = text_contrast < 4.5 if halo is None else bool(halo)
     # With the halo on, the accent sits on the dark halo (about 75% black over the band), not on the shirt.
     behind = [tuple(int(v * (1 - HALO_OPACITY)) for v in c) for c in colours] if halo else colours
-    target, weight = harmony_target(backdrop)
+    target, hweight = harmony_target(backdrop)
+    if pull:
+        hweight *= 0.4                   # a wall is a hint: at full strength every neutral room asked for the same orange
     brand_hues = [_hue(hexrgb(b)) for b in brand]
     scored = []
     for cand in candidates():
@@ -163,18 +168,32 @@ def decide(band: list[tuple[tuple[int, int, int], float]], frame: np.ndarray, br
         # The tint must read as a colour beside the white words, not a paler white (review: #B9A6FF at 0.35
         # saturation was "barely distinguishable from white").
         distinct = -2.0 if sat < 0.4 else 0.0
-        harmony = weight * max(0.0, 1 - _hue_dist(h, target) / 0.12)
+        harmony = hweight * max(0.0, 1 - _hue_dist(h, target) / 0.12)
         prefer = 2.5 if worst >= 4.5 and any(_hue_dist(h, bh) < 0.03 for bh in brand_hues) else 0.0
         if cand in BRAND_FAMILY and cand not in brand:
             prefer -= 0.01                                                  # family members only win when asked
         # On the halo the accent sits on near-black, so sharing the shirt's hue costs little; without it, it vanishes.
         clash = (0.6 if halo else 3.0) if same_hue else 0.0
         # Rich, not neon: saturation reads best around 0.7 (0.9 at full value looked like a highlighter).
-        richness = 1.0 - abs(sat - 0.7) * 1.5
-        score = readable + richness + distinct + harmony + prefer - clash
+        ideal = 0.7
+        mood = 0.0
+        if pull:
+            near = [(st * max(0.0, 1 - _hue_dist(h, ph) / 0.09), ps) for ph, ps, st in pull]
+            best = max(near)
+            mood = weight * best[0]
+            ideal = best[1] if best[0] > 0 else ideal
+        richness = 1.0 - abs(sat - ideal) * 1.5
+        score = readable + richness + distinct + harmony + prefer + mood - clash
         scored.append((round(score, 6), worst, cand))
     scored.sort(key=lambda t: (-t[0], t[2]))
     _, accent_contrast, accent = scored[0]
+    return accent, accent_contrast, text_contrast, halo
+
+
+def decide(band: list[tuple[tuple[int, int, int], float]], frame: np.ndarray, brand: tuple[str, ...] = (),
+           backdrop: tuple[int, int, int] | None = None) -> dict:
+    """Pure decision from measured colours (testable without footage)."""
+    accent, accent_contrast, text_contrast, halo = accent_for(band, brand, backdrop)
     px = frame.reshape(-1, 3).astype(np.float32) / 255
     luma = float((0.2126 * px[:, 0] + 0.7152 * px[:, 1] + 0.0722 * px[:, 2]).mean())
     mx, mn = px.max(1), px.min(1)
@@ -274,7 +293,10 @@ def finish_filter(look: dict | None) -> str:
     return f",vignette=angle={v}" if v else ""
 
 
-def theme(look: dict | None, fallback_accent: str = "#AE95FF") -> dict:
+def theme(look: dict | None, fallback_accent: str = "#AE95FF", chosen: str | None = None) -> dict:
     """The look's theme, or one derived from a fallback accent for projects measured before themes existed."""
     t = (look or {}).get("theme")
+    if chosen and chosen.startswith("#") and len(chosen) == 7 and chosen != (look or {}).get("accent"):
+        t = None                             # the plan chose its own accent: every graphic follows it, one hue in the reel
+        fallback_accent, look = chosen, {**(look or {}), "accent": chosen}
     return t or theme_for((look or {}).get("accent") or fallback_accent, (look or {}).get("tone") or "neutral")

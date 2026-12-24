@@ -45,6 +45,7 @@ MENU = _menu()
 STORY_FORMATS = ("personal-story", "kinetic-quote", "film-clip", "podcast-interview-clip")
 SECONDS_PER_TYPED = 7.0
 MIN_GAP_S = 3.0
+MOOD_STEPS = 2.0            # how many places up a meaning's menu a perfectly suited transition may climb
 
 
 def _band(e: float) -> str:
@@ -86,9 +87,11 @@ def meaning(p: dict, opening_text: str, story_like: bool) -> list[str]:
 
 
 def assign(prop: dict, segments: list, words: list, *, signals: dict | None = None, fmt: str | None = None,
-           fits=None) -> dict:
+           fits=None, mood: dict | None = None) -> dict:
     """The pacing proposal with typed transitions on the cuts that mean something. `fits(tid) -> (ok, why)` is the
-    Compatibility Engine's veto (Engine.transition_fits); None allows everything."""
+    Compatibility Engine's veto (Engine.transition_fits); None allows everything. `mood` (the plan's style.art.mood)
+    reorders what a meaning offers: a cinematic scene reaches for light and dips, a driving list for whips."""
+    from reels.plan.art_direction import transition_affinity
     signals = signals or {}
     by_id = {w.id: w for w in words}
     seg_by = {s.id: s for s in segments}
@@ -121,7 +124,8 @@ def assign(prop: dict, segments: list, words: list, *, signals: dict | None = No
                 if options:
                     # The most fitting option, unless it has been used more than the next one: variety without
                     # giving up the meaning (the menu's order is the meaning's order).
-                    pick = min(options, key=lambda t: (used.get(t, 0), options.index(t)))
+                    pick = min(options, key=lambda t: (used.get(t, 0), options.index(t) - MOOD_STEPS * transition_affinity(mood, CATALOG[t].family),
+                                                      options.index(t)))
                     because = m
                     break
         if pick is None:

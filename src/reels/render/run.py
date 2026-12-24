@@ -492,7 +492,7 @@ def resolve_look(project, preset: dict) -> dict:
     if preset.get("grade") == "auto":
         out["grade_filter"] = grade_filter(look)
         out["finish_filter"] = finish_filter(look)
-    out["theme"] = theme(look, cap.get("accent") or "#AE95FF")
+    out["theme"] = theme(look, cap.get("accent") or "#AE95FF", chosen=cap.get("accent"))
     return out
 
 

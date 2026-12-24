@@ -1,0 +1,176 @@
+# Art direction: how a video's own content decides its type, colour, text motion and transitions (2026-12-24).
+#
+# Read by plan/art_direction.py. There are no looks, themes or templates here. A video is measured as a point in a small
+# space of moods (`axes`), every creative option says where it sits in that same space (`feel`), and the pipeline takes
+# the options nearest to the video. Two different videos land in different places, so they get different faces, colours,
+# entrances and transitions; the same video always lands in the same place. A new option (a face, an entrance, an ink)
+# joins by adding an entry with its `feel`; nothing has to name it.
+#
+# Every axis runs -1 .. 1, 0 = says nothing:
+#   energy   still (-1) .. driving (1)
+#   weight   delicate (-1) .. heavy (1)
+#   drama    matter-of-fact (-1) .. cinematic (1)
+#   warmth   cool, clinical (-1) .. warm, intimate (1)
+#   play     serious (-1) .. playful (1)
+#   polish   raw, handmade (-1) .. refined, premium (1)
+axes: [energy, weight, drama, warmth, play, polish]
+
+# What the video's own evidence says about its mood. Each fact that holds adds its nudge; the sum is squashed to -1 .. 1.
+evidence:
+  energy_level:                    # the reel's energy, measured from pace and stress (or the brief's preset)
+    low: {energy: -0.5, weight: -0.2, polish: 0.15}
+    mid: {}
+    high: {energy: 0.6, weight: 0.3}
+  signals:                         # profile signals (src/reels/refs/profile.py SIGNALS)
+    # what the brief asks for speaks loudest
+    tone_energetic: {energy: 0.9, weight: 0.5, play: 0.2}
+    tone_calm: {energy: -0.7, weight: -0.4, warmth: 0.4}
+    tone_playful: {play: 1.0, energy: 0.5, polish: -0.3}
+    tone_premium: {polish: 1.0, drama: 0.5, energy: -0.3, weight: -0.3}
+    tone_direct: {weight: 0.5, drama: -0.2, play: -0.3}
+    # what the footage is
+    finished_footage: {drama: 0.6, polish: 0.2}
+    dialogue: {drama: 0.4}
+    dark_footage: {drama: 0.5, warmth: -0.15}
+    dynamic_footage: {energy: 0.35}
+    calm_footage: {energy: -0.25, polish: 0.2}
+    close_up: {warmth: 0.2}
+    warm_backdrop: {warmth: 0.35}
+    cool_backdrop: {warmth: -0.15}
+    visual_led: {drama: 0.3, polish: 0.3}
+    # how it is said
+    fast_speech: {energy: 0.35}
+    calm_speech: {energy: -0.35, warmth: 0.1}
+    energetic_voice: {energy: 0.4, weight: 0.2}
+    flat_voice: {energy: -0.15}
+    many_pauses: {energy: -0.15, drama: 0.15}
+    # what it is about
+    list_content: {energy: 0.15, drama: -0.35, play: 0.2}
+    tutorial_steps: {drama: -0.6, polish: 0.2, weight: 0.15, play: 0.1}
+    spoken_metric: {weight: 0.25, drama: -0.1}
+    story: {drama: 0.3, warmth: 0.2}
+    warning: {weight: 0.35, drama: 0.3, play: -0.4}
+    secret_or_reveal: {drama: 0.35}
+    question_hook: {drama: 0.15, play: 0.1}
+  feelings:                        # share of phrases carrying each feeling (Phrase Map), times this
+    conviction: {weight: 0.9, energy: 0.5}
+    warning: {weight: 0.9, drama: 0.7, play: -0.6}
+    tenderness: {warmth: 1.2, weight: -0.8, energy: -0.5}
+    awe: {drama: 1.0, polish: 0.3}
+    intrigue: {drama: 0.7}
+    humour: {play: 1.3, energy: 0.4}
+    calm: {energy: -0.7, weight: -0.4}
+    neutral: {}
+  formats:                         # the playbook format, when it says something the signals do not
+    kinetic-quote: {drama: 0.3, polish: 0.3}
+    premium-editorial: {polish: 0.6}
+    high-energy-list: {energy: 0.4, play: 0.3}
+    scripted-dialogue: {drama: 0.4}
+    personal-story: {warmth: 0.3}
+
+# One phrase leans away from the reel's mood by its own feeling and delivery: a tender line in a loud reel is still said
+# softly. `lean` is how far.
+phrase:
+  lean: 0.55
+  feelings:
+    conviction: {weight: 0.8, energy: 0.6}
+    warning: {weight: 0.8, energy: 0.6, drama: 0.6, play: -0.5}
+    tenderness: {warmth: 1.0, energy: -0.7, weight: -0.7}
+    awe: {drama: 1.0, energy: -0.2, polish: 0.4}
+    intrigue: {drama: 0.6, energy: -0.3}
+    humour: {play: 1.0, energy: 0.5}
+    calm: {energy: -0.8, weight: -0.4}
+  delivery:
+    loud: {energy: 0.6, weight: 0.4}
+    soft: {energy: -0.6, weight: -0.3}
+  arc:
+    peak: {weight: 0.4, drama: 0.4}
+    build: {energy: 0.15}
+
+# How a caption role leans from the reel's mood: the punch is always heavier than the running words, a note more handmade.
+roles:
+  key: {weight: -0.35, polish: 0.25}
+  punch: {weight: 0.6, energy: 0.2}
+  hook: {weight: 0.4, drama: 0.3}
+  note: {polish: -0.5, warmth: 0.3, weight: -0.3}
+
+# --- colour ------------------------------------------------------------------------------------------------------------
+# Where each mood pulls the accent on the wheel. look.py still measures: the final colour is scored for contrast on this
+# footage, for harmony with its backdrop and for this pull, so the same mood gives different colours in different rooms.
+colour:
+  pull: 2.6                        # how strongly the mood speaks beside contrast (max ~4.6) and backdrop harmony (1.5-1.8)
+  anchors:                         # hue in degrees, the saturation that suits it, and what it feels like
+    - {hue: 2, sat: 0.8, feel: {energy: 0.5, weight: 0.8, drama: 0.8, play: -0.5}, says: "red: danger, force"}
+    - {hue: 18, sat: 0.75, feel: {energy: 0.7, weight: 0.4, warmth: 0.6, play: 0.2}, says: "orange-red: drive with warmth"}
+    - {hue: 38, sat: 0.6, feel: {drama: 0.8, warmth: 0.5, polish: 0.4, energy: -0.1}, says: "amber: cinema light"}
+    - {hue: 46, sat: 0.45, feel: {polish: 1.0, drama: 0.3, energy: -0.4, warmth: 0.3, weight: -0.2}, says: "champagne gold: refined"}
+    - {hue: 52, sat: 0.8, feel: {play: 0.7, energy: 0.6, drama: -0.2}, says: "yellow: bright, quick"}
+    - {hue: 78, sat: 0.75, feel: {play: 0.5, energy: 0.5, drama: -0.6, polish: 0.2, warmth: -0.2}, says: "lime: fresh, product, how-to"}
+    - {hue: 150, sat: 0.6, feel: {energy: -0.1, drama: -0.6, warmth: -0.1, polish: 0.3}, says: "green: solved, safe"}
+    - {hue: 178, sat: 0.6, feel: {energy: -0.2, warmth: -0.7, drama: 0.1, polish: 0.4}, says: "teal: cool, clear"}
+    - {hue: 212, sat: 0.6, feel: {energy: -0.2, warmth: -0.5, drama: -0.2, weight: 0.3, polish: 0.3}, says: "blue: trust, explanation"}
+    - {hue: 262, sat: 0.5, feel: {drama: 0.4, polish: 0.5, warmth: -0.2, play: 0.3}, says: "violet: wonder"}
+    - {hue: 330, sat: 0.6, feel: {warmth: 0.7, play: 0.5, energy: 0.2, weight: -0.3}, says: "pink: affection, fun"}
+    - {hue: 352, sat: 0.5, feel: {warmth: 1.0, energy: -0.5, weight: -0.5, polish: 0.1}, says: "rose: tenderness"}
+
+# --- text motion (render/lockup_html.py draws these) -----------------------------------------------------------------
+# `from` is the state a word starts in (it always lands on its normal state); `frames` replaces it when the way there
+# matters. `by: letter` sends the letters one after another, `stagger_ms` apart (Latin script only: Telugu letters join, so
+# a Telugu word takes the next nearest entrance). `for`: hero, word (the small ones) or both.
+enters:
+  - {id: blur-rise, for: [hero, word], ms: 320, ease: "cubic-bezier(.16,1,.3,1)", from: "opacity:0;transform:translateY(.28em);filter:blur(7px)",
+     feel: {energy: -0.1, polish: 0.4}, says: "rises out of a soft blur"}
+  - {id: soft-fade, for: [hero, word], ms: 460, ease: "cubic-bezier(.33,0,.2,1)", from: "opacity:0;filter:blur(3px)",
+     feel: {energy: -0.8, weight: -0.5, warmth: 0.5}, says: "simply becomes visible, like breath"}
+  - {id: mask-rise, for: [hero, word], ms: 380, ease: "cubic-bezier(.16,1,.3,1)", from: "opacity:1;transform:translateY(100%);clip-path:inset(-5% -10% 100% -10%)",
+     to: "opacity:1;transform:none;clip-path:inset(-20% -10% -20% -10%)", feel: {energy: 0.2, polish: 0.9, drama: 0.2}, says: "slides up from behind its own baseline"}
+  - {id: wipe, for: [hero, word], ms: 340, ease: "cubic-bezier(.65,0,.35,1)", from: "opacity:1;transform:none;clip-path:inset(-20% 110% -20% -10%)",
+     to: "opacity:1;transform:none;clip-path:inset(-20% -10% -20% -10%)", feel: {energy: 0.3, drama: -0.6, polish: 0.4, weight: 0.2}, says: "drawn on left to right, like a highlighter"}
+  - {id: focus-pull, for: [hero], ms: 620, ease: "cubic-bezier(.2,.7,.2,1)", from: "opacity:0;transform:scale(.94);filter:blur(22px)",
+     feel: {energy: -0.4, drama: 1.0, polish: 0.4}, says: "comes into focus like a lens"}
+  - {id: letter-rise, for: [hero], by: letter, stagger_ms: 34, ms: 340, ease: "cubic-bezier(.16,1,.3,1)", from: "opacity:0;transform:translateY(.42em);filter:blur(4px)",
+     feel: {energy: 0.3, polish: 0.6, drama: 0.4, weight: -0.2}, says: "its letters rise one after another"}
+  - {id: letter-type, for: [hero], by: letter, stagger_ms: 42, ms: 20, ease: linear, from: "opacity:0;transform:none",
+     feel: {drama: 0.4, energy: 0.0, polish: -0.5, warmth: -0.5}, says: "typed, one letter at a time"}
+  - {id: letter-tumble, for: [hero], by: letter, stagger_ms: 30, ms: 420, ease: "cubic-bezier(.34,1.5,.64,1)", from: "opacity:0;transform:translateY(-.4em) rotate(-10deg)",
+     feel: {play: 1.0, energy: 0.6, polish: -0.2}, says: "its letters tumble into place"}
+  - {id: spring, for: [hero, word], ms: 440, ease: "cubic-bezier(.34,1.56,.64,1)", from: "opacity:0;transform:scale(.72)",
+     feel: {play: 0.8, energy: 0.6, warmth: 0.3}, says: "springs up with a small overshoot"}
+  - {id: snap, for: [hero, word], ms: 170, ease: "cubic-bezier(.12,.9,.2,1)", from: "opacity:0;transform:translateX(-.3em) skewX(-14deg)",
+     feel: {energy: 1.0, weight: 0.4, play: 0.1}, says: "snaps in from the side"}
+  - {id: press, for: [hero], ms: 260, ease: "cubic-bezier(.16,1,.3,1)", from: "opacity:0;transform:scale(1.1);filter:blur(5px)",
+     feel: {energy: 0.5, weight: 1.0, drama: 0.5, play: -0.4}, says: "pressed onto the picture"}
+  - {id: flicker, for: [hero], ms: 420, ease: linear,
+     frames: "0%{opacity:0;transform:none} 12%{opacity:.9;transform:none} 22%{opacity:.15;transform:none} 38%{opacity:1;transform:none} 50%{opacity:.4;transform:none} 62%,100%{opacity:1;transform:none}",
+     feel: {drama: 0.9, energy: 0.6, weight: 0.3, warmth: -0.7}, says: "lights up like a failing tube"}
+
+# How a lockup leaves, as one piece. Leaving is quieter than arriving.
+exits:
+  - {id: lift, ms: 220, to: "opacity:0;transform:translateY(-12px)", feel: {energy: 0.1, polish: 0.3}}
+  - {id: dissolve, ms: 320, to: "opacity:0", feel: {energy: -0.8, warmth: 0.4}}
+  - {id: defocus, ms: 300, to: "opacity:0;filter:blur(14px)", feel: {drama: 0.9, energy: -0.3, polish: 0.5}}
+  - {id: wipe-away, ms: 220, to: "clip-path:inset(0 0 0 100%)", feel: {drama: -0.6, energy: 0.4, polish: 0.3}}
+  - {id: shrink, ms: 180, to: "opacity:0;transform:scale(.86)", feel: {play: 0.8, energy: 0.5}}
+  - {id: snap-off, ms: 60, to: "opacity:0", feel: {energy: 1.0, weight: 0.7}}
+
+# What the accented hero is made of. One ink per reel, so colour stays one idea. `needs`: dark = only over a dark picture,
+# heavy = only for a face with body (an outlined hairline disappears). `pad_em` = side padding counted when it is typeset.
+inks:
+  - {id: solid, feel: {weight: 0.2, polish: 0.2}, says: "the accent, flat"}
+  - {id: gradient, feel: {drama: 0.7, polish: 0.6, energy: 0.1}, says: "the accent lit from above, falling to its deeper tone"}
+  - {id: label, pad_em: 0.16, feel: {drama: -0.7, weight: 0.6, energy: 0.4, play: 0.2}, says: "set on a bar of the accent"}
+  - {id: glow, needs: [dark], feel: {drama: 0.8, energy: 0.5, warmth: -0.3, play: 0.1}, says: "the accent, giving off light"}
+  - {id: outline, needs: [heavy], feel: {energy: 0.8, play: 0.4, weight: -0.3}, says: "drawn as an outline that fills as it lands"}
+
+# --- transitions between shots ---------------------------------------------------------------------------------------
+# What a cut MEANS still picks the menu (library/creative/transitions.yaml); the mood picks within it, by family.
+transition_families:
+  light: {drama: 0.7, polish: 0.4, warmth: 0.4, energy: -0.1}
+  blur: {energy: -0.5, polish: 0.7, warmth: 0.2}
+  colour: {drama: 0.3, weight: 0.3}
+  motion: {energy: 0.9, play: 0.4, drama: -0.1}
+  texture: {energy: 0.6, polish: -0.7, warmth: -0.5, drama: 0.3}
+
+variety:
+  hero_enters: 3                   # at most this many hero entrances in one reel: a voice has range, not a costume box
+  near: 0.10                       # a runner-up this close may stand in, so two designs running never arrive the same way

@@ -14,6 +14,7 @@ motions:
     summary: the card arrives whole (the preset's card animation), as before
     exit: none
   - id: build
+    feel: {energy: -0.3, drama: 0.6, warmth: 0.2}
     kind: per_word
     word: '{\alpha&HFF&\blur6\t($off,$end,\alpha&H00&\blur0)}'
     ms: 110
@@ -32,11 +33,13 @@ motions:
     summary: a card with a key word sets that word on its own large line in the punch face, the rest small
     exit: quick
   - id: dynamic
+    feel: {energy: 0.3, weight: 0.4}
     builtin: true
     summary: per card, from its content; a stack for a strong key word, karaoke for a phrase, a pop for one word
     exit: quick
   # --- data-only motions ---------------------------------------------------------------------------------------
   - id: rise
+    feel: {energy: -0.5, warmth: 0.6, polish: 0.2}
     kind: per_word
     word: '{\alpha&HFF&\fscy55\t($off,$end,\alpha&H00&\fscy100)}'
     ms: 130
@@ -44,6 +47,7 @@ motions:
     summary: each word stands up into place as it is spoken; calm, considered delivery
     exit: fade
   - id: burst
+    feel: {energy: 0.7, play: 1.0}
     kind: per_word
     word: '{\alpha&HFF&\fscx135\fscy135\t($off,$end,\alpha&H00&\fscx100\fscy100)}'
     ms: 90
@@ -52,6 +56,7 @@ motions:
     exit: quick
   # --- eased motions (`ease`: an id from library/creative/easings.yaml, applied as libass's \t acceleration) -----
   - id: glide
+    feel: {energy: -0.4, polish: 1.0}
     kind: per_word
     word: '{\alpha&HFF&\fscy70\frx25\t($off,$end,\alpha&H00&\fscy100\frx0)}'
     ms: 160
@@ -60,6 +65,7 @@ motions:
     summary: each word tips up into place fast and settles slowly; considered, premium delivery
     exit: blur-out
   - id: snap
+    feel: {energy: 0.9, weight: 0.5, play: -0.2}
     kind: per_word
     word: '{\alpha&HFF&\fscx120\fscy120\blur3\t($off,$end,\alpha&H00&\fscx100\fscy100\blur0)}'
     ms: 120
@@ -86,10 +92,12 @@ exits:
 #   story: true          the format is a story or the profile says story
 #   pacing: [ids]        the pacing mode (library/playbook/pacing.yaml)
 #   signals: [ids]       any of these profile signals
+# `or` lists motions that say the same thing in another temper; the video's mood picks the nearest `feel` among them
+# (library/creative/art_direction.yaml axes). Without a measured mood the rule's own `motion` is used.
 # A creator's `captions.motion` in the brief's style or `style_source: manual` always wins over these.
 choose:
-  - {motion: build, when: {story: true}, why: "a story: each word appears as it is said, so the viewer listens"}
-  - {motion: build, when: {pacing: [reflective-premium, suspense-reveal]}, why: "a reveal: each word appears as it is said, so the viewer listens"}
-  - {motion: dynamic, when: {pacing: [fast-punchy, beat-montage]}, why: "energetic delivery: key words stack large, phrases light up word by word"}
-  - {motion: dynamic, when: {signals: [tone_energetic, tone_playful]}, why: "energetic delivery: key words stack large, phrases light up word by word"}
+  - {motion: build, or: [rise, glide, burst], when: {story: true}, why: "a story: each word appears as it is said, so the viewer listens"}
+  - {motion: build, or: [rise, glide], when: {pacing: [reflective-premium, suspense-reveal]}, why: "a reveal: each word appears as it is said, so the viewer listens"}
+  - {motion: dynamic, or: [snap, burst], when: {pacing: [fast-punchy, beat-montage]}, why: "energetic delivery: key words stack large, phrases light up word by word"}
+  - {motion: dynamic, or: [snap, burst], when: {signals: [tone_energetic, tone_playful]}, why: "energetic delivery: key words stack large, phrases light up word by word"}
   - {motion: dynamic, why: "an explanation: phrases light up as spoken and the strongest key words stack"}
