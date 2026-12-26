@@ -13,8 +13,8 @@ how words enter, leave and are inked comes from the reel's mood (`docs/art-direc
 
 ## What the references do, in one paragraph
 
-The phrase (a breath group of two to seven words) is the unit of design. One hero word per phrase is set three to five
-times larger than the rest; the other words stay, small, as one lockup round it. The hero's face follows the meaning
+The phrase (a breath group of two to seven words) is the unit of design. The references set one word per phrase three to five
+times larger than the rest (we let the scene decide how many, see 2026-12-26 below); the other words stay, small, as one lockup round it. The hero's face follows the meaning
 (handwriting for writing, an italic for feeling, a heavy grotesque for a claim). Each phrase finds its own place in the
 free space of that moment (over the head, beside the face, on the chest), and the place keeps moving. Each word appears
 when it is said; the lockup clears as the next thought starts.
@@ -28,9 +28,9 @@ when it is said; the lockup clears as the next thought starts.
   - breath groups over the kept words, never across a Story Graph idea, a sentence end or a real pause; a run longer
     than a glance splits where the speaker breathes, never after a grammar word; a parallel ("gang lo okadu, gang tho
     okadu") splits into its limbs; a phrase too quick to read joins its neighbour inside the same idea
-  - each word's tier: `hero` (the one word it turns on, scored from the story's emphasis, numbers, glossary names, the
+  - each word's tier: `hero` (what it turns on: one word or more, scored from the story's emphasis, numbers, glossary names, the
     caption picks, the meaning layer, stress, pitch, lengthening, a pause before), `support`, `whisper` (grammar words,
-    kept small) or `drop` (fillers); a two-word name is one hero (`hero_words`)
+    kept small) or `drop` (fillers); `hero_words` lists every large word
   - `form` (question, number, name, list, parallel, repetition, sound word, drawn out, aside, callback, payoff, quote),
     meaning `tags` (writing, tender, warning), `feeling`, `job` (the idea's role)
   - a corrected slip or a phrase with an unsure word gets no hero; Claude reviews the draft and sets `status: reviewed`,
@@ -121,11 +121,9 @@ The grammar's `depth` and `split` blocks (`library/playbook/speech_grammar.yaml`
 The engine designs the sequence as one editorial composition and optimises for the quality of the whole edit, not the
 number of designed moments.
 
-- **A. Emphasis has a shape** (`plan/phrases.py` `_shape`, grammar `emphasis`): `hero` (the default), `pair` (two words
-  within 15% of each other's score, at most three words apart: both large, both accented), `unit` (a number with its
-  unit, a name of several words), `line` (a payoff, quote, idiom or punchline of five words or fewer that starts and
-  ends a sentence: one size, the accent on its last word) or `none`. Words inside the large span that do not carry the
-  emphasis are set at hero size without the accent (`quiet`).
+- **A. Emphasis has a shape** (`plan/phrases.py` `_shape`, grammar `emphasis`): `hero`, `pair`, `unit` (a number with its unit, a
+  name of several words), `several` (three or more), `line` (every word, the accent on the last full one) or `none`.
+  How many words go large is not fixed: the rules are under 2026-12-26 below.
 - **B. Intent first, treatment second**: the Phrase Map records the intent (job, feeling, tags and a `delivery` of
   soft, even or loud) and nothing about type. `treatments` in the grammar choose the type from that intent AND the
   context: the reel's energy (the creator's preset, else measured pace and stress), the delivery, the shot (close,
@@ -198,6 +196,26 @@ Full audit of the 13 features: `docs/typography-2026-12-21.md`.
 - Faces are read per shot (`faces_seen`), so a face in the next shot neither blocks a line nor vouches for it.
 - Word entrance, exit, hero ink and colours come from `style.art`; each phrase leans the reel's mood its own way.
 - The rupee sign is drawn by hand to match the face, since no bundled font has it.
+
+## How many words go large (creator, 2026-12-26)
+
+The creator's rule: only what matters is large, but there is no fixed number. It can be one word, several or all of
+them, by context, hierarchy, importance and the scene, and the composition stays balanced, engaging and easy to read.
+The numbers are data in the grammar's `emphasis` block.
+
+- **Importance**: every confident word has a `weight`. A word goes large when it weighs at least `near` (0.85) of the
+  strongest one. Names and numbers with their unit go large whole. Distance between two large words no longer matters.
+- **The scene moves that bar** (`scene`): loud delivery, a list, a parallel, a hook, a payoff or conviction lets more
+  words in; calm or soft delivery keeps fewer.
+- **The whole line** is large when it is a very short complete sentence ("Absolutely not"), a payoff, quote or
+  punchline that is short or said loud, or a sentence whose words nearly all matter.
+- **Hierarchy**: words between two large ones stay small, on their own line (`stacked`) or on one baseline (`inline`).
+- **Balance**: large words share the space, so more of them plan for a smaller size (`presence`, floor `many_min_px`).
+  When they still crowd each other (`room_share`), the lightest one steps down, but only if the rest grow by a quarter
+  (`room_gain`). In a Phrase Map Claude has reviewed, a word steps down only when the words do not fit at all.
+- **By hand**: list the words in `hero_words`, give them tier `hero`, and set `emphasis`.
+- Unsure words and corrected slips are still never picked as the word a phrase turns on.
+- Fixed on the way: the unaccented words of a whole large line lost their entrance and never appeared on screen.
 
 ## Not built yet (later steps)
 

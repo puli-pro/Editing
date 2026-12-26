@@ -80,7 +80,7 @@ flowchart TB
 | Film clips | Cuts already in the footage (`analysis/shots.json`), the `framed` layout, scene `hold`, segments with `captions: false`, the scripted-dialogue format | **Done** (merged 2026-12-21; section below) |
 | Speech design and typography | `reels phrases`, `reels speech`, lockups, text behind the head, quiet lines as the caption system, caption exits, text treatments, motion paths, text that follows the face | **Done** (merged 2026-12-21; `docs/speech-design-2026-12-20.md`, `docs/typography-2026-12-21.md`) |
 | Wiring audit | Everything from 18 to 21 December reached by a live run; ten disconnected or broken parts fixed | **Done** (merged 2026-12-21; `docs/wiring-audit-2026-12-21.md`) |
-| Art direction | A mood measured per video chooses type, colour, word motion and transitions; designed text stays long enough to read; stronger hero words | **Built** (2026-12-24, branch `claude/project-thread-v3w1hm`, not merged; `docs/art-direction-2026-12-24.md`); still pages and unit tests only, no video rendered |
+| Art direction | A mood measured per video chooses type, colour, word motion and transitions; designed text stays long enough to read; stronger hero words; no fixed number of large words (2026-12-26) | **Built** (2026-12-24, branch `claude/project-thread-v3w1hm`, not merged; `docs/art-direction-2026-12-24.md`); still pages and unit tests only, no video rendered |
 
 ### Roadmap (Revision 7, 2026-12-10): 14.5-19 are built (rows above); 20 is planned, each starts with the creator's go-ahead
 

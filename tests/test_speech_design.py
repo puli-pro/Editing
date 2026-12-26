@@ -120,7 +120,7 @@ class PhraseMapTests(unittest.TestCase):
     def test_validate_catches_two_heroes(self):
         _, d = self.draft([("save", 0.0, 0.4), ("50%", 0.4, 0.9), ("today", 0.9, 1.3)])
         d["phrases"][0]["words"][0]["tier"] = "hero"
-        self.assertTrue(any("one hero" in e for e in PH.validate(d)))
+        self.assertTrue(any("more than one large word" in e for e in PH.validate(d)))
 
 
 FACE = (380, 820, 700, 1120)           # a medium shot: room above the head and on the chest
@@ -421,7 +421,84 @@ class RefinementTests(unittest.TestCase):
                                                 "form": ["statement"], "feeling": "neutral"}]}
         self.assertEqual(PH.validate(doc), [])
         doc["phrases"][0]["emphasis"] = "hero"
-        self.assertTrue(any("pair or unit" in e for e in PH.validate(doc)))
+        self.assertTrue(any("more than one large word" in e for e in PH.validate(doc)))
+
+    def shape_of(self, text, scores, forms=("statement",), feeling="neutral", ends=False, delivery="even", job=""):
+        ws = text.split()
+        rows = self.rows([(f"w{k}", t, "support" if k in scores else "whisper") for k, t in enumerate(ws)])
+        cands = [(s, k) for k, s in scores.items()]
+        best = max(cands, key=lambda c: (c[0], -c[1]))
+        for s, k in cands:
+            rows[k]["weight"] = s
+        shape, ids = PH._shape(rows, best, cands, [f"w{best[1]}"], list(forms), feeling, self.g, ends, delivery, job)
+        return shape, [ws[int(i[1:])] for i in ids], rows
+
+    def test_a_any_number_of_words_may_be_large(self):
+        """creator, 2026-12-26: one, several or all of them, by what matters in the scene; never a fixed number."""
+        s = {1: 2.0, 3: 2.0, 5: 1.9}
+        self.assertEqual(self.shape_of("the battery the screen the camera", s)[:2], ("several", ["battery", "screen", "camera"]))
+        far = self.shape_of("battery that we have got to charge", {0: 2.0, 6: 2.0})
+        self.assertEqual(far[:2], ("pair", ["battery", "charge"]))                 # distance no longer forbids a second one
+        self.assertEqual(self.shape_of("fast cheap honest", {0: 2.0, 1: 2.0, 2: 2.0})[0], "line")
+        self.assertEqual(self.shape_of("we fix phones", {1: 1.0, 2: 3.0})[:2], ("hero", ["phones"]))
+
+    def test_a_the_scene_moves_the_bar(self):
+        s = {1: 2.0, 3: 1.5}
+        self.assertEqual(self.shape_of("a phone a case for you", s)[0], "hero")
+        self.assertEqual(self.shape_of("a phone a case for you", s, forms=("list",))[0], "pair")
+        self.assertEqual(self.shape_of("a phone a case for you", s, delivery="loud", feeling="conviction")[0], "pair")
+        self.assertEqual(self.shape_of("Absolutely not", {0: 2.0}, ends=True)[0], "line")    # a whole sentence, one blow
+        self.assertEqual(self.shape_of("This isn't fair", {2: 2.0}, ends=True)[0], "hero")
+        self.assertEqual(self.shape_of("This isn't fair", {2: 2.0}, ends=True, delivery="loud")[0], "line")
+        long = {1: 2.0, 6: 1.0}
+        self.assertNotEqual(self.shape_of("your money is not safe in there", long, forms=("payoff",), ends=True)[0], "line")
+        self.assertEqual(self.shape_of("your money is not safe in there", long, forms=("payoff",), ends=True, delivery="loud")[0], "line")
+
+    def several(self, scores=(2.0, 1.9, 1.8)):
+        rows = [("w_0001", "battery", "hero"), ("w_0002", "and", "whisper"), ("w_0003", "screen", "hero"),
+                ("w_0004", "and", "whisper"), ("w_0005", "camera", "hero")]
+        p = phrase("p001", "w_0001", "w_0005", rows, "w_0001", form=["list"])
+        p.update({"emphasis": "several", "hero_words": ["w_0001", "w_0003", "w_0005"]})
+        for i, s in zip((0, 2, 4), scores):
+            p["words"][i]["weight"] = s
+        return p
+
+    def test_a_words_between_large_ones_stay_small_in_spoken_order(self):
+        p = self.several()
+        for how in ("stack", "inline"):
+            t = SD.typeset(p, SD.voice_for(p, self.g), {}, 100 if how == "stack" else 60, 940, self.g, how)
+            self.assertIsNotNone(t, how)
+            self.assertEqual([w["id"] for ln in t["lines"] for w in ln["words"]], [f"w_000{k}" for k in range(1, 6)])
+            self.assertEqual([ln["hero"] for ln in t["lines"]], [True, False, True, False, True])
+            self.assertTrue(all(ln["px"] < t["hero_px"] for ln in t["lines"] if not ln["hero"]))
+        boxes = SD.typeset(p, SD.voice_for(p, self.g), {}, 60, 940, self.g, "inline")["lines"]
+        self.assertTrue(all(a["x"] + a["w"] <= b["x"] for a, b in zip(boxes, boxes[1:])))
+
+    def test_a_every_large_word_of_a_line_appears(self):
+        """The words without the accent used to lose their entrance with it and stayed invisible (still page, 2026-12-26)."""
+        from reels.render.lockup_html import speech_lockup
+        words = [{"text": "Absolutely", "at": "w_0001", "quiet": True}, {"text": "not", "at": "w_0002"}]
+        data = {"size": [800, 200], "colours": {"text": "#FFFFFF", "accent": "#33CC88"}, "enter": "blur-rise",
+                "lines": [{"file": "Inter-SemiBold.ttf", "px": 90, "y": 10, "hero": True, "words": words}]}
+        css = speech_lockup(data, lambda ref, d: {"w_0001": 0.2, "w_0002": 0.6}.get(ref, d), 2.0, {})["DEVICE_CSS"]
+        self.assertIn(".wd.hero.quiet .fill { animation-name: none; }", css)
+        self.assertNotIn("-webkit-text-stroke: 0; animation-name: none", css)
+
+    def test_a_the_weakest_steps_down_first_and_names_stay_whole(self):
+        p = self.several()
+        self.assertEqual(PH.validate({"status": "draft", "phrases": [p]}), [])
+        q = PH.step_down(p)
+        self.assertEqual((q["emphasis"], q["hero_words"]), ("pair", ["w_0001", "w_0003"]))
+        q = PH.step_down(q)
+        self.assertEqual((q["emphasis"], q["hero_words"]), ("hero", ["w_0001"]))
+        self.assertEqual(PH.validate({"status": "draft", "phrases": [q]}), [])
+        self.assertIsNone(PH.step_down(q))
+        tied = self.several((2.0, 2.0, 2.0))
+        self.assertEqual(len(PH.step_down(tied)["hero_words"]), 2)                  # equal words still give way one by one
+        named = self.several()
+        for i in (2, 4):
+            named["words"][i]["unit"] = "w_0003"
+        self.assertEqual(PH.step_down(named)["hero_words"], ["w_0001"])
 
     def test_a_a_line_is_one_size_with_the_accent_on_its_last_word(self):
         p = phrase("p001", "w_0001", "w_0002", [("w_0001", "you're", "support"), ("w_0002", "fired", "hero")], "w_0002",

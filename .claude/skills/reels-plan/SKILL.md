@@ -92,7 +92,7 @@ from this footage: theme from `reels look`, techniques from `reels techniques se
      unsure fit. Per idea id: `use` (`face`, a primitive or `asset:<id>`), `reject` (clip ids), `accept: true` (clears
      an unsure fit) and `from_word` (keeps the entry on its idea when the story is re-drafted; an entry that matches
      nothing is reported). A drafted concept is always flagged: confirm it in `semantics.json` (`stock_query`).
-   - `analysis/phrases.md` (which word each phrase turns on: correct `phrases.json`, set `"status": "reviewed"`,
+   - `analysis/phrases.md` (which words of each phrase go large, one, several or all: correct `hero_words` and `emphasis` in `phrases.json`, set `"status": "reviewed"`,
      `uv run reels phrases <slug> --check`) and `analysis/speech_design.md` (how each phrase is set, where, and why one
      fell back). A changed Phrase Map needs another `plan build`. `"speech_design": false` turns it off.
    - `analysis/style.md` (preset, the measured mood and what it chose, caption words and motion, rhythm, zoom cap, sound level) and the pacing and layout

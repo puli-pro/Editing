@@ -37,7 +37,7 @@ flowchart TD
         build("reels plan build<br/>asr-fix, then profile → style → visuals →<br/>pacing → layouts → speech until the plan stops changing"):::code
         beats("reels beats (report)<br/>the Visual Plan idea by idea"):::code
         styl("reels style<br/>preset, captions, rhythm, zoom cap, sound level,<br/>art direction (from content + brief)"):::code
-        speech("reels phrases · reels speech<br/>each phrase's hero word, face, size,<br/>place and motion; punches on peaks"):::code
+        speech("reels phrases · reels speech<br/>each phrase's large words, face, size,<br/>place and motion; punches on peaks"):::code
         pacing("reels pacing<br/>glide length, where the framing moves,<br/>cut rhythm (from energy + story)"):::code
         layouts("reels layouts<br/>speaker compositions by eye-line,<br/>chosen by the Compatibility Engine"):::code
         visuals("reels visuals<br/>Visual Plan + pre-compose check<br/>+ caption impact + persistent title<br/>+ word moments"):::code
@@ -667,7 +667,7 @@ Spoken phrases are the unit of design; plain captions are the fallback. Full pag
 flowchart LR
     pros["prosody.json<br/>loudness, pitch, length, pauses"]:::file --> phr
     sto["story.json · semantics.json"]:::file --> phr
-    phr("reels phrases<br/>breath groups, hero word,<br/>form, feeling"):::code --> review["Claude reviews<br/>phrases.json"]:::claude
+    phr("reels phrases<br/>breath groups, large words,<br/>form, feeling"):::code --> review["Claude reviews<br/>phrases.json"]:::claude
     review --> spk("reels speech<br/>treatment · size · place · sequence"):::code
     sig["profile signals, voice energy,<br/>feelings, format"]:::file --> art("reels style: art direction<br/>six mood axes, nearest wins"):::code
     lib[("fonts/catalog.yaml<br/>library/creative/*.yaml<br/>each entry has a feel")]:::file --> art
@@ -685,7 +685,7 @@ flowchart LR
 
 | Part | Where | Rule |
 |---|---|---|
-| Phrase Map | `plan/phrases.py`, `reels phrases` | Breath groups of 2-7 words, never across an idea; case words (lo, ki, tho) stay with their noun; one hero by default, or a pair, a unit, a whole line, or none; an unsure word is never large |
+| Phrase Map | `plan/phrases.py`, `reels phrases` | Breath groups of 2-7 words, never across an idea; case words (lo, ki, tho) stay with their noun; as many large words as the scene asks (one, a pair, a unit, several, the whole line, or none); an unsure word is never picked on its own |
 | Lockups | `plan/speech_design.py`, `render/lockup_html.py`, template `speech-lockup` | Treatment from the intent and its context, size from the job, place from the free space; at most 2, 3 or 4 designs in any 10 s (low, mid, high energy) with 0.3 s between them; two confident designs needed, one in a clip of six phrases or fewer |
 | Quiet lines | `speech_design.quiet_lines` | Every other confident phrase is still set, small, in the band or the free spot nearest to it; they run even when no large design was kept |
 | Reading time | `speech_design.settle` | A design stays whole 0.75 s after its last word starts (0.45 s for a quiet line): it holds over the next phrase until something needs the place, else its later words arrive up to 0.25 s early |

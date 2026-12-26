@@ -106,7 +106,9 @@ class HeroTests(unittest.TestCase):
 
     def test_what_is_denied_is_the_point(self):
         self.assertIn("plus-size", self.hero("We're not a plus-size store"))
-        self.assertEqual(self.hero("This isn't fair", w_0002={"stress": True}), ["fair"])
+        got = self.hero("This isn't fair", w_0002={"stress": True})
+        self.assertIn("fair", got)                         # a stressed "isn't" may stand beside it, never instead of it
+        self.assertNotIn("This", got)
 
     def test_a_light_word_said_loudly_gives_way_to_a_full_one(self):
         self.assertEqual(self.hero("anyone by their size", w_0001={"stress": True}), ["size"])

@@ -11,6 +11,8 @@ pass, picture moves on the peak and the QA row are in the code, and the look of 
 from the video. The rest of this page is the study and plan as written on 2026-12-20, so "today", "nothing is built yet"
 and the approval requests describe that day.
 
+- **Since 2026-12-26 the number of large words is not fixed** (creator): "one hero per phrase" below is the original
+  study; one, several or all words may be large (`docs/speech-design-2026-12-20.md`).
 - **Different from the plan:** quiet lines set every other confident phrase too, so plain captions are only a fallback;
   text behind the head uses the matte engines already in the pipeline.
 - **Not built:** pictures per noun and idiom cutaways, a multiplied speaker, reaction shots from another take, reading a

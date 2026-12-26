@@ -288,9 +288,11 @@ def speech_lockup(data: dict, at: Resolver, total: float, theme: dict) -> dict:
         css.append("  .ln, .ln.hl { text-shadow: none; }\n")
     if inked:
         css.append(_ink_css(ink, c, bool(data.get("dark_type"))))
-    # a pair's in-between words and a whole line's lead-in: hero size, no accent (the emphasis stays on its words)
+    # a whole line's lead-in: large, no accent (the emphasis stays on its last word). Only the ink's own animation is
+    # switched off; the word keeps its entrance, or it would never appear (found on a still page, 2026-12-26)
     if not (inked and ink == "label"):
-        css.append(f"  .wd.hero.quiet, .wd.hero.quiet .fill {{ color: {c['text']}; background: none; -webkit-text-stroke: 0; animation-name: none; }}\n"
+        css.append(f"  .wd.hero.quiet, .wd.hero.quiet .fill {{ color: {c['text']}; background: none; -webkit-text-stroke: 0; }}\n"
+                   "  .wd.hero.quiet .fill { animation-name: none; }\n"
                    "  .wd.hero.quiet .fill.ch { animation-name: enter-hero; }\n")
     css.append(f"  .wd.hero.chip {{ color: {c['on_accent']}; background: {accent}; }}\n")
     css.append(f"  .wd.hero.write::after {{ background: {accent}; }}\n")

@@ -1,9 +1,9 @@
 """`reels phrases <slug>`: the Phrase Map, speech heard as an editor hears it (analysis/phrases.json).
 
 Captions treat speech as a stream of words cut into cards. An editor hears PHRASES: a breath group of two to seven words
-that lands as one thought, with one word it turns on. In the four references the creator chose (2026-12-20) the phrase,
-not the caption card, is the unit of design: one hero word set three to five times larger than the rest, the other
-words kept small around it as one lockup, its place and face chosen per phrase. This module finds the phrases and what
+that lands as one thought, with a word it turns on. In the four references the creator chose (2026-12-20) the phrase,
+not the caption card, is the unit of design: the word or words that matter set three to five times larger than the rest,
+the others kept small around them as one lockup, its place and face chosen per phrase. This module finds the phrases and what
 each word does in its phrase; plan/speech_design.py decides how each phrase looks and where it goes.
 
 Per phrase:
@@ -11,8 +11,10 @@ Per phrase:
              grammar word: kept, small) or drop (a filler: never set)
   hero       the hero's word id, or None when no word earns it (the phrase then stays in the caption band)
   emphasis   the SHAPE of the emphasis: hero (one word, the default), pair (two words of near-equal weight), unit
-             (a number with its unit, a name of several words), line (a short payoff, quote or punchline set whole at
-             one size) or none; `hero_words` holds every word set large
+             (a number with its unit, a name of several words), several (three or more), line (every word: a payoff,
+             quote or punchline, or a sentence whose words all matter) or none. There is no fixed number of large words
+             (creator, 2026-12-26): each word's `weight` against the strongest one decides, and the scene moves the bar.
+             `hero_words` holds every word set large, `hero` the strongest of them
   delivery   how strongly it was said (soft, even, loud), from prosody: the intent's strength, never a treatment
   conf       the transcript's lowest confidence among its words (Speech Design's confidence gate reads it)
   job        what the phrase is for, from the Story Graph role of its idea (hook, claim, step, proof, turn, payoff...)
@@ -41,7 +43,8 @@ FORMS = ("statement", "question", "list", "number", "name", "parallel", "repetit
          "callback", "payoff", "quote", "idiom")
 POST_HOLD_S = 0.6                  # an ending said this soon after its word still belongs to it
 FEELINGS = ("neutral", "conviction", "calm", "warning", "awe", "intrigue", "tenderness", "humour")
-EMPHASIS = ("hero", "pair", "unit", "line", "none")
+EMPHASIS = ("hero", "pair", "unit", "several", "line", "none")
+MANY = ("pair", "unit", "several", "line")     # shapes with more than one large word
 DELIVERY = ("soft", "even", "loud")
 EDGE = ".,!?\"'“”‘’:;()-–—…"
 SENTENCE_END = (".", "?", "!", "…", "।")
@@ -315,10 +318,13 @@ def draft(words: list, segments: list, overrides: dict | None, glossary: tuple, 
             rows.append({"id": w.id, "text": text, "tier": tier, "why": "+".join(sig)})
             if tier != "drop" and not low and sig:
                 cands.append((score, len(rows) - 1))
+                rows[-1]["weight"] = round(score, 2)
         # A light word said loudly gives way to any full word the phrase has; the Story Graph's own choice always stands.
         named = [c for c in cands if plain(rows[c[1]]["text"]) not in light | negator
                  or {"story", "number"} & set(rows[c[1]]["why"].split("+"))]
         yielded = bool(named) and len(named) < len(cands)
+        # a "never" said with weight may stand beside the word it denies ("NEVER JUDGE"), it only cannot take its place
+        beside = [c for c in cands if c not in named and plain(rows[c[1]]["text"]) in negator] if named else []
         cands = named or cands
         best = max(cands, key=lambda c: (c[0], -c[1]), default=None)
         confs = content_confs or all_confs
@@ -340,9 +346,10 @@ def draft(words: list, segments: list, overrides: dict | None, glossary: tuple, 
             starts = (k == 0 or bool(groups[k - 1][-1].text.rstrip().endswith(SENTENCE_END))
                       or node_of.get(groups[k - 1][0].id) != node_of.get(grp[0].id))
             # a whole line must BE a whole line: it starts and ends a sentence ("the store after her" does not)
-            shape, hero_words = _shape(rows, best, cands, hero_words, forms, feeling, g, ends=ends and starts)
+            shape, hero_words = _shape(rows, best, cands + beside, hero_words, forms, feeling, g, ends=ends and starts,
+                                       delivery=_delivery(pr_rows, g), job=role, glossary=glossary)
             for r in rows:
-                if r["id"] in hero_words and shape in ("pair", "unit"):
+                if r["id"] in hero_words and shape in ("pair", "unit", "several"):
                     r["tier"] = "hero"
         phrases.append({
             "id": f"p{k + 1:03d}", "from_word": grp[0].id, "to_word": grp[-1].id, "text": " ".join(texts),
@@ -357,29 +364,93 @@ def draft(words: list, segments: list, overrides: dict | None, glossary: tuple, 
     return {"version": VERSION, "status": "draft", "mode": mode, "phrases": phrases}
 
 
+def near_share(forms: list[str], feeling: str, delivery: str, job: str, g: dict) -> float:
+    """How close to the strongest word another must score to be set large too, in THIS scene (grammar `emphasis`)."""
+    e = g.get("emphasis") or {}
+    scene = e.get("scene") or {}
+    near = float(e.get("near", 0.85)) + sum(float((scene.get(key) or {}).get(v, 0.0)) for key, vals in (
+        ("delivery", [delivery]), ("form", forms), ("job", [job]), ("feeling", [feeling])) for v in vals)
+    return min(max(near, float(e.get("near_floor", 0.6))), 1.0)
+
+
 def _shape(rows: list[dict], best: tuple, cands: list[tuple], hero_words: list[str], forms: list[str], feeling: str,
-           g: dict, ends: bool) -> tuple[str, list[str]]:
-    """(emphasis shape, the words set large). One hero is the default; the phrase may earn a different shape:
-    a whole short line (a payoff, quote or punchline that lands as a sentence), a unit (a number with its unit),
-    or a pair (two words of near-equal weight, close together)."""
+           g: dict, ends: bool, delivery: str = "even", job: str = "", glossary: tuple = ()) -> tuple[str, list[str]]:
+    """(emphasis shape, the words set large, in spoken order). No number is fixed: every word that weighs nearly as much
+    as the strongest one is large, a name or a number with its unit always whole, and a line that lands as a sentence, or
+    whose words nearly all matter, is large from end to end. `ends`: the phrase is a whole sentence."""
     e = g.get("emphasis") or {}
     live = [r for r in rows if r["tier"] != "drop"]
-    if (len(live) <= int(e.get("line_max_words", 5)) and ends and len(live) >= 2
+    line = [r["id"] for r in live]
+    if ends and 2 <= len(live) <= int((e.get("sentence_words") or {}).get(delivery, 1)):
+        return "line", line
+    if (len(live) >= 2 and ends and (len(live) <= int(e.get("line_max_words", 5)) or delivery == "loud")
             and (set(forms) & set(e.get("line_forms") or []) or feeling in (e.get("line_feelings") or []))):
-        return "line", [r["id"] for r in live]
-    i = best[1]
+        return "line", line
     units = {plain(u) for u in e.get("unit_words") or []} | {str(u) for u in e.get("unit_words") or []}
-    if is_number(rows[i]["text"]) and i + 1 < len(rows) and (plain(rows[i + 1]["text"]) in units or rows[i + 1]["text"] in units):
-        return "unit", [rows[i]["id"], rows[i + 1]["id"]]
-    if len(hero_words) > 1:
-        return "unit", hero_words
-    ratio, gap = float(e.get("pair_ratio", 0.85)), int(e.get("pair_max_between", 3))
-    second = max((c for c in cands if c[1] != i and abs(c[1] - i) - 1 <= gap and c[0] >= max(1.0, ratio * best[0])),
-                 default=None, key=lambda c: c[0])
-    if second:
-        a, b = sorted((i, second[1]))
-        return "pair", [rows[a]["id"], rows[b]["id"]]
-    return "hero", hero_words or [rows[i]["id"]]
+    bar = max(float(e.get("min_score", 1.0)), near_share(forms, feeling, delivery, job, g) * best[0])
+    groups: list[list[str]] = []
+    for score, i in sorted(cands, key=lambda c: c[1]):
+        if i != best[1] and score < bar:
+            continue
+        if is_number(rows[i]["text"]) and i + 1 < len(rows) and (plain(rows[i + 1]["text"]) in units or rows[i + 1]["text"] in units):
+            grp = [rows[i]["id"], rows[i + 1]["id"]]
+        else:
+            grp = (hero_words if i == best[1] else None) or _name_span(rows, i, glossary)
+        for r in rows:
+            if r["id"] in grp:                             # a name or a unit weighs what its strongest word weighs
+                r["weight"] = round(max(score, r.get("weight") or 0.0), 2)
+                if len(grp) > 1:
+                    r["unit"] = grp[0]                     # they stay large together or step down together
+        if not any(set(grp) & set(x) for x in groups):
+            groups.append(grp)
+    large = {w for grp in groups for w in grp}
+    if len(groups) > 1 and len(live) > 2 and (len(large) == len(live) or (ends and len(large) >= float(e.get("whole_share", 0.75)) * len(live))):
+        return "line", line
+    chosen = [r["id"] for r in rows if r["id"] in large]
+    if len(groups) == 1:
+        return ("unit" if len(chosen) > 1 else "hero"), chosen
+    return ("pair" if len(groups) == 2 and len(chosen) == 2 else "several"), chosen
+
+
+def step_down(phrase: dict) -> dict | None:
+    """The same phrase with its weakest large word back among the small ones, or None when one word (or one name) is
+    left. Speech Design asks for it when the large words crowd each other out of the room."""
+    rows = [r for r in phrase.get("words") or [] if r.get("tier") != "drop"]
+    large = set(phrase.get("hero_words") or [])
+    hero = phrase.get("hero")
+    if phrase.get("emphasis") == "unit" or len(large) < 2:
+        return None
+    if phrase.get("emphasis") == "line":                   # from the whole line to the words that carry it
+        keep = {r["id"] for r in rows if r.get("tier") != "whisper"} | {hero}
+        if keep >= large:
+            keep = large - _weakest(rows, large, hero)
+    else:
+        keep = large - _weakest(rows, large, hero)
+    if not keep or keep == large:
+        return None
+    ids = [r["id"] for r in rows if r["id"] in keep]
+    words = [{**r, "tier": "hero" if r["id"] in keep else "support" if r.get("tier") == "hero" else r["tier"]}
+             for r in phrase["words"]]
+    shape = "hero" if len(ids) == 1 else "unit" if _one_group(rows, keep) else "pair" if len(ids) == 2 else "several"
+    return {**phrase, "words": words, "hero_words": ids, "emphasis": shape}
+
+
+def _one_group(rows: list[dict], ids: set) -> bool:
+    """All one name, or one number with its unit (`_shape` marks its words with the same `unit`)."""
+    us = {r.get("unit") for r in rows if r["id"] in ids}
+    return len(us) == 1 and None not in us
+
+
+def _weakest(rows: list[dict], large: set, hero: str | None) -> set:
+    """The lightest large word that is not the hero, with the words that make one name with it."""
+    groups: dict[str, list[dict]] = {}
+    for r in rows:
+        if r["id"] in large:
+            groups.setdefault(r.get("unit") or r["id"], []).append(r)
+    free = [grp for grp in groups.values() if hero not in {r["id"] for r in grp}]
+    if not free:
+        return set()
+    return {r["id"] for r in min(free, key=lambda grp: max(float(r.get("weight") or 0.0) for r in grp))}
 
 
 def _delivery(pr_rows: list[dict], g: dict) -> str:
@@ -512,10 +583,12 @@ def validate(doc: dict, words: list | None = None) -> list[str]:
         shape = p.get("emphasis") or ("hero" if p.get("hero") else "none")
         if shape not in EMPHASIS:
             errs.append(f"{pid}: emphasis must be one of {', '.join(EMPHASIS)}")
-        if tiers.count("hero") > 1 and shape not in ("pair", "unit"):
-            errs.append(f"{pid}: more than one hero word needs emphasis pair or unit (a whole line is emphasis line)")
+        if tiers.count("hero") > 1 and shape not in MANY:
+            errs.append(f"{pid}: more than one large word needs emphasis pair, unit, several or line")
         if shape == "pair" and len(p.get("hero_words") or []) != 2:
-            errs.append(f"{pid}: a pair sets exactly two words large")
+            errs.append(f"{pid}: a pair sets two words large (more: emphasis several, or line for every word)")
+        if shape == "several" and len(p.get("hero_words") or []) < 3:
+            errs.append(f"{pid}: several sets three or more words large (list them in hero_words)")
         if (shape == "none") != (p.get("hero") is None):
             errs.append(f"{pid}: emphasis none means no hero, and a hero means some emphasis")
         if p.get("delivery") not in (None, *DELIVERY):
@@ -558,11 +631,13 @@ def write(project, doc: dict) -> Path:
 
 def markdown(slug: str, doc: dict) -> str:
     lines = [f"# Phrase Map: {slug} ({doc.get('status', 'draft')})", "",
-             "Each phrase is one design: the HERO word set large, the rest small around it. `-` = stays in the caption "
-             "band. Review heroes, forms and feeling in phrases.json, then set status reviewed.", "",
-             "| phrase | words | hero | job | form | feeling |", "|---|---|---|---|---|---|"]
+             "Each phrase is one design: the words in bold are set large, the rest small around them. One word, several or "
+             "the whole line: there is no fixed number, only what the moment needs. `-` = nothing large. Review `hero` "
+             "(the strongest word), `hero_words` (every large one), `emphasis`, forms and feeling in phrases.json, then "
+             "set status reviewed.", "",
+             "| phrase | words | large | job | form | feeling |", "|---|---|---|---|---|---|"]
     for p in doc.get("phrases") or []:
-        shown = " ".join(f"**{r['text']}**" if r["tier"] == "hero" else f"~{r['text']}~" if r["tier"] == "drop"
+        shown = " ".join(f"**{r['text']}**" if r["id"] in (p.get("hero_words") or [p.get("hero")]) else f"~{r['text']}~" if r["tier"] == "drop"
                          else r["text"] for r in p["words"])
         hero = " + ".join(r["text"] for r in p["words"] if r["id"] in (p.get("hero_words") or [])) or "-"
         hero = f"{hero} ({p.get('emphasis', 'hero')})" if p.get("hero") else hero

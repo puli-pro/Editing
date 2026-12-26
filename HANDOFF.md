@@ -35,7 +35,7 @@ Goal: a new session continues with zero context loss and never re-litigates a se
    $env:PYTHONUTF8='1'; $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
    ```
    Everything runs through uv: `uv run reels <command>`; tests: `uv run python -m unittest discover -s tests`.
-4. Sanity: `uv run reels doctor` (ready, 1 WARN expected: NVENC needs NVIDIA driver 610+). Tests: 1267
+4. Sanity: `uv run reels doctor` (ready, 1 WARN expected: NVENC needs NVIDIA driver 610+). Tests: 1272
    (2026-12-24; a few minutes, longer cold, because the MediaPipe cutout and hand tests load models). In a worktree
    without `npm ci` in `hyperframes/`, three insert-cache tests stop with "HyperFrames is not installed".
    `reels hands` needs `reels setup --hands` once.
@@ -129,7 +129,8 @@ for any video, with the creator approving every final. Telugu, English and Tengl
 
 - 2026-12-20 to 12-21: caption formats and the creative library, enhancement, film clips, speech design, typography and
   the wiring audit, all merged at the creator's request (`main` 46e5252 after the language and framing fixes).
-- 2026-12-24: `claude/project-thread-v3w1hm` (art direction, reading time, stronger hero words, these documents).
+- 2026-12-24 to 12-26: `claude/project-thread-v3w1hm` (art direction, reading time, stronger hero words, no fixed
+  number of large words, these documents).
   Pushed, **not merged**.
 
 ### What each phase added (details: `docs/phases.md`)

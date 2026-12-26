@@ -10,8 +10,8 @@ said). Claude reviews what each idea is for and what it means, `reels plan build
 contact sheet before you see the result.
 
 > **Status (2026-12-24):** Phases 0-19.5 and the later passes up to 2026-12-21 are on `main`; art direction (2026-12-24)
-> is on the branch `claude/project-thread-v3w1hm`. What it does: spoken phrases designed as type (one large hero word,
-> the rest small, placed in the free space of the moment), with the faces, colours, word motion and transitions chosen
+> is on the branch `claude/project-thread-v3w1hm`. What it does: spoken phrases designed as type (the words that matter
+> large, be it one, several or all of them, the rest small, placed in the free space of the moment), with the faces, colours, word motion and transitions chosen
 > from a mood measured in each video, captions in one of three
 > formats per video (Tenglish by default for Telugu speech, or Telugu script, or Mix), animated in a type system of
 > contrasting faces, typed transitions chosen by what each cut means, a creative library that grows as data
@@ -73,7 +73,7 @@ uv run reels render morning-routine --final
 | Which techniques to use | `reels techniques select`: the video's measured profile matched against `library/techniques/`, judged as a combination against this footage (energy, attention, register, motion) |
 | What each idea is for, how it was said | `reels story` + `reels prosody`: hook, claim, step, proof, turn, cta; links to earlier ideas (proves, answers, corrects...), importance, viewer effect, sections; stressed words; Claude reviews the draft. A corrected slip never goes on screen |
 | Which picture each idea gets | `reels visuals`: the need found in the content, matched to what the pipeline can show (`library/capabilities.yaml`); library clips and web stock are ranked against the idea's meaning (runner-up and reason recorded, each clip once per reel, crops that lose the picture refused) and the Story Graph keeps the face on slips, restatements, trimmable ideas, payoffs and surprises (`docs/visual-selection-2026-12-19.md`); your `visual_overrides.json` wins (`use`, `reject`, `accept`, `from_word`) |
-| How the spoken words look | `reels phrases` finds each breath group and the word it turns on; `reels speech` sets it as a lockup (face, size, place, motion) in the free space, or as a quiet line in the caption band; plain captions carry only unsure words, corrected slips and reels it stood aside from (`docs/speech-design-2026-12-20.md`) |
+| How the spoken words look | `reels phrases` finds each breath group and the words that matter in it (one, several or all: no fixed number); `reels speech` sets it as a lockup (face, size, place, motion) in the free space, or as a quiet line in the caption band; plain captions carry only unsure words, corrected slips and reels it stood aside from (`docs/speech-design-2026-12-20.md`) |
 | Art direction: faces, word entrances and exits, hero ink, accent, transitions | `reels style`: the video is placed on six mood axes (energy, weight, drama, warmth, play, polish) from its own evidence and the nearest entries of the creative library win (`docs/art-direction-2026-12-24.md`) |
 | Look: preset, caption words, motion, type and size, cut rhythm, zoom cap, sound level | `reels style`: from the format and pacing the content earns, the speaker's pace, the source resolution, a music bed and the brief's tone and audience |
 | Pace of cuts, glides and zoom | `reels pacing`: from the clip's own energy, within the style's punch cap; the cuts that mean something (a warning, a surprise, a new section, a reveal, a turn) get a transition from `library/creative/transitions.yaml` |

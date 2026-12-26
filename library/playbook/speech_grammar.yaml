@@ -6,7 +6,8 @@
 # Learned from four references the creator chose (projects/videos, studied 2026-12-20; refs/talk-conversation,
 # refs/talk-before-after, refs/talk-rough-to-final, refs/wajid-before-after). What all four do:
 #   - the PHRASE (a breath group of 2-7 words) is the unit of design, not the caption card and not the idea
-#   - one HERO word per phrase, 3-5x the height of the words around it; the other words stay, small, as one lockup
+#   - a HERO word per phrase, 3-5x the height of the words around it; the other words stay, small, as one lockup.
+#     We do not fix the number: one, several or all words may be large (creator, 2026-12-26; `emphasis` below)
 #   - the hero's face changes with what the phrase means (handwriting for writing, a script for feeling)
 #   - every phrase decides its own place from the free space (above the head, beside the face, the chest); the same
 #     place never runs long, and the strongest word of a section may go behind the head
@@ -46,10 +47,26 @@ hero:
     end_focus: 1.0        # English puts its news last: the final full word of the phrase
     callback: 0.5         # it was a hero before: the edit can call back to it
 
-emphasis:                 # the SHAPE of a phrase's emphasis; one hero is the default, never a law (creator, 2026-12-20)
-  pair_ratio: 0.85        # a second word this close to the hero's score is a second hero: "work HARD, play HARD"
-  pair_max_between: 3     # with at most this many words between them (more, and the line reads as a sentence)
-  line_max_words: 5       # a payoff, quote, idiom or punchline this short lands as a whole line at one size
+emphasis:                 # how many words go LARGE: one, several or all of them, as the scene asks. There is no fixed number
+                          # (creator, 2026-12-20 and 2026-12-26: size marks what matters most, never a rigid rule)
+  near: 0.85              # a word joins the large ones when its score is at least this share of the strongest word's
+  scene:                  # what the scene does to `near`: minus = more words may go large, plus = fewer. All that match add up
+    delivery: {loud: -0.1, soft: 0.05}
+    form: {list: -0.15, parallel: -0.1, repetition: -0.1}   # each item, each limb, each saying carries its own weight
+    job: {hook: -0.05, payoff: -0.05, turn: -0.05}
+    feeling: {conviction: -0.05, warning: -0.05, calm: 0.05, tenderness: 0.05}
+  near_floor: 0.6         # under this share of the strongest word, a word is support however loud the scene
+  min_score: 1.0          # and a large word needs some evidence of its own
+  whole_share: 0.75       # a full sentence with this share of its words already large is set whole: one odd small word is noise
+  sentence_words: {soft: 1, even: 2, loud: 3}   # a complete sentence this short is one blow: "You're fired", "Absolutely not"
+  line_max_words: 5       # a payoff, quote, idiom or punchline this short lands as a whole line; a longer one does when
+                          # it is said loud
+  room_share: 0.6         # balance: more words must not cost the size that makes them large. When the lockup would fall
+                          # under this share of its planned size, the weakest large word steps down (a reviewed Phrase Map
+                          # is Claude's choice: it only steps down when the words do not fit at all)
+  room_gain: 1.25         # and a word only steps down when the rest grow by this much: a few pixels never cost a meaning
+  presence: 0.12          # large words share the space: each extra one plans for a slightly smaller size, and adds this
+                          # share to the design's weight when a build is compared with its peak
   line_forms: [payoff, quote, idiom]
   line_feelings: [humour] # a joke's impact is its last words: set whole, the accent on the last word
   unit_words: ["%", percent, lakh, lakhs, crore, crores, rupees, rs, k, x, times, minutes, hours, days, weeks, months,
@@ -122,6 +139,7 @@ tiers:                  # size of each tier relative to the hero (the references
 sizes:
   hero_max_px: 230      # on a 1080 x 1920 frame
   hero_min_px: 96       # below this the hero no longer reads as a design: the phrase goes to the caption band
+  many_min_px: 72       # the same floor when two or more words are large: together they carry the design
   small_min_px: 40      # the smallest word a phone viewer reads at arm's length
   small_max_px: 72
   line_gap: 0.04        # of the hero size, between lines
@@ -131,7 +149,8 @@ lockups:                # how the small words sit around the hero
   lead-hero: "small words above the hero, flush with its left edge"
   hero-tail: "small words below the hero, flush with its right edge"
   lead-hero-tail: "small words above-left and below-right: the references' most used lockup"
-  pair: "two heroes, one over the other, for a parallel pair or a two-item list"
+  stacked: "several large words, each run on its own line, the words between them small"
+  inline: "large and small words on one baseline, read left to right"
   spread: "one drawn-out word, its letters split either side of the head"
 
 treatments:             # B (creator, 2026-12-20): the INTENT is read first (Phrase Map: job, feeling, tags, delivery);
@@ -225,6 +244,7 @@ quiet:                  # the phrases the sequence rests on are still set, never
   enabled: true
   hero_px: 96           # the hero of a quiet line; it shrinks to min_px to fit one line across the band
   min_px: 56            # still larger than the plain captions it replaces
+  room_share: 0.7       # a line under this share of hero_px sets fewer words large instead
   grow: 1.6             # a quiet line may stand this much taller than the band (two short lines)
 
 budgets:
