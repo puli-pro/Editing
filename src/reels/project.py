@@ -10,6 +10,7 @@ from pathlib import Path
 
 import yaml
 
+from reels.languages import canonical_language
 from reels.paths import find_repo_root
 
 VIDEO_EXTS = {".mp4", ".mov", ".m4v", ".mkv"}
@@ -99,7 +100,7 @@ class Project:
     def speech_language(self) -> str:
         """The reel's speech language: brief.yaml if set (and not 'auto'), else what ingest detected
         (diagnostics.json language_probe.chosen), else the transcript's language (words.json)."""
-        raw = str(self.brief().get("speech_language") or "").strip()
+        raw = canonical_language(self.brief().get("speech_language"))
         if raw and raw.lower() != "auto":
             return raw
         diag_p = self.analysis / "diagnostics.json"

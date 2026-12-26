@@ -231,8 +231,11 @@ def speech_lockup(data: dict, at: Resolver, total: float, theme: dict) -> dict:
             if letters:
                 # each letter is its own mover; the word itself only holds them (and the spread, when it has one)
                 step = min(letters[1], 0.5 / max(len(text), 1))
+                # a letter carries its own animation, so an outlined one must also carry the fill, or it stays hollow
+                fills = coloured and ink == "outline" and not wd.get("quiet")
                 inner = "".join(f'<span class="ch fill" style="animation:enter-hero {letters[0]:.2f}s {how.get("ease", EASE)} '
-                                f'{t + n * step:.3f}s both">{esc(ch)}</span>' for n, ch in enumerate(text))
+                                f'{t + n * step:.3f}s both{f", ink-in .28s ease {t + n * step + 0.24:.3f}s both" if fills else ""}">'
+                                f'{esc(ch)}</span>' for n, ch in enumerate(text))
                 anim = f"show .01s linear {t:.2f}s forwards"
             if hero and data.get("spread"):
                 anim += f", spread {max(leave - t - 0.1, 0.4):.2f}s ease-out {t:.2f}s forwards"

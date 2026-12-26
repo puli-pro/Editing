@@ -91,7 +91,8 @@ def _build_parser() -> argparse.ArgumentParser:
     ingest = slug_cmd("ingest", PLANNED["ingest"][1])
     ingest.add_argument("--force", action="store_true", help="Redo even if the takes are unchanged")
     ingest.add_argument("--language", default=None,
-                        help="Explicit speech_language saved to brief.yaml (te-en | te | tenglish | en | hi-en)")
+                        help="Explicit speech_language saved to brief.yaml (te-en | te | tenglish | en | hi-en; "
+                             "telugu, english, hindi and hinglish work too; anything else is refused)")
     ingest.add_argument("--caption-mode", default=None,
                         help="Explicit caption_mode saved to brief.yaml (tenglish | te-mixed | te-script | english)")
     ingest.add_argument("--no-prompt", action="store_true",

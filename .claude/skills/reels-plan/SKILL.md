@@ -30,8 +30,8 @@ from this footage: theme from `reels look`, techniques from `reels techniques se
 2. **Project.** If `projects/<slug>/` does not exist, run `uv run reels new <slug>` and copy or ask for the takes in
    `raw/` (one project per video: every file in `raw/` is treated as a take). Read `brief.yaml`; ask only about blanks
    that change the cut: goal, target length, must-keep lines, `handle` for follow graphics.
-3. **Ingest.** `uv run reels ingest <slug>`. Re-running with unchanged takes is a cache hit; `--force` only if the
-   brief's language or glossary changed. If it prints ACTION REQUIRED about the language, ask the user, then run the
+3. **Ingest.** `uv run reels ingest <slug>`. Re-running with unchanged takes is a cache hit; A changed
+   language or glossary in the brief transcribes again by itself; `--force` redoes everything. If it prints ACTION REQUIRED about the language, ask the user, then run the
    matching command it lists before planning.
 4. **Classify and read.** Compare `analysis/probe.json`, `diagnostics.json` and the take headers in
    `analysis/takes_packed.md` with [references/footage-situations.md](references/footage-situations.md): language,

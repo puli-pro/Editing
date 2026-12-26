@@ -17,6 +17,7 @@ drifted, what was never adaptive in the first place, and what changed.
 | "GANG LEADER" was whole for about 0.1 s | a lockup left with the pause after it, and running speech has none | `speech_design.settle`: hold over the next phrase until something needs the place, else bring later words up to 0.25 s early |
 | Telugu phrases started on a case word (lo, tho, ki) | breaks followed English word order | postpositions stay with their word (`plan/phrases.py`) |
 | Different videos looked alike: one accent, one entrance, the same faces, 4 of 9 caption motions unreachable | looks were chosen by a few named voices and presets | the mood space below |
+| An outlined word whose letters arrive one by one stayed hollow (found 2026-12-26) | each letter's own animation hid the fill | each letter carries its fill (`render/lockup_html.py`) |
 | The rupee sign was a hairline | no bundled face has it | drawn to the stem, height and width of its face |
 
 ## The mood space

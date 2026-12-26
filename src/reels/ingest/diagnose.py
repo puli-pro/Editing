@@ -28,6 +28,13 @@ MAX_PROBE_REGIONS = 6       # spread across the clip so code-switched videos are
 # Whisper large-v3-turbo routinely guesses Tamil/Kannada/Malayalam on Telugu speech with music beds
 # (Maharshi.mp4: top="ta" 57%, te=0.2%, en=7.6%). Falling back to English hallucinates fake English dialogue.
 DRAVIDIAN_NEAR_TE = {"ta", "kn", "ml"}
+# Code-switched speech is one choice (te-en, hi-en), so English stretches inside it are expected, not a doubt. These are
+# the guesses that count as the speaker's own language there.
+NATIVE_VOTES = {"te-en": {"te", *DRAVIDIAN_NEAR_TE}, "hi-en": {"hi", "ur"}}
+MIN_NATIVE_SHARE = 1 / 3    # with fewer native regions than this, it may be English speech with a few borrowed lines
+REGION_SURE_PROB = 0.50     # a region's guess weaker than this is noise: it cannot raise a "mixed languages" doubt alone
+LOOP_WINDOW = 60            # words: a made-up transcript repeats itself close together; a speaker's habit is spread out
+LOOP_REPEATS = 4            # the same three words this often inside one window
 
 
 def speech_regions(wav: Path) -> list[tuple[float, float]]:
@@ -143,10 +150,15 @@ def assess_language_probe(top: str, prob: float, ranked: list[tuple[str, float]]
             counts[v] = counts.get(v, 0) + 1
         dom_lang, dom_n = max(counts.items(), key=lambda kv: kv[1])
         share = dom_n / len(votes)
-        if share < REGION_AGREE_SHARE:
+        native = NATIVE_VOTES.get(chosen, set())
+        expected = (top in native - DRAVIDIAN_NEAR_TE and prob >= CONFIDENT_PROB
+                    and sum(v in native for v in votes) / len(votes) >= MIN_NATIVE_SHARE
+                    and sum(v in native | {"en"} for v in votes) / len(votes) >= REGION_AGREE_SHARE)
+        sure = {r.get("top") for r in region_votes if float(r.get("prob", 1.0)) >= REGION_SURE_PROB}
+        if not expected and share < REGION_AGREE_SHARE:
             ambiguous = True
             reasons.append(f"speech regions disagree ({', '.join(f'{k}:{v}' for k, v in sorted(counts.items()))})")
-        if "en" in counts and any(k in DRAVIDIAN_NEAR_TE or k in ("te", "hi") for k in counts):
+        if not expected and "en" in sure and sure & (DRAVIDIAN_NEAR_TE | {"te", "hi"}):
             ambiguous = True
             reasons.append("mixed English and Indian-language regions detected")
     needs_confirmation = bool(ambiguous or reasons)
@@ -183,11 +195,21 @@ def detect_hallucination(segments: list, words: list) -> dict:
     toks = [norm(getattr(w, "text", "")) for w in words]
     toks = [t for t in toks if t]
     if len(toks) >= 12:
-        ngrams = Counter(" ".join(toks[i:i + 3]) for i in range(len(toks) - 2))
-        phrase, count = ngrams.most_common(1)[0]
-        if count >= 4 or (count >= 3 and (count * 3) / len(toks) >= 0.35):
+        at: dict[str, list[int]] = {}
+        for i in range(len(toks) - 2):
+            seen = at.setdefault(" ".join(toks[i:i + 3]), [])
+            if not seen or i - seen[-1] >= 3:                # "no no no no" is one outburst, not many phrases
+                seen.append(i)
+        best = (0, "", 0)
+        for phrase, places in at.items():
+            for k, start in enumerate(places):
+                n = sum(p + 3 - start <= LOOP_WINDOW for p in places[k:])
+                if n > best[0]:
+                    best = (n, phrase, min(places[k + n - 1] + 3 - start, LOOP_WINDOW))
+        count, phrase, span = best
+        if count >= LOOP_REPEATS or (count >= 3 and (count * 3) / len(toks) >= 0.35):
             return {"suspected": True, "repeated_phrase": phrase, "count": count,
-                    "reason": f"phrase {phrase!r} repeats {count} times across {len(toks)} words"}
+                    "reason": f"phrase {phrase!r} repeats {count} times within {span} words"}
     return {"suspected": False, "repeated_phrase": "", "count": 0, "reason": ""}
 
 

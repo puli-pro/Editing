@@ -383,9 +383,10 @@ def compute(project) -> dict:
         if widths and min(widths) < 1080:
             on("low_resolution", f"{min(widths)} px wide")
     # language and intent
+    from reels.languages import canonical_language
     from reels.plan.schema import caption_mode
 
-    lang = str(brief.get("speech_language") or "")
+    lang = canonical_language(brief.get("speech_language"))
     if lang.startswith("te"):
         on("lang_telugu", lang)
     if lang in ("en",) or lang.endswith("en"):

@@ -17,7 +17,8 @@ from reels.ingest.faces import detect_faces
 from reels.ingest.pack import pack
 from reels.ingest.transcribe import asr_settings, transcribe_sources
 from reels.plan.approval import is_interactive_console
-from reels.project import Project, sha256_file
+from reels.languages import SPEECH_LANGUAGES, canonical_language, choices, is_supported
+from reels.project import Project, ProjectError, sha256_file
 
 INGEST_VERSION = 4   # 3: all faces + jawOpen; 4: audio diagnostics + language probe (shots.json is added
                      # when missing by `reels plan build`, so older projects need no re-ingest)
@@ -30,6 +31,16 @@ def _manifest(project: Project, sources: list[Path], settings: dict) -> dict:
         "asr": {k: settings.get(k) for k in ("engine", "model", "language", "speech_language", "glossary", "batched", "chunk_length", "windowed")},
         "sources": {p.name: {"size": p.stat().st_size, "sha256": sha256_file(p)} for p in sources},
     }
+
+
+def _unchanged(project: Project, sources: list[Path], settings: dict, old: dict) -> bool:
+    """Is the analysis on disk what these settings would produce? The manifest records the language really used, and in
+    `detected` that ingest found it itself: a brief left on auto keeps that answer, and a creator who confirms it changes
+    nothing, so neither transcribes the takes again."""
+    now = settings
+    if settings["speech_language"] == "auto" and old.get("detected"):
+        now = asr_settings({**project.brief(), "speech_language": old["detected"]})
+    return {k: v for k, v in old.items() if k != "detected"} == _manifest(project, sources, now)
 
 
 def refresh_faces(slug: str, log=print) -> Path:
@@ -59,11 +70,11 @@ def confirmation_hint(slug: str, chosen: str, reasons: list[str]) -> str:
     return (
         f"ACTION REQUIRED ({slug}): {why}.\n"
         f"  Current guess: {chosen!r}. Please confirm the speech language and caption format:\n"
-        f"    reels ingest {slug} --language te-en --caption-mode tenglish --force    # Telugu (Romanized, default)\n"
-        f"    reels ingest {slug} --language te-en --caption-mode te-mixed --force    # Telugu + English mix\n"
-        f"    reels ingest {slug} --language te-en --caption-mode te-script --force   # Telugu script\n"
-        f"    reels ingest {slug} --language en --force                               # English\n"
-        f"    reels ingest {slug} --language hi-en --force                            # Hindi / Hinglish"
+        f"    reels ingest {slug} --language te-en --caption-mode tenglish    # Telugu (Romanized, default)\n"
+        f"    reels ingest {slug} --language te-en --caption-mode te-mixed    # Telugu + English mix\n"
+        f"    reels ingest {slug} --language te-en --caption-mode te-script   # Telugu script\n"
+        f"    reels ingest {slug} --language en                               # English\n"
+        f"    reels ingest {slug} --language hi-en                            # Hindi / Hinglish"
     )
 
 
@@ -77,10 +88,12 @@ def _prompt_language_and_format(slug: str, chosen: str, reasons: list[str],
     print(f"  2) English (en){'  [recommended]' if chosen == 'en' else ''}")
     print(f"  3) Hindi / Hinglish (hi-en){'  [recommended]' if chosen == 'hi-en' else ''}")
     print(f"  Enter) Keep detected guess ({chosen})")
-    pick = input("Language [1/2/3/Enter]: ").strip().lower()
-    lang = {"1": "te-en", "te": "te-en", "te-en": "te-en",
-            "2": "en", "en": "en",
-            "3": "hi-en", "hi": "hi-en", "hi-en": "hi-en"}.get(pick, chosen)
+    while True:
+        pick = input("Language [1/2/3/Enter]: ").strip()
+        lang = {"": chosen, "1": "te-en", "2": "en", "3": "hi-en"}.get(pick) or canonical_language(pick)
+        if lang in SPEECH_LANGUAGES:
+            break
+        print(f"{pick!r} is not a language reels can transcribe. Choose 1, 2 or 3.")
     cap = caption_mode
     if lang.startswith("te") and not cap:
         print("Choose Telugu caption format:")
@@ -98,22 +111,32 @@ def run_ingest(slug: str, force: bool = False, language: str | None = None,
                caption_mode: str | None = None, interactive: bool = True, log=print) -> Path:
     project = Project.open(slug)
     if language or caption_mode:
+        from reels.plan.schema import CAPTION_MODES
         from reels.render.caption_formats import canonical
 
         updates = {}
         if language:
-            updates["speech_language"] = str(language).strip()
+            updates["speech_language"] = canonical_language(language)
+            if not is_supported(language):
+                raise ProjectError(f"--language {language!r} is not a language reels can transcribe. Use one of: {choices()}")
         if caption_mode:
             updates["caption_mode"] = canonical(caption_mode)
-        project.set_brief_fields(**updates)
-        force = True
+            if updates["caption_mode"] not in CAPTION_MODES:
+                raise ProjectError(f"--caption-mode {caption_mode!r} must be one of {', '.join(CAPTION_MODES)} "
+                                   "(aliases: telugu, mix, roman)")
+        project.set_brief_fields(**updates)              # a new language misses the cache below by itself
+    brief = project.brief()
+    spoken = canonical_language(brief.get("speech_language"))
+    if spoken not in ("", "auto") and not is_supported(spoken) and not (brief.get("asr") or {}).get("language"):
+        raise ProjectError(f"speech_language {spoken!r} in brief.yaml is not a language reels can transcribe (it would be "
+                           f"heard as English). Use one of: {choices()}. For another language, also set asr: "
+                           "{language: <code>}; its accuracy is untested.")
     sources = project.sources()
-    settings = asr_settings(project.brief())
-    manifest = _manifest(project, sources, settings)
+    settings = asr_settings(brief)
     manifest_path = project.analysis / "manifest.json"
 
     if not force and manifest_path.exists() and all((project.analysis / f).exists() for f in OUTPUTS):
-        if project.read_json(manifest_path) == manifest:
+        if _unchanged(project, sources, settings, project.read_json(manifest_path)):
             log(f"cache hit: {len(sources)} take(s) unchanged, analysis is current. Use --force to redo.")
             return project.analysis / "takes_packed.md"
 
@@ -133,7 +156,7 @@ def run_ingest(slug: str, force: bool = False, language: str | None = None,
     log(f"audio  {len(wavs)} speech track(s) extracted")
 
     diagnostics: dict = {"sources": {}}
-    auto_lang = settings["speech_language"] == "auto"
+    auto_lang = probed = settings["speech_language"] == "auto"
     if auto_lang:
         probe = probe_language(wavs[0][1])
         diagnostics["language_probe"] = probe
@@ -224,6 +247,7 @@ def run_ingest(slug: str, force: bool = False, language: str | None = None,
     packed = pack(slug, transcript, probes, faces, settings, diagnostics)
     out = project.analysis / "takes_packed.md"
     out.write_text(packed, encoding="utf-8")
-    project.write_json(manifest_path, manifest)
+    project.write_json(manifest_path, {**_manifest(project, sources, settings),
+                                       **({"detected": settings["speech_language"]} if probed else {})})
     log(f"done   {out} ({len(packed.encode('utf-8')) / 1024:.1f} KB) in {time.perf_counter() - t0:.1f} s")
     return out

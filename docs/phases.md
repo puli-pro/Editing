@@ -792,6 +792,8 @@ The first film clip (a square 720 px scene with its soundtrack under the voice) 
 - The speech language is the brief's, else what ingest detected, else the transcript's (`project.speech_language`);
   the probe listens to the spoken stretches only and warns when it is unsure. Since 2026-12-26 it also votes per speech
   region, checks the transcript for repeated lines, and asks for confirmation (`reels ingest --language --caption-mode`).
+  English stretches inside Telugu-English are expected and do not ask; a language reels cannot transcribe is refused
+  (`src/reels/languages.py`); confirming the detected language does not transcribe again.
 
 ### Not done
 - A framed card ignores segment zoom; automatic graphics on it have only the ground around the card.

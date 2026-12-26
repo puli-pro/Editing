@@ -189,6 +189,38 @@ flowchart LR
 
 Re-running `reels ingest` with unchanged takes is a cache hit (content hash). GPU steps run one at a time.
 
+### Which language is spoken (2026-12-26)
+
+```mermaid
+flowchart TD
+    brief{"speech_language<br/>in brief.yaml?"}
+    names("languages.py<br/>telugu → te-en · hindi → hi-en ·<br/>an unknown name is refused"):::code
+    vote("diagnose.probe_language<br/>the whole clip + up to six speech regions"):::code
+    sure{"sure?<br/>(English inside Telugu-English is expected)"}
+    ask{{"at a terminal: ask which language and<br/>caption format, save them in the brief"}}:::human
+    asr("transcribe in that language"):::code
+    loop{"does the transcript<br/>repeat itself?"}
+    warn("ACTION REQUIRED: the exact commands;<br/>plan validate warns until the brief is set"):::code
+    ok["analysis/words.json"]:::file
+
+    brief -- "set, or --language" --> names --> asr
+    brief -- "blank or auto" --> vote --> sure
+    sure -- yes --> asr
+    sure -- "no, a person is there" --> ask --> asr
+    sure -- "no, unattended" --> warn
+    warn -. "carries on with the best guess" .-> asr
+    asr --> loop
+    loop -- no --> ok
+    loop -- "yes: likely made-up speech" --> warn
+
+    classDef code fill:#E8F1FF,stroke:#3B6FD8,color:#0B1B3A
+    classDef human fill:#FFF3D6,stroke:#C98A00,color:#3A2A00
+    classDef file fill:#F2F2F2,stroke:#888888,color:#222222
+```
+
+`manifest.json` records the language really used (`detected` when ingest found it), so confirming the same language, or
+choosing only a caption format, is a cache hit; a different language transcribes again.
+
 ## 2 · Creative intelligence: from references to this video's recipe
 
 ```mermaid
@@ -947,7 +979,8 @@ Code the diagrams above leave out because it measures, guards or keeps house rat
 | `diskguard.py` | A render or insert refuses to start when the drive is too full to finish |
 | `maintain.py` | `reels clean` (old drafts, `--cache`) and `reels reference init\|score` (word and character error rate against a corrected transcript) |
 | `golden.py` | `reels golden snapshot\|check`: fingerprint of cuts, captions, filtergraph, inserts and cues, so a code change is proven not to alter a reel (`tests/golden/`) |
-| `asr/` (`registry`, `faster_whisper`, `refine`, `bench`), `ingest/transcribe.py`, `ingest/diagnose.py` | Speech-to-text engines (IndicWhisper medium windowed for Telugu, Whisper for English), word edges snapped at pauses, `reels asr bench`; audio facts (music bed, untranscribed speech, language) |
+| `asr/` (`registry`, `faster_whisper`, `refine`, `bench`), `ingest/transcribe.py`, `ingest/diagnose.py` | Speech-to-text engines (IndicWhisper medium windowed for Telugu, Whisper for English), word edges snapped at pauses, `reels asr bench`; audio facts (music bed, untranscribed speech, language, a transcript that repeats itself) |
+| `languages.py` | The speech languages reels transcribes and the plain names for them; anything else is refused |
 | `plan/captions_review.py`, `plan/load.py`, `plan/sfx_wyzowl.py`, `learn/history.py` | `reels captions` (every caption word with flags, `analysis/caption_review.md`); a project's plan with what validation needs; the CC0 wyzowl SFX kit (`reels setup --sfx-kit`); a plan snapshot in `history/` on every distinct version, which `reels learn` diffs |
 | `qa/checks.py`, `qa/readcheck.py`, `qa/framecheck.py`, `qa/glyphs.py`, `qa/drift.py`, `qa/sheet.py` | QA rows: spec, loudness, safe zone, faces and the other render checks; reading hold and opening frame; one-frame flicker and seek determinism; every caption character in a bundled font; caption sync by re-transcribing the render (`--no-drift` skips it); the contact sheet |
 | `ingest/shots.py`, `creative.py` | Cuts already in the source footage; `reels creative list\|check\|add-font` |

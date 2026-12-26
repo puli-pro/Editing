@@ -73,6 +73,24 @@ class LockupPageTests(unittest.TestCase):
         self.assertNotEqual(rupee("Anton-Regular.ttf"), rupee("Inter-SemiBold.ttf"))
 
 
+class OutlineTests(unittest.TestCase):
+    def test_an_outlined_hero_fills_however_it_arrives(self):
+        # 2026-12-26: letters carry their own inline animation, which hid the fill; the word stayed hollow
+        for e in AD.enters("hero"):
+            page = speech_lockup(data(ink="outline", enter=e["id"], word_enter="wipe"), at, 2.0, {})
+            if e.get("by") == "letter":
+                self.assertEqual(page["BODY_HTML"].count("ink-in .28s"), len("LOST"), e["id"])
+            else:
+                self.assertIn("animation-name: ink-in", page["DEVICE_CSS"], e["id"])
+                self.assertNotIn('class="ch fill"', page["BODY_HTML"], e["id"])
+
+    def test_letters_of_other_inks_and_quiet_words_take_no_fill(self):
+        self.assertNotIn("ink-in", speech_lockup(data(ink="solid", enter="letter-rise"), at, 2.0, {})["BODY_HTML"])
+        d = data(ink="outline", enter="letter-rise")
+        d["lines"][0]["words"][0]["quiet"] = True
+        self.assertNotIn("ink-in", speech_lockup(d, at, 2.0, {})["BODY_HTML"])
+
+
 class ReadingTimeTests(unittest.TestCase):
     def entry(self, i, a, b, y):
         return {"id": f"say-p{i:03d}", "from_word": a, "to_word": b, "x": 0.5, "y": y, "video_out_ms": 0,

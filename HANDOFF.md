@@ -4,7 +4,7 @@ Updated 2026-12-26. `main` holds Phases 0-19.5, the content-aware pass (2026-12-
 stock (2026-12-15), the autonomy layer (2026-12-18), voice/music separation, Story Understanding and visual selection
 (2026-12-19), caption formats, the creative library, enhancement and film clips (2026-12-20), speech design,
 typography and the wiring audit (2026-12-21), and art direction, readable type and scene-led large words (2026-12-24 to
-12-26). No branch is waiting. No draft has been rendered with the last two. The first whole-pipeline run (Video_2) ended in a
+12-26). Waiting to be merged: `fix/language-check-and-outline` (2026-12-26 review fixes). No draft has been rendered with the last two. The first whole-pipeline run (Video_2) ended in a
 creator-approved final; the second (two-tutorials) did too, on 2026-12-18 (see §3). Read this first, then `CLAUDE.md`.
 Goal: a new session continues with zero context loss and never re-litigates a settled decision.
 
@@ -35,7 +35,7 @@ Goal: a new session continues with zero context loss and never re-litigates a se
    $env:PYTHONUTF8='1'; $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
    ```
    Everything runs through uv: `uv run reels <command>`; tests: `uv run python -m unittest discover -s tests`.
-4. Sanity: `uv run reels doctor` (ready, 1 WARN expected: NVENC needs NVIDIA driver 610+). Tests: 1282
+4. Sanity: `uv run reels doctor` (ready, 1 WARN expected: NVENC needs NVIDIA driver 610+). Tests: 1297
    (2026-12-26; a few minutes, longer cold, because the MediaPipe cutout and hand tests load models). In a worktree
    without `npm ci` in `hyperframes/`, three insert-cache tests stop with "HyperFrames is not installed".
    `reels hands` needs `reels setup --hands` once.
@@ -138,6 +138,9 @@ for any video, with the creator approving every final. Telugu, English and Tengl
   --caption-mode --no-prompt`, `reels captions --set`), and `plan validate` warns until the brief has a language. It only
   prompts a person at a real console, never the autopilot, and saving a choice keeps the brief's comments. Not yet run on
   a new clip.
+- 2026-12-26: review fixes (`fix/language-check-and-outline`): plain language names work and unknown ones are refused
+  (`src/reels/languages.py`); English inside Telugu-English no longer asks, nor does a phrase repeated far apart;
+  confirming a language does not transcribe again; outlined words that arrive letter by letter fill with colour.
 
 ### What each phase added (details: `docs/phases.md`)
 | Phase | Added |

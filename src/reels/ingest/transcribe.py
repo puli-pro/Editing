@@ -13,6 +13,7 @@ from reels.asr import registry
 from reels.asr.base import Segment, Transcript, Word, segment_id, word_id
 from reels.asr.refine import silent_spans, snap_words
 
+from reels.languages import canonical_language
 from reels.paths import find_repo_root
 
 DEFAULT_ASR = {
@@ -36,7 +37,7 @@ TELUGU_FINETUNE = {"model": "models/ct2/indicwhisper-te-medium", "windowed": Tru
 def asr_settings(brief: dict) -> dict:
     """Engine settings for the brief. A blank or "auto" speech_language returns "auto"; ingest
     then probes the audio and calls this again with the detected language."""
-    lang = str(brief.get("speech_language") or "auto").strip().lower() or "auto"
+    lang = canonical_language(brief.get("speech_language")) or "auto"
     if lang == "auto":
         return {"engine": "faster-whisper", "model": "large-v3-turbo", "language": None,
                 "speech_language": "auto", "glossary": [str(g) for g in (brief.get("glossary") or [])]}
