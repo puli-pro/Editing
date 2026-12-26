@@ -790,7 +790,8 @@ The first film clip (a square 720 px scene with its soundtrack under the voice) 
 - Signals `dialogue`, `edited_source`, `finished_footage`; the scripted-dialogue format; finished footage keeps its own
   light and camera unless the preset or brief asks otherwise.
 - The speech language is the brief's, else what ingest detected, else the transcript's (`project.speech_language`);
-  the probe listens to the spoken stretches only and warns when it is unsure.
+  the probe listens to the spoken stretches only and warns when it is unsure. Since 2026-12-26 it also votes per speech
+  region, checks the transcript for repeated lines, and asks for confirmation (`reels ingest --language --caption-mode`).
 
 ### Not done
 - A framed card ignores segment zoom; automatic graphics on it have only the ground around the card.

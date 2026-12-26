@@ -390,7 +390,7 @@ class AutopilotTests(unittest.TestCase):
             return 0
 
         res = autopilot.run_until_gate(self.repo.root, None, fake, log=lambda *_: None)
-        self.assertEqual(ran, [["ingest", "a"], ["ingest", "b"]])
+        self.assertEqual(ran, [["ingest", "a", "--no-prompt"], ["ingest", "b", "--no-prompt"]])
         self.assertEqual(res["stopped"], "nothing safe left to run")
         self.assertEqual({i.kind for i in res["waiting"]}, {"plan"})       # Claude's turn now
 

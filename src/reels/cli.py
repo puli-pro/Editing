@@ -64,6 +64,9 @@ def _build_parser() -> argparse.ArgumentParser:
     cap.add_argument("--formats", action="store_true",
                      help="preview the reel's captions in every format of its speech, to choose the one the video uses "
                           "(analysis/caption_formats.md)")
+    cap.add_argument("--set", dest="set_format", default=None,
+                     help="save caption_mode in brief.yaml (tenglish | te-mixed | te-script | english; "
+                          "aliases: mix, telugu, roman)")
     cr = sub.add_parser("creative", help="The creative library: fonts, transitions and caption motions (list, check, "
                                          "add-font)")
     cr.add_argument("action", choices=["list", "check", "add-font"])
@@ -87,6 +90,12 @@ def _build_parser() -> argparse.ArgumentParser:
     new.add_argument("slug")
     ingest = slug_cmd("ingest", PLANNED["ingest"][1])
     ingest.add_argument("--force", action="store_true", help="Redo even if the takes are unchanged")
+    ingest.add_argument("--language", default=None,
+                        help="Explicit speech_language saved to brief.yaml (te-en | te | tenglish | en | hi-en)")
+    ingest.add_argument("--caption-mode", default=None,
+                        help="Explicit caption_mode saved to brief.yaml (tenglish | te-mixed | te-script | english)")
+    ingest.add_argument("--no-prompt", action="store_true",
+                        help="Never prompt interactively when language detection is uncertain")
     slug_cmd("approve", PLANNED["approve"][1])
     render = slug_cmd("render", PLANNED["render"][1])
     mode = render.add_mutually_exclusive_group(required=True)
@@ -364,7 +373,8 @@ def _phase1(args: argparse.Namespace) -> int:
         if args.command == "ingest":
             from reels.ingest.run import run_ingest
 
-            run_ingest(args.slug, force=args.force)
+            run_ingest(args.slug, force=args.force, language=args.language,
+                       caption_mode=args.caption_mode, interactive=not args.no_prompt)
             return 0
         if args.command == "plan":
             return _plan_build(args.slug) if args.plan_command == "build" else _plan_validate(args.slug)
@@ -476,7 +486,19 @@ def _maintain(args: argparse.Namespace) -> int:
     from reels.project import ProjectError
 
     try:
-        if args.command == "captions" and getattr(args, "formats", False):
+        if args.command == "captions" and getattr(args, "set_format", None):
+            from reels.plan.schema import CAPTION_MODES
+            from reels.project import Project
+            from reels.render.caption_formats import canonical
+
+            mode = canonical(args.set_format)
+            if mode not in CAPTION_MODES:
+                raise ProjectError(f"caption format {args.set_format!r} must be one of {', '.join(CAPTION_MODES)} "
+                                   "(aliases: telugu, mix, roman)")
+            proj = Project.open(args.slug)
+            proj.set_brief_fields(caption_mode=mode)
+            print(f"Saved caption_mode: {mode} in {proj.root / 'brief.yaml'}")
+        elif args.command == "captions" and getattr(args, "formats", False):
             from reels.plan.captions_review import formats_report
 
             out = formats_report(args.slug)

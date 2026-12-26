@@ -13,7 +13,7 @@ Never assume the creator's usual setup (4K, Telugu, one take, a face in frame). 
 | Hindi / Hinglish | `hi-en` | turbo with language `hi` (Whisper writes Devanagari) | **Captions are not supported yet.** The bundled fonts cover Latin and Telugu only (QA `glyph coverage` fails on Devanagari), and there is no Hindi transliteration. Tell the user before ingesting; options: plan and cut with `captions.enabled: false`, or ask them to add a licensed Devanagari font (its licence text, a `LICENSES.csv` row, a preset font entry and a shaping test) |
 | Any other language | not in the defaults (unknown values fall back to English!) | Set `asr: {language: "<code>"}` in the brief only if the user accepts unverified accuracy | say plainly that it is untested; captions only if the script has a bundled font |
 | No speech / music only | any | `(no speech found)`: there are no word IDs to cut on | Stop and tell the user; this tool edits speech |
-| Unsure | blank | ingest probes up to 30 s of the spoken stretches, prefers Telugu when it hears any, and the pipeline uses what it found | it warns and carries on when unsure: set `speech_language` in the brief, or confirm with the user if the top guess is under ~70% |
+| Unsure | blank | ingest probes up to 30 s of the spoken stretches, prefers Telugu when it hears any, and the pipeline uses what it found | when unsure (or when the transcript repeats itself) it prints ACTION REQUIRED with the exact commands and `plan validate` keeps warning: ask the user which language it is, then `reels ingest <slug> --language <L> --caption-mode <M>` |
 
 Translation is never done: captions show what was said.
 

@@ -111,6 +111,37 @@ class TeluguCaptionFormatFixTests(unittest.TestCase):
         self.assertEqual(display_text("gang leader", "title"), "Gang Leader")
         self.assertEqual(display_text("నేను", "title"), "నేను")
 
+    def test_maharshi_loanwords_restore_english_in_mixed_and_tenglish(self):
+        from reels.render.loanwords import to_english
+
+        expected = {
+            "గూగుల్": "google",
+            "యూట్యూబ్": "YouTube",
+            "వాట్సాప్": "WhatsApp",
+            "ఫేస్\u200cబుక్": "facebook",
+            "ట్విట్టర్": "twitter",
+            "సాఫ్ట్వేర్": "software",
+            "సార్": "Sir",
+            "సర్": "Sir",
+        }
+        for te, want in expected.items():
+            self.assertEqual(to_english(te), want, te)
+
+    def test_maharshi_dialogue_preserves_actual_telugu_in_tenglish(self):
+        from reels.render.caption_formats import _title_words
+        from reels.render.captions_ass import caption_text
+
+        lines = [
+            ("అసలు ఏం చేద్దాం అనుకుంటున్నావ్?", "Asalu Em Cheddam Anukuntunnav?"),
+            ("ఏలేద్దాం అనుకుంటున్నాను సార్.", "Eleddam Anukuntunnanu Sir."),
+            ("ఏంటి?", "Enti?"),
+            ("ప్రపంచాన్ని ఏలేద్దాం అనుకుంటున్నాను సార్.", "Prapanchanni Eleddam Anukuntunnanu Sir."),
+        ]
+        for te, want in lines:
+            got = _title_words(" ".join(caption_text(w, "tenglish") for w in te.split()))
+            self.assertEqual(got, want, te)
+            self.assertFalse(is_telugu(got), got)
+
     def test_speech_design_sets_tenglish_lockups_title_case_and_keeps_confident_none_out_of_ass(self):
         from reels.plan import speech_design as SD
 
@@ -221,6 +252,119 @@ class AdaptiveFramingTests(unittest.TestCase):
         lay = resolve({"mode": "framed", "aspect": 720 / 960})
         bg = " ".join(_bg(0, lay, 3.0))
         self.assertIn("brightness=-0.18", bg)
+
+
+class UnseenVideoLanguageGuardTests(unittest.TestCase):
+    def test_confident_english_and_telugu_do_not_prompt(self):
+        from reels.ingest.diagnose import assess_language_probe
+
+        en = assess_language_probe("en", 0.92, [("en", 0.92), ("hi", 0.03)],
+                                   [{"top": "en", "prob": 0.91}, {"top": "en", "prob": 0.88}, {"top": "en", "prob": 0.95}])
+        self.assertEqual(en["chosen"], "en")
+        self.assertFalse(en["needs_confirmation"])
+
+        te = assess_language_probe("te", 0.86, [("te", 0.86), ("en", 0.06)],
+                                   [{"top": "te", "prob": 0.84}, {"top": "te", "prob": 0.79}, {"top": "te", "prob": 0.90}])
+        self.assertEqual(te["chosen"], "te-en")
+        self.assertFalse(te["needs_confirmation"])
+
+    def test_dravidian_confused_audio_picks_telugu_and_requests_confirmation(self):
+        from reels.ingest.diagnose import assess_language_probe
+
+        got = assess_language_probe("ta", 0.57, [("ta", 0.57), ("th", 0.085), ("hi", 0.078), ("en", 0.076)],
+                                    [{"top": "ta", "prob": 0.68}, {"top": "en", "prob": 0.93}, {"top": "hi", "prob": 0.35}])
+        self.assertEqual(got["chosen"], "te-en")
+        self.assertTrue(got["ambiguous"])
+        self.assertTrue(got["needs_confirmation"])
+        self.assertTrue(got["reasons"])
+
+    def test_mixed_or_unsupported_regions_request_confirmation(self):
+        from reels.ingest.diagnose import assess_language_probe
+
+        mixed = assess_language_probe("en", 0.75, [("en", 0.75), ("hi", 0.12)],
+                                      [{"top": "en", "prob": 0.82}, {"top": "hi", "prob": 0.61}, {"top": "en", "prob": 0.77}])
+        self.assertTrue(mixed["needs_confirmation"])
+
+        odd = assess_language_probe("es", 0.45, [("es", 0.45), ("en", 0.10)])
+        self.assertTrue(odd["ambiguous"])
+        self.assertTrue(odd["needs_confirmation"])
+
+    def test_detect_hallucination_flags_repeated_whisper_loops(self):
+        from types import SimpleNamespace
+
+        from reels.ingest.diagnose import detect_hallucination
+
+        segs = [SimpleNamespace(text="I'm doing something, sir.") for _ in range(6)] + [
+            SimpleNamespace(text="What are you doing?"),
+            SimpleNamespace(text="Google, YouTube, WhatsApp."),
+        ]
+        ws = [SimpleNamespace(text=tok) for s in segs for tok in s.text.split()]
+        hit = detect_hallucination(segs, ws)
+        self.assertTrue(hit["suspected"])
+        self.assertGreaterEqual(hit["count"], 4)
+
+        clean_segs = [
+            SimpleNamespace(text="Today we compare two camera lenses."),
+            SimpleNamespace(text="First check the sharpness in low light."),
+            SimpleNamespace(text="Next look at skin tones outdoors."),
+            SimpleNamespace(text="Finally pick the one that fits your budget."),
+        ]
+        clean_ws = [SimpleNamespace(text=tok) for s in clean_segs for tok in s.text.split()]
+        self.assertFalse(detect_hallucination(clean_segs, clean_ws)["suspected"])
+
+    def test_project_confirmation_guard_clears_after_setting_brief_language(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "analysis").mkdir()
+            (root / "brief.yaml").write_text('speech_language: ""\ncaption_mode: ""\n', encoding="utf-8")
+            (root / "analysis" / "diagnostics.json").write_text(
+                json.dumps({"language_probe": {"chosen": "te-en", "needs_confirmation": True,
+                                               "reasons": ["detected ta (57%)"]}}),
+                encoding="utf-8",
+            )
+            proj = Project("unseen", root)
+            need = proj.language_confirmation_needed()
+            self.assertIsNotNone(need)
+            self.assertEqual(need["chosen"], "te-en")
+            proj.set_brief_fields(speech_language="te-en", caption_mode="tenglish")
+            self.assertIsNone(proj.language_confirmation_needed())
+            self.assertEqual(proj.brief()["caption_mode"], "tenglish")
+
+    def test_saving_a_choice_keeps_the_rest_of_the_brief(self):
+        template = Path(__file__).resolve().parents[1] / "projects" / "_template" / "brief.yaml"
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            before = template.read_text(encoding="utf-8")
+            (root / "brief.yaml").write_text(before, encoding="utf-8")
+            proj = Project("unseen", root)
+            proj.set_brief_fields(speech_language="te-en", caption_mode="te-mixed")
+            after = (root / "brief.yaml").read_text(encoding="utf-8")
+            changed = [b for a, b in zip(before.splitlines(), after.splitlines()) if a != b]
+            self.assertEqual(len(before.splitlines()), len(after.splitlines()))
+            self.assertEqual([c.split(":")[0] for c in changed], ["speech_language", "caption_mode"])
+            self.assertTrue(all("#" in c for c in changed), changed)
+            self.assertEqual(proj.brief()["speech_language"], "te-en")
+            proj.set_brief_fields(new_key="x")
+            self.assertEqual(proj.brief()["new_key"], "x")
+
+    def test_autopilot_never_waits_for_an_answer(self):
+        from unittest import mock
+
+        from reels import autopilot
+
+        item = mock.Mock(command="ingest demo", project="demo", auto=True, owner="code", title="1 take waiting")
+        calls = []
+        with mock.patch.object(autopilot.st, "collect", return_value=[item]):
+            autopilot.step_once(Path("."), None, lambda argv: calls.append(argv) or 0, log=lambda *a: None)
+        self.assertEqual(calls, [["ingest", "demo", "--no-prompt"]])
+
+    def test_confirmation_hint_lists_exact_format_commands(self):
+        from reels.ingest.run import confirmation_hint
+
+        msg = confirmation_hint("unseen-clip", "te-en", ["low confidence"])
+        for snippet in ("--language te-en --caption-mode tenglish", "--caption-mode te-mixed",
+                        "--caption-mode te-script", "--language en", "--language hi-en"):
+            self.assertIn(snippet, msg)
 
 
 if __name__ == "__main__":

@@ -26,7 +26,7 @@ background backup balance bank battery bike bill blink block bluetooth body bran
 budget business button cable call camera card case cash charge charger charging chat check
 class clean clear click code college colour comment computer contact content corner corners
 course cover data delete design device dial display download drain driver edit email emergency
-enable enter exam face family fan fans feature file filter first flash follow follower followers
+enable enter exam facebook face family fan fans feature file filter first flash follow follower followers
 font free friend friends full game gallery gift google group gym hair headset health help
 home hotel icon idea image instagram internet job keyboard laptop light lights like link list
 live location lock login mail market message mic mobile mode money mono network news night
@@ -36,8 +36,8 @@ reel reels remove reply reset review room safe save scan scanning school screen 
 security service setting settings share shop shopping shortcut shortcuts show simple sim size
 skin smart software sound speaker speed start status step steps storage story student style
 subscribe support switch system tab table team tech test third time tip tips today tool tools
-touch trick tricks type update upload use useful user video videos view views voice volume
-wallpaper watch wifi window work youtube zoom
+touch trick tricks twitter type update upload use useful user video videos view views voice volume
+wallpaper watch whatsapp wifi window work youtube zoom
 vivo redmi oppo samsung realme oneplus iphone
 amount cashback complete convenience coupon credit debit details discount fee fees install instant interest
 loan percent process rent select store transfer tuition upi wallet zero situation situations
@@ -57,13 +57,22 @@ VIRAMA = "్"
 # Very common native words, never converted whatever they sound like. అది ("that") had become "audio".
 NATIVE = {"అది", "ఇది", "ఏది", "అంతే", "అన్ని", "అలా", "ఇలా", "ఎలా", "ఆ", "ఈ", "అవి", "ఇవి", "అదే", "ఇదే",
           "మీకు", "మాకు", "మనకు", "నాకు", "అయితే", "కాబట్టి", "కానీ", "అని", "ఉంది", "ఉంటుంది"}
+# Common English loanwords whose short Telugu spelling falls below the 2-consonant heuristic ratio.
+EXACT_LOANWORDS = {"సార్": "Sir", "సర్": "Sir"}
+# Canonical brand/acronym casing so title-casing never mangles YouTube -> Youtube or WhatsApp -> Whatsapp.
+DISPLAY_CASE = {
+    "youtube": "YouTube", "whatsapp": "WhatsApp", "iphone": "iPhone", "oneplus": "OnePlus",
+    "linkedin": "LinkedIn", "github": "GitHub", "openai": "OpenAI", "chatgpt": "ChatGPT",
+    "paytm": "Paytm", "upi": "UPI", "pdf": "PDF", "ai": "AI", "ui": "UI", "ux": "UX",
+    "api": "API", "pc": "PC",
+}
 
 
 def _norm_latin(s: str) -> str:
     s = s.lower()
     s = re.sub(r"[^a-z]", "", s)
     for a, b in (("tion", "shan"), ("sion", "shan"), ("ght", "t"), ("ph", "f"), ("ck", "k"), ("qu", "kv"),
-                 ("q", "k"), ("x", "ks"), ("z", "j"), ("w", "v"), ("th", "t"), ("dh", "d"), ("bh", "b"),
+                 ("q", "k"), ("x", "ks"), ("z", "j"), ("wh", "v"), ("w", "v"), ("th", "t"), ("dh", "d"), ("bh", "b"),
                  ("kh", "k"), ("gh", "g")):
         s = s.replace(a, b)
     s = re.sub(r"c(?=[eiy])", "s", s)
@@ -101,10 +110,11 @@ SUFFIXES = ("ల్లో", "లో", "ని", "ను", "కి", "కు", "�
 def _even(s: str) -> str:
     """Even out long vowels and a leading y-glide (aadiyo ~ audio, yoosphul ~ useful)."""
     s = _norm_latin(s)
-    for x, y in (("aa", "a"), ("ee", "i"), ("oo", "u"), ("iy", "i"), ("uv", "u")):
+    for x, y in (("aa", "a"), ("ee", "i"), ("oo", "u"), ("ou", "u"), ("iy", "i"), ("uv", "u")):
         s = s.replace(x, y)
-    # Telugu writes the English "a" after a consonant as ్యా (బ్యాటరీ battery, బ్యాక్ back).
+    # Telugu writes the English "a" after a consonant as ్యా (బ్యాటరీ battery, బ్యాక్ back), and "u" as ్యూ (యూట్యూబ్).
     s = re.sub(r"(?<=[bcdfgjklmnpstvz])ya", "a", s)
+    s = re.sub(r"(?<=[bcdfgjklmnpstvz])yu", "u", s)
     # A word-initial English "a" is written యా (యాప్ app, యాడ్ ad), like ^yu for "u" (యూస్ఫుల్ useful).
     s = re.sub(r"^ya", "a", s)
     return re.sub(r"^yu", "u", s)
@@ -115,18 +125,22 @@ def _similar(a: str, b: str) -> float:
 
 
 def to_english(word: str, glossary: tuple[str, ...] = ()) -> str | None:
-    """English spelling for a Telugu-script loanword (keeping any Telugu ending), else None."""
-    word = word.replace("\u200c", "").replace("\u200d", "")      # joiners shape the script (మీటింగ్‌కి); no sound
+    """English spelling for a Telugu-script loanword (keeping any Telugu ending or punctuation), else None."""
+    raw = word.replace("\u200c", "").replace("\u200d", "")      # joiners shape the script (మీటింగ్‌కి); no sound
+    m = re.match(r"^([^\u0c00-\u0c7fA-Za-z0-9]*)(.*?)([^\u0c00-\u0c7fA-Za-z0-9]*)$", raw)
+    lead, word, tail = m.groups() if m else ("", raw, "")
     if not is_telugu(word) or word in NATIVE:
         return None
+    if word in EXACT_LOANWORDS:
+        return f"{lead}{EXACT_LOANWORDS[word]}{tail}"
     hit = _match(word, glossary)
     if hit:
-        return hit
+        return f"{lead}{DISPLAY_CASE.get(hit.lower(), hit)}{tail}"
     for suffix in SUFFIXES:
         if word.endswith(suffix) and len(word) > len(suffix) + 2:
             hit = _match(word[: -len(suffix)], glossary)
             if hit:
-                return f"{hit} {suffix}"
+                return f"{lead}{DISPLAY_CASE.get(hit.lower(), hit)} {suffix}{tail}"
     return None
 
 

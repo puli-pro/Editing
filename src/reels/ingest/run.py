@@ -12,10 +12,11 @@ from pathlib import Path
 
 from reels.ff import probe_media
 from reels.ingest.audio import detect_silences, extract_speech_wav
-from reels.ingest.diagnose import audio_profile, probe_language, untranscribed_speech
+from reels.ingest.diagnose import audio_profile, detect_hallucination, probe_language, untranscribed_speech
 from reels.ingest.faces import detect_faces
 from reels.ingest.pack import pack
 from reels.ingest.transcribe import asr_settings, transcribe_sources
+from reels.plan.approval import is_interactive_console
 from reels.project import Project, sha256_file
 
 INGEST_VERSION = 4   # 3: all faces + jawOpen; 4: audio diagnostics + language probe (shots.json is added
@@ -53,8 +54,59 @@ def refresh_faces(slug: str, log=print) -> Path:
     return out
 
 
-def run_ingest(slug: str, force: bool = False, log=print) -> Path:
+def confirmation_hint(slug: str, chosen: str, reasons: list[str]) -> str:
+    why = "; ".join(reasons) if reasons else "language detection was not confident"
+    return (
+        f"ACTION REQUIRED ({slug}): {why}.\n"
+        f"  Current guess: {chosen!r}. Please confirm the speech language and caption format:\n"
+        f"    reels ingest {slug} --language te-en --caption-mode tenglish --force    # Telugu (Romanized, default)\n"
+        f"    reels ingest {slug} --language te-en --caption-mode te-mixed --force    # Telugu + English mix\n"
+        f"    reels ingest {slug} --language te-en --caption-mode te-script --force   # Telugu script\n"
+        f"    reels ingest {slug} --language en --force                               # English\n"
+        f"    reels ingest {slug} --language hi-en --force                            # Hindi / Hinglish"
+    )
+
+
+def _prompt_language_and_format(slug: str, chosen: str, reasons: list[str],
+                                caption_mode: str | None) -> tuple[str, str | None]:
+    """Ask the user interactively when language detection is uncertain."""
+    why = "; ".join(reasons) if reasons else "low confidence"
+    print(f"\nLanguage detection for '{slug}' needs confirmation ({why}).")
+    print("Choose speech language:")
+    print(f"  1) Telugu / Telugu-English (te-en){'  [recommended]' if chosen == 'te-en' else ''}")
+    print(f"  2) English (en){'  [recommended]' if chosen == 'en' else ''}")
+    print(f"  3) Hindi / Hinglish (hi-en){'  [recommended]' if chosen == 'hi-en' else ''}")
+    print(f"  Enter) Keep detected guess ({chosen})")
+    pick = input("Language [1/2/3/Enter]: ").strip().lower()
+    lang = {"1": "te-en", "te": "te-en", "te-en": "te-en",
+            "2": "en", "en": "en",
+            "3": "hi-en", "hi": "hi-en", "hi-en": "hi-en"}.get(pick, chosen)
+    cap = caption_mode
+    if lang.startswith("te") and not cap:
+        print("Choose Telugu caption format:")
+        print("  1) Tenglish (Romanized Telugu, default)")
+        print("  2) Telugu + English (te-mixed)")
+        print("  3) Telugu script (te-script)")
+        cp = input("Caption format [1/2/3/Enter]: ").strip().lower()
+        cap = {"1": "tenglish", "tenglish": "tenglish",
+               "2": "te-mixed", "mix": "te-mixed", "te-mixed": "te-mixed",
+               "3": "te-script", "telugu": "te-script", "te-script": "te-script"}.get(cp, "tenglish")
+    return lang, cap
+
+
+def run_ingest(slug: str, force: bool = False, language: str | None = None,
+               caption_mode: str | None = None, interactive: bool = True, log=print) -> Path:
     project = Project.open(slug)
+    if language or caption_mode:
+        from reels.render.caption_formats import canonical
+
+        updates = {}
+        if language:
+            updates["speech_language"] = str(language).strip()
+        if caption_mode:
+            updates["caption_mode"] = canonical(caption_mode)
+        project.set_brief_fields(**updates)
+        force = True
     sources = project.sources()
     settings = asr_settings(project.brief())
     manifest = _manifest(project, sources, settings)
@@ -81,20 +133,46 @@ def run_ingest(slug: str, force: bool = False, log=print) -> Path:
     log(f"audio  {len(wavs)} speech track(s) extracted")
 
     diagnostics: dict = {"sources": {}}
-    if settings["speech_language"] == "auto":
+    auto_lang = settings["speech_language"] == "auto"
+    if auto_lang:
         probe = probe_language(wavs[0][1])
         diagnostics["language_probe"] = probe
-        settings = asr_settings({**project.brief(), "speech_language": probe["chosen"]})
-        log(f"lang   detected {probe['chosen']} (top guess {probe['top']} {probe['top_prob']:.0%}, "
+        chosen = probe["chosen"]
+        log(f"lang   detected {chosen} (top guess {probe['top']} {probe['top_prob']:.0%}, "
             f"Telugu {probe['te_prob']:.0%}); set speech_language in brief.yaml to override")
-        if probe.get("ambiguous"):
+        if probe.get("needs_confirmation"):
+            reasons = probe.get("reasons") or []
+            if interactive and is_interactive_console():
+                chosen, picked_cap = _prompt_language_and_format(slug, chosen, reasons,
+                                                                 project.brief().get("caption_mode"))
+                project.set_brief_fields(speech_language=chosen, caption_mode=picked_cap)
+                probe["chosen"] = chosen
+                probe["needs_confirmation"] = False
+                probe["confirmed"] = True
+                auto_lang = False
+                log(f"lang   confirmed {chosen}" + (f", caption_mode={picked_cap}" if picked_cap else "")
+                    + " (saved to brief.yaml)")
+            else:
+                log(confirmation_hint(slug, chosen, reasons))
+        elif probe.get("ambiguous"):
             log(f"warning: ambiguous language probe (top={probe['top']} {probe['top_prob']:.0%}, "
-                f"falling back to {probe['chosen']}); set speech_language explicitly in brief.yaml")
+                f"falling back to {chosen}); set speech_language explicitly in brief.yaml")
+        settings = asr_settings({**project.brief(), "speech_language": chosen})
 
     log(f"asr    {settings['engine']} {settings['model']} ({settings['language']})")
     transcript = transcribe_sources(wavs, settings)
     transcript.write(project.words_path)
     log(f"asr    {len(transcript.words)} words, {len(transcript.segments)} lines")
+
+    hall = detect_hallucination(transcript.segments, transcript.words)
+    diagnostics["hallucination"] = hall
+    if hall.get("suspected"):
+        log(f"warning: possible ASR hallucination detected ({hall['reason']})")
+        if auto_lang:
+            lp = diagnostics.setdefault("language_probe", {"chosen": settings["speech_language"], "reasons": []})
+            lp["needs_confirmation"] = True
+            lp.setdefault("reasons", []).append(f"suspected ASR hallucination: {hall['reason']}")
+            log(confirmation_hint(slug, lp.get("chosen", "te-en"), lp["reasons"]))
 
     silences = {name: detect_silences(wav, offset) for name, wav, offset in wavs}
     project.write_json(project.analysis / "silence.json", silences)

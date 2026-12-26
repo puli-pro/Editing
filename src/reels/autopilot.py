@@ -72,6 +72,8 @@ def step_once(repo: Path, slug: str | None, run: Callable[[list[str]], int], dry
     log(f"next: {item.project or 'repo'}: {item.title}  ->  reels {item.command}")
     if dry_run:
         return item, 0
+    if argv[:1] == ["ingest"]:
+        argv.append("--no-prompt")                                 # an unattended run never waits for an answer
     return item, run(argv)
 
 

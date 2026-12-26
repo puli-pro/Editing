@@ -134,6 +134,11 @@ def load_and_validate(project: Project, with_patch: bool = True) -> tuple[dict, 
                       tighten_ms, shots=_shots(project))
     if tighten_note:
         result.warnings.append(tighten_note)
+    lang_warn = project.language_confirmation_needed()
+    if lang_warn:
+        from reels.ingest.run import confirmation_hint
+
+        result.warnings.append(confirmation_hint(project.slug, lang_warn["chosen"], lang_warn["reasons"]))
     for s in result.segments:                            # a framed card takes the source's own shape (render/layout.py)
         if isinstance(s.layout, dict) and s.layout.get("mode") == "framed" and s.source in probes:
             p = probes[s.source]

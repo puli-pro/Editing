@@ -22,6 +22,12 @@ MUSIC_MAX_SILENCE = 0.05    # and leaves almost no silence
 MIN_GAP_S = 0.8             # untranscribed stretches shorter than this are not reported
 WORD_REACH_S = 0.25         # a word "covers" this much audio either side of itself
 TELUGU_PROB = 0.15          # any real Telugu signal means Telugu-English, not English
+CONFIDENT_PROB = 0.65       # below this aggregate confidence, ask the user to confirm language & caption format
+REGION_AGREE_SHARE = 0.60   # below this dominant-vote share across speech regions, flag mixed/uncertain audio
+MAX_PROBE_REGIONS = 6       # spread across the clip so code-switched videos aren't judged only by the opening
+# Whisper large-v3-turbo routinely guesses Tamil/Kannada/Malayalam on Telugu speech with music beds
+# (Maharshi.mp4: top="ta" 57%, te=0.2%, en=7.6%). Falling back to English hallucinates fake English dialogue.
+DRAVIDIAN_NEAR_TE = {"ta", "kn", "ml"}
 
 
 def speech_regions(wav: Path) -> list[tuple[float, float]]:
@@ -96,8 +102,97 @@ def untranscribed_speech(profile: dict, words: list[Word], offset: float = 0.0) 
     return sorted(uncovered(regions, [(w.start, w.end) for w in words]) + swallowed(words))
 
 
+def _sample_regions(regions: list[tuple[float, float]], limit: int = MAX_PROBE_REGIONS,
+                    min_s: float = 0.8) -> list[tuple[float, float]]:
+    good = [(a, b) for a, b in regions if b - a >= min_s]
+    if len(good) <= limit:
+        return good
+    step = (len(good) - 1) / max(limit - 1, 1)
+    return [good[round(i * step)] for i in range(limit)]
+
+
+def assess_language_probe(top: str, prob: float, ranked: list[tuple[str, float]],
+                          region_votes: list[dict] | None = None) -> dict:
+    """Decide speech language from aggregate + per-region probabilities and flag when the user should confirm."""
+    probs = dict(ranked)
+    te = float(probs.get("te", 0.0))
+    en = float(probs.get("en", 0.0))
+    reasons: list[str] = []
+    ambiguous = False
+    if top == "te" or te >= TELUGU_PROB:
+        chosen = "te-en"
+    elif top in DRAVIDIAN_NEAR_TE and en < 0.30:
+        chosen = "te-en"
+        ambiguous = True
+        reasons.append(f"detected {top} ({prob:.0%}), which Whisper often confuses with Telugu")
+    elif top in ("en", "hi"):
+        chosen = "en" if top == "en" else "hi-en"
+    else:
+        chosen = "en"
+        ambiguous = True
+        reasons.append(f"unsupported top language {top} ({prob:.0%})")
+    if prob < CONFIDENT_PROB and chosen != "te-en":
+        reasons.append(f"low aggregate confidence ({top} {prob:.0%})")
+    elif prob < CONFIDENT_PROB and top != "te" and te < 0.30:
+        reasons.append(f"low aggregate confidence ({top} {prob:.0%}, Telugu {te:.0%})")
+
+    votes = [r.get("top") for r in (region_votes or []) if r.get("top")]
+    if len(votes) >= 3:
+        counts: dict[str, int] = {}
+        for v in votes:
+            counts[v] = counts.get(v, 0) + 1
+        dom_lang, dom_n = max(counts.items(), key=lambda kv: kv[1])
+        share = dom_n / len(votes)
+        if share < REGION_AGREE_SHARE:
+            ambiguous = True
+            reasons.append(f"speech regions disagree ({', '.join(f'{k}:{v}' for k, v in sorted(counts.items()))})")
+        if "en" in counts and any(k in DRAVIDIAN_NEAR_TE or k in ("te", "hi") for k in counts):
+            ambiguous = True
+            reasons.append("mixed English and Indian-language regions detected")
+    needs_confirmation = bool(ambiguous or reasons)
+    return {
+        "chosen": chosen,
+        "top": top,
+        "top_prob": round(float(prob), 3),
+        "te_prob": round(te, 3),
+        "en_prob": round(en, 3),
+        "ambiguous": ambiguous,
+        "needs_confirmation": needs_confirmation,
+        "reasons": reasons,
+        "region_votes": region_votes or [],
+        "ranked": [(k, round(float(v), 3)) for k, v in ranked[:5]],
+    }
+
+
+def detect_hallucination(segments: list, words: list) -> dict:
+    """Flag repetitive ASR output (common when English Whisper runs over non-English audio or heavy music)."""
+    import re
+    from collections import Counter
+
+    def norm(text: str) -> str:
+        return re.sub(r"[^a-z0-9\u0c00-\u0c7f\u0900-\u097f]+", " ", text.lower()).strip()
+
+    seg_texts = [norm(getattr(s, "text", "")) for s in segments]
+    seg_texts = [s for s in seg_texts if len(s.split()) >= 3]
+    if len(seg_texts) >= 4:
+        top_seg, count = Counter(seg_texts).most_common(1)[0]
+        if count >= 3 and count / len(seg_texts) >= 0.40:
+            return {"suspected": True, "repeated_phrase": top_seg, "count": count,
+                    "reason": f"{count} of {len(seg_texts)} lines repeat {top_seg!r}"}
+
+    toks = [norm(getattr(w, "text", "")) for w in words]
+    toks = [t for t in toks if t]
+    if len(toks) >= 12:
+        ngrams = Counter(" ".join(toks[i:i + 3]) for i in range(len(toks) - 2))
+        phrase, count = ngrams.most_common(1)[0]
+        if count >= 4 or (count >= 3 and (count * 3) / len(toks) >= 0.35):
+            return {"suspected": True, "repeated_phrase": phrase, "count": count,
+                    "reason": f"phrase {phrase!r} repeats {count} times across {len(toks)} words"}
+    return {"suspected": False, "repeated_phrase": "", "count": 0, "reason": ""}
+
+
 def probe_language(wav: Path, seconds: float = 30.0) -> dict:
-    """Language across the spoken regions of the clip (up to `seconds`), favouring Telugu whenever present."""
+    """Language across the spoken regions of the clip (aggregate + sampled regions), favouring confirmation when unsure."""
     import numpy as np
     from faster_whisper import WhisperModel, decode_audio
 
@@ -114,16 +209,11 @@ def probe_language(wav: Path, seconds: float = 30.0) -> dict:
         audio = full[: int(seconds * rate)]
     model = WhisperModel("large-v3-turbo", device="cuda", compute_type="int8_float16")
     top, prob, ranked = model.detect_language(audio)
+    region_votes = []
+    for a, b in _sample_regions(regions):
+        chunk = full[int(a * rate): int(b * rate)]
+        if len(chunk) >= int(0.8 * rate):
+            rt, rp, _ = model.detect_language(chunk)
+            region_votes.append({"start": round(a, 2), "end": round(b, 2), "top": rt, "prob": round(float(rp), 3)})
     del model
-    probs = dict(ranked)
-    te = probs.get("te", 0.0)
-    ambiguous = False
-    if top == "te" or te >= TELUGU_PROB:
-        chosen = "te-en"
-    elif top in ("en", "hi"):
-        chosen = "en" if top == "en" else "hi-en"
-    else:
-        chosen = "en"
-        ambiguous = True
-    return {"chosen": chosen, "top": top, "top_prob": round(prob, 3), "te_prob": round(te, 3),
-            "ambiguous": ambiguous, "ranked": [(k, round(v, 3)) for k, v in ranked[:5]]}
+    return assess_language_probe(top, prob, ranked, region_votes)

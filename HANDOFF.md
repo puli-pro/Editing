@@ -35,7 +35,7 @@ Goal: a new session continues with zero context loss and never re-litigates a se
    $env:PYTHONUTF8='1'; $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
    ```
    Everything runs through uv: `uv run reels <command>`; tests: `uv run python -m unittest discover -s tests`.
-4. Sanity: `uv run reels doctor` (ready, 1 WARN expected: NVENC needs NVIDIA driver 610+). Tests: 1272
+4. Sanity: `uv run reels doctor` (ready, 1 WARN expected: NVENC needs NVIDIA driver 610+). Tests: 1282
    (2026-12-26; a few minutes, longer cold, because the MediaPipe cutout and hand tests load models). In a worktree
    without `npm ci` in `hyperframes/`, three insert-cache tests stop with "HyperFrames is not installed".
    `reels hands` needs `reels setup --hands` once.
@@ -132,12 +132,12 @@ for any video, with the creator approving every final. Telugu, English and Tengl
 - 2026-12-24 to 12-26: `claude/project-thread-v3w1hm` (art direction, reading time, stronger hero words, no fixed
   number of large words, these documents).
   Merged into `main` at the creator's request (2026-12-26).
-- **Uncommitted in the main checkout** (`E:\Editing\reels`, dated 2026-12-22, not in `main`): a language check that
-  asks when detection is unsure (`reels ingest --language/--caption-mode/--no-prompt`, `reels captions --set`, a
-  repeated-line check) and an `.env.example` change. These documents do not describe it. On 2026-12-26 that folder was
-  brought up to `main` with this work kept on top (it merged cleanly with the newer `cli.py`; full test suite passes
-  there). A safety copy is the local branch `language-check-2026-12-22` (not pushed). The creator decides whether to
-  keep it (Waiting on the user, 6).
+- 2026-12-26: the language check started on 2026-12-22, merged into `main` at the creator's request. Ingest probes up to
+  six speech regions as well as the whole; Tamil, Kannada or Malayalam guesses are read as Telugu; an unsure guess or a
+  transcript that repeats itself (made-up English, as on Maharshi) asks for confirmation (`reels ingest --language
+  --caption-mode --no-prompt`, `reels captions --set`), and `plan validate` warns until the brief has a language. It only
+  prompts a person at a real console, never the autopilot, and saving a choice keeps the brief's comments. Not yet run on
+  a new clip.
 
 ### What each phase added (details: `docs/phases.md`)
 | Phase | Added |
@@ -362,7 +362,8 @@ References in `refs/`:
 - Ingest's `music_bed` flag was a false positive on these takes: the Demucs music stem measured -68.5 LUFS against
   the voice's -23. Only the `telugu` take has real music (about 17-20 dB under the voice). Not built: letting the
   measured stems correct `music_bed`.
-- Auto-detect picked English at 35% on Telugu clips and ingest went on: always set `speech_language` in the brief.
+- Auto-detect picked English at 35% on Telugu clips and ingest went on: always set `speech_language` in the brief
+  (since 2026-12-26 an unsure guess asks for confirmation).
 
 ### Earlier findings (Video_2, 2026-12-05 to 2026-12-10)
 - **Shot:** same speaker and room as the first reel, but a teal shirt, a lower seated posture, a payments topic,
@@ -490,7 +491,8 @@ Known limits of step 4: only templates, effects, moments and transitions a techn
 - Project agents need the session started in the repo; fallback: a general-purpose subagent told to follow the file.
 - A `cd` into a subfolder breaks every Bash/PowerShell call (the approval hook's path is relative): stay in
   `E:\Editing\reels`.
-- Ingest auto-detect can pick English on Telugu speech (35% on two-tutorials) and carry on: set `speech_language`.
+- Ingest auto-detect can pick English on Telugu speech (35% on two-tutorials) and carry on: set `speech_language`
+  (an unsure guess now asks and `plan validate` warns, 2026-12-26).
 - `reels plan build` re-applies `source: auto` inserts; after hand corrections to those, run only validate, check,
   insert and render, or move the correction into `visual_overrides.json` so the build keeps it.
 - Windows PyPI PyTorch is CPU-only: the Demucs worker installs from the PyTorch cu126 index.
@@ -524,8 +526,7 @@ Known limits of step 4: only templates, effects, moments and transitions a techn
 3. The words spoken in the two-tutorials transcript gaps (6.0-6.7 s, 18.6-19.8 s).
 4. A `PEXELS_API_KEY` or `PIXABAY_API_KEY` in `.env` if stock should be fetched on every build (Claude never reads `.env`).
 5. `handle` (and optionally `brand_colors`) in briefs for follow-profile and handle-mark.
-6. Whether to keep the uncommitted language check (§3); review the newest Nani draft; whether to render new drafts of
-   Nani and two-tutorials with art direction on.
+6. Review the newest Nani draft; whether to render new drafts of Nani and two-tutorials with art direction on.
 7. Golden clips (clean, retake-heavy, noisy) and a corrected reference transcript.
 8. More references, including "Reference Reel #001" (luxury real estate) media, so the cinematic techniques get
    measured evidence.
@@ -615,7 +616,7 @@ notes, footage or renders.
 
 | What | GitHub `main` | This PC | Project's shared files |
 |---|---|---|---|
-| Code, tests, guides, `docs/`, library, presets, skills | yes, the latest | yes; `E:\Editing\reels` matches `main` since 2026-12-26, plus the uncommitted language check (§3) | old copies only |
+| Code, tests, guides, `docs/`, library, presets, skills | yes, the latest | yes; `E:\Editing\reels` matches `main` since 2026-12-26 | old copies only |
 | `fix-steps-1-4/`, `library-consolidation/`, `knowledge-base/` patches (2026-12-13) | yes, in history (checked: all three patches in full, 5 of the 15 `fix-steps-1-4` files); later code replaced them | through Git | yes, safe to ignore |
 | Dated audits, autonomy design, Kaggle test run | yes, same or newer | yes | older or equal copies |
 | `Main_Idea.md` (project vision) | **no** | `E:\Editing\Main_Idea.md` (newer, 2026-12-18) | shorter copy, 2026-12-13 |
