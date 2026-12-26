@@ -80,7 +80,7 @@ flowchart TB
 | Film clips | Cuts already in the footage (`analysis/shots.json`), the `framed` layout, scene `hold`, segments with `captions: false`, the scripted-dialogue format | **Done** (merged 2026-12-21; section below) |
 | Speech design and typography | `reels phrases`, `reels speech`, lockups, text behind the head, quiet lines as the caption system, caption exits, text treatments, motion paths, text that follows the face | **Done** (merged 2026-12-21; `docs/speech-design-2026-12-20.md`, `docs/typography-2026-12-21.md`) |
 | Wiring audit | Everything from 18 to 21 December reached by a live run; ten disconnected or broken parts fixed | **Done** (merged 2026-12-21; `docs/wiring-audit-2026-12-21.md`) |
-| Art direction | A mood measured per video chooses type, colour, word motion and transitions; designed text stays long enough to read; stronger hero words; no fixed number of large words (2026-12-26) | **Built** (2026-12-24, branch `claude/project-thread-v3w1hm`, not merged; `docs/art-direction-2026-12-24.md`); still pages and unit tests only, no video rendered |
+| Art direction | A mood measured per video chooses type, colour, word motion and transitions; designed text stays long enough to read; stronger hero words; no fixed number of large words (2026-12-26) | **Built, merged** (2026-12-24 to 12-26; `docs/art-direction-2026-12-24.md`); still pages and unit tests only, no video rendered |
 
 ### Roadmap (Revision 7, 2026-12-10): 14.5-19 are built (rows above); 20 is planned, each starts with the creator's go-ahead
 
@@ -817,7 +817,7 @@ Pages: [speech-design-2026-12-20.md](speech-design-2026-12-20.md), [typography-2
 
 ## Art direction and readable type (2026-12-24)
 
-Page: [art-direction-2026-12-24.md](art-direction-2026-12-24.md). Branch `claude/project-thread-v3w1hm`, not merged.
+Page: [art-direction-2026-12-24.md](art-direction-2026-12-24.md). Merged into `main` 2026-12-26.
 
 ### Built
 - `plan/art_direction.py` with `library/creative/art_direction.yaml`: six mood axes measured from the video; faces, 12
@@ -826,6 +826,8 @@ Page: [art-direction-2026-12-24.md](art-direction-2026-12-24.md). Branch `claude
   design enough for a clip of six phrases, a drawn rupee sign.
 - Hero words: light words give way to the full word they lean on; contrast, joined words and the end of an English
   phrase count for more; Telugu case words stay with their noun; faces are read per shot.
+- Large words (2026-12-26): no fixed number, one, several or the whole line by weight and scene; the lightest steps down
+  when they crowd each other ([speech-design-2026-12-20.md](speech-design-2026-12-20.md)).
 
 ### Verified
 - Unit tests, `reels creative check`, and plans rebuilt on copies of four videos with their lockups reviewed as still

@@ -658,7 +658,7 @@ landscape for the ~2.16:1 stage, ranked by `fetch.rank_stock` against the idea's
 when no candidate shows the line.
 Details and what is still fixed: `docs/content-aware-pass-2026-12-14.md`.
 
-## Speech design and art direction (2026-12-20 to 2026-12-24)
+## Speech design and art direction (2026-12-20 to 2026-12-26)
 
 Spoken phrases are the unit of design; plain captions are the fallback. Full pages:
 [speech-design-2026-12-20.md](speech-design-2026-12-20.md), [art-direction-2026-12-24.md](art-direction-2026-12-24.md).
@@ -686,7 +686,7 @@ flowchart LR
 | Part | Where | Rule |
 |---|---|---|
 | Phrase Map | `plan/phrases.py`, `reels phrases` | Breath groups of 2-7 words, never across an idea; case words (lo, ki, tho) stay with their noun; as many large words as the scene asks (one, a pair, a unit, several, the whole line, or none); an unsure word is never picked on its own |
-| Lockups | `plan/speech_design.py`, `render/lockup_html.py`, template `speech-lockup` | Treatment from the intent and its context, size from the job, place from the free space; at most 2, 3 or 4 designs in any 10 s (low, mid, high energy) with 0.3 s between them; two confident designs needed, one in a clip of six phrases or fewer |
+| Lockups | `plan/speech_design.py`, `render/lockup_html.py`, template `speech-lockup` | Treatment from the intent and its context, size from the job, place from the free space; words between two large ones stay small (`stacked`, `inline`), and when large words crowd each other the lightest steps down (`phrases.step_down`); at most 2, 3 or 4 designs in any 10 s (low, mid, high energy) with 0.3 s between them; two confident designs needed, one in a clip of six phrases or fewer |
 | Quiet lines | `speech_design.quiet_lines` | Every other confident phrase is still set, small, in the band or the free spot nearest to it; they run even when no large design was kept |
 | Reading time | `speech_design.settle` | A design stays whole 0.75 s after its last word starts (0.45 s for a quiet line): it holds over the next phrase until something needs the place, else its later words arrive up to 0.25 s early |
 | Mood | `plan/art_direction.py`, `library/creative/art_direction.yaml` | Energy, weight, drama, warmth, play and polish, each -1 to 1, from the video's evidence; faces, 12 entrances, 6 exits, 5 inks, the accent's hue, caption motion and transition families carry a `feel` and the nearest wins; each phrase leans the point its own way. The same video always gets the same answer |

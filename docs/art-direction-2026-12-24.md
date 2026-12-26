@@ -41,6 +41,9 @@ Loud light words ("anyone", "way", "already", "ippudu", "sir") now give way to t
 "way" or "too", nor before "me" or "them". Faces are read per shot (`faces_seen`): a face in the next shot neither blocks
 this line nor vouches for it.
 
+How many words of a phrase go large is not fixed: see "How many words go large" in `docs/speech-design-2026-12-20.md`
+(2026-12-26).
+
 Plain captions remain the better choice when a graphic or full-frame picture holds the moment (13 of the 28 phrases in
 two-tutorials: a second design would compete with it), when gesturing hands fill the chest, and in close-ups where the
 face fills the frame (most of story-sample-18). They still take the reel's faces, colour and motion.

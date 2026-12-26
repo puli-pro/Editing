@@ -9,8 +9,7 @@ said). Claude reviews what each idea is for and what it means, `reels plan build
 **You approve the plan.** Then FFmpeg renders it, the program checks its own work, and Claude reviews a single
 contact sheet before you see the result.
 
-> **Status (2026-12-24):** Phases 0-19.5 and the later passes up to 2026-12-21 are on `main`; art direction (2026-12-24)
-> is on the branch `claude/project-thread-v3w1hm`. What it does: spoken phrases designed as type (the words that matter
+> **Status (2026-12-26):** Phases 0-19.5 and every later pass up to 2026-12-26 are on `main`. What it does: spoken phrases designed as type (the words that matter
 > large, be it one, several or all of them, the rest small, placed in the free space of the moment), with the faces, colours, word motion and transitions chosen
 > from a mood measured in each video, captions in one of three
 > formats per video (Tenglish by default for Telugu speech, or Telugu script, or Mix), animated in a type system of

@@ -5,7 +5,7 @@ and use should change with what is said, as in the four reference reels they cho
 `refs/talk-*`). The study, the gap audit and the full architecture are in "Speech as a creative asset" (`docs/speech-as-a-creative-asset-2026-12-20.md`).
 This note records what was built from it, step by step; each "Checked" list is as of its day.
 
-**Current rules (2026-12-24), where they differ from the steps below:** every confident phrase is set, large or as a
+**Current rules (2026-12-26), where they differ from the steps below:** every confident phrase is set, large or as a
 quiet line ("Speech design is the caption system", at the end); at most 2, 3 or 4 designs in 10 s with 0.3 s between
 them; one confident design is enough in a clip of six phrases or fewer; a design stays whole long enough to be read;
 how words enter, leave and are inked comes from the reel's mood (`docs/art-direction-2026-12-24.md`). The grammar file
@@ -223,4 +223,4 @@ The numbers are data in the grammar's `emphasis` block.
 - The matte at render time is still per window.
 - Pictures per noun, idiom cutaways and a multiplied speaker (the study's step 4), beyond the count, chip, write, echo and
   shake forms.
-- A draft with the 2026-12-24 changes has not been rendered or watched.
+- A draft with the 2026-12-24 and 2026-12-26 changes has not been rendered or watched.

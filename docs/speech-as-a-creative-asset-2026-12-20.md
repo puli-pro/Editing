@@ -6,7 +6,7 @@
 
 2026-12-20 · sravan
 
-**Status, 2026-12-24: most of this plan is built.** The Phrase Map, Speech Design, text behind the head, the sequence
+**Status, 2026-12-26: most of this plan is built.** The Phrase Map, Speech Design, text behind the head, the sequence
 pass, picture moves on the peak and the QA row are in the code, and the look of each reel now follows a mood measured
 from the video. The rest of this page is the study and plan as written on 2026-12-20, so "today", "nothing is built yet"
 and the approval requests describe that day.
