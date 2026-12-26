@@ -132,10 +132,12 @@ for any video, with the creator approving every final. Telugu, English and Tengl
 - 2026-12-24 to 12-26: `claude/project-thread-v3w1hm` (art direction, reading time, stronger hero words, no fixed
   number of large words, these documents).
   Merged into `main` at the creator's request (2026-12-26).
-- **Uncommitted in the main checkout** (`E:\Editing\reels`, dated 2026-12-22, left as found, not in `main`): a language
-  check that asks when detection is unsure (`reels ingest --language/--caption-mode/--no-prompt`, `reels captions --set`,
-  a repeated-line check) and an `.env.example` change. These documents do not describe it. The creator decides whether to
-  finish it; `src/reels/cli.py` was also changed by the merge, so update that checkout with care.
+- **Uncommitted in the main checkout** (`E:\Editing\reels`, dated 2026-12-22, not in `main`): a language check that
+  asks when detection is unsure (`reels ingest --language/--caption-mode/--no-prompt`, `reels captions --set`, a
+  repeated-line check) and an `.env.example` change. These documents do not describe it. On 2026-12-26 that folder was
+  brought up to `main` with this work kept on top (it merged cleanly with the newer `cli.py`; full test suite passes
+  there). A safety copy is the local branch `language-check-2026-12-22` (not pushed). The creator decides whether to
+  keep it (Waiting on the user, 6).
 
 ### What each phase added (details: `docs/phases.md`)
 | Phase | Added |
@@ -334,10 +336,10 @@ Not in Git: `projects/*` except `_template`, `refs/*/` media, `models/`, `.cache
 ### Projects (on this machine, 2026-12-26)
 | Slug | What | State |
 |---|---|---|
-| `two-tutorials` | Second whole-pipeline test: the credit-card-to-bank tip and a battery tip combined (copies of `original` and `video-two` raws; Telugu-English) | **Approved and final** (2026-12-18): `renders/final/two-tutorials.mp4`, QA pass / needs review (transcript gaps at 6.0-6.7 s and 18.6-19.8 s; two word graphics over a hand, partly outside the safe zone). A Pixabay clip (`pixabay-304946`) is fetched for n09 but not placed: placing it changes the plan and needs a new approval. A newer render is not yet QA-checked; `reels learn` and the creator's rating are owed |
+| `two-tutorials` | Second whole-pipeline test: the credit-card-to-bank tip and a battery tip combined (copies of `original` and `video-two` raws; Telugu-English) | **Approved and final** (2026-12-18): `renders/final/two-tutorials.mp4`, QA pass / needs review (transcript gaps at 6.0-6.7 s and 18.6-19.8 s; two word graphics over a hand, partly outside the safe zone). A Pixabay clip (`pixabay-304946`) is fetched for n09 but not placed: placing it changes the plan and needs a new approval. The newest draft (`two-tutorials-20261219-132622.mp4`) passed QA on 2026-12-26 (release: needs review): the same two transcript gaps, a colour step at 3 picture-only cuts (worst `bonus` to `bonus-why`; the draft predates the enhancement stage), and three words to check by ear (5.13, 18.18 and 28.18 s). `qa/qa_report.json` now describes that draft, not the final. `reels learn` and the creator's rating are owed |
 | `nani` | Film clip (Gang Leader scene, square, Telugu-English), re-edited 2026-12-21 | 7 drafts, newest `nani-20261221-151642.mp4`, QA pass; waiting for the creator's review. Drawn before art direction and large words |
-| `Maharshi` | Film clip | 1 draft (`Maharshi-20261221-184538.mp4`), QA pass; 4.0 s of speech has no caption (creator to decide) |
-| `story-sample-18` | Kaggle English story sample (`docs/test-runs/2026-12-19-kaggle-story-sample-18.md`) | 5 drafts, last QA fail |
+| `Maharshi` | Film clip | 1 draft (`Maharshi-20261221-184538.mp4`), **ignore this draft**: QA passed, but its captions are invented English over Telugu speech. The clip was transcribed again in Telugu after the draft (2026-12-21); next: review story and meaning, rebuild the plan, then a new draft when the creator asks |
+| `story-sample-18` | Kaggle English story sample (`docs/test-runs/2026-12-19-kaggle-story-sample-18.md`) | 5 drafts, last QA fail: captions cross a face on 24 cards; eye-line jump at 53.47 s |
 | `story-sample-03` | Kaggle English story sample | Ingested, no plan |
 | `original`, `video-two`, `telugu` | Raw clips: the first clip, the Video_2 clip, and a Telugu take with real music under the voice | Takes added, not ingested |
 
@@ -510,8 +512,9 @@ Known limits of step 4: only templates, effects, moments and transitions a techn
    (`reels techniques rate`), listens to the Phase 18 sound, then the Phase 20 go-ahead (Objective 2, visual
    selection, is merged). Art direction (2026-12-24) and scene-led large words (12-26) are merged and wait for a watched draft. Open inside Phase 17: hand-safe zoom, the matte's table edge (typed transitions: built
    2026-12-20).
-4. **Claude, for two-tutorials:** `reels qa two-tutorials --no-drift` on the newest render, then `reels learn
-   two-tutorials` and `/reels-learn` (see `reels status`).
+4. **Claude, per video:** two-tutorials: `reels learn two-tutorials`, then `/reels-learn` (QA on the newest draft is
+   done, 2026-12-26). Maharshi: review story and meaning against the new Telugu transcript, then rebuild the plan.
+   story-sample-18: fix the QA failure (captions cross a face on 24 cards). See `reels status`.
 5. Not built: let measured stems correct ingest's `music_bed`; the sparse vision pass; tier-4 generated inserts.
 
 ### Waiting on the user
@@ -521,8 +524,8 @@ Known limits of step 4: only templates, effects, moments and transitions a techn
 3. The words spoken in the two-tutorials transcript gaps (6.0-6.7 s, 18.6-19.8 s).
 4. A `PEXELS_API_KEY` or `PIXABAY_API_KEY` in `.env` if stock should be fetched on every build (Claude never reads `.env`).
 5. `handle` (and optionally `brand_colors`) in briefs for follow-profile and handle-mark.
-6. Whether to render drafts of Nani and two-tutorials with art direction on, and what to do with the
-   uncommitted language check (§3).
+6. Whether to keep the uncommitted language check (§3); review the newest Nani draft; whether to render new drafts of
+   Nani and two-tutorials with art direction on.
 7. Golden clips (clean, retake-heavy, noisy) and a corrected reference transcript.
 8. More references, including "Reference Reel #001" (luxury real estate) media, so the cinematic techniques get
    measured evidence.
@@ -612,7 +615,7 @@ notes, footage or renders.
 
 | What | GitHub `main` | This PC | Project's shared files |
 |---|---|---|---|
-| Code, tests, guides, `docs/`, library, presets, skills | yes, the latest | yes; `E:\Editing\reels` may be behind `main` (see §3) | old copies only |
+| Code, tests, guides, `docs/`, library, presets, skills | yes, the latest | yes; `E:\Editing\reels` matches `main` since 2026-12-26, plus the uncommitted language check (§3) | old copies only |
 | `fix-steps-1-4/`, `library-consolidation/`, `knowledge-base/` patches (2026-12-13) | yes, in history (checked: all three patches in full, 5 of the 15 `fix-steps-1-4` files); later code replaced them | through Git | yes, safe to ignore |
 | Dated audits, autonomy design, Kaggle test run | yes, same or newer | yes | older or equal copies |
 | `Main_Idea.md` (project vision) | **no** | `E:\Editing\Main_Idea.md` (newer, 2026-12-18) | shorter copy, 2026-12-13 |
