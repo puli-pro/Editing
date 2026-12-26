@@ -331,10 +331,14 @@ presets/ platforms/ fonts/ sfx/ music/ assets/ learnings/ refs/ (reference media
 Not in Git: `projects/*` except `_template`, `refs/*/` media, `models/`, `.cache/`, `.env`, `.platform.json`,
 `logs/`, `tests/golden/fingerprints/`, `.preview-devices/`.
 
-### Projects (on this machine, 2026-12-19)
+### Projects (on this machine, 2026-12-26)
 | Slug | What | State |
 |---|---|---|
 | `two-tutorials` | Second whole-pipeline test: the credit-card-to-bank tip and a battery tip combined (copies of `original` and `video-two` raws; Telugu-English) | **Approved and final** (2026-12-18): `renders/final/two-tutorials.mp4`, QA pass / needs review (transcript gaps at 6.0-6.7 s and 18.6-19.8 s; two word graphics over a hand, partly outside the safe zone). A Pixabay clip (`pixabay-304946`) is fetched for n09 but not placed: placing it changes the plan and needs a new approval. A newer render is not yet QA-checked; `reels learn` and the creator's rating are owed |
+| `nani` | Film clip (Gang Leader scene, square, Telugu-English), re-edited 2026-12-21 | 7 drafts, newest `nani-20261221-151642.mp4`, QA pass; waiting for the creator's review. Drawn before art direction and large words |
+| `Maharshi` | Film clip | 1 draft (`Maharshi-20261221-184538.mp4`), QA pass; 4.0 s of speech has no caption (creator to decide) |
+| `story-sample-18` | Kaggle English story sample (`docs/test-runs/2026-12-19-kaggle-story-sample-18.md`) | 5 drafts, last QA fail |
+| `story-sample-03` | Kaggle English story sample | Ingested, no plan |
 | `original`, `video-two`, `telugu` | Raw clips: the first clip, the Video_2 clip, and a Telugu take with real music under the voice | Takes added, not ingested |
 
 `reels status` is the source of truth for project state; this table is a snapshot. Earlier projects (`video-2`,
@@ -601,8 +605,22 @@ Python 3.11.9 (uv `.venv`), Node 22.x, FFmpeg 9.1 full (gyan.dev), uv 0.11, Hype
 Speeds (Video_2, 51.7 s): hands 23 s for 51 s kept (CPU, cached after); draft with the grid and auto placement 104 s; ingest 91 s; two inserts 62 s; draft render ~25 s; final render 76 s (libx264); full QA
 with re-transcription 2-3 min; cover ~40 s. English ASR RTF ~0.04; RVM matte ~25 fps.
 
-## 10. Related files outside the repo (`E:\Editing`)
+## 10. Where the important files are (checked 2026-12-26)
 
-- `PRD_AI_Video_Editing.md` (original product plan), `AI_Video_Editing_Research_and_Toolchain.md` (tool research),
-  `My_suggestions.md` (the user's architecture review), `reports/` (deep-research report; `docs/plan.md` is the
-  in-repo copy), `.claude/launch.json` (local preview server for template stills).
+The GitHub repository is **public**: anything pushed can be read by anyone. Ask the creator before adding personal
+notes, footage or renders.
+
+| What | GitHub `main` | This PC | Project's shared files |
+|---|---|---|---|
+| Code, tests, guides, `docs/`, library, presets, skills | yes, the latest | yes; `E:\Editing\reels` may be behind `main` (see §3) | old copies only |
+| `fix-steps-1-4/`, `library-consolidation/`, `knowledge-base/` patches (2026-12-13) | yes, in history (checked: all three patches in full, 5 of the 15 `fix-steps-1-4` files); later code replaced them | through Git | yes, safe to ignore |
+| Dated audits, autonomy design, Kaggle test run | yes, same or newer | yes | older or equal copies |
+| `Main_Idea.md` (project vision) | **no** | `E:\Editing\Main_Idea.md` (newer, 2026-12-18) | shorter copy, 2026-12-13 |
+| `PRD_AI_Video_Editing.md`, `AI_Video_Editing_Research_and_Toolchain.md`, `My_suggestions.md`, the architecture review, `reports/`, `research_notes/` | **no** (`docs/plan.md` is the in-repo plan) | `E:\Editing\` | the review, as an artifact |
+| Raw footage, `projects/<slug>/` (plans, analysis, drafts, finals), `models/`, `refs/*/` media | no, gitignored on purpose | `E:\Editing\reels\` | `IMG_1380.MOV` and two of the two-tutorials drafts |
+| `learnings/decisions/` (4 files), six stills in `projects/` | **no**, untracked | `E:\Editing\reels\` | the six stills |
+| First nani edit (2026-12-20): `plan.md`, `caption_formats.md`, drafts `nani-20261220-010843`, `-172805`, `-185237` | no | **not found**; the project was rebuilt on 2026-12-21 | **only copy found** |
+| Review stills (caption motions, transitions, text treatments, large words, text stills and similar) | no | 14 of 23 not found in the project folders | yes |
+
+So the files marked "no" in the GitHub column have no copy on GitHub: losing this PC would lose them. Also local:
+`E:\Editing\.claude\launch.json` (preview server for template stills).
